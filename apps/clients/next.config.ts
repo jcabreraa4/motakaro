@@ -5,8 +5,9 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 import './env';
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   typedRoutes: true,
-  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/render', '@workspace/tiptap', '@workspace/ui'],
+  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/layout', '@workspace/render', '@workspace/tiptap', '@workspace/ui'],
   allowedDevOrigins: ['*.ts.cabrerajorge.com'],
   images: {
     remotePatterns: [

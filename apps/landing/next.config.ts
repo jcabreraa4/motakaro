@@ -3,8 +3,9 @@ import type { NextConfig } from 'next';
 import './env';
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   typedRoutes: true,
-  transpilePackages: ['@workspace/agents', '@workspace/branding', '@workspace/ui'],
+  transpilePackages: ['@workspace/agents', '@workspace/branding', '@workspace/layout', '@workspace/ui'],
   allowedDevOrigins: ['*.ts.cabrerajorge.com'],
   images: {
     remotePatterns: [
