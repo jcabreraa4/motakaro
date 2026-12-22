@@ -15,7 +15,7 @@ import { Separator } from '@workspace/ui/components/separator';
 
 import { ChatbotInput } from '@/components/chatbot/chatbot-input';
 import { ChatbotMain } from '@/components/chatbot/chatbot-main';
-import { chatbotLimits } from '@/utils/chatbot-limits';
+import { fitChatbotHistory } from '@/utils/chatbot-history';
 
 const initialMessages: UIMessage[] = [
   {
@@ -32,7 +32,7 @@ export function ChatbotDialog() {
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api: '/api/chatbot',
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: messages.slice(-chatbotLimits.messages) } })
+      prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: fitChatbotHistory(messages) } })
     }),
     onError: (error) => {
       // Obtain Status
