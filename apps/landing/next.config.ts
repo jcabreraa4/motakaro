@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   typedRoutes: true,
   transpilePackages: ['@workspace/agents', '@workspace/branding', '@workspace/layout', '@workspace/ui'],
-  allowedDevOrigins: ['*.ts.cabrerajorge.com'],
+  allowedDevOrigins: ['*.cabrerajorge.com'],
   images: {
     remotePatterns: [
       {
