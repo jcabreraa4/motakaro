@@ -24,6 +24,26 @@ on:
       - '.claude/**'
       - '.zed/**'
       - '.vscode/**'
+  pull_request:
+    paths-ignore:
+      # Tauri Wrappers
+      - 'apps/*/src-tauri/**'
+      # Docs and Metadata
+      - 'README.md'
+      - 'LICENSE'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - 'skills-lock.json'
+      - 'knip.json'
+      - 'docs/**'
+      # Formatting Config
+      - '.prettierignore'
+      - '.prettierrc'
+      # Agents and Editor
+      - '.agents/**'
+      - '.claude/**'
+      - '.zed/**'
+      - '.vscode/**'
   workflow_dispatch:
 
 concurrency:
@@ -52,6 +72,9 @@ jobs:
 
       - name: Package Dependencies
         run: bun install --frozen-lockfile
+
+      - name: Run Lint Script
+        run: bun run lint
 
       - name: Run Typecheck Script
         run: bun run typecheck

@@ -23,7 +23,8 @@ jobs:
   # Deploy Vercel
   vercel:
     name: Deploy ${{ matrix.display }}
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # Never pull requests: the branches filter matches the head branch name, so a pull request from a fork's main would pass it
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -69,8 +70,19 @@ jobs:
       - name: Build Application
         run: bunx vercel build --prod --token=$VERCEL_TOKEN
 
+      # Domains are not assigned until the promote job
       - name: Deploy to Vercel
-        run: bunx vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
+        run: |
+          url="$(bunx vercel deploy --prebuilt --prod --skip-domain --token=$VERCEL_TOKEN)"
+          [[ "$url" == https://* ]] || { echo "::error::Expected a deployment URL, got '$url'"; exit 1; }
+          echo "$url" > deployment-url.txt
+
+      - name: Upload Deployment URL
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployment-${{ matrix.app }}
+          path: deployment-url.txt
+          if-no-files-found: error
 
   # Deploy Convex
   convex:
@@ -123,3 +135,54 @@ jobs:
         env:
           TRIGGER_ACCESS_TOKEN: ${{ secrets.TRIGGER_ACCESS_TOKEN }}
         run: bunx trigger.dev deploy
+
+  # Promote Vercel
+  promote:
+    name: Promote ${{ matrix.display }}
+    needs: trigger
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: admins
+            display: Admins
+            project: VERCEL_PROJECT_ID_ADMINS
+          - app: clients
+            display: Clients
+            project: VERCEL_PROJECT_ID_CLIENTS
+          - app: landing
+            display: Landing
+            project: VERCEL_PROJECT_ID_LANDING
+          - app: eve-admins
+            display: Eve Admins
+            project: VERCEL_PROJECT_ID_EVE_ADMINS
+          - app: eve-clients
+            display: Eve Clients
+            project: VERCEL_PROJECT_ID_EVE_CLIENTS
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets[matrix.project] }}
+    steps:
+      - name: Clone Repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Install Bun ${{ env.BUN_VERSION }}
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Package Dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Download Deployment URL
+        uses: actions/download-artifact@v8
+        with:
+          name: deployment-${{ matrix.app }}
+
+      - name: Promote to Production
+        run: bunx vercel promote "$(cat deployment-url.txt)" --yes --token=$VERCEL_TOKEN

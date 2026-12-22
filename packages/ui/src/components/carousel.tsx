@@ -86,6 +86,8 @@ function Carousel({ orientation = 'horizontal', opts, setApi, plugins, className
 
   React.useEffect(() => {
     if (!api) return;
+    // Initial sync with Embla, which only reports later changes through events
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     onSelect(api);
     api.on('reInit', onSelect);
     api.on('select', onSelect);
