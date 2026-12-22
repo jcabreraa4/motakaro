@@ -130,21 +130,102 @@ describe('Convex multimedia isolation', () => {
   });
 
   test.each([
-    { type: 'text/html', size: 100, error: 'Only images' },
-    { type: 'application/x-pdf-fake', size: 100, error: 'Only images' },
-    { type: '', size: 100, error: 'Only images' },
-    { type: 'image/png', size: 0, error: 'empty' },
-    { type: 'video/mp4', size: maxUploadSize + 1, error: 'exceeds' }
-  ])('rejects registering a declared "$type" file of $size bytes', async ({ type, size, error }) => {
+    { name: 'file', type: 'text/html', size: 100, error: 'Html files' },
+    { name: 'file', type: 'Text/HTML; charset=utf-8', size: 100, error: 'Html files' },
+    { name: 'file', type: 'application/xhtml+xml', size: 100, error: 'Html files' },
+    { name: 'page.HTM', type: '', size: 100, error: 'Html files' },
+    { name: 'page.xhtml', type: 'application/octet-stream', size: 100, error: 'Html files' },
+    { name: 'photo.png', type: 'image/png', size: 0, error: 'empty' },
+    { name: 'video.mp4', type: 'video/mp4', size: maxUploadSize + 1, error: 'exceeds 2 GB' }
+  ])('rejects registering "$name" declared as "$type" of $size bytes', async ({ name, type, size, error }) => {
     // Create Backend
     const t = createTestBackend();
     await seedTenantMultimedia(t);
     const withClient = asClient(t);
     const { key } = await withClient.mutation(api.multimedia.sharedPublicUpload, {});
-    const args = { name: 'file', key, bucket: 'public', type, size } as const;
+    const args = { name, key, bucket: 'public', type, size } as const;
 
     // Verify Registration
     await expect(withClient.mutation(api.multimedia.clientCreate, args)).rejects.toThrow(error);
     await expect(asAdmin(t).mutation(api.multimedia.create, args)).rejects.toThrow(error);
+  });
+
+  test.each([
+    { name: 'brand.zip', type: 'application/zip', size: 100 },
+    { name: 'project.prproj', type: 'application/octet-stream', size: 100 },
+    { name: 'video.mp4', type: 'video/mp4', size: maxUploadSize }
+  ])('registers "$name" declared as "$type" of $size bytes', async (file) => {
+    // Create Backend
+    const t = createTestBackend();
+    await seedTenantMultimedia(t);
+    const withClient = asClient(t);
+    const { key } = await withClient.mutation(api.multimedia.sharedPrivateUpload, {});
+
+    // Verify Registration
+    const id = await withClient.mutation(api.multimedia.clientCreate, { ...file, key, bucket: 'private' });
+    await expect(withClient.query(api.multimedia.clientGet, { id })).resolves.toMatchObject(file);
+  });
+});
+
+describe('Convex multimedia urls', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'] }));
+  afterEach(() => void vi.useRealTimers());
+
+  test('keeps a private url stable and valid for at least 12 hours', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleFile: id } = await seedTenantMultimedia(t);
+    const withClient = asClient(t);
+
+    // Obtain Urls
+    const obtainUrl = async (date: string) => {
+      vi.setSystemTime(new Date(date));
+      const file = await withClient.query(api.multimedia.clientGet, { id });
+      return file!.url!;
+    };
+    const first = await obtainUrl('2026-01-01T00:00:01Z');
+    const last = await obtainUrl('2026-01-01T11:59:59Z');
+    const next = await obtainUrl('2026-01-01T12:00:00Z');
+
+    // Verify Urls
+    expect(last).toBe(first);
+    expect(next).not.toBe(first);
+    expect(new URL(first).searchParams.get('X-Amz-Date')).toBe('20260101T000000Z');
+    expect(new URL(first).searchParams.get('X-Amz-Expires')).toBe('86400');
+  });
+
+  test('signs a download with the file name for visible files only', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleFile, hiddenFile, foreignFile } = await seedTenantMultimedia(t);
+    const withClient = asClient(t);
+    await withClient.mutation(api.multimedia.clientUpdate, { id: visibleFile, name: 'Año "1" (final).zip' });
+
+    // Verify Download
+    const url = new URL(await withClient.mutation(api.multimedia.clientDownload, { id: visibleFile }));
+    expect(`${url.host}${url.pathname}`).toContain('private-test');
+    expect(url.pathname).toContain('legacy-visible');
+    expect(url.searchParams.get('response-content-disposition')).toBe("attachment; filename*=UTF-8''A%C3%B1o%20%221%22%20%28final%29.zip");
+
+    // Verify Access
+    for (const id of [hiddenFile, foreignFile]) {
+      await expect(withClient.mutation(api.multimedia.clientDownload, { id })).rejects.toThrow('Unauthorized');
+      await expect(withClient.mutation(api.multimedia.download, { id })).rejects.toThrow('Unauthorized');
+      await expect(asAdmin(t).mutation(api.multimedia.download, { id })).resolves.toContain('response-content-disposition');
+    }
+    await expect(t.mutation(api.multimedia.clientDownload, { id: visibleFile })).rejects.toThrow('Unauthorized');
+  });
+
+  test('signs a public file download through the storage endpoint', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    await seedTenantMultimedia(t);
+    const withAdmin = asAdmin(t);
+    const id = await withAdmin.mutation(api.multimedia.create, { ...upload, key: 'public-file', bucket: 'public' });
+
+    // Verify Download
+    const url = await withAdmin.mutation(api.multimedia.download, { id });
+    expect(url).toContain('public-test');
+    expect(url).toContain('X-Amz-Signature');
   });
 });

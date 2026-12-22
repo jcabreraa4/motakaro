@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "catalog:",
+    "@aws-sdk/s3-request-presigner": "catalog:",
     "@clerk/backend": "catalog:",
     "@convex-dev/crons": "catalog:",
     "@convex-dev/prosemirror-sync": "catalog:",

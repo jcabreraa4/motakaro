@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
+import { useState } from 'react';
 
-import { BanIcon } from 'lucide-react';
+import { FileIcon } from 'lucide-react';
 
 import { RenderAudio } from '@workspace/render/components/render-audio';
 import { RenderImage } from '@workspace/render/components/render-image';
@@ -18,7 +19,8 @@ interface MultimediaPreviewProps {
 }
 
 export function MultimediaPreview({ src, type, className }: MultimediaPreviewProps) {
-  const fileType = extractType(type);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const fileType = failedSrc === src ? 'other' : extractType(type);
 
   return (
     <div className={cn('relative aspect-video overflow-hidden rounded-md border select-none', className)}>
@@ -26,23 +28,25 @@ export function MultimediaPreview({ src, type, className }: MultimediaPreviewPro
         <RenderImage
           fill
           src={src}
+          onError={() => setFailedSrc(src)}
         />
       ) : fileType === 'video' ? (
         <RenderVideo
           fill
           src={src}
+          onError={() => setFailedSrc(src)}
         />
       ) : fileType === 'audio' ? (
         <RenderAudio
           fill
           src={src}
         />
-      ) : fileType === 'other' ? (
+      ) : fileType === 'pdf' ? (
         <RenderIframe src={src} />
       ) : (
         <RenderPoster
-          icon={BanIcon}
-          text="Unknown Type"
+          icon={FileIcon}
+          text="No Preview"
         />
       )}
     </div>

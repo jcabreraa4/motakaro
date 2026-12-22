@@ -7,9 +7,11 @@ import { Button } from '@workspace/ui/components/button';
 
 import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
+import { useDownload } from '@/hooks/use-download';
 
 export function MultimediaToolbar({ file }: { file: MediaFile }) {
   const { push } = useRouter();
+  const downloadFile = useDownload();
 
   return (
     <section className="flex gap-3">
@@ -28,7 +30,10 @@ export function MultimediaToolbar({ file }: { file: MediaFile }) {
           Delete
         </Button>
       </MultimediaRemove>
-      <Button variant="outline">
+      <Button
+        variant="outline"
+        onClick={() => downloadFile(file._id)}
+      >
         <DownloadIcon />
         Download
       </Button>
