@@ -46,7 +46,10 @@ export function DotPattern({ width = 16, height = 16, cx = 1, cy = 1, cr = 1, cl
       return {
         x: col * width + cx,
         y: row * height + cy,
+        // Random timing for the glow animation; dots only exist after the client has measured the container
+        // eslint-disable-next-line react-hooks/purity
         delay: Math.random() * 5,
+        // eslint-disable-next-line react-hooks/purity
         duration: Math.random() * 3 + 2
       };
     }
