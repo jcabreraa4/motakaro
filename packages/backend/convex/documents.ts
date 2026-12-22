@@ -161,8 +161,8 @@ export const clientGet = query({
       const document = await ctx.db.get(args.id as Id<'documents'>);
       if (!document) return null;
 
-      // Check Ownership
-      if (document.organizationId !== organization._id) return null;
+      // Check Access
+      if (document.organizationId !== organization._id || !document.clientVisible) return null;
 
       // Return Document
       return document;
@@ -224,8 +224,8 @@ export const clientRemove = mutation({
     const document = await ctx.db.get(args.id);
     if (!document) throw new ConvexError('Document not found');
 
-    // Check Ownership
-    if (document.organizationId !== organization._id) {
+    // Check Access
+    if (document.organizationId !== organization._id || !document.clientVisible) {
       throw new ConvexError('Unauthorized');
     }
 
@@ -260,8 +260,8 @@ export const clientUpdate = mutation({
     const document = await ctx.db.get(args.id);
     if (!document) throw new ConvexError('Document not found');
 
-    // Check Ownership
-    if (document.organizationId !== organization._id) {
+    // Check Access
+    if (document.organizationId !== organization._id || !document.clientVisible) {
       throw new ConvexError('Unauthorized');
     }
 
