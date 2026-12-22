@@ -10,3 +10,5 @@ Resumen de lo que se va cambiando y por qué. Orden: de más antiguo a más reci
 - **18:49** — Hecho y revisado. El servidor genera las claves de archivo con el prefijo de la organización, rechaza las ajenas y no permite registrar dos veces la misma (tampoco a admins). Motivo: un cliente podía apropiarse de un archivo de otra organización. Nuevo índice `by_key`.
 - **18:49** — 25 tests pasan y `tsc` no da errores. Sin commit ni despliegue. No hace falta revisar datos existentes: el proyecto está en desarrollo y nadie más ha accedido.
 - **18:54** — Hecho (Sonnet) y revisado. `runConvex()` crea un cliente Convex por petición en admins y clients. Motivo: se compartía uno y una petición podía usar el token de otra.
+- **19:04** — Hecho. El chatbot valida los mensajes y limita su tamaño y la respuesta; solo admite adjuntos de imagen y PDF. Motivo: coste sin control.
+- **19:10** — Hecho y revisado. Multimedia admite imagen, vídeo, audio y PDF, máximo 200 MB; los diálogos ya no se quedan cargando si algo falla. Se descartaron el cupo de subidas, la limpieza automática en R2 y el secreto del rate limiter: excesivos para clientes de pago y equipos de confianza.

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
+import { maxUploadSize } from '../uploads';
 import { asAdmin, asClient, createTestBackend } from './test.setup';
 import type { TestBackend } from './test.setup';
 
@@ -126,5 +127,24 @@ describe('Convex multimedia isolation', () => {
     const id = await withAdmin.mutation(api.multimedia.create, args);
     await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ key, clientVisible: false, organizationId: organizationB });
     await expect(withAdmin.mutation(api.multimedia.create, args)).rejects.toThrow('File already exists');
+  });
+
+  test.each([
+    { type: 'text/html', size: 100, error: 'Only images' },
+    { type: 'application/x-pdf-fake', size: 100, error: 'Only images' },
+    { type: '', size: 100, error: 'Only images' },
+    { type: 'image/png', size: 0, error: 'empty' },
+    { type: 'video/mp4', size: maxUploadSize + 1, error: 'exceeds' }
+  ])('rejects registering a declared "$type" file of $size bytes', async ({ type, size, error }) => {
+    // Create Backend
+    const t = createTestBackend();
+    await seedTenantMultimedia(t);
+    const withClient = asClient(t);
+    const { key } = await withClient.mutation(api.multimedia.sharedPublicUpload, {});
+    const args = { name: 'file', key, bucket: 'public', type, size } as const;
+
+    // Verify Registration
+    await expect(withClient.mutation(api.multimedia.clientCreate, args)).rejects.toThrow(error);
+    await expect(asAdmin(t).mutation(api.multimedia.create, args)).rejects.toThrow(error);
   });
 });
