@@ -4,9 +4,10 @@ interface RenderImageProps {
   src: string;
   fill?: boolean;
   className?: string;
+  onError?: () => void;
 }
 
-export function RenderImage({ src, fill, className }: RenderImageProps) {
+export function RenderImage({ src, fill, className, onError }: RenderImageProps) {
   // Fill Container
   if (fill) {
     return (
@@ -15,6 +16,7 @@ export function RenderImage({ src, fill, className }: RenderImageProps) {
         alt="Image"
         loading="lazy"
         className={cn('h-full w-full object-cover', className)}
+        onError={onError}
       />
     );
   }
@@ -27,6 +29,7 @@ export function RenderImage({ src, fill, className }: RenderImageProps) {
         alt="Image"
         loading="lazy"
         className={cn('max-h-full w-auto max-w-full rounded-md border object-contain', className)}
+        onError={onError}
       />
     </div>
   );

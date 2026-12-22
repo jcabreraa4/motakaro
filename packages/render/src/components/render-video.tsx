@@ -8,9 +8,10 @@ interface RenderVideoProps {
   fill?: boolean;
   controls?: boolean;
   className?: string;
+  onError?: () => void;
 }
 
-export function RenderVideo({ src, fill, controls, className }: RenderVideoProps) {
+export function RenderVideo({ src, fill, controls, className, onError }: RenderVideoProps) {
   const [loading, setLoading] = useState(true);
 
   // Fill Container
@@ -24,6 +25,7 @@ export function RenderVideo({ src, fill, controls, className }: RenderVideoProps
           preload="metadata"
           className={cn('object-cover', className)}
           onLoadedData={() => setLoading(false)}
+          onError={onError}
         />
       </>
     );
@@ -40,6 +42,7 @@ export function RenderVideo({ src, fill, controls, className }: RenderVideoProps
           preload="metadata"
           className={cn('max-h-full w-full max-w-full rounded-md border bg-sidebar object-contain', className)}
           onLoadedData={() => setLoading(false)}
+          onError={onError}
         />
       </div>
     </>

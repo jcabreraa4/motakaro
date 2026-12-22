@@ -245,6 +245,8 @@
       "name": "@workspace/backend",
       "version": "0.1.0",
       "dependencies": {
+        "@aws-sdk/client-s3": "catalog:",
+        "@aws-sdk/s3-request-presigner": "catalog:",
         "@clerk/backend": "catalog:",
         "@convex-dev/crons": "catalog:",
         "@convex-dev/prosemirror-sync": "catalog:",
@@ -327,7 +329,6 @@
         "react": "catalog:",
         "react-dom": "catalog:",
         "react-pdf": "catalog:",
-        "sonner": "catalog:",
       },
       "devDependencies": {
         "@types/react": "catalog:",
@@ -429,6 +430,8 @@
   },
   "catalog": {
     "@ai-sdk/react": "^4.0.214",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@base-ui/react": "^1.7.0",
     "@calcom/embed-react": "^1.5.3",
     "@clerk/backend": "^3.16.13",

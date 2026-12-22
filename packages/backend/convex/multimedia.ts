@@ -1,8 +1,10 @@
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { R2 } from '@convex-dev/r2';
 import { ConvexError, v } from 'convex/values';
 
 import { components } from './_generated/api';
-import type { DataModel, Id } from './_generated/dataModel';
+import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth, verifyIdentity } from './auth';
 import { env } from './env';
@@ -82,9 +84,33 @@ function createUploadUrl(bucket: R2) {
   });
 }
 
-function verifyUploadLimits(file: { type: string; size: number }) {
+function verifyUploadLimits(file: { name: string; type: string; size: number }) {
   const error = getUploadError(file);
   if (error) throw new ConvexError(error);
+}
+
+// File Urls
+
+const urlWindow = 12 * 60 * 60;
+
+// Signed from the start of the current window, so queries that run again return the same url
+// and do not reload a playing video. Every url is valid for at least one more window
+async function obtainFileUrl(file: Doc<'multimedia'>) {
+  // Return Public Url
+  if (file.bucket === 'public') return `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
+
+  // Return Private Url
+  const signingDate = new Date(Math.floor(Date.now() / (urlWindow * 1000)) * urlWindow * 1000);
+  const command = new GetObjectCommand({ Bucket: privateBucket.config.bucket, Key: file.key });
+  return await getSignedUrl(privateBucket.client, command, { signingDate, expiresIn: urlWindow * 2 });
+}
+
+// Signed for both buckets, since browsers only download files from other origins when the response asks for it
+async function obtainDownloadUrl(file: Doc<'multimedia'>) {
+  const bucket = file.bucket === 'private' ? privateBucket : publicBucket;
+  const name = encodeURIComponent(file.name || 'Untitled File').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+  const command = new GetObjectCommand({ Bucket: bucket.config.bucket, Key: file.key, ResponseContentDisposition: `attachment; filename*=UTF-8''${name}` });
+  return await getSignedUrl(bucket.client, command, { expiresIn: 60 * 60 });
 }
 
 export const list = query({
@@ -106,7 +132,7 @@ export const list = query({
     return await Promise.all(
       multimedia.map(async (file) => {
         // Obtain Url
-        const url = file.bucket === 'private' ? await privateBucket.getUrl(file.key) : `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
+        const url = await obtainFileUrl(file);
 
         // Return File
         return { ...file, url };
@@ -129,7 +155,7 @@ export const get = query({
       if (!file) return null;
 
       // Obtain Url
-      const url = file.bucket === 'private' ? await privateBucket.getUrl(file.key) : `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
+      const url = await obtainFileUrl(file);
       if (!url) return null;
 
       // Return File
@@ -227,6 +253,24 @@ export const update = mutation({
   }
 });
 
+// A mutation, so the url is never served from the query cache
+export const download = mutation({
+  args: {
+    id: v.id('multimedia')
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain File
+    const file = await ctx.db.get(args.id);
+    if (!file) throw new ConvexError('File not found');
+
+    // Return Url
+    return await obtainDownloadUrl(file);
+  }
+});
+
 // Client Functions
 
 export const clientList = query({
@@ -257,7 +301,7 @@ export const clientList = query({
     return await Promise.all(
       multimedia.map(async (file) => {
         // Obtain Url
-        const url = file.bucket === 'private' ? await privateBucket.getUrl(file.key) : `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
+        const url = await obtainFileUrl(file);
 
         // Return File
         return { ...file, url };
@@ -294,7 +338,7 @@ export const clientGet = query({
       if (file.organizationId !== organization._id || !file.clientVisible) return null;
 
       // Obtain Url
-      const url = file.bucket === 'private' ? await privateBucket.getUrl(file.key) : `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
+      const url = await obtainFileUrl(file);
       if (!url) return null;
 
       // Return File
@@ -425,6 +469,39 @@ export const clientUpdate = mutation({
       ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
       updated: Date.now()
     });
+  }
+});
+
+// A mutation, so the url is never served from the query cache
+export const clientDownload = mutation({
+  args: {
+    id: v.id('multimedia')
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    const identity = await verifyClientAuth(ctx);
+
+    // Obtain Organization
+    const clerkId = identity.org_id as string;
+    if (!clerkId) throw new ConvexError('Organization not found');
+
+    const organization = await ctx.db
+      .query('organizations')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .first();
+    if (!organization) throw new ConvexError('Organization not found');
+
+    // Obtain File
+    const file = await ctx.db.get(args.id);
+    if (!file) throw new ConvexError('File not found');
+
+    // Check Access
+    if (file.organizationId !== organization._id || !file.clientVisible) {
+      throw new ConvexError('Unauthorized');
+    }
+
+    // Return Url
+    return await obtainDownloadUrl(file);
   }
 });
 

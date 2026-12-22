@@ -5,6 +5,7 @@ import { useQuery } from 'convex/react';
 import { ImageIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { extractType } from '@workspace/render/utils/extract-type';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
@@ -28,7 +29,7 @@ export default function Page() {
 
   const filtered = multimedia?.filter((file) => {
     const matchesSearch = searchFilter === '' || file.name.toLowerCase().includes(searchFilter.toLowerCase()) || file._id.toLowerCase().includes(searchFilter.toLowerCase());
-    const matchesType = effectiveTypeFilter === 'all' || file.type.includes(effectiveTypeFilter);
+    const matchesType = effectiveTypeFilter === 'all' || extractType(file.type) === effectiveTypeFilter;
     return matchesSearch && matchesType;
   });
 
@@ -51,7 +52,8 @@ export default function Page() {
               <SelectItem value="image">Images</SelectItem>
               <SelectItem value="video">Videos</SelectItem>
               <SelectItem value="audio">Audios</SelectItem>
-              <SelectItem value="pdf">Others</SelectItem>
+              <SelectItem value="pdf">Pdfs</SelectItem>
+              <SelectItem value="other">Others</SelectItem>
             </SelectGroup>
           </SelectContent>
         </Select>

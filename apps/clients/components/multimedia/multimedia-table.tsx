@@ -6,7 +6,6 @@ import { toast } from 'sonner';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
-import { downloadFile } from '@workspace/render/utils/download-file';
 import { Button } from '@workspace/ui/components/button';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -14,6 +13,7 @@ import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
 import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
 import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
+import { useDownload } from '@/hooks/use-download';
 
 interface ItemButtonProps {
   icon: LucideIcon;
@@ -35,6 +35,7 @@ function ItemButton({ icon: Icon, onClick, isActive }: ItemButtonProps) {
 
 function MultimediaItem({ file }: { file: MediaFile }) {
   const updateFile = useMutation(api.multimedia.clientUpdate);
+  const downloadFile = useDownload();
 
   function handleUpdate() {
     updateFile({ id: file._id, clientStarred: !file.clientStarred })
@@ -66,7 +67,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
         />
         <ItemButton
           icon={DownloadIcon}
-          onClick={() => downloadFile(file.url!, file.name)}
+          onClick={() => downloadFile(file._id)}
         />
         <MultimediaUpdate file={file}>
           <ItemButton icon={PenIcon} />
