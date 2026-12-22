@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "eve dev --no-default-extensions --port 3005",
+    "dev": "eve dev --no-default-extensions --port 3004",
     "build": "eve build",
     "start": "eve start",
     "lint": "eslint",
