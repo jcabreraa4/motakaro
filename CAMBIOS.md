@@ -9,3 +9,4 @@ Resumen de lo que se va cambiando y por qué. Orden: de más antiguo a más reci
 - **18:49** — Hecho y revisado. Los clientes ya no pueden leer, editar, borrar ni sincronizar documentos o archivos ocultos. Motivo: solo se comprobaba la organización, no `clientVisible`.
 - **18:49** — Hecho y revisado. El servidor genera las claves de archivo con el prefijo de la organización, rechaza las ajenas y no permite registrar dos veces la misma (tampoco a admins). Motivo: un cliente podía apropiarse de un archivo de otra organización. Nuevo índice `by_key`.
 - **18:49** — 25 tests pasan y `tsc` no da errores. Sin commit ni despliegue. No hace falta revisar datos existentes: el proyecto está en desarrollo y nadie más ha accedido.
+- **18:54** — Hecho (Sonnet) y revisado. `runConvex()` crea un cliente Convex por petición en admins y clients. Motivo: se compartía uno y una petición podía usar el token de otra.
