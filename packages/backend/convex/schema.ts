@@ -173,6 +173,7 @@ export default defineSchema({
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
+    .index('by_key', ['key'])
     .index('by_organizationId_updated', ['organizationId', 'updated'])
     .index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
 

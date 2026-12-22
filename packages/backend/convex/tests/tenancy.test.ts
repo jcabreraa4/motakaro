@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { api } from '../_generated/api';
-import { asClient, createTestBackend } from './test.setup';
+import { asAdmin, asClient, createTestBackend } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // Tenant Fixtures
@@ -43,7 +43,7 @@ async function seedTenantDocuments(t: TestBackend) {
       clientStarred: false,
       organizationId: organizationA
     });
-    await ctx.db.insert('documents', {
+    const hiddenDocument = await ctx.db.insert('documents', {
       name: 'Hidden from clients',
       note: '',
       content: 'Hidden content',
@@ -65,7 +65,7 @@ async function seedTenantDocuments(t: TestBackend) {
     });
 
     // Return Documents
-    return { visibleDocument, foreignDocument };
+    return { visibleDocument, hiddenDocument, foreignDocument };
   });
 }
 
@@ -130,5 +130,71 @@ describe('Convex tenant isolation', () => {
       name: 'Updated by organization A',
       clientStarred: true
     });
+  });
+
+  test('does not return a document hidden from clients', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { hiddenDocument } = await seedTenantDocuments(t);
+
+    // Verify Document
+    await expect(asClient(t).query(api.documents.clientGet, { id: hiddenDocument })).resolves.toBeNull();
+    await expect(asAdmin(t).query(api.documents.get, { id: hiddenDocument })).resolves.toMatchObject({ _id: hiddenDocument });
+  });
+
+  test('prevents a client from updating a document hidden from clients', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { hiddenDocument } = await seedTenantDocuments(t);
+
+    // Verify Update
+    await expect(asClient(t).mutation(api.documents.clientUpdate, { id: hiddenDocument, name: 'Unauthorized change' })).rejects.toThrow('Unauthorized');
+  });
+
+  test('allows a client to remove only visible documents from its organization', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleDocument, hiddenDocument, foreignDocument } = await seedTenantDocuments(t);
+    const withClient = asClient(t);
+
+    // Verify Removal
+    await expect(withClient.mutation(api.documents.clientRemove, { id: hiddenDocument })).rejects.toThrow('Unauthorized');
+    await expect(withClient.mutation(api.documents.clientRemove, { id: foreignDocument })).rejects.toThrow('Unauthorized');
+    await withClient.mutation(api.documents.clientRemove, { id: visibleDocument });
+    await expect(withClient.query(api.documents.clientGet, { id: visibleDocument })).resolves.toBeNull();
+  });
+
+  test.each(['hiddenDocument', 'foreignDocument'] as const)('prevents a client from syncing a %s', async (name) => {
+    // Create Backend
+    const t = createTestBackend();
+    const { [name]: id } = await seedTenantDocuments(t);
+    const withClient = asClient(t);
+    const content = JSON.stringify({ type: 'doc', content: [] });
+
+    // Create Snapshot
+    await asAdmin(t).mutation(api.prosemirror.submitSnapshot, { id, version: 1, content });
+
+    // Verify Reads
+    await expect(withClient.query(api.prosemirror.getSnapshot, { id })).rejects.toThrow('Unauthorized');
+    await expect(withClient.query(api.prosemirror.latestVersion, { id })).rejects.toThrow('Unauthorized');
+    await expect(withClient.query(api.prosemirror.getSteps, { id, version: 1 })).rejects.toThrow('Unauthorized');
+
+    // Verify Writes
+    await expect(withClient.mutation(api.prosemirror.submitSnapshot, { id, version: 2, content })).rejects.toThrow('Unauthorized');
+    await expect(withClient.mutation(api.prosemirror.submitSteps, { id, version: 1, clientId: 'client', steps: [] })).rejects.toThrow('Unauthorized');
+  });
+
+  test('allows a client to sync a visible document from its organization', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleDocument } = await seedTenantDocuments(t);
+    const withClient = asClient(t);
+    const content = JSON.stringify({ type: 'doc', content: [] });
+
+    // Submit Snapshot
+    await withClient.mutation(api.prosemirror.submitSnapshot, { id: visibleDocument, version: 1, content });
+
+    // Verify Snapshot
+    await expect(withClient.query(api.prosemirror.getSnapshot, { id: visibleDocument })).resolves.toEqual({ version: 1, content });
   });
 });

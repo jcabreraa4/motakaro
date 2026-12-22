@@ -29,8 +29,8 @@ async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
   const document = await ctx.db.get(id as Id<'documents'>);
   if (!document) throw new ConvexError('Document not found');
 
-  // Check Ownership
-  if (document.organizationId !== organization._id) {
+  // Check Access
+  if (document.organizationId !== organization._id || !document.clientVisible) {
     throw new ConvexError('Unauthorized');
   }
 }

@@ -3,7 +3,7 @@ import { ConvexError, v } from 'convex/values';
 
 import { components } from './_generated/api';
 import type { DataModel, Id } from './_generated/dataModel';
-import { mutation, query } from './_generated/server';
+import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth, verifyIdentity } from './auth';
 import { env } from './env';
 import { multimediaBucket } from './schema';
@@ -21,6 +21,65 @@ const privateBucket = new R2(components.r2, {
   endpoint: env.R2_ENDPOINT!,
   bucket: env.R2_PRIVATE_BUCKET!
 });
+
+// Upload Keys
+
+const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+// Client keys are issued as `<organizationId>/<uuid>`, admin keys as `<uuid>`
+async function obtainKeyPrefix(ctx: QueryCtx | MutationCtx) {
+  // Verify Identity
+  const { identity, issuer } = await verifyIdentity(ctx);
+
+  // Filter Clients
+  if (issuer === 'admins') return null;
+
+  // Obtain Organization
+  const clerkId = identity.org_id as string;
+  if (!clerkId) throw new ConvexError('Organization not found');
+
+  const organization = await ctx.db
+    .query('organizations')
+    .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+    .first();
+  if (!organization) throw new ConvexError('Organization not found');
+
+  // Return Prefix
+  return `${organization._id}/`;
+}
+
+async function verifyKeyAccess(ctx: QueryCtx | MutationCtx, key: string) {
+  // Obtain Prefix
+  const prefix = await obtainKeyPrefix(ctx);
+  if (prefix === null) return;
+
+  // Check Ownership
+  if (!key.startsWith(prefix) || !uuidPattern.test(key.slice(prefix.length))) {
+    throw new ConvexError('Unauthorized');
+  }
+}
+
+async function verifyKeyUnused(ctx: QueryCtx | MutationCtx, key: string) {
+  // Obtain File
+  const file = await ctx.db
+    .query('multimedia')
+    .withIndex('by_key', (q) => q.eq('key', key))
+    .first();
+  if (file) throw new ConvexError('File already exists');
+}
+
+function createUploadUrl(bucket: R2) {
+  return mutation({
+    args: {},
+    handler: async (ctx) => {
+      // Obtain Prefix
+      const prefix = await obtainKeyPrefix(ctx);
+
+      // Return Upload Url
+      return await bucket.generateUploadUrl(`${prefix ?? ''}${crypto.randomUUID()}`);
+    }
+  });
+}
 
 export const list = query({
   args: {
@@ -87,6 +146,9 @@ export const create = mutation({
   handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
+
+    // Verify Key
+    await verifyKeyUnused(ctx, args.key);
 
     // Create File
     return await ctx.db.insert('multimedia', {
@@ -219,8 +281,8 @@ export const clientGet = query({
       const file = await ctx.db.get(args.id as Id<'multimedia'>);
       if (!file) return null;
 
-      // Check Ownership
-      if (file.organizationId !== organization._id) return null;
+      // Check Access
+      if (file.organizationId !== organization._id || !file.clientVisible) return null;
 
       // Obtain Url
       const url = file.bucket === 'private' ? await privateBucket.getUrl(file.key) : `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
@@ -255,6 +317,10 @@ export const clientCreate = mutation({
       .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
       .first();
     if (!organization) throw new ConvexError('Organization not found');
+
+    // Verify Key
+    await verifyKeyAccess(ctx, args.key);
+    await verifyKeyUnused(ctx, args.key);
 
     // Create File
     return await ctx.db.insert('multimedia', {
@@ -295,8 +361,8 @@ export const clientRemove = mutation({
     const file = await ctx.db.get(args.id);
     if (!file) throw new ConvexError('File not found');
 
-    // Check Ownership
-    if (file.organizationId !== organization._id) {
+    // Check Access
+    if (file.organizationId !== organization._id || !file.clientVisible) {
       throw new ConvexError('Unauthorized');
     }
 
@@ -335,8 +401,8 @@ export const clientUpdate = mutation({
     const file = await ctx.db.get(args.id);
     if (!file) throw new ConvexError('File not found');
 
-    // Check Ownership
-    if (file.organizationId !== organization._id) {
+    // Check Access
+    if (file.organizationId !== organization._id || !file.clientVisible) {
       throw new ConvexError('Unauthorized');
     }
 
@@ -352,14 +418,18 @@ export const clientUpdate = mutation({
 
 // Shared Functions
 
-export const { generateUploadUrl: sharedPublicUpload, syncMetadata: sharedPublicSync } = publicBucket.clientApi<DataModel>({
-  checkUpload: async (ctx) => {
-    await verifyIdentity(ctx);
+export const sharedPublicUpload = createUploadUrl(publicBucket);
+
+export const { syncMetadata: sharedPublicSync } = publicBucket.clientApi<DataModel>({
+  onUpload: async (ctx, _bucket, key) => {
+    await verifyKeyAccess(ctx, key);
   }
 });
 
-export const { generateUploadUrl: sharedPrivateUpload, syncMetadata: sharedPrivateSync } = privateBucket.clientApi<DataModel>({
-  checkUpload: async (ctx) => {
-    await verifyIdentity(ctx);
+export const sharedPrivateUpload = createUploadUrl(privateBucket);
+
+export const { syncMetadata: sharedPrivateSync } = privateBucket.clientApi<DataModel>({
+  onUpload: async (ctx, _bucket, key) => {
+    await verifyKeyAccess(ctx, key);
   }
 });

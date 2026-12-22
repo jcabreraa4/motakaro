@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import prosemirrorSync from '@convex-dev/prosemirror-sync/test';
+import r2 from '@convex-dev/r2/test';
 import { convexTest } from 'convex-test';
 import { vi } from 'vitest';
 
@@ -41,7 +43,18 @@ Object.entries(testEnv).forEach(([key, value]) => vi.stubEnv(key, value));
 const modules = import.meta.glob(['../**/*.{ts,js}', '!../tests/**', '!../**/*.d.ts']);
 
 export function createTestBackend() {
-  return convexTest({ schema, modules });
+  const t = convexTest({ schema, modules });
+
+  // Register Components
+  prosemirrorSync.register(t);
+  r2.register({
+    ...t,
+    // Nest the retrier under R2, where the component looks it up
+    registerComponent: (name, ...args) => t.registerComponent(name === 'actionRetrier' ? 'r2/actionRetrier' : name, ...args)
+  });
+
+  // Return Backend
+  return t;
 }
 
 export type TestBackend = ReturnType<typeof createTestBackend>;
