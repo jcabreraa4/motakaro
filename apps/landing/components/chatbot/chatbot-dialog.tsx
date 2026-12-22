@@ -3,9 +3,10 @@
 import { useState } from 'react';
 
 import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport } from 'ai';
+import { APICallError, DefaultChatTransport } from 'ai';
 import type { UIMessage } from 'ai';
 import { BotIcon, XIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { Motakaro } from '@workspace/branding/components/motakaro';
 import { Button } from '@workspace/ui/components/button';
@@ -14,6 +15,7 @@ import { Separator } from '@workspace/ui/components/separator';
 
 import { ChatbotInput } from '@/components/chatbot/chatbot-input';
 import { ChatbotMain } from '@/components/chatbot/chatbot-main';
+import { chatbotLimits } from '@/utils/chatbot-limits';
 
 const initialMessages: UIMessage[] = [
   {
@@ -26,11 +28,26 @@ const initialMessages: UIMessage[] = [
 export function ChatbotDialog() {
   const [open, setOpen] = useState(false);
 
-  const { status, messages, sendMessage } = useChat({
+  const { status, messages, setMessages, sendMessage } = useChat({
     messages: initialMessages,
     transport: new DefaultChatTransport({
-      api: '/api/chatbot'
-    })
+      api: '/api/chatbot',
+      prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: messages.slice(-chatbotLimits.messages) } })
+    }),
+    onError: (error) => {
+      // Obtain Status
+      const code = APICallError.isInstance(error) ? error.statusCode : undefined;
+
+      // Remove Message, or every later request would be rejected too
+      if (code === 400 || code === 413) {
+        setMessages((current) => (current.at(-1)?.role === 'user' ? current.slice(0, -1) : current));
+        toast.error('Your message could not be accepted. Try a shorter one or fewer files.');
+        return;
+      }
+
+      // Show Error
+      toast.error(code === 429 ? 'Too many messages. Please try again later.' : 'An internal error has occurred.');
+    }
   });
 
   return (

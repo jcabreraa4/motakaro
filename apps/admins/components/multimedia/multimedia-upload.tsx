@@ -3,11 +3,13 @@ import { useDropzone } from 'react-dropzone';
 
 import { useUploadFile } from '@convex-dev/r2/react';
 import { useMutation } from 'convex/react';
+import { ConvexError } from 'convex/values';
 import { Loader2Icon, PlusIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import { Id } from '@workspace/backend/_generated/dataModel';
+import { getUploadError } from '@workspace/backend/uploads';
 import { Button } from '@workspace/ui/components/button';
 import { Carousel, CarouselContent, CarouselItem } from '@workspace/ui/components/carousel';
 import { FileDropzone } from '@workspace/ui/components/custom/file-dropzone';
@@ -16,8 +18,6 @@ import { cn } from '@workspace/ui/lib/utils';
 
 import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
 import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
-
-const validTypes = ['image', 'video', 'pdf', 'audio'];
 
 interface MultimediaUploadProps {
   organizationId?: Id<'organizations'>;
@@ -39,25 +39,46 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     multiple: true,
     disabled: loading,
-    onDrop: (dropped) => setFiles((prev) => [...prev, ...dropped])
+    validator: (file) => {
+      const message = getUploadError(file);
+      return message ? { code: 'invalid-file', message } : null;
+    },
+    onDrop: (accepted, rejected) => {
+      setFiles((prev) => [...prev, ...accepted]);
+      rejected.forEach(({ file, errors }) => toast.error(`${file.name} was rejected. ${errors[0]?.message}.`));
+    }
   });
 
   async function handleUpload() {
     setLoading(true);
-    await Promise.all(
+
+    // Upload Files
+    const results = await Promise.allSettled(
       files.map(async (file) => {
         const key = await uploadPublic(file);
         await createFile({ name: file.name, key, bucket: 'public', type: file.type, size: file.size, organizationId });
       })
     );
-    toast.success(`${files.length} file${files.length > 1 ? 's' : ''} uploaded successfully.`);
+    setLoading(false);
+
+    // Show Uploaded
+    const uploaded = results.filter((result) => result.status === 'fulfilled').length;
+    if (uploaded > 0) toast.success(`${uploaded} file${uploaded > 1 ? 's' : ''} uploaded successfully.`);
+
+    // Keep Failed
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed) {
+      setFiles(files.filter((_, index) => results[index]?.status === 'rejected'));
+      const reason = failed.reason instanceof ConvexError && typeof failed.reason.data === 'string' ? failed.reason.data : 'An internal error has occurred';
+      toast.error(`${files.length - uploaded} file${files.length - uploaded > 1 ? 's' : ''} not uploaded. ${reason}.`);
+      return;
+    }
+
+    // Close Dialog
     setFiles([]);
     setOpen(false);
     onSuccess?.();
   }
-
-  const validFiles = files.filter((f) => validTypes.some((t) => f.type.includes(t)));
-  const canUpload = validFiles.length > 0;
 
   return (
     <Dialog
@@ -113,15 +134,13 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
               </Button>
             ) : (
               <>
-                {canUpload && (
-                  <Button
-                    onClick={handleUpload}
-                    className="flex-1"
-                  >
-                    <PlusIcon />
-                    Upload {files.length} File{files.length > 1 ? 's' : ''}
-                  </Button>
-                )}
+                <Button
+                  onClick={handleUpload}
+                  className="flex-1"
+                >
+                  <PlusIcon />
+                  Upload {files.length} File{files.length > 1 ? 's' : ''}
+                </Button>
                 <Button
                   onClick={() => setFiles([])}
                   className="flex-1"

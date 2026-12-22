@@ -1,11 +1,13 @@
 import type { NextRequest } from 'next/server';
 
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
-import { UIMessage, convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
+import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
 
 import instructions from '@/app/api/chatbot/instructions.md' with { type: 'text' };
 import { env } from '@/env';
+import { parseChatbotMessages } from '@/server/chatbot-messages';
 import { rateLimiter } from '@/server/rate-limiter';
+import { chatbotLimits } from '@/utils/chatbot-limits';
 
 const model = env.OPENROUTER_MODEL;
 
@@ -19,13 +21,15 @@ export async function POST(request: NextRequest) {
   if (limited) return new Response('Too Many Requests', { status: 429 });
 
   // Obtain Messages
-  const { messages }: { messages: UIMessage[] } = await request.json();
+  const { messages, status } = await parseChatbotMessages(request);
+  if (!messages) return new Response(status === 413 ? 'Content Too Large' : 'Bad Request', { status });
 
   // Generate Response
   const result = streamText({
     model: openrouter.chat(model),
     messages: await convertToModelMessages(messages),
-    instructions: instructions
+    instructions: instructions,
+    maxOutputTokens: chatbotLimits.outputTokens
   });
 
   // Return Response

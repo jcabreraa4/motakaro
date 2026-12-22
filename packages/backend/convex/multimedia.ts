@@ -7,6 +7,7 @@ import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/s
 import { getClientAuth, verifyAdminAuth, verifyClientAuth, verifyIdentity } from './auth';
 import { env } from './env';
 import { multimediaBucket } from './schema';
+import { getUploadError } from './uploads';
 
 const publicBucket = new R2(components.r2, {
   accessKeyId: env.R2_ACCESS_KEY_ID!,
@@ -81,6 +82,11 @@ function createUploadUrl(bucket: R2) {
   });
 }
 
+function verifyUploadLimits(file: { type: string; size: number }) {
+  const error = getUploadError(file);
+  if (error) throw new ConvexError(error);
+}
+
 export const list = query({
   args: {
     organizationId: v.optional(v.id('organizations'))
@@ -146,6 +152,9 @@ export const create = mutation({
   handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
+
+    // Verify Limits
+    verifyUploadLimits(args);
 
     // Verify Key
     await verifyKeyUnused(ctx, args.key);
@@ -317,6 +326,9 @@ export const clientCreate = mutation({
       .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
       .first();
     if (!organization) throw new ConvexError('Organization not found');
+
+    // Verify Limits
+    verifyUploadLimits(args);
 
     // Verify Key
     await verifyKeyAccess(ctx, args.key);

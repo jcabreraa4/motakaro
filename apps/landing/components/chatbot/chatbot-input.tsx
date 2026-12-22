@@ -9,6 +9,8 @@ import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, Att
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
 import { Spinner } from '@workspace/ui/components/spinner';
 
+import { chatbotLimits } from '@/utils/chatbot-limits';
+
 interface ChatbotInputProps {
   status: ChatStatus;
   sendMessage: UseChatHelpers<UIMessage>['sendMessage'];
@@ -24,6 +26,16 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
   function handleSubmit() {
     // Check Status
     if (disabled) return;
+
+    // Check Limits
+    if (input.length > chatbotLimits.userText) {
+      toast.error(`Messages are limited to ${chatbotLimits.userText} characters.`);
+      return;
+    }
+    if (files.length > chatbotLimits.files || files.reduce((total, file) => total + file.size, 0) > chatbotLimits.filesSize) {
+      toast.error(`Attach up to ${chatbotLimits.files} files, ${chatbotLimits.filesSize / (1024 * 1024)} MB in total.`);
+      return;
+    }
 
     // Convert Files
     const transfer = new DataTransfer();
@@ -44,12 +56,15 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
         type="file"
         id="file-input"
         className="hidden"
+        accept={chatbotLimits.fileTypes.join(',')}
         onChange={(e) => {
           // Convert Files
           const selected = Array.from(e.target.files ?? []);
+          const allowed = selected.filter((file) => chatbotLimits.fileTypes.includes(file.type));
+          if (allowed.length < selected.length) toast.error('Only images and pdfs can be attached.');
 
           // Insert Files
-          setFiles((current) => [...current, ...selected]);
+          setFiles((current) => [...current, ...allowed]);
 
           // Reset Input
           e.target.value = '';
