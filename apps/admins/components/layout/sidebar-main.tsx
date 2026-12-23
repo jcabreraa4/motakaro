@@ -1,4 +1,3 @@
-import LogoImage from '@workspace/assets/logo.webp';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@workspace/ui/components/sidebar';
 
 import { SidebarLinks } from '@/components/layout/sidebar-links';
@@ -15,11 +14,7 @@ export async function SidebarMain({ ...props }: React.ComponentProps<typeof Side
       variant="inset"
     >
       <SidebarHeader>
-        <SidebarTeam
-          name="Motakaro"
-          plan="Internal"
-          logo={LogoImage.src}
-        />
+        <SidebarTeam />
       </SidebarHeader>
       <SidebarContent>
         <SidebarLinks />

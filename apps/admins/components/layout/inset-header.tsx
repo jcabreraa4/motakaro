@@ -24,14 +24,14 @@ import { NotificationsPopover } from '@/components/notifications/notifications-p
 import { useLocation } from '@/hooks/use-location';
 
 function HeaderBreadcrumb() {
-  const { section } = useLocation();
+  const { base, section } = useLocation();
   const { breadcrumbs } = useHeader();
 
   return (
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <FastLink href={`/${section}` as Route}>
+          <FastLink href={`${base}/${section}` as Route}>
             <BreadcrumbPage className="font-medium capitalize select-none">{section}</BreadcrumbPage>
           </FastLink>
         </BreadcrumbItem>

@@ -19,7 +19,8 @@ type Section = {
   }[];
 };
 
-const sections: Section[] = [
+// Motakaro Sections
+const internalSections: Section[] = [
   {
     title: 'Agency',
     items: [
@@ -74,6 +75,65 @@ const sections: Section[] = [
     title: 'Database',
     items: [
       {
+        title: 'Clients',
+        url: '/clients',
+        icon: UsersIcon
+      },
+      {
+        title: 'Organizations',
+        url: '/organizations',
+        icon: Building2Icon
+      },
+      {
+        title: 'Invoices',
+        url: '/invoices',
+        icon: WalletIcon
+      }
+    ]
+  }
+];
+
+// Organization Sections
+const organizationSections: Section[] = [
+  {
+    title: 'Internal',
+    items: [
+      {
+        title: 'Overview',
+        url: '/overview',
+        icon: LayoutDashboardIcon
+      },
+      {
+        title: 'Meetings',
+        url: '/meetings',
+        icon: HeadsetIcon
+      }
+    ]
+  },
+  {
+    title: 'Storage',
+    items: [
+      {
+        title: 'Multimedia',
+        url: '/multimedia',
+        icon: ImageIcon
+      },
+      {
+        title: 'Documents',
+        url: '/documents',
+        icon: FileTextIcon
+      }
+    ]
+  },
+  {
+    title: 'Database',
+    items: [
+      {
+        title: 'Analytics',
+        url: '/analytics',
+        icon: ChartColumnBigIcon
+      },
+      {
         title: 'Contacts',
         url: '/contacts',
         icon: UsersIcon
@@ -93,7 +153,9 @@ const sections: Section[] = [
 ];
 
 export function SidebarLinks() {
-  const { routes } = useLocation();
+  const { slug, base, routes } = useLocation();
+
+  const sections = slug ? organizationSections : internalSections;
 
   function isSection(url: string) {
     if (`/${routes[0]}` === url && !routes[1]) return true;
@@ -118,7 +180,7 @@ export function SidebarLinks() {
                     asChild
                     className={cn(isSection(item.url) ? 'bg-primary! text-white! dark:text-black!' : isSubroute(item.url) && 'border border-black dark:border-white')}
                   >
-                    <FastLink href={item.url as Route}>
+                    <FastLink href={`${base}${item.url}` as Route}>
                       <item.icon className="size-4" />
                       <span className="select-none">{item.title}</span>
                     </FastLink>
