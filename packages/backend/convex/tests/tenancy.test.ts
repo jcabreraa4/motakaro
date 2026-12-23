@@ -89,6 +89,22 @@ describe('Convex tenant isolation', () => {
     });
   });
 
+  test('returns documents without content only when metadata is requested', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleDocument } = await seedTenantDocuments(t);
+
+    // Obtain Documents
+    const complete = await asClient(t).query(api.documents.clientList, {});
+    const metadata = await asClient(t).query(api.documents.clientList, { fields: 'metadata' });
+
+    // Verify Documents
+    expect(complete?.[0]).toHaveProperty('content', 'Visible content');
+    expect(metadata).toHaveLength(1);
+    expect(metadata?.[0]).toMatchObject({ _id: visibleDocument, name: 'Visible to organization A' });
+    expect(metadata?.[0]).not.toHaveProperty('content');
+  });
+
   test('does not return a document owned by another organization', async () => {
     // Create Backend
     const t = createTestBackend();

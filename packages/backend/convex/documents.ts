@@ -4,9 +4,17 @@ import type { Id } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
 import { removeContent } from './prosemirror';
+import type { Document, DocumentMetadata } from './schema';
+
+// Undefined Fields Are Not Sent by Convex
+function toMetadata(document: Document): DocumentMetadata {
+  const metadata = { ...document, content: undefined };
+  return metadata;
+}
 
 export const list = query({
   args: {
+    fields: v.optional(v.literal('metadata')),
     limit: v.optional(v.number()),
     organizationId: v.optional(v.id('organizations'))
   },
@@ -14,12 +22,15 @@ export const list = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    // Return Documents
+    // Obtain Documents
     const query = ctx.db
       .query('documents')
       .withIndex('by_organizationId_updated', (q) => q.eq('organizationId', args.organizationId))
       .order('desc');
-    return args.limit ? await query.take(args.limit) : await query.collect();
+    const documents = args.limit ? await query.take(args.limit) : await query.collect();
+
+    // Return Documents
+    return args.fields ? documents.map(toMetadata) : documents;
   }
 });
 
@@ -114,8 +125,10 @@ export const update = mutation({
 // Client Functions
 
 export const clientList = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    fields: v.optional(v.literal('metadata'))
+  },
+  handler: async (ctx, args) => {
     // Obtain Identity
     const identity = await getClientAuth(ctx);
     if (!identity) return null;
@@ -130,12 +143,15 @@ export const clientList = query({
       .first();
     if (!organization) throw new ConvexError('Organization not found');
 
-    // Return Documents
-    return await ctx.db
+    // Obtain Documents
+    const documents = await ctx.db
       .query('documents')
       .withIndex('by_organizationId_clientVisible', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true))
       .order('desc')
       .collect();
+
+    // Return Documents
+    return args.fields ? documents.map(toMetadata) : documents;
   }
 });
 
