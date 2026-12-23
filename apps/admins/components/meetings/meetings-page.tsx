@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import { useEffect } from 'react';
 
 import { useAuth } from '@clerk/nextjs';
@@ -14,6 +15,9 @@ import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
+import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
+
 interface MeetingsPageProps {
   preloaded: Preloaded<typeof api.meetings.get>;
 }
@@ -25,9 +29,14 @@ export function MeetingsPage({ preloaded }: MeetingsPageProps) {
 }
 
 function MeetingsLoaded({ preloaded }: MeetingsPageProps) {
+  const { base, isInternal } = useLocation();
+  const { organizationId } = useOrganizations();
   const { setBreadcrumbs } = useHeader();
 
-  const meeting = usePreloadedQuery(preloaded);
+  const record = usePreloadedQuery(preloaded);
+
+  // Hide Records From Other Organizations
+  const meeting = isInternal || record?.organizationId === organizationId ? record : null;
 
   useEffect(() => {
     if (meeting) setBreadcrumbs([{ text: meeting.name || 'Untitled Meeting' }]);
@@ -43,7 +52,7 @@ function MeetingsLoaded({ preloaded }: MeetingsPageProps) {
           title="404 Not Found"
           description="The meeting record could not be found."
         >
-          <FastLink href="/meetings">
+          <FastLink href={`${base}/meetings` as Route}>
             <Button>
               <HeadsetIcon />
               Check Meetings

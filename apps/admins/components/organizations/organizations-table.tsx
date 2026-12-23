@@ -13,7 +13,7 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
 
   return (
     <TableRow
-      onClick={() => router.push(`/organizations/${organization.slug}/overview`)}
+      onClick={() => router.push(`/motakaro/organizations/${organization._id}`)}
       className="h-12 cursor-pointer"
     >
       <TableCell className="w-12.5">

@@ -122,7 +122,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
                 <CircleUserIcon />
                 Account
               </DropdownMenuItem>
-              <Link href="/notifications">
+              <Link href="/motakaro/notifications">
                 <DropdownMenuItem className="cursor-pointer">
                   <BellIcon />
                   Notifications

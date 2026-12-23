@@ -1,0 +1,62 @@
+'use client';
+
+import { useEffect } from 'react';
+
+import { useAuth } from '@clerk/nextjs';
+import { FastLink } from '@fast-link/next';
+import { Preloaded, usePreloadedQuery } from 'convex/react';
+import { Building2Icon } from 'lucide-react';
+
+import { api } from '@workspace/backend/_generated/api';
+import { InsetSection } from '@workspace/layout/components/inset-section';
+import { useHeader } from '@workspace/layout/hooks/use-header';
+import { Button } from '@workspace/ui/components/button';
+import { EmptySection } from '@workspace/ui/components/custom/empty-section';
+import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
+
+interface OrganizationsPageProps {
+  preloaded: Preloaded<typeof api.organizations.get>;
+}
+
+export function OrganizationsPage({ preloaded }: OrganizationsPageProps) {
+  const { isLoaded } = useAuth();
+  if (!isLoaded) return <GenericLoader />;
+  return <OrganizationsLoaded preloaded={preloaded} />;
+}
+
+function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
+  const { setBreadcrumbs } = useHeader();
+
+  const organization = usePreloadedQuery(preloaded);
+
+  useEffect(() => {
+    if (organization) setBreadcrumbs([{ text: organization.name }]);
+    else setBreadcrumbs([{ text: '404 Not Found' }]);
+    return () => setBreadcrumbs([]);
+  }, [organization, setBreadcrumbs]);
+
+  if (!organization) {
+    return (
+      <InsetSection>
+        <EmptySection
+          icon={Building2Icon}
+          title="404 Not Found"
+          description="The organization record could not be found."
+        >
+          <FastLink href="/motakaro/organizations">
+            <Button>
+              <Building2Icon />
+              Check Organizations
+            </Button>
+          </FastLink>
+        </EmptySection>
+      </InsetSection>
+    );
+  }
+
+  return (
+    <InsetSection>
+      <h1 className="text-2xl font-semibold">{organization.name}</h1>
+    </InsetSection>
+  );
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import { useEffect } from 'react';
 
 import { useAuth } from '@clerk/nextjs';
@@ -16,6 +17,8 @@ import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
 import { MultimediaRender } from '@/components/multimedia/multimedia-render';
 import { MultimediaToolbar } from '@/components/multimedia/multimedia-toolbar';
+import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
 
 interface MultimediaPageProps {
   preloaded: Preloaded<typeof api.multimedia.get>;
@@ -28,9 +31,14 @@ export function MultimediaPage({ preloaded }: MultimediaPageProps) {
 }
 
 function MultimediaLoaded({ preloaded }: MultimediaPageProps) {
+  const { base } = useLocation();
+  const { organizationId } = useOrganizations();
   const { setBreadcrumbs } = useHeader();
 
-  const file = usePreloadedQuery(preloaded);
+  const record = usePreloadedQuery(preloaded);
+
+  // Hide Records From Other Organizations
+  const file = record?.organizationId === organizationId ? record : null;
 
   useEffect(() => {
     if (file) setBreadcrumbs([{ text: file.name || 'Untitled File' }]);
@@ -46,7 +54,7 @@ function MultimediaLoaded({ preloaded }: MultimediaPageProps) {
           title="404 Not Found"
           description="The file record could not be found."
         >
-          <FastLink href="/multimedia">
+          <FastLink href={`${base}/multimedia` as Route}>
             <Button>
               <ImageIcon />
               Check Multimedia

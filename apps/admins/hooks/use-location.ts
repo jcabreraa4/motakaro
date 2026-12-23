@@ -3,15 +3,12 @@ import { usePathname } from 'next/navigation';
 export function useLocation() {
   const pathname = usePathname();
 
-  const paths = pathname.split('/').filter(Boolean);
+  // First Path Is Motakaro or an Organization
+  const [slug, ...routes] = pathname.split('/').filter(Boolean);
+  const isInternal = slug === 'motakaro';
+  const base = `/${slug}`;
 
-  // Organization Context
-  const slug = paths[0] === 'organizations' ? paths[1] : undefined;
-  const base = slug ? `/organizations/${slug}` : '';
-
-  // Routes Inside the Context
-  const routes = slug ? paths.slice(2) : paths;
   const section = routes[0] ?? 'overview';
 
-  return { pathname, slug, base, routes, section };
+  return { pathname, slug, base, isInternal, routes, section };
 }

@@ -15,17 +15,24 @@ import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
 
 import { MeetingsCreate } from '@/components/meetings/meetings-create';
 import { MeetingsTable } from '@/components/meetings/meetings-table';
+import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
 import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();
+  const { isInternal } = useLocation();
+  const { organizationId } = useOrganizations();
 
   const [dateFilter] = useParams('date');
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter] = useParams('status');
   const effectiveStatusFilter = statusFilter || 'all';
 
-  const meetings = useQuery(api.meetings.list, isLoaded ? {} : 'skip');
+  const allMeetings = useQuery(api.meetings.list, isLoaded ? {} : 'skip');
+
+  // Motakaro Shows All Meetings
+  const meetings = isInternal ? allMeetings : allMeetings?.filter((meeting) => meeting.organizationId === organizationId);
 
   const filtered = meetings?.filter((meeting) => {
     const matchesSearch = searchFilter === '' || meeting.name.toLowerCase().includes(searchFilter.toLowerCase()) || meeting._id.toLowerCase().includes(searchFilter.toLowerCase()) || meeting.organizer.toLowerCase().includes(searchFilter.toLowerCase());
@@ -68,15 +75,17 @@ export default function Page() {
             </InputGroupAddon>
           )}
         </InputGroup>
-        <MeetingsCreate>
-          <Button
-            variant="outline"
-            className="min-w-50"
-          >
-            <CalendarPlusIcon />
-            Book Meeting
-          </Button>
-        </MeetingsCreate>
+        {isInternal && (
+          <MeetingsCreate>
+            <Button
+              variant="outline"
+              className="min-w-50"
+            >
+              <CalendarPlusIcon />
+              Book Meeting
+            </Button>
+          </MeetingsCreate>
+        )}
       </section>
       {!meetings ? (
         <GenericLoader />
@@ -86,12 +95,14 @@ export default function Page() {
           title="No Meetings Available"
           description="There are currently no meetings available."
         >
-          <MeetingsCreate>
-            <Button className="min-w-50">
-              <CalendarPlusIcon />
-              Book Meeting
-            </Button>
-          </MeetingsCreate>
+          {isInternal && (
+            <MeetingsCreate>
+              <Button className="min-w-50">
+                <CalendarPlusIcon />
+                Book Meeting
+              </Button>
+            </MeetingsCreate>
+          )}
         </EmptySection>
       ) : filtered?.length === 0 ? (
         <EmptySection

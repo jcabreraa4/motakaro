@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@clerk/nextjs';
@@ -16,15 +17,19 @@ import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
 
 import { DocumentsCreate } from '@/components/documents/documents-create';
 import { DocumentsTable } from '@/components/documents/documents-table';
+import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
 import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { push } = useRouter();
   const { isLoaded } = useAuth();
+  const { base } = useLocation();
+  const { organizationId } = useOrganizations();
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const documents = useQuery(api.documents.list, isLoaded ? { fields: 'metadata' } : 'skip');
+  const documents = useQuery(api.documents.list, isLoaded ? { organizationId, fields: 'metadata' } : 'skip');
 
   const filtered = documents?.filter((document) => searchFilter === '' || document.name.toLowerCase().includes(searchFilter.toLowerCase()) || document._id.toLowerCase().includes(searchFilter.toLowerCase()));
 
@@ -62,7 +67,10 @@ export default function Page() {
             </InputGroupAddon>
           )}
         </InputGroup>
-        <DocumentsCreate onSuccess={(id) => push(`/documents/${id}`)}>
+        <DocumentsCreate
+          organizationId={organizationId}
+          onSuccess={(id) => push(`${base}/documents/${id}` as Route)}
+        >
           <Button
             variant="outline"
             className="min-w-50"
@@ -80,7 +88,10 @@ export default function Page() {
           title="No Documents Available"
           description="There are currently no documents available."
         >
-          <DocumentsCreate onSuccess={(id) => push(`/documents/${id}`)}>
+          <DocumentsCreate
+            organizationId={organizationId}
+            onSuccess={(id) => push(`${base}/documents/${id}` as Route)}
+          >
             <Button className="min-w-50">
               <PlusIcon />
               Create Document

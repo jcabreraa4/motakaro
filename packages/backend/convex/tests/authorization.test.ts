@@ -60,4 +60,14 @@ describe('Convex authorization', () => {
       email: 'client@example.com'
     });
   });
+
+  test('only returns invoices to admins', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Verify Access
+    await expect(t.query(api.invoices.list, {})).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).query(api.invoices.list, {})).rejects.toThrow('Unauthorized');
+    await expect(asAdmin(t).query(api.invoices.list, {})).resolves.toEqual([]);
+  });
 });

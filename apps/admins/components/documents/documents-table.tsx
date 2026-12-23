@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
 import { useMutation } from 'convex/react';
@@ -13,17 +14,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 import { DocumentsRemove } from '@/components/documents/documents-remove';
 import { DocumentsUpdate } from '@/components/documents/documents-update';
+import { useLocation } from '@/hooks/use-location';
 
 function DocumentsRow({ document }: { document: DocumentMetadata }) {
   const router = useRouter();
+  const { base } = useLocation();
   const updateDocument = useMutation(api.documents.update);
 
   function openInternally() {
-    router.push(`/documents/${document._id}`);
+    router.push(`${base}/documents/${document._id}` as Route);
   }
 
   function openExternally() {
-    window.open(`/documents/${document._id}`, '_blank');
+    window.open(`${base}/documents/${document._id}`, '_blank');
   }
 
   function handleUpdate() {
