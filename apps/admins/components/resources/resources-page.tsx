@@ -46,7 +46,7 @@ function ResourcesLoaded({ preloaded }: ResourcesPageProps) {
           title="404 Not Found"
           description="The resource record could not be found."
         >
-          <FastLink href="/resources">
+          <FastLink href="/motakaro/resources">
             <Button>
               <ListVideoIcon />
               Check Resources

@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
 import { useMutation } from 'convex/react';
@@ -12,15 +13,18 @@ import { Button } from '@workspace/ui/components/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@workspace/ui/components/card';
 import { cn } from '@workspace/ui/lib/utils';
 
+import { useLocation } from '@/hooks/use-location';
+
 function MeetingsItem({ meeting }: { meeting: Meeting }) {
   const { push } = useRouter();
+  const { base } = useLocation();
   const { open } = useAgents();
 
   const updateMeeting = useMutation(api.meetings.update);
 
   function handleManage(id: string) {
     if (!id) return;
-    push(`/meetings/${id}`);
+    push(`${base}/meetings/${id}` as Route);
   }
 
   function handleOpen(url: string) {

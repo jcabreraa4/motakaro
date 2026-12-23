@@ -47,7 +47,7 @@ function ResourcesItem({ resource }: { resource: Resource }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <FastLink href={`/resources/${resource._id}`}>
+      <FastLink href={`/motakaro/resources/${resource._id}`}>
         <ResourcesPreview
           src={resource.thumbnail}
           className="cursor-pointer"
@@ -73,7 +73,7 @@ function ResourcesItem({ resource }: { resource: Resource }) {
         <ResourcesRemove id={resource._id}>
           <ItemButton icon={TrashIcon} />
         </ResourcesRemove>
-        <FastLink href={`/resources/${resource._id}`}>
+        <FastLink href={`/motakaro/resources/${resource._id}`}>
           <ItemButton icon={ExpandIcon} />
         </FastLink>
       </div>

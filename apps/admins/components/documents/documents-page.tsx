@@ -1,5 +1,6 @@
 'use client';
 
+import type { Route } from 'next';
 import { useEffect } from 'react';
 
 import { useAuth } from '@clerk/nextjs';
@@ -16,6 +17,8 @@ import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
 import { DocumentsEditor } from '@/components/documents/documents-editor';
 import { DocumentsToolbar } from '@/components/documents/documents-toolbar';
+import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
 
 interface DocumentsPageProps {
   preloaded: Preloaded<typeof api.documents.get>;
@@ -28,9 +31,14 @@ export function DocumentsPage({ preloaded }: DocumentsPageProps) {
 }
 
 function DocumentsPageLoaded({ preloaded }: DocumentsPageProps) {
+  const { base } = useLocation();
+  const { organizationId } = useOrganizations();
   const { setBreadcrumbs } = useHeader();
 
-  const document = usePreloadedQuery(preloaded);
+  const record = usePreloadedQuery(preloaded);
+
+  // Hide Records From Other Organizations
+  const document = record?.organizationId === organizationId ? record : null;
 
   useEffect(() => {
     if (document) setBreadcrumbs([{ text: document.name || 'Untitled Document' }]);
@@ -46,7 +54,7 @@ function DocumentsPageLoaded({ preloaded }: DocumentsPageProps) {
           title="404 Not Found"
           description="The document record could not be found."
         >
-          <FastLink href="/documents">
+          <FastLink href={`${base}/documents` as Route}>
             <Button>
               <FileTextIcon />
               Check Documents

@@ -1,3 +1,5 @@
+import type { Route } from 'next';
+
 import { FastLink } from '@fast-link/next';
 import { useMutation } from 'convex/react';
 import { DownloadIcon, ExpandIcon, LucideIcon, PenIcon, StarIcon, TrashIcon } from 'lucide-react';
@@ -14,6 +16,7 @@ import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
 import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
 import { useDownload } from '@/hooks/use-download';
+import { useLocation } from '@/hooks/use-location';
 
 interface ItemButtonProps {
   icon: LucideIcon;
@@ -36,6 +39,7 @@ function ItemButton({ icon: Icon, onClick, isActive }: ItemButtonProps) {
 function MultimediaItem({ file }: { file: MediaFile }) {
   const updateFile = useMutation(api.multimedia.update);
   const downloadFile = useDownload();
+  const { base } = useLocation();
 
   function handleUpdate() {
     updateFile({ id: file._id, starred: !file.starred })
@@ -48,7 +52,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
       key={file._id}
       className="flex flex-col gap-5"
     >
-      <FastLink href={`/multimedia/${file._id}`}>
+      <FastLink href={`${base}/multimedia/${file._id}` as Route}>
         <MultimediaPreview
           src={file.url!}
           type={file.type}
@@ -75,7 +79,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
         <MultimediaRemove id={file._id}>
           <ItemButton icon={TrashIcon} />
         </MultimediaRemove>
-        <FastLink href={`/multimedia/${file._id}`}>
+        <FastLink href={`${base}/multimedia/${file._id}` as Route}>
           <ItemButton icon={ExpandIcon} />
         </FastLink>
       </div>

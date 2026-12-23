@@ -58,12 +58,12 @@ function TeamData({ name, plan, logo }: TeamDataProps) {
 export function SidebarTeam() {
   const router = useRouter();
   const { isMobile } = useSidebar();
-  const { slug } = useLocation();
+  const { slug, isInternal } = useLocation();
   const { organizations, activeOrganization } = useOrganizations();
 
   const [open, setOpen] = useState(false);
 
-  const activeTeam = slug ? activeOrganization : motakaro;
+  const activeTeam = isInternal ? motakaro : activeOrganization;
 
   function handleSelect(url: Route) {
     setOpen(false);
@@ -100,16 +100,6 @@ export function SidebarTeam() {
             <CommandInput placeholder="Search..." />
             <CommandList>
               <CommandEmpty>No Organizations Found</CommandEmpty>
-              <CommandGroup heading="Internal">
-                <CommandItem
-                  value="/overview"
-                  keywords={[motakaro.name]}
-                  data-checked={!slug}
-                  onSelect={() => handleSelect('/overview')}
-                >
-                  <TeamData {...motakaro} />
-                </CommandItem>
-              </CommandGroup>
               {organizations && organizations.length > 0 && (
                 <CommandGroup heading="Organizations">
                   {organizations.map((organization) => (
@@ -118,7 +108,8 @@ export function SidebarTeam() {
                       value={organization.slug}
                       keywords={[organization.name]}
                       data-checked={organization.slug === slug}
-                      onSelect={() => handleSelect(`/organizations/${organization.slug}/overview` as Route)}
+                      onSelect={() => handleSelect(`/${organization.slug}/overview` as Route)}
+                      className="cursor-pointer"
                     >
                       <TeamData
                         name={organization.name}

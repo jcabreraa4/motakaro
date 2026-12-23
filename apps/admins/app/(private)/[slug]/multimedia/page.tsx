@@ -16,16 +16,18 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 
 import { MultimediaTable } from '@/components/multimedia/multimedia-table';
 import { MultimediaUpload } from '@/components/multimedia/multimedia-upload';
+import { useOrganizations } from '@/hooks/use-organizations';
 import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();
+  const { organizationId } = useOrganizations();
 
   const [searchFilter, setSearchFilter] = useParams('search');
   const [typeFilter, setTypeFilter] = useParams('type');
   const effectiveTypeFilter = typeFilter || 'all';
 
-  const multimedia = useQuery(api.multimedia.list, isLoaded ? {} : 'skip');
+  const multimedia = useQuery(api.multimedia.list, isLoaded ? { organizationId } : 'skip');
 
   const filtered = multimedia?.filter((file) => {
     const matchesSearch = searchFilter === '' || file.name.toLowerCase().includes(searchFilter.toLowerCase()) || file._id.toLowerCase().includes(searchFilter.toLowerCase());
@@ -88,7 +90,7 @@ export default function Page() {
             </InputGroupAddon>
           )}
         </InputGroup>
-        <MultimediaUpload>
+        <MultimediaUpload organizationId={organizationId}>
           <Button
             variant="outline"
             className="min-w-50"
@@ -106,7 +108,7 @@ export default function Page() {
           title="No Multimedia Available"
           description="There are currently no files available."
         >
-          <MultimediaUpload>
+          <MultimediaUpload organizationId={organizationId}>
             <Button className="min-w-50">
               <PlusIcon />
               Upload File

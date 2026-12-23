@@ -56,7 +56,7 @@ export function NotificationsPopover({ className }: { className?: string }) {
         <PopoverHeader className="px-4 py-3">
           <PopoverTitle className="flex items-center justify-between select-none">
             Notifications
-            <Link href="/notifications">
+            <Link href="/motakaro/notifications">
               <Button
                 variant="link"
                 className="h-fit"
@@ -83,7 +83,7 @@ export function NotificationsPopover({ className }: { className?: string }) {
               <Link
                 key={notification._id}
                 onClick={() => setOpen(false)}
-                href={`/notifications?search=${notification._id}`}
+                href={`/motakaro/notifications?search=${notification._id}`}
               >
                 <NotificationsItem notification={notification} />
               </Link>

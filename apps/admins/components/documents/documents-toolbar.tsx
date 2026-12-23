@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
 import { BoldIcon, ItalicIcon, LucideIcon, PenIcon, PrinterIcon, Redo2Icon, RemoveFormattingIcon, SpellCheckIcon, TrashIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
@@ -19,6 +20,7 @@ import { cn } from '@workspace/ui/lib/utils';
 
 import { DocumentsRemove } from '@/components/documents/documents-remove';
 import { DocumentsUpdate } from '@/components/documents/documents-update';
+import { useLocation } from '@/hooks/use-location';
 
 interface ToolbarButtonProps {
   icon: LucideIcon;
@@ -53,6 +55,7 @@ function ToolbarSeparator({ className }: { className?: string }) {
 
 export function DocumentsToolbar({ document }: { document: Document }) {
   const { push } = useRouter();
+  const { base } = useLocation();
   const { actions, format } = useTiptap();
 
   return (
@@ -63,7 +66,7 @@ export function DocumentsToolbar({ document }: { document: Document }) {
         </DocumentsUpdate>
         <DocumentsRemove
           id={document._id}
-          onSuccess={() => push('/documents')}
+          onSuccess={() => push(`${base}/documents` as Route)}
         >
           <ToolbarButton icon={TrashIcon} />
         </DocumentsRemove>

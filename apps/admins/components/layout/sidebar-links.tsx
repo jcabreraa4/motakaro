@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListVideoIcon, type LucideIcon, UsersIcon, WalletIcon } from 'lucide-react';
+import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListVideoIcon, type LucideIcon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -153,9 +153,9 @@ const organizationSections: Section[] = [
 ];
 
 export function SidebarLinks() {
-  const { slug, base, routes } = useLocation();
+  const { base, isInternal, routes } = useLocation();
 
-  const sections = slug ? organizationSections : internalSections;
+  const sections = isInternal ? internalSections : organizationSections;
 
   function isSection(url: string) {
     if (`/${routes[0]}` === url && !routes[1]) return true;
@@ -169,6 +169,25 @@ export function SidebarLinks() {
 
   return (
     <>
+      {!isInternal && (
+        <SidebarGroup>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  className="bg-sidebar-accent text-sidebar-accent-foreground"
+                >
+                  <FastLink href={'/motakaro/overview' as Route}>
+                    <Undo2Icon />
+                    <span className="select-none">Back to Motakaro</span>
+                  </FastLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      )}
       {sections.map((section, index) => (
         <SidebarGroup key={index}>
           <SidebarGroupLabel className="select-none">{section.title}</SidebarGroupLabel>
