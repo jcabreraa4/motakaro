@@ -213,19 +213,6 @@ export const internalUpdate = internalMutation({
   }
 });
 
-// Run Once in Production, Then Remove
-export const internalMigrate = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    // Obtain Organizations
-    const organizations = await ctx.db.query('organizations').collect();
-
-    // Rename Plan and Remove Status
-    await Promise.all(organizations.map((organization) => ctx.db.patch(organization._id, { status: undefined, ...(organization.plan === 'onboarding' ? { plan: 'inactive' as const } : {}) })));
-    return organizations.length;
-  }
-});
-
 // Internal Actions
 
 export const disableDelete = internalAction({
