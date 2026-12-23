@@ -1,7 +1,61 @@
+import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
-import { internalMutation } from './_generated/server';
+import { action, internalMutation, query } from './_generated/server';
+import { verifyAdminAuth } from './auth';
+import { env } from './env';
 import { membershipsRole } from './schema';
+
+export const list = query({
+  args: {
+    organizationId: v.id('organizations')
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain Memberships
+    const memberships = await ctx.db
+      .query('memberships')
+      .withIndex('by_organizationId', (q) => q.eq('organizationId', args.organizationId))
+      .collect();
+
+    // Return Clients
+    const clients = await Promise.all(memberships.map((membership) => ctx.db.get(membership.clientId)));
+    return clients.filter((client) => client !== null);
+  }
+});
+
+// Clerk Sends the Changes Back Through the Webhook
+export const clerkInvite = action({
+  args: {
+    organizationClerkId: v.string(),
+    email: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Invite Client
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.organizations.createOrganizationInvitation({ organizationId: args.organizationClerkId, emailAddress: args.email, role: 'org:member' });
+  }
+});
+
+export const clerkRemove = action({
+  args: {
+    clientClerkId: v.string(),
+    organizationClerkId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Remove Membership
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.organizations.deleteOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId });
+  }
+});
 
 // Internal Mutations
 
