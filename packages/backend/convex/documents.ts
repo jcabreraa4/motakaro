@@ -3,6 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
+import { removeContent } from './prosemirror';
 
 export const list = query({
   args: {
@@ -75,6 +76,7 @@ export const remove = mutation({
 
     // Remove Document
     await ctx.db.delete(args.id);
+    await removeContent(ctx, args.id);
   }
 });
 
@@ -231,6 +233,7 @@ export const clientRemove = mutation({
 
     // Remove Document
     await ctx.db.delete(args.id);
+    await removeContent(ctx, args.id);
   }
 });
 

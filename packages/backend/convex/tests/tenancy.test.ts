@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
 import { asAdmin, asClient, createTestBackend } from './test.setup';
@@ -196,5 +196,30 @@ describe('Convex tenant isolation', () => {
 
     // Verify Snapshot
     await expect(withClient.query(api.prosemirror.getSnapshot, { id: visibleDocument })).resolves.toEqual({ version: 1, content });
+  });
+
+  test.each(['admin', 'client'] as const)('removes the synced content when the %s removes a document', async (app) => {
+    // Schedule Manually
+    vi.useFakeTimers();
+
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleDocument: id } = await seedTenantDocuments(t);
+    const content = JSON.stringify({ type: 'doc', content: [] });
+    const step = JSON.stringify({ stepType: 'replace', from: 0, to: 0 });
+
+    // Create Content
+    await asAdmin(t).mutation(api.prosemirror.submitSnapshot, { id, version: 1, content });
+    await asAdmin(t).mutation(api.prosemirror.submitSteps, { id, version: 1, clientId: 'client', steps: [step] });
+
+    // Remove Document
+    if (app === 'admin') await asAdmin(t).mutation(api.documents.remove, { id });
+    else await asClient(t).mutation(api.documents.clientRemove, { id });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    vi.useRealTimers();
+
+    // Verify Content
+    await expect(asAdmin(t).query(api.prosemirror.getSnapshot, { id })).resolves.toEqual({ content: null });
+    await expect(asAdmin(t).query(api.prosemirror.latestVersion, { id })).resolves.toBeNull();
   });
 });
