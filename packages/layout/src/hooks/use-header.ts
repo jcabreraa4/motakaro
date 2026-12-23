@@ -1,4 +1,4 @@
-import { useHeaderStore } from '@/store/header-store';
+import { useHeaderStore } from '@workspace/layout/store/header-store';
 
 export function useHeader() {
   const breadcrumbs = useHeaderStore((state) => state.breadcrumbs);

@@ -4,7 +4,8 @@
     "paths": {
       "@workspace/assets/*": ["../../packages/assets/*"],
       "@workspace/auth/*": ["./src/*"],
-      "@workspace/branding/*": ["../../packages/branding/src/*"]
+      "@workspace/branding/*": ["../../packages/branding/src/*"],
+      "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": [".", "../assets"],

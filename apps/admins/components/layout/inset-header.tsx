@@ -11,6 +11,7 @@ import { GhostIcon, MoonIcon, SunIcon, UserRoundIcon } from 'lucide-react';
 
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { api } from '@workspace/backend/_generated/api';
+import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@workspace/ui/components/breadcrumb';
 import { Button } from '@workspace/ui/components/button';
@@ -20,7 +21,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/component
 import { cn } from '@workspace/ui/lib/utils';
 
 import { NotificationsPopover } from '@/components/notifications/notifications-popover';
-import { useHeader } from '@/hooks/use-header';
 import { useLocation } from '@/hooks/use-location';
 
 function HeaderBreadcrumb() {

@@ -7,6 +7,7 @@ import { useQuery } from 'convex/react';
 import { FileTextIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { InsetSection } from '@workspace/layout/components/inset-section';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
@@ -15,7 +16,6 @@ import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
 
 import { DocumentsCreate } from '@/components/documents/documents-create';
 import { DocumentsTable } from '@/components/documents/documents-table';
-import { InsetSection } from '@/components/layout/inset-section';
 import { useParams } from '@/hooks/use-params';
 
 export default function Page() {

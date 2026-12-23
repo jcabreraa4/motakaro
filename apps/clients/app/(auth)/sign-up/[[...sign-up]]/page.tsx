@@ -8,15 +8,16 @@ import { Controller, useForm } from 'react-hook-form';
 import { useAuth, useSession, useSignUp } from '@clerk/nextjs';
 import { FastLink } from '@fast-link/next';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RefreshCwIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AuthDisabled } from '@workspace/auth/components/auth-disabled';
+import { AuthEmail } from '@workspace/auth/components/auth-email';
+import { AuthHeader } from '@workspace/auth/components/auth-header';
 import { signUpSchema } from '@workspace/auth/schemas/sign-up';
 import type { SignUpFormType } from '@workspace/auth/schemas/sign-up';
 import { Button } from '@workspace/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@workspace/ui/components/input-otp';
 
 import { env } from '@/env';
 
@@ -131,34 +132,24 @@ export default function SignInPage() {
   // Disabled Card
   if (!isActive) {
     return (
-      <FieldGroup>
-        <div className="flex flex-col items-center gap-1 select-none">
-          <p className="text-2xl font-bold">Access Disabled</p>
-          <p className="text-sm text-balance text-muted-foreground">Sign ups are not available at the moment</p>
-        </div>
-        <Field>
-          <FieldDescription className="text-center select-none">
-            Already have an account? <FastLink href={'/sign-in' as Route}>Sign in</FastLink>
-          </FieldDescription>
-        </Field>
-      </FieldGroup>
+      <AuthDisabled
+        title="Access Disabled"
+        description="Sign ups are not available at the moment"
+      >
+        Already have an account? <FastLink href={'/sign-in' as Route}>Sign in</FastLink>
+      </AuthDisabled>
     );
   }
 
   // No Invitation
   if (!clerkTicket || !clerkStatus) {
     return (
-      <FieldGroup>
-        <div className="flex flex-col items-center gap-1 select-none">
-          <p className="text-2xl font-bold">Access Restricted</p>
-          <p className="text-sm text-balance text-muted-foreground">Sign ups are only available with an invitation</p>
-        </div>
-        <Field>
-          <FieldDescription className="text-center select-none">
-            Already have an account? <FastLink href={'/sign-in' as Route}>Sign in</FastLink>
-          </FieldDescription>
-        </Field>
-      </FieldGroup>
+      <AuthDisabled
+        title="Access Restricted"
+        description="Sign ups are only available with an invitation"
+      >
+        Already have an account? <FastLink href={'/sign-in' as Route}>Sign in</FastLink>
+      </AuthDisabled>
     );
   }
 
@@ -167,43 +158,15 @@ export default function SignInPage() {
     return (
       <form onSubmit={handleVerify}>
         <FieldGroup>
-          <div className="flex flex-col items-center gap-1 select-none">
-            <p className="text-2xl font-bold">Verify your Email</p>
-            <p className="text-sm text-balance text-muted-foreground">Introduce the code sent to your email address</p>
-          </div>
-          <Field>
-            <div className="flex items-end justify-between">
-              <FieldLabel htmlFor="code">Verification Code</FieldLabel>
-              <Button
-                size="xs"
-                type="button"
-                variant="outline"
-                onClick={handleEmail}
-              >
-                <RefreshCwIcon />
-                Resend Code
-              </Button>
-            </div>
-            <InputOTP
-              required
-              name="code"
-              maxLength={6}
-              value={emailCode}
-              onChange={setEmailCode}
-            >
-              <InputOTPGroup className="w-full *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-full *:data-[slot=input-otp-slot]:text-xl">
-                <InputOTPSlot index={0} />
-                <InputOTPSlot index={1} />
-                <InputOTPSlot index={2} />
-              </InputOTPGroup>
-              <InputOTPSeparator className="mx-2" />
-              <InputOTPGroup className="w-full *:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-full *:data-[slot=input-otp-slot]:text-xl">
-                <InputOTPSlot index={3} />
-                <InputOTPSlot index={4} />
-                <InputOTPSlot index={5} />
-              </InputOTPGroup>
-            </InputOTP>
-          </Field>
+          <AuthHeader
+            title="Verify your Email"
+            description="Introduce the code sent to your email address"
+          />
+          <AuthEmail
+            value={emailCode}
+            onChange={setEmailCode}
+            onResend={handleEmail}
+          />
           <Field>
             <Button
               type="submit"
@@ -233,10 +196,10 @@ export default function SignInPage() {
   return (
     <form onSubmit={signUpForm.handleSubmit(handleSubmit)}>
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 select-none">
-          <p className="text-2xl font-bold">Create an Account</p>
-          <p className="text-sm text-balance text-muted-foreground">Introduce your credentials to sign up</p>
-        </div>
+        <AuthHeader
+          title="Create an Account"
+          description="Introduce your credentials to sign up"
+        />
         <div className="flex gap-3">
           <Controller
             control={signUpForm.control}

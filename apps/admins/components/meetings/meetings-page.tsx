@@ -8,12 +8,11 @@ import { Preloaded, usePreloadedQuery } from 'convex/react';
 import { HeadsetIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { InsetSection } from '@workspace/layout/components/inset-section';
+import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-
-import { InsetSection } from '@/components/layout/inset-section';
-import { useHeader } from '@/hooks/use-header';
 
 interface MeetingsPageProps {
   preloaded: Preloaded<typeof api.meetings.get>;

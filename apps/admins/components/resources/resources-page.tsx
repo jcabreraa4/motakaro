@@ -8,14 +8,14 @@ import { Preloaded, usePreloadedQuery } from 'convex/react';
 import { ListVideoIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { InsetSection } from '@workspace/layout/components/inset-section';
+import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
-import { InsetSection } from '@/components/layout/inset-section';
 import { ResourcesRender } from '@/components/resources/resources-render';
 import { ResourcesToolbar } from '@/components/resources/resources-toolbar';
-import { useHeader } from '@/hooks/use-header';
 
 interface ResourcesPageProps {
   preloaded: Preloaded<typeof api.resources.get>;

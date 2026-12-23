@@ -8,6 +8,7 @@ import { useClerk, useOrganizationList, useSession } from '@clerk/nextjs';
 import { BuildingIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AuthHeader } from '@workspace/auth/components/auth-header';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Button } from '@workspace/ui/components/button';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
@@ -80,10 +81,10 @@ export default function OrgSelectionPage() {
   if (userMemberships?.data?.length === 0 || !userMemberships?.data) {
     return (
       <FieldGroup>
-        <div className="flex flex-col items-center gap-1 select-none">
-          <p className="text-2xl font-bold">No Organizations</p>
-          <p className="text-sm text-balance text-muted-foreground">Contact an organization admin for an invitation</p>
-        </div>
+        <AuthHeader
+          title="No Organizations"
+          description="Contact an organization admin for an invitation"
+        />
         <Field>
           <FieldDescription className="text-center select-none">
             Signed in as {session?.user.primaryEmailAddress?.emailAddress}{' '}
@@ -102,10 +103,10 @@ export default function OrgSelectionPage() {
   // Selection Form
   return (
     <FieldGroup>
-      <div className="flex flex-col items-center gap-1 select-none">
-        <p className="text-2xl font-bold">Select Organization</p>
-        <p className="text-sm text-balance text-muted-foreground">You&apos;ll be able to switch organizations within the app</p>
-      </div>
+      <AuthHeader
+        title="Select Organization"
+        description="You'll be able to switch organizations within the app"
+      />
       <Field className="flex flex-col gap-3">
         {userMemberships?.data?.map((mem) => (
           <Button
