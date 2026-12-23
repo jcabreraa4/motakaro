@@ -14,6 +14,9 @@ import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
+import { OrganizationsAbout } from '@/components/organizations/organizations-about';
+import { OrganizationsDetails } from '@/components/organizations/organizations-details';
+
 interface OrganizationsPageProps {
   preloaded: Preloaded<typeof api.organizations.get>;
 }
@@ -55,8 +58,13 @@ function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
   }
 
   return (
-    <InsetSection>
-      <h1 className="text-2xl font-semibold">{organization.name}</h1>
+    <InsetSection className="flex flex-col gap-8 overflow-y-auto lg:flex-row lg:gap-0 lg:p-0">
+      <div className="lg:flex-1 lg:overflow-y-auto lg:p-8">
+        <OrganizationsAbout organization={organization} />
+      </div>
+      <aside className="lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:p-6">
+        <OrganizationsDetails organization={organization} />
+      </aside>
     </InsetSection>
   );
 }

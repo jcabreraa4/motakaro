@@ -2,7 +2,7 @@ import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
 import type { Id } from './_generated/dataModel';
-import { internalAction, internalMutation, query } from './_generated/server';
+import { action, internalAction, internalMutation, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth } from './auth';
 import { env } from './env';
 import { organizationsPlan } from './schema';
@@ -43,6 +43,71 @@ export const get = query({
   }
 });
 
+export const update = mutation({
+  args: {
+    id: v.id('organizations'),
+    note: v.optional(v.string()),
+    starred: v.optional(v.boolean()),
+    website: v.optional(v.string()),
+    language: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    twitter: v.optional(v.string()),
+    linkedin: v.optional(v.string())
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain Organization
+    const organization = await ctx.db.get(args.id);
+    if (!organization) throw new ConvexError('Organization not found');
+
+    // Update Organization
+    await ctx.db.patch(args.id, {
+      ...(args.note !== undefined ? { note: args.note } : {}),
+      ...(args.starred !== undefined ? { starred: args.starred } : {}),
+      ...(args.website !== undefined ? { website: args.website } : {}),
+      ...(args.language !== undefined ? { language: args.language } : {}),
+      ...(args.phone !== undefined ? { phone: args.phone } : {}),
+      ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
+      ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
+      updated: Date.now()
+    });
+  }
+});
+
+// Clerk Sends the Changes Back Through the Webhook
+export const clerkUpdate = action({
+  args: {
+    clerkId: v.string(),
+    name: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Update Clerk
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.organizations.updateOrganization(args.clerkId, { name: args.name });
+  }
+});
+
+export const clerkLogo = action({
+  args: {
+    clerkId: v.string(),
+    file: v.bytes(),
+    type: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Update Clerk
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.organizations.updateOrganizationLogo(args.clerkId, { file: new Blob([args.file], { type: args.type }) });
+  }
+});
+
 // Client Functions
 
 export const clientList = query({
@@ -67,7 +132,7 @@ export const clientList = query({
 
     // Return Organizations
     const organizations = await Promise.all(memberships.map((membership) => ctx.db.get(membership.organizationId)));
-    return organizations.filter((organization) => organization !== null);
+    return organizations.filter((organization) => organization !== null).map((organization) => ({ ...organization, note: undefined })); // Internal Note
   }
 });
 
@@ -97,9 +162,8 @@ export const internalUpsert = internalMutation({
         name: args.name,
         slug: args.slug,
         logo: args.logo,
-        plan: 'onboarding',
+        plan: 'inactive',
         onboarded: false,
-        status: 'active',
         starred: false,
         updated: Date.now()
       });
@@ -146,6 +210,19 @@ export const internalUpdate = internalMutation({
 
     // Update Organization
     await ctx.db.patch(organization._id, { ...args, updated: Date.now() });
+  }
+});
+
+// Run Once in Production, Then Remove
+export const internalMigrate = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    // Obtain Organizations
+    const organizations = await ctx.db.query('organizations').collect();
+
+    // Rename Plan and Remove Status
+    await Promise.all(organizations.map((organization) => ctx.db.patch(organization._id, { status: undefined, ...(organization.plan === 'onboarding' ? { plan: 'inactive' as const } : {}) })));
+    return organizations.length;
   }
 });
 

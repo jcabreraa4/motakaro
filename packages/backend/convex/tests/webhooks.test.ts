@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 
-import { api } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import { asAdmin, createTestBackend, testEnv } from './test.setup';
+import type { TestBackend } from './test.setup';
 
 // Webhook Helpers
 
@@ -17,6 +18,24 @@ async function signCalcomPayload(body: string) {
   return Array.from(new Uint8Array(signature))
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
+}
+
+async function sendClerkEvent(t: TestBackend, event: object) {
+  // Create Payload
+  const body = JSON.stringify(event);
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+
+  // Create Signature
+  const secret = Uint8Array.from(atob(testEnv.CLERK_CLIENTS_WEBHOOK_SECRET.replace('whsec_', '')), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`msg_123.${timestamp}.${body}`));
+
+  // Send Webhook
+  return await t.fetch('/clerk-clients', {
+    method: 'POST',
+    headers: { 'svix-id': 'msg_123', 'svix-timestamp': timestamp, 'svix-signature': `v1,${btoa(String.fromCharCode(...new Uint8Array(signature)))}` },
+    body
+  });
 }
 
 // Webhook Tests
@@ -94,5 +113,30 @@ describe('Convex webhooks', () => {
 
     // Verify Response
     expect(response.status).toBe(400);
+  });
+
+  test('creates one invoice per paid Clerk payment', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    await t.mutation(internal.organizations.internalUpsert, { clerkId: 'org_123', name: 'Organization', slug: 'organization', logo: '' });
+
+    // Create Payment
+    const payment = (status: string) => ({
+      type: 'paymentAttempt.updated',
+      data: { id: 'payment_123', status, payer: { organization_id: 'org_123' }, totals: { grand_total: { amount: 95000, currency: 'USD' } }, subscription_items: [{ plan: { name: 'Rollout', slug: 'rollout' } }] }
+    });
+
+    // Ignore Failed Payment
+    expect((await sendClerkEvent(t, payment('failed'))).status).toBe(200);
+    await expect(asAdmin(t).query(api.invoices.list, {})).resolves.toEqual([]);
+
+    // Ignore Repeated Webhook
+    expect((await sendClerkEvent(t, payment('paid'))).status).toBe(200);
+    expect((await sendClerkEvent(t, payment('paid'))).status).toBe(200);
+
+    // Verify Invoice
+    const invoices = await asAdmin(t).query(api.invoices.list, {});
+    expect(invoices).toHaveLength(1);
+    expect(invoices[0]).toMatchObject({ name: 'Rollout Plan', amount: 950, clerkId: 'payment_123' });
   });
 });

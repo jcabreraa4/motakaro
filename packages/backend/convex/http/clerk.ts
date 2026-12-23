@@ -114,6 +114,18 @@ export const clerkClients = httpAction(async (ctx, request) => {
       plan: plan,
       clerkId: clerkId
     });
+  } else if ((event.type === 'paymentAttempt.created' || event.type === 'paymentAttempt.updated') && event.data.status === 'paid') {
+    // Obtain ID
+    const organizationClerkId = event.data.payer.organization_id;
+    if (!organizationClerkId) return new Response(null, { status: 200 });
+
+    // Create Invoice
+    await ctx.runMutation(internal.invoices.internalCreate, {
+      clerkId: event.data.id,
+      name: `${event.data.subscription_items[0]?.plan?.name ?? 'Subscription'} Plan`,
+      amount: event.data.totals.grand_total.amount / 100, // Clerk sends cents
+      organizationClerkId
+    });
   }
 
   // Return Success

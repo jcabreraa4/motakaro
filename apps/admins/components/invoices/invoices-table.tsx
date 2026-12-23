@@ -7,8 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
-
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+import { formatCurrency } from '@/utils/format-currency';
 
 function InvoicesRow({ invoice }: { invoice: Invoice }) {
   const { isInternal } = useLocation();
@@ -31,7 +30,7 @@ function InvoicesRow({ invoice }: { invoice: Invoice }) {
         <div className="w-35 max-w-120 truncate md:w-fit">{invoice.name}</div>
       </TableCell>
       {isInternal && <TableCell className="text-muted-foreground">{organization?.name}</TableCell>}
-      <TableCell>{currency.format(invoice.amount)}</TableCell>
+      <TableCell>{formatCurrency(invoice.amount)}</TableCell>
       <TableCell className="hidden text-muted-foreground lg:table-cell">{format(new Date(invoice._creationTime), 'MMM dd, yyyy')}</TableCell>
       <TableCell className="hidden text-muted-foreground md:table-cell">{format(new Date(invoice.updated), 'MMM dd, yyyy')}</TableCell>
     </TableRow>
