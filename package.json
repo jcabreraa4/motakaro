@@ -9,7 +9,7 @@
     "format": "turbo run format",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "eval": "turbo run eval --filter=agents",
+    "eval": "turbo run eval --filter=\"eve-*\"",
     "knip": "knip --no-exit-code"
   },
   "devDependencies": {
