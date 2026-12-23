@@ -1,17 +1,41 @@
 'use client';
 
+import type { Route } from 'next';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
 import { BuildingIcon, ChevronsUpDown } from 'lucide-react';
 
+import LogoImage from '@workspace/assets/logo.webp';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
-import { Dialog, DialogContent, DialogTrigger } from '@workspace/ui/components/dialog';
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@workspace/ui/components/command';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
-import { cn } from '@workspace/ui/lib/utils';
+import { Skeleton } from '@workspace/ui/components/skeleton';
 
-interface TeamDataProps extends SidebarTeamProps {
-  className?: string;
+import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
+
+const motakaro = { name: 'Motakaro', plan: 'Internal', logo: LogoImage.src };
+
+function TeamSkeleton() {
+  return (
+    <>
+      <Skeleton className="size-8 rounded-lg" />
+      <div className="grid flex-1 gap-1">
+        <Skeleton className="h-4" />
+        <Skeleton className="h-2.5 w-20" />
+      </div>
+    </>
+  );
 }
 
-function TeamData({ name, plan, logo, className }: TeamDataProps) {
+interface TeamDataProps {
+  name: string;
+  plan: string;
+  logo: string;
+}
+
+function TeamData({ name, plan, logo }: TeamDataProps) {
   return (
     <>
       <Avatar className="h-8 w-8 rounded-lg">
@@ -23,41 +47,89 @@ function TeamData({ name, plan, logo, className }: TeamDataProps) {
           <BuildingIcon />
         </AvatarFallback>
       </Avatar>
-      <div className={cn('grid flex-1 text-left text-sm leading-tight', className)}>
+      <div className="grid flex-1 text-left text-sm leading-tight select-none">
         <span className="truncate font-medium">{name}</span>
-        {plan && <span className="truncate text-xs capitalize">{plan}</span>}
+        <span className="truncate text-xs capitalize">{plan}</span>
       </div>
     </>
   );
 }
 
-interface SidebarTeamProps {
-  name: string;
-  plan: string;
-  logo: string;
-}
+export function SidebarTeam() {
+  const router = useRouter();
+  const { slug } = useLocation();
+  const { organizations, activeOrganization } = useOrganizations();
 
-export function SidebarTeam({ name, plan, logo }: SidebarTeamProps) {
+  const [open, setOpen] = useState(false);
+
+  const activeTeam = slug ? activeOrganization : motakaro;
+
+  function handleSelect(url: Route) {
+    setOpen(false);
+    router.push(url);
+  }
+
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <Dialog>
-          <DialogTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="ring-0! data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <TeamData
-                name={name}
-                plan={plan}
-                logo={logo}
-                className="select-none"
-              />
-              <ChevronsUpDown className="ml-auto" />
-            </SidebarMenuButton>
-          </DialogTrigger>
-          <DialogContent></DialogContent>
-        </Dialog>
+        <SidebarMenuButton
+          size="lg"
+          className="ring-0!"
+          onClick={() => setOpen(true)}
+        >
+          {activeTeam ? (
+            <TeamData
+              name={activeTeam.name}
+              plan={activeTeam.plan}
+              logo={activeTeam.logo}
+            />
+          ) : (
+            <TeamSkeleton />
+          )}
+          <ChevronsUpDown className="ml-auto" />
+        </SidebarMenuButton>
+        <CommandDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Switch Organization"
+          description="Search for an organization to open..."
+        >
+          <Command>
+            <CommandInput placeholder="Search..." />
+            <CommandList>
+              <CommandEmpty>No Organizations Found</CommandEmpty>
+              <CommandGroup heading="Internal">
+                <CommandItem
+                  value="/overview"
+                  keywords={[motakaro.name]}
+                  data-checked={!slug}
+                  onSelect={() => handleSelect('/overview')}
+                >
+                  <TeamData {...motakaro} />
+                </CommandItem>
+              </CommandGroup>
+              {organizations && organizations.length > 0 && (
+                <CommandGroup heading="Organizations">
+                  {organizations.map((organization) => (
+                    <CommandItem
+                      key={organization._id}
+                      value={organization.slug}
+                      keywords={[organization.name]}
+                      data-checked={organization.slug === slug}
+                      onSelect={() => handleSelect(`/organizations/${organization.slug}/overview` as Route)}
+                    >
+                      <TeamData
+                        name={organization.name}
+                        plan={organization.plan}
+                        logo={organization.logo}
+                      />
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              )}
+            </CommandList>
+          </Command>
+        </CommandDialog>
       </SidebarMenuItem>
     </SidebarMenu>
   );
