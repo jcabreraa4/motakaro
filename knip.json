@@ -8,7 +8,7 @@
     "cycles": "warn"
   },
   "workspaces": {
-    "apps/agents": {
+    "apps/eve-*": {
       "entry": ["agent/agent.ts", "agent/channels/*.ts"],
       "project": ["agent/**/*.ts", "evals/**/*.ts"]
     },

@@ -25,6 +25,6 @@ export const config = [
     }
   },
   {
-    ignores: ['.eve/**']
+    ignores: ['.eve/**', '.output/**']
   }
 ];
