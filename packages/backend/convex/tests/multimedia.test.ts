@@ -12,7 +12,7 @@ const upload = { name: 'photo.png', type: 'image/png', size: 100 };
 async function seedTenantMultimedia(t: TestBackend) {
   return await t.run(async (ctx) => {
     // Create Organizations
-    const organization = { logo: '', plan: 'onboarding', onboarded: true, status: 'active', starred: false, updated: 1 } as const;
+    const organization = { logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 } as const;
     const organizationA = await ctx.db.insert('organizations', { ...organization, clerkId: 'org_a', name: 'Organization A', slug: 'organization-a' });
     const organizationB = await ctx.db.insert('organizations', { ...organization, clerkId: 'org_b', name: 'Organization B', slug: 'organization-b' });
 

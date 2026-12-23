@@ -1,22 +1,44 @@
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { BuildingIcon } from 'lucide-react';
+import { BuildingIcon, ExternalLinkIcon, MoreHorizontalIcon, PenIcon, StarIcon, StarOffIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Badge } from '@workspace/ui/components/badge';
+import { Button } from '@workspace/ui/components/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
+
+import { OrganizationsUpdate } from '@/components/organizations/organizations-update';
 
 function OrganizationsRow({ organization }: { organization: Organization }) {
   const router = useRouter();
+  const updateOrganization = useMutation(api.organizations.update);
+
+  function openInternally() {
+    router.push(`/motakaro/organizations/${organization._id}`);
+  }
+
+  function openExternally() {
+    window.open(`/motakaro/organizations/${organization._id}`, '_blank');
+  }
+
+  function handleUpdate() {
+    updateOrganization({ id: organization._id, starred: !organization.starred })
+      .then(() => toast.success(organization.starred ? 'Organization unstarred successfully.' : 'Organization starred successfully.'))
+      .catch(() => toast.error('An internal error has occurred.'));
+  }
 
   return (
-    <TableRow
-      onClick={() => router.push(`/motakaro/organizations/${organization._id}`)}
-      className="h-12 cursor-pointer"
-    >
-      <TableCell className="w-12.5">
+    <TableRow className="h-12 cursor-pointer">
+      <TableCell
+        onClick={openInternally}
+        className="w-12.5"
+      >
         <Avatar className="rounded-lg">
           <AvatarImage
             src={organization.logo}
@@ -27,19 +49,77 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
           </AvatarFallback>
         </Avatar>
       </TableCell>
-      <TableCell className="font-medium">
+      <TableCell
+        onClick={openInternally}
+        className="font-medium"
+      >
         <div className="w-35 max-w-120 truncate md:w-fit">{organization.name}</div>
       </TableCell>
-      <TableCell>
+      <TableCell onClick={openInternally}>
         <Badge
-          variant="secondary"
+          variant={organization.plan === 'inactive' ? 'outline' : 'secondary'}
           className="capitalize"
         >
           {organization.plan}
         </Badge>
       </TableCell>
-      <TableCell className="hidden text-muted-foreground lg:table-cell">{format(new Date(organization._creationTime), 'MMM dd, yyyy')}</TableCell>
-      <TableCell className="hidden text-muted-foreground md:table-cell">{format(new Date(organization.updated), 'MMM dd, yyyy')}</TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground lg:table-cell"
+      >
+        {format(new Date(organization._creationTime), 'MMM dd, yyyy')}
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground md:table-cell"
+      >
+        {format(new Date(organization.updated), 'MMM dd, yyyy')}
+      </TableCell>
+      <TableCell className="text-right">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 cursor-pointer"
+            >
+              <MoreHorizontalIcon />
+              <span className="sr-only">Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-fit"
+          >
+            <OrganizationsUpdate organization={organization}>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={(e) => e.preventDefault()}
+              >
+                <PenIcon />
+                Update Organization
+              </DropdownMenuItem>
+            </OrganizationsUpdate>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => {
+                e.preventDefault();
+                handleUpdate();
+              }}
+            >
+              {organization.starred ? <StarOffIcon /> : <StarIcon />}
+              {organization.starred ? 'Quit from Favorites' : 'Add to Favorites'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={openExternally}
+              className="cursor-pointer"
+            >
+              <ExternalLinkIcon />
+              Open in a new Tab
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
     </TableRow>
   );
 }
@@ -58,6 +138,7 @@ export function OrganizationsTable({ organizations }: { organizations: Organizat
             <TableHead>Plan</TableHead>
             <TableHead className="hidden lg:table-cell">Created</TableHead>
             <TableHead className="hidden md:table-cell">Updated</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

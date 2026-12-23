@@ -73,17 +73,7 @@ const sections: Section[] = [
 ];
 
 export function SidebarLinks() {
-  const { routes } = useLocation();
-
-  function isSection(url: string) {
-    if (`/${routes[0]}` === url && !routes[1]) return true;
-    return false;
-  }
-
-  function isSubroute(url: string) {
-    if (`/${routes[0]}` === url && routes[1]) return true;
-    return false;
-  }
+  const { section: activeSection } = useLocation();
 
   return (
     <>
@@ -96,7 +86,7 @@ export function SidebarLinks() {
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
-                    className={cn(isSection(item.url) ? 'bg-primary! text-white! dark:text-black!' : isSubroute(item.url) && 'border border-black dark:border-white')}
+                    className={cn(`/${activeSection}` === item.url && 'bg-primary! text-white! dark:text-black!')}
                   >
                     <FastLink href={item.url as Route}>
                       <item.icon className="size-4" />

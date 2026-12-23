@@ -14,9 +14,8 @@ async function seedTenantDocuments(t: TestBackend) {
       name: 'Organization A',
       slug: 'organization-a',
       logo: '',
-      plan: 'onboarding',
+      plan: 'inactive',
       onboarded: true,
-      status: 'active',
       starred: false,
       updated: 1
     });
@@ -25,9 +24,8 @@ async function seedTenantDocuments(t: TestBackend) {
       name: 'Organization B',
       slug: 'organization-b',
       logo: '',
-      plan: 'onboarding',
+      plan: 'inactive',
       onboarded: true,
-      status: 'active',
       starred: false,
       updated: 1
     });
@@ -237,5 +235,30 @@ describe('Convex tenant isolation', () => {
     // Verify Content
     await expect(asAdmin(t).query(api.prosemirror.getSnapshot, { id })).resolves.toEqual({ content: null });
     await expect(asAdmin(t).query(api.prosemirror.latestVersion, { id })).resolves.toBeNull();
+  });
+
+  test('only lets admins update organizations and hides their note from clients', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create Client in an Organization
+    const id = await t.run(async (ctx) => {
+      const organizationId = await ctx.db.insert('organizations', { clerkId: 'org_n', name: 'Organization N', slug: 'organization-n', logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 });
+      const clientId = await ctx.db.insert('clients', { clerkId: 'client_123', email: 'client@example.com', name: 'Grace', surname: 'Hopper', avatar: '', onboarded: true, starred: false, updated: 1 });
+      await ctx.db.insert('memberships', { role: 'org:member', clientId, organizationId, updated: 1 });
+      return organizationId;
+    });
+
+    // Verify Access
+    await expect(asClient(t).mutation(api.organizations.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).action(api.organizations.clerkUpdate, { clerkId: 'org_n', name: 'Hacked' })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).action(api.organizations.clerkLogo, { clerkId: 'org_n', file: new ArrayBuffer(1), type: 'image/png' })).rejects.toThrow('Unauthorized');
+
+    // Verify Note
+    await asAdmin(t).mutation(api.organizations.update, { id, note: 'Internal summary' });
+    await expect(asAdmin(t).query(api.organizations.get, { id })).resolves.toMatchObject({ note: 'Internal summary' });
+    const [organization] = (await asClient(t).query(api.organizations.clientList, {}))!;
+    expect(organization).toMatchObject({ _id: id });
+    expect(organization?.note).toBeUndefined();
   });
 });
