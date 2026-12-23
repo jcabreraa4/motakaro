@@ -22,7 +22,7 @@ type Section = {
 // Motakaro Sections
 const internalSections: Section[] = [
   {
-    title: 'Agency',
+    title: 'Dashboards',
     items: [
       {
         title: 'Overview',
@@ -33,11 +33,21 @@ const internalSections: Section[] = [
         title: 'Analytics',
         url: '/analytics',
         icon: ChartColumnBigIcon
-      },
+      }
+    ]
+  },
+  {
+    title: 'Internal',
+    items: [
       {
         title: 'Meetings',
         url: '/meetings',
         icon: HeadsetIcon
+      },
+      {
+        title: 'Invoices',
+        url: '/invoices',
+        icon: WalletIcon
       }
     ]
   },
@@ -57,7 +67,7 @@ const internalSections: Section[] = [
     ]
   },
   {
-    title: 'Internal',
+    title: 'Storage',
     items: [
       {
         title: 'Multimedia',
@@ -83,11 +93,6 @@ const internalSections: Section[] = [
         title: 'Organizations',
         url: '/organizations',
         icon: Building2Icon
-      },
-      {
-        title: 'Invoices',
-        url: '/invoices',
-        icon: WalletIcon
       }
     ]
   }
@@ -96,7 +101,7 @@ const internalSections: Section[] = [
 // Organization Sections
 const organizationSections: Section[] = [
   {
-    title: 'Internal',
+    title: 'Dashboards',
     items: [
       {
         title: 'Overview',
@@ -104,9 +109,24 @@ const organizationSections: Section[] = [
         icon: LayoutDashboardIcon
       },
       {
+        title: 'Analytics',
+        url: '/analytics',
+        icon: ChartColumnBigIcon
+      }
+    ]
+  },
+  {
+    title: 'Internal',
+    items: [
+      {
         title: 'Meetings',
         url: '/meetings',
         icon: HeadsetIcon
+      },
+      {
+        title: 'Invoices',
+        url: '/invoices',
+        icon: WalletIcon
       }
     ]
   },
@@ -129,24 +149,14 @@ const organizationSections: Section[] = [
     title: 'Database',
     items: [
       {
-        title: 'Analytics',
-        url: '/analytics',
-        icon: ChartColumnBigIcon
-      },
-      {
-        title: 'Contacts',
-        url: '/contacts',
+        title: 'People',
+        url: '/people',
         icon: UsersIcon
       },
       {
         title: 'Companies',
         url: '/companies',
         icon: Building2Icon
-      },
-      {
-        title: 'Invoices',
-        url: '/invoices',
-        icon: WalletIcon
       }
     ]
   }
