@@ -4,8 +4,7 @@ import { v } from 'convex/values';
 import { Doc } from './_generated/dataModel';
 
 // Organizations
-// Onboarding Is the Old Name of Inactive, Remove Once Production Has None
-export const organizationsPlan = v.union(v.literal('onboarding'), v.literal('inactive'), v.literal('rollout'), v.literal('scaling'));
+export const organizationsPlan = v.union(v.literal('inactive'), v.literal('rollout'), v.literal('scaling'));
 
 // Memberships
 export const membershipsRole = v.union(v.literal('org:member'), v.literal('org:admin'));
@@ -74,7 +73,6 @@ export default defineSchema({
     plan: organizationsPlan,
 
     onboarded: v.boolean(),
-    status: v.optional(v.string()), // Unused, Remove Once Production Has None
 
     starred: v.boolean(),
     updated: v.number(),
