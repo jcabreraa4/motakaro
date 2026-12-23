@@ -9,7 +9,7 @@ import { BuildingIcon, ChevronsUpDown } from 'lucide-react';
 import LogoImage from '@workspace/assets/logo.webp';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@workspace/ui/components/command';
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@workspace/ui/components/sidebar';
 import { Skeleton } from '@workspace/ui/components/skeleton';
 
 import { useLocation } from '@/hooks/use-location';
@@ -57,6 +57,7 @@ function TeamData({ name, plan, logo }: TeamDataProps) {
 
 export function SidebarTeam() {
   const router = useRouter();
+  const { isMobile } = useSidebar();
   const { slug } = useLocation();
   const { organizations, activeOrganization } = useOrganizations();
 
@@ -91,6 +92,7 @@ export function SidebarTeam() {
         <CommandDialog
           open={open}
           onOpenChange={setOpen}
+          onOpenAutoFocus={(e) => isMobile && e.preventDefault()}
           title="Switch Organization"
           description="Search for an organization to open..."
         >
