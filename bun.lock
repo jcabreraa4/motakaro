@@ -54,7 +54,6 @@
         "react-hook-form": "catalog:",
         "sonner": "catalog:",
         "zod": "catalog:",
-        "zustand": "catalog:",
       },
       "devDependencies": {
         "@tailwindcss/postcss": "catalog:",
@@ -106,7 +105,6 @@
         "react-hook-form": "catalog:",
         "sonner": "catalog:",
         "zod": "catalog:",
-        "zustand": "catalog:",
       },
       "devDependencies": {
         "@tailwindcss/postcss": "catalog:",
@@ -227,6 +225,8 @@
       "dependencies": {
         "@workspace/assets": "workspace:*",
         "@workspace/branding": "workspace:*",
+        "@workspace/ui": "workspace:*",
+        "lucide-react": "catalog:",
         "react": "catalog:",
         "react-dom": "catalog:",
         "zod": "catalog:",
@@ -309,6 +309,7 @@
         "@workspace/ui": "workspace:*",
         "react": "catalog:",
         "react-dom": "catalog:",
+        "zustand": "catalog:",
       },
       "devDependencies": {
         "@types/react": "catalog:",

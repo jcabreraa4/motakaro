@@ -5,11 +5,11 @@ import { useQuery } from 'convex/react';
 import { SearchIcon, XIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { InsetSection } from '@workspace/layout/components/inset-section';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
 import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 
-import { InsetSection } from '@/components/layout/inset-section';
 import { NotificationsLoader } from '@/components/notifications/notifications-loader';
 import { NotificationsTable } from '@/components/notifications/notifications-table';
 import { useParams } from '@/hooks/use-params';

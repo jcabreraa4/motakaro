@@ -8,6 +8,7 @@ import { FastLink } from '@fast-link/next';
 import { GhostIcon, MoonIcon, SunIcon } from 'lucide-react';
 
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@workspace/ui/components/breadcrumb';
 import { Button } from '@workspace/ui/components/button';
 import { Separator } from '@workspace/ui/components/separator';
@@ -15,7 +16,6 @@ import { SidebarTrigger } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
 
 import { NotificationsPopover } from '@/components/notifications/notifications-popover';
-import { useHeader } from '@/hooks/use-header';
 import { useLocation } from '@/hooks/use-location';
 
 function HeaderBreadcrumb() {

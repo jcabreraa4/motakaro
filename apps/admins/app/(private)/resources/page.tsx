@@ -5,6 +5,7 @@ import { useQuery } from 'convex/react';
 import { ListVideoIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { InsetSection } from '@workspace/layout/components/inset-section';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
@@ -12,7 +13,6 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 
-import { InsetSection } from '@/components/layout/inset-section';
 import { ResourcesCreate } from '@/components/resources/resources-create';
 import { ResourcesTable } from '@/components/resources/resources-table';
 import { useParams } from '@/hooks/use-params';

@@ -12,6 +12,8 @@
   "dependencies": {
     "@workspace/assets": "workspace:*",
     "@workspace/branding": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"

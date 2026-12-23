@@ -1,6 +1,6 @@
 import { SettingsIcon } from 'lucide-react';
 
-import { InsetSection } from '@/components/layout/inset-section';
+import { InsetSection } from '@workspace/layout/components/inset-section';
 
 export default function Page() {
   return (
