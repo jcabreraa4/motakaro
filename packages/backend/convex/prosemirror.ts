@@ -8,6 +8,11 @@ import { verifyIdentity } from './auth';
 
 export const prosemirror = new ProsemirrorSync(components.prosemirrorSync);
 
+export async function removeContent(ctx: MutationCtx, id: Id<'documents'>) {
+  // Remove Snapshots and Steps
+  await ctx.runMutation(components.prosemirrorSync.lib.deleteDocument, { id });
+}
+
 async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
   // Verify Identity
   const { identity, issuer } = await verifyIdentity(ctx);
