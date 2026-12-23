@@ -21,13 +21,23 @@ type Section = {
 
 const sections: Section[] = [
   {
-    title: 'Internal',
+    title: 'Dashboards',
     items: [
       {
         title: 'Overview',
         url: '/overview',
         icon: LayoutDashboardIcon
       },
+      {
+        title: 'Analytics',
+        url: '/analytics',
+        icon: ChartColumnBigIcon
+      }
+    ]
+  },
+  {
+    title: 'Internal',
+    items: [
       {
         title: 'Meetings',
         url: '/meetings',
@@ -54,13 +64,8 @@ const sections: Section[] = [
     title: 'Database',
     items: [
       {
-        title: 'Analytics',
-        url: '/analytics',
-        icon: ChartColumnBigIcon
-      },
-      {
-        title: 'Contacts',
-        url: '/contacts',
+        title: 'People',
+        url: '/people',
         icon: UsersIcon
       },
       {
