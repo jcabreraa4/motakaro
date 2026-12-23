@@ -261,4 +261,40 @@ describe('Convex tenant isolation', () => {
     expect(organization).toMatchObject({ _id: id });
     expect(organization?.note).toBeUndefined();
   });
+
+  test('lists the clients of one organization only to admins', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create Clients in Different Organizations
+    const [organizationId] = await t.run(async (ctx) => {
+      return await Promise.all(
+        ['a', 'b'].map(async (key) => {
+          const organizationId = await ctx.db.insert('organizations', { clerkId: `org_${key}`, name: key, slug: key, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 });
+          const clientId = await ctx.db.insert('clients', { clerkId: `client_${key}`, email: `${key}@example.com`, name: key, surname: '', avatar: '', onboarded: true, starred: false, updated: 1 });
+          await ctx.db.insert('memberships', { role: 'org:member', clientId, organizationId, updated: 1 });
+          return organizationId;
+        })
+      );
+    });
+
+    // Verify Clients
+    const clients = await asAdmin(t).query(api.memberships.list, { organizationId: organizationId! });
+    expect(clients.map((client) => client.clerkId)).toEqual(['client_a']);
+
+    // Verify Note
+    const { _id: id } = clients[0]!;
+    await asAdmin(t).mutation(api.clients.update, { id, note: 'Internal note', phone: '123' });
+    const profile = await asClient(t, 'client_a').query(api.clients.clientGet, {});
+    expect(profile).toMatchObject({ clerkId: 'client_a', phone: '123' });
+    expect(profile?.note).toBeUndefined();
+
+    // Verify Access
+    const client = asClient(t, 'client_a');
+    await expect(client.mutation(api.clients.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
+    await expect(client.query(api.memberships.list, { organizationId: organizationId! })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.memberships.clerkInvite, { organizationClerkId: 'org_b', email: 'a@example.com' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.memberships.clerkRemove, { organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.clients.clerkUpdate, { clerkId: 'client_b', name: 'Hacked', surname: '' })).rejects.toThrow('Unauthorized');
+  });
 });

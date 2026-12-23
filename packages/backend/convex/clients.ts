@@ -1,8 +1,10 @@
+import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
 import type { Id } from './_generated/dataModel';
-import { internalMutation, mutation, query } from './_generated/server';
+import { action, internalMutation, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
+import { env } from './env';
 
 export const list = query({
   args: {
@@ -52,6 +54,50 @@ export const get = query({
   }
 });
 
+export const update = mutation({
+  args: {
+    id: v.id('clients'),
+    note: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    twitter: v.optional(v.string()),
+    linkedin: v.optional(v.string())
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain Client
+    const client = await ctx.db.get(args.id);
+    if (!client) throw new ConvexError('Client not found');
+
+    // Update Client
+    await ctx.db.patch(args.id, {
+      ...(args.note !== undefined ? { note: args.note } : {}),
+      ...(args.phone !== undefined ? { phone: args.phone } : {}),
+      ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
+      ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
+      updated: Date.now()
+    });
+  }
+});
+
+// Clerk Sends the Changes Back Through the Webhook
+export const clerkUpdate = action({
+  args: {
+    clerkId: v.string(),
+    name: v.string(),
+    surname: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Update Clerk
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.users.updateUser(args.clerkId, { firstName: args.name, lastName: args.surname });
+  }
+});
+
 // Client Functions
 
 export const clientGet = query({
@@ -62,11 +108,14 @@ export const clientGet = query({
     if (!identity) return null;
 
     try {
-      // Return Client
-      return await ctx.db
+      // Obtain Client
+      const client = await ctx.db
         .query('clients')
         .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
         .first();
+
+      // Return Client
+      return client && { ...client, note: undefined }; // Internal Note
     } catch {
       return null;
     }
