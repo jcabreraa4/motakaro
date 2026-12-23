@@ -6,7 +6,7 @@ import { ExternalLinkIcon, FilePenIcon, FileTextIcon, MoreHorizontalIcon, StarIc
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Document } from '@workspace/backend/schema';
+import type { DocumentMetadata } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { DocumentsRemove } from '@/components/documents/documents-remove';
 import { DocumentsUpdate } from '@/components/documents/documents-update';
 
-function DocumentsRow({ document }: { document: Document }) {
+function DocumentsRow({ document }: { document: DocumentMetadata }) {
   const router = useRouter();
   const updateDocument = useMutation(api.documents.update);
 
@@ -117,7 +117,7 @@ function DocumentsRow({ document }: { document: Document }) {
   );
 }
 
-export function DocumentsTable({ documents }: { documents: Document[] }) {
+export function DocumentsTable({ documents }: { documents: DocumentMetadata[] }) {
   const starredDocuments = documents.filter((document) => document.starred);
   const nonStarredDocuments = documents.filter((document) => !document.starred);
 

@@ -242,5 +242,6 @@ export type Meeting = Doc<'meetings'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Document = Doc<'documents'>;
+export type DocumentMetadata = Omit<Document, 'content'>;
 export type Invoice = Doc<'invoices'>;
 export type Resource = Doc<'resources'>;

@@ -5,7 +5,7 @@ import { RotateCcwIcon, SaveIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Document } from '@workspace/backend/schema';
+import type { DocumentMetadata } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
@@ -15,7 +15,7 @@ import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface DocumentsUpdateProps {
-  document: Document;
+  document: DocumentMetadata;
   onSuccess?: () => void;
   children: React.ReactNode;
 }
