@@ -20,7 +20,7 @@ import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@works
 
 import { env } from '@/env';
 
-const isActive = env.NEXT_PUBLIC_SIGN_IN_ACTIVE;
+const isActive = env.NEXT_PUBLIC_SIGN_UP_ACTIVE;
 const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
 const errorMessage = 'An internal error has occurred.';
