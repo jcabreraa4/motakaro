@@ -43,6 +43,25 @@ export const get = query({
   }
 });
 
+// Clerk Sends the Changes Back Through the Webhook
+export const create = action({
+  args: {
+    name: v.string(),
+    slug: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Verify Slug
+    if (args.slug === 'motakaro') throw new ConvexError('Slug reserved'); // Internal Routes
+
+    // Create Organization
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.organizations.createOrganization({ name: args.name, slug: args.slug });
+  }
+});
+
 export const update = mutation({
   args: {
     id: v.id('organizations'),
@@ -77,7 +96,7 @@ export const update = mutation({
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const clerkUpdate = action({
+export const rename = action({
   args: {
     clerkId: v.string(),
     name: v.string()
@@ -92,7 +111,7 @@ export const clerkUpdate = action({
   }
 });
 
-export const clerkLogo = action({
+export const upload = action({
   args: {
     clerkId: v.string(),
     file: v.bytes(),
@@ -215,7 +234,7 @@ export const internalUpdate = internalMutation({
 
 // Internal Actions
 
-export const disableDelete = internalAction({
+export const internalDisable = internalAction({
   args: {
     clerkId: v.string()
   },

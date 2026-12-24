@@ -16,13 +16,13 @@ interface MembershipsRemoveProps {
 }
 
 export function MembershipsRemove({ client, organization, children }: MembershipsRemoveProps) {
-  const removeMembership = useAction(api.memberships.clerkRemove);
+  const removeMembership = useAction(api.memberships.remove);
 
   const [open, setOpen] = useState(false);
 
   function handleRemove() {
     removeMembership({ clientClerkId: client.clerkId, organizationClerkId: organization.clerkId })
-      .then(() => toast.success('User removed successfully.'))
+      .then(() => toast.success('Client removed successfully.'))
       .catch(() => toast.error('An internal error has occurred.'));
   }
 
@@ -34,7 +34,7 @@ export function MembershipsRemove({ client, organization, children }: Membership
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Remove User</DialogTitle>
+          <DialogTitle>Remove Client</DialogTitle>
           <DialogDescription>
             {client.email} will lose access to {organization.name}. Their account will not be deleted.
           </DialogDescription>
@@ -47,7 +47,7 @@ export function MembershipsRemove({ client, organization, children }: Membership
               onClick={handleRemove}
             >
               <TrashIcon />
-              Remove User
+              Remove Client
             </Button>
           </DialogClose>
         </DialogFooter>

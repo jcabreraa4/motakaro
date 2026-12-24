@@ -14,11 +14,11 @@ import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
 const fields = [
-  { key: 'name', label: 'Name', placeholder: 'Add name' },
-  { key: 'surname', label: 'Surname', placeholder: 'Add surname' },
-  { key: 'phone', label: 'Phone', placeholder: 'Add phone' },
-  { key: 'twitter', label: 'Twitter', placeholder: 'Add Twitter' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'Add LinkedIn' }
+  { key: 'name', label: 'Name', placeholder: 'John' },
+  { key: 'surname', label: 'Surname', placeholder: 'Doe' },
+  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
+  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
 ] as const;
 
 function getInfo(client: Client) {
@@ -39,7 +39,7 @@ interface ClientsUpdateProps {
 
 export function ClientsUpdate({ client, children }: ClientsUpdateProps) {
   const updateClient = useMutation(api.clients.update);
-  const updateClerk = useAction(api.clients.clerkUpdate);
+  const renameClient = useAction(api.clients.rename);
 
   const original = getInfo(client);
 
@@ -54,10 +54,10 @@ export function ClientsUpdate({ client, children }: ClientsUpdateProps) {
   async function handleUpdate() {
     const { name, surname, ...data } = info;
     try {
-      if (name !== original.name || surname !== original.surname) await updateClerk({ clerkId: client.clerkId, name, surname });
+      if (name !== original.name || surname !== original.surname) await renameClient({ clerkId: client.clerkId, name, surname });
       await updateClient({ id: client._id, ...data });
       setOpen(false);
-      toast.success('User updated successfully.');
+      toast.success('Client updated successfully.');
     } catch {
       toast.error('An internal error has occurred.');
     }
@@ -71,8 +71,9 @@ export function ClientsUpdate({ client, children }: ClientsUpdateProps) {
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
         <SheetHeader>
-          <SheetTitle>Update User</SheetTitle>
-          <SheetDescription>{client.email}</SheetDescription>
+          <SheetTitle>Update Client</SheetTitle>
+          <SheetDescription className="md:hidden">Update client information.</SheetDescription>
+          <SheetDescription className="hidden md:block">Update selected client&apos;s information.</SheetDescription>
         </SheetHeader>
         <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
           {fields.map(({ key, label, placeholder }) => (
@@ -94,10 +95,9 @@ export function ClientsUpdate({ client, children }: ClientsUpdateProps) {
             <Label htmlFor="note">Note</Label>
             <Textarea
               id="note"
-              placeholder="Only visible to Motakaro"
               value={info.note}
               onChange={(e) => setInfo({ ...info, note: e.target.value })}
-              className={cn('h-32', info.note !== original.note && 'border-red-500')}
+              className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
         </div>
@@ -113,7 +113,7 @@ export function ClientsUpdate({ client, children }: ClientsUpdateProps) {
           </Button>
           <Button onClick={handleUpdate}>
             <SaveIcon />
-            Update User
+            Update Client
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -34,7 +34,7 @@ interface OrganizationsUpdateProps {
 
 export function OrganizationsUpdate({ organization, children }: OrganizationsUpdateProps) {
   const updateOrganization = useMutation(api.organizations.update);
-  const updateClerk = useAction(api.organizations.clerkUpdate);
+  const renameOrganization = useAction(api.organizations.rename);
 
   const original = getInfo(organization);
 
@@ -49,7 +49,7 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
   async function handleUpdate() {
     const { name, ...data } = info;
     try {
-      if (name !== original.name) await updateClerk({ clerkId: organization.clerkId, name });
+      if (name !== original.name) await renameOrganization({ clerkId: organization.clerkId, name });
       await updateOrganization({ id: organization._id, ...data });
       setOpen(false);
       toast.success('Organization updated successfully.');
@@ -75,7 +75,7 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
             <Label htmlFor="name">Name</Label>
             <Input
               id="name"
-              placeholder="Organization name"
+              placeholder="Untitled Organization"
               value={info.name}
               onChange={(e) => setInfo({ ...info, name: e.target.value })}
               className={cn(info.name !== original.name && 'border-red-500')}
@@ -85,10 +85,9 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
             <Label htmlFor="note">About</Label>
             <Textarea
               id="note"
-              placeholder="Who are they and what do they do?"
               value={info.note}
               onChange={(e) => setInfo({ ...info, note: e.target.value })}
-              className={cn('h-32', info.note !== original.note && 'border-red-500')}
+              className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
           {organizationFields.map(({ key, label, placeholder }) => (

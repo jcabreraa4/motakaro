@@ -54,7 +54,7 @@ function MembershipsItem({ client, organization }: { client: Client; organizatio
               onSelect={(e) => e.preventDefault()}
             >
               <PenIcon />
-              Update User
+              Update Client
             </DropdownMenuItem>
           </ClientsUpdate>
           <MembershipsRemove
@@ -66,7 +66,7 @@ function MembershipsItem({ client, organization }: { client: Client; organizatio
               onSelect={(e) => e.preventDefault()}
             >
               <TrashIcon />
-              Remove User
+              Remove Client
             </DropdownMenuItem>
           </MembershipsRemove>
         </DropdownMenuContent>
@@ -81,14 +81,14 @@ export function MembershipsList({ organization }: { organization: Organization }
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between pl-2">
-        <h2 className="font-medium select-none">Users</h2>
+        <h2 className="font-medium select-none">Clients</h2>
         <MembershipsInvite organization={organization}>
           <Button
             variant="ghost"
             size="sm"
           >
             <PlusIcon />
-            Invite User
+            Invite Client
           </Button>
         </MembershipsInvite>
       </div>

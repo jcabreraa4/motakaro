@@ -5,14 +5,17 @@ interface ColorSwatchProps {
   color?: string;
   active: boolean;
   onClick: () => void;
+  children?: React.ReactNode; // Icon for No Color
 }
 
-export function ColorSwatch({ color, active, onClick }: ColorSwatchProps) {
+export function ColorSwatch({ color, active, onClick, children }: ColorSwatchProps) {
   return (
     <Button
       onClick={onClick}
       style={color ? { backgroundColor: color } : undefined}
-      className={cn('size-6 rounded-full border border-black/25 transition-transform hover:scale-110', !color && 'bg-black dark:bg-white', active && 'outline-2 outline-offset-2 outline-black dark:outline-white')}
-    />
+      className={cn('size-6 rounded-full border border-black/25 p-0 transition-transform hover:scale-110', !color && !children && 'bg-black dark:bg-white', children && 'bg-transparent text-muted-foreground hover:bg-transparent dark:border-white/25', active && 'outline-2 outline-offset-2 outline-black dark:outline-white')}
+    >
+      {children}
+    </Button>
   );
 }

@@ -16,7 +16,7 @@ interface MembershipsInviteProps {
 }
 
 export function MembershipsInvite({ organization, children }: MembershipsInviteProps) {
-  const inviteClient = useAction(api.memberships.clerkInvite);
+  const createMembership = useAction(api.memberships.create);
 
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
@@ -25,7 +25,7 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await inviteClient({ organizationClerkId: organization.clerkId, email })
+    await createMembership({ organizationClerkId: organization.clerkId, email })
       .then(() => {
         setOpen(false);
         setEmail('');
@@ -43,7 +43,7 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Invite User</DialogTitle>
+          <DialogTitle>Invite Client</DialogTitle>
           <DialogDescription>They will receive an email to join {organization.name}.</DialogDescription>
         </DialogHeader>
         <form
@@ -54,7 +54,7 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
             required
             type="email"
             aria-label="Email"
-            placeholder="name@company.com"
+            placeholder="m@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
