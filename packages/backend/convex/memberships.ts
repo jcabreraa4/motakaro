@@ -27,7 +27,7 @@ export const list = query({
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const clerkInvite = action({
+export const create = action({
   args: {
     organizationClerkId: v.string(),
     email: v.string()
@@ -42,7 +42,7 @@ export const clerkInvite = action({
   }
 });
 
-export const clerkRemove = action({
+export const remove = action({
   args: {
     clientClerkId: v.string(),
     organizationClerkId: v.string()

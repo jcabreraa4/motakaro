@@ -1,4 +1,4 @@
-import { HighlighterIcon } from 'lucide-react';
+import { HighlighterIcon, SlashIcon } from 'lucide-react';
 
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 import { Button } from '@workspace/ui/components/button';
@@ -26,7 +26,9 @@ export function EditorHighlight() {
         <ColorSwatch
           active={!value}
           onClick={() => highlight.unset()}
-        />
+        >
+          <SlashIcon />
+        </ColorSwatch>
         {colors.map((color) => (
           <ColorSwatch
             key={color}

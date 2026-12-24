@@ -60,7 +60,8 @@ export const update = mutation({
     note: v.optional(v.string()),
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
-    linkedin: v.optional(v.string())
+    linkedin: v.optional(v.string()),
+    starred: v.optional(v.boolean())
   },
   handler: async (ctx, args) => {
     // Verify Identity
@@ -76,13 +77,14 @@ export const update = mutation({
       ...(args.phone !== undefined ? { phone: args.phone } : {}),
       ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
       ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
+      ...(args.starred !== undefined ? { starred: args.starred } : {}),
       updated: Date.now()
     });
   }
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const clerkUpdate = action({
+export const rename = action({
   args: {
     clerkId: v.string(),
     name: v.string(),

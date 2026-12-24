@@ -12,11 +12,11 @@ import { OrganizationsField } from '@/components/organizations/organizations-fie
 import { formatCurrency } from '@/utils/format-currency';
 
 export const organizationFields = [
-  { key: 'website', label: 'Website', placeholder: 'Add website' },
-  { key: 'language', label: 'Language', placeholder: 'Add language' },
-  { key: 'phone', label: 'Phone', placeholder: 'Add phone' },
-  { key: 'twitter', label: 'Twitter', placeholder: 'Add Twitter' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'Add LinkedIn' }
+  { key: 'website', label: 'Website', placeholder: 'https://www.website.com' },
+  { key: 'language', label: 'Language', placeholder: 'English' },
+  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
+  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
 ] as const;
 
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -54,7 +54,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
       <DetailRow label="Client since">
         <span className="px-2">{format(new Date(organization._creationTime), 'MMM dd, yyyy')}</span>
       </DetailRow>
-      {organizationFields.map(({ key, label, placeholder }) => (
+      {organizationFields.map(({ key, label }) => (
         <DetailRow
           key={key}
           label={label}
@@ -62,7 +62,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
           <OrganizationsField
             label={label}
             value={organization[key]}
-            placeholder={placeholder}
+            placeholder={`Add ${label}`}
             onSave={(value) => handleUpdate({ [key]: value })}
           />
         </DetailRow>

@@ -251,8 +251,9 @@ describe('Convex tenant isolation', () => {
 
     // Verify Access
     await expect(asClient(t).mutation(api.organizations.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.organizations.clerkUpdate, { clerkId: 'org_n', name: 'Hacked' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.organizations.clerkLogo, { clerkId: 'org_n', file: new ArrayBuffer(1), type: 'image/png' })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).action(api.organizations.create, { name: 'Hacked', slug: 'hacked' })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).action(api.organizations.rename, { clerkId: 'org_n', name: 'Hacked' })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).action(api.organizations.upload, { clerkId: 'org_n', file: new ArrayBuffer(1), type: 'image/png' })).rejects.toThrow('Unauthorized');
 
     // Verify Note
     await asAdmin(t).mutation(api.organizations.update, { id, note: 'Internal summary' });
@@ -293,8 +294,8 @@ describe('Convex tenant isolation', () => {
     const client = asClient(t, 'client_a');
     await expect(client.mutation(api.clients.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
     await expect(client.query(api.memberships.list, { organizationId: organizationId! })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.memberships.clerkInvite, { organizationClerkId: 'org_b', email: 'a@example.com' })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.memberships.clerkRemove, { organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.clients.clerkUpdate, { clerkId: 'client_b', name: 'Hacked', surname: '' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.memberships.create, { organizationClerkId: 'org_b', email: 'a@example.com' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.memberships.remove, { organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.clients.rename, { clerkId: 'client_b', name: 'Hacked', surname: '' })).rejects.toThrow('Unauthorized');
   });
 });

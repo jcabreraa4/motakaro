@@ -18,7 +18,7 @@ export function EditorColor() {
           variant="ghost"
         >
           <span
-            className="border-b-2 px-1"
+            className="border-b-2 border-foreground px-1"
             style={{ borderColor: value }}
           >
             A

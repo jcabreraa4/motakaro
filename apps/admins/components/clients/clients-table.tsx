@@ -1,21 +1,43 @@
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { UserRoundIcon } from 'lucide-react';
+import { ExternalLinkIcon, MoreHorizontalIcon, PenIcon, StarIcon, StarOffIcon, UserRoundIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Client } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
+import { Button } from '@workspace/ui/components/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
+
+import { ClientsUpdate } from '@/components/clients/clients-update';
 
 function ClientsRow({ client }: { client: Client }) {
   const router = useRouter();
+  const updateClient = useMutation(api.clients.update);
+
+  function openInternally() {
+    router.push(`/motakaro/clients/${client._id}`);
+  }
+
+  function openExternally() {
+    window.open(`/motakaro/clients/${client._id}`, '_blank');
+  }
+
+  function handleUpdate() {
+    updateClient({ id: client._id, starred: !client.starred })
+      .then(() => toast.success(client.starred ? 'Client unstarred successfully.' : 'Client starred successfully.'))
+      .catch(() => toast.error('An internal error has occurred.'));
+  }
 
   return (
-    <TableRow
-      onClick={() => router.push(`/motakaro/clients/${client._id}`)}
-      className="h-12 cursor-pointer"
-    >
-      <TableCell className="w-12.5">
+    <TableRow className="h-12 cursor-pointer">
+      <TableCell
+        onClick={openInternally}
+        className="w-12.5"
+      >
         <Avatar>
           <AvatarImage
             src={client.avatar}
@@ -26,12 +48,75 @@ function ClientsRow({ client }: { client: Client }) {
           </AvatarFallback>
         </Avatar>
       </TableCell>
-      <TableCell className="font-medium">
+      <TableCell
+        onClick={openInternally}
+        className="font-medium"
+      >
         <div className="w-35 max-w-120 truncate md:w-fit">{`${client.name} ${client.surname}`}</div>
       </TableCell>
-      <TableCell className="text-muted-foreground">{client.email}</TableCell>
-      <TableCell className="hidden text-muted-foreground lg:table-cell">{format(new Date(client._creationTime), 'MMM dd, yyyy')}</TableCell>
-      <TableCell className="hidden text-muted-foreground md:table-cell">{format(new Date(client.updated), 'MMM dd, yyyy')}</TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="text-muted-foreground"
+      >
+        {client.email}
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground lg:table-cell"
+      >
+        {format(new Date(client._creationTime), 'MMM dd, yyyy')}
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground md:table-cell"
+      >
+        {format(new Date(client.updated), 'MMM dd, yyyy')}
+      </TableCell>
+      <TableCell className="text-right">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 cursor-pointer"
+            >
+              <MoreHorizontalIcon />
+              <span className="sr-only">Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-fit"
+          >
+            <ClientsUpdate client={client}>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={(e) => e.preventDefault()}
+              >
+                <PenIcon />
+                Update Client
+              </DropdownMenuItem>
+            </ClientsUpdate>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => {
+                e.preventDefault();
+                handleUpdate();
+              }}
+            >
+              {client.starred ? <StarOffIcon /> : <StarIcon />}
+              {client.starred ? 'Quit from Favorites' : 'Add to Favorites'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={openExternally}
+              className="cursor-pointer"
+            >
+              <ExternalLinkIcon />
+              Open in a new Tab
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
     </TableRow>
   );
 }
@@ -50,6 +135,7 @@ export function ClientsTable({ clients }: { clients: Client[] }) {
             <TableHead>Email</TableHead>
             <TableHead className="hidden lg:table-cell">Created</TableHead>
             <TableHead className="hidden md:table-cell">Updated</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

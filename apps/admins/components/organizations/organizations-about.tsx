@@ -9,10 +9,10 @@ import { OrganizationsLogo } from '@/components/organizations/organizations-logo
 
 export function OrganizationsAbout({ organization }: { organization: Organization }) {
   const updateOrganization = useMutation(api.organizations.update);
-  const updateClerk = useAction(api.organizations.clerkUpdate);
+  const renameOrganization = useAction(api.organizations.rename);
 
   function handleName(name: string) {
-    updateClerk({ clerkId: organization.clerkId, name })
+    renameOrganization({ clerkId: organization.clerkId, name })
       .then(() => toast.success('Organization renamed successfully.'))
       .catch(() => toast.error('An internal error has occurred.'));
   }
@@ -29,7 +29,7 @@ export function OrganizationsAbout({ organization }: { organization: Organizatio
           required
           label="Name"
           value={organization.name}
-          placeholder="Organization name"
+          placeholder="Untitled Organization"
           onSave={handleName}
           className="h-11 text-2xl font-semibold md:text-2xl"
         />

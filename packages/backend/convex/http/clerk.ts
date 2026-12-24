@@ -66,7 +66,7 @@ export const clerkClients = httpAction(async (ctx, request) => {
   if (event.type === 'organization.created' || event.type === 'organization.updated') {
     // Disable Delete
     if (event.type === 'organization.created') {
-      await ctx.runAction(internal.organizations.disableDelete, {
+      await ctx.runAction(internal.organizations.internalDisable, {
         clerkId: event.data.id
       });
     }

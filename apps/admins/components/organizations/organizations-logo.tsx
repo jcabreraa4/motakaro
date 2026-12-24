@@ -13,7 +13,7 @@ import { cn } from '@workspace/ui/lib/utils';
 const maxSize = 5 * 1024 * 1024;
 
 export function OrganizationsLogo({ organization }: { organization: Organization }) {
-  const updateLogo = useAction(api.organizations.clerkLogo);
+  const uploadLogo = useAction(api.organizations.upload);
 
   const [loading, setLoading] = useState(false);
 
@@ -30,7 +30,7 @@ export function OrganizationsLogo({ organization }: { organization: Organization
     setLoading(true);
     await file
       .arrayBuffer()
-      .then((buffer) => updateLogo({ clerkId: organization.clerkId, file: buffer, type: file.type }))
+      .then((buffer) => uploadLogo({ clerkId: organization.clerkId, file: buffer, type: file.type }))
       .then(() => toast.success('Logo updated successfully.'))
       .catch(() => toast.error('An internal error has occurred.'));
     setLoading(false);
