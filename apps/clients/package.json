@@ -29,6 +29,7 @@
     "@workspace/backend": "workspace:*",
     "@workspace/branding": "workspace:*",
     "@workspace/layout": "workspace:*",
+    "@workspace/meetings": "workspace:*",
     "@workspace/render": "workspace:*",
     "@workspace/tiptap": "workspace:*",
     "@workspace/trigger": "workspace:*",

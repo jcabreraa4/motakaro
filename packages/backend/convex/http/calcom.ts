@@ -1,6 +1,6 @@
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
-import { env } from '../env';
+import { signText, verifyToken } from '../signer';
 
 type CalcomTrigger = 'BOOKING_CREATED' | 'BOOKING_RESCHEDULED' | 'BOOKING_CANCELLED' | 'BOOKING_REJECTED' | 'MEETING_STARTED' | 'MEETING_ENDED';
 
@@ -12,7 +12,7 @@ export const calcomSync = httpAction(async (ctx, request) => {
 
   // Verify Request
   const signature = request.headers.get('X-Cal-Signature-256');
-  if (!(await validateRequest(body, signature))) {
+  if (signature !== (await signText(body))) {
     return new Response('Invalid signature', { status: 401 });
   }
 
@@ -26,15 +26,16 @@ export const calcomSync = httpAction(async (ctx, request) => {
     await ctx.runMutation(internal.meetings.internalUpsert, {
       calcomId: payload.uid,
       name: payload.title,
-      note: payload.responses?.notes?.value,
-      link: payload.videoCallData?.url,
+      message: payload.responses?.notes?.value,
+      link: payload.metadata?.videoCallUrl ?? payload.videoCallData?.url,
       start: new Date(payload.startTime).getTime(),
       end: new Date(payload.endTime).getTime(),
       organizer: payload.organizer.email,
       attendees: payload.attendees.map((a: { email: string }) => a.email),
       status: 'scheduled',
       website: payload.responses?.website?.value,
-      attribution: payload.responses?.attribution?.value
+      attribution: payload.responses?.attribution?.value,
+      organizationId: await verifyToken(payload.metadata?.organization)
     });
   } else if (trigger === 'BOOKING_RESCHEDULED') {
     await ctx.runMutation(internal.meetings.internalUpdate, {
@@ -43,6 +44,7 @@ export const calcomSync = httpAction(async (ctx, request) => {
       rescheduling: payload.responses?.rescheduleReason?.value,
       newStart: new Date(payload.startTime).getTime(),
       newEnd: new Date(payload.endTime).getTime(),
+      newLink: payload.metadata?.videoCallUrl ?? payload.videoCallData?.url,
       newCalcomId: payload.uid
     });
   } else if (trigger === 'BOOKING_CANCELLED') {
@@ -72,16 +74,3 @@ export const calcomSync = httpAction(async (ctx, request) => {
   // Return Success
   return new Response(null, { status: 200 });
 });
-
-// Calcom Request Validator
-
-async function validateRequest(body: string, signature: string | null): Promise<boolean> {
-  if (!signature || !env.CALCOM_WEBHOOK_SECRET) return false;
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', encoder.encode(env.CALCOM_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
-  const expected = Array.from(new Uint8Array(mac))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-  return signature === expected;
-}

@@ -263,6 +263,29 @@ describe('Convex tenant isolation', () => {
     expect(organization?.note).toBeUndefined();
   });
 
+  test('shows clients only the meetings of their organization, without the internal fields', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create Meetings
+    const [own, foreign, unassigned] = await t.run(async (ctx) => {
+      const [a, b] = await Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 })));
+      return await Promise.all([a, b, undefined].map((organizationId, index) => ctx.db.insert('meetings', { calcomId: `booking_${index}`, name: 'Client Call', note: 'Internal summary', attribution: 'Google', start: 1, end: 2, organizer: 'admin@example.com', attendees: ['client@example.com'], status: 'scheduled', starred: true, updated: 1, organizationId })));
+    });
+
+    // Verify Access
+    const meetings = (await asClient(t).query(api.meetings.clientList, {}))!;
+    expect(meetings.map((meeting) => meeting._id)).toEqual([own]);
+    await expect(asClient(t).query(api.meetings.clientGet, { id: foreign! })).resolves.toBeNull();
+    await expect(asClient(t).query(api.meetings.clientGet, { id: unassigned! })).resolves.toBeNull();
+
+    // Verify Internal Fields
+    for (const meeting of [meetings[0], await asClient(t).query(api.meetings.clientGet, { id: own! })]) {
+      expect(meeting).toMatchObject({ name: 'Client Call' });
+      expect(JSON.stringify(meeting)).not.toMatch(/note|starred|attribution/);
+    }
+  });
+
   test('lists the clients of one organization only to admins', async () => {
     // Create Backend
     const t = createTestBackend();

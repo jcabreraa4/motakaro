@@ -7,7 +7,7 @@ import './env';
 const nextConfig: NextConfig = {
   agentRules: false,
   typedRoutes: true,
-  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/layout', '@workspace/pdf', '@workspace/render', '@workspace/tiptap', '@workspace/ui'],
+  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/layout', '@workspace/meetings', '@workspace/pdf', '@workspace/render', '@workspace/tiptap', '@workspace/ui'],
   allowedDevOrigins: ['*.cabrerajorge.com'],
   images: {
     remotePatterns: [

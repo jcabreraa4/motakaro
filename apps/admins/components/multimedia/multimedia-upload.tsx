@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 
 import { useUploadFile } from '@convex-dev/r2/react';
@@ -10,17 +10,13 @@ import { toast } from 'sonner';
 import { api } from '@workspace/backend/_generated/api';
 import { Id } from '@workspace/backend/_generated/dataModel';
 import { getUploadError } from '@workspace/backend/uploads';
+import { RenderUpload, type UploadItem } from '@workspace/render/components/render-upload';
 import { Button } from '@workspace/ui/components/button';
-import { Carousel, CarouselContent, CarouselItem } from '@workspace/ui/components/carousel';
 import { FileDropzone } from '@workspace/ui/components/custom/file-dropzone';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@workspace/ui/components/field';
-import { Progress } from '@workspace/ui/components/progress';
 import { Switch } from '@workspace/ui/components/switch';
 import { cn } from '@workspace/ui/lib/utils';
-
-import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
-import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
 
 interface MultimediaUploadProps {
   organizationId?: Id<'organizations'>;
@@ -40,16 +36,14 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
   });
 
   const [open, setOpen] = useState(false);
-  const [files, setFiles] = useState<File[]>([]);
+  const [items, setItems] = useState<UploadItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [isPublic, setIsPublic] = useState(false);
-  const [uploaded, setUploaded] = useState<number[]>([]);
 
-  // Keep the previews from reloading on every progress update
-  const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
+  const publicItems = items.filter((item) => item.isPublic).length;
+  const allPublic = items.length !== 0 && publicItems === items.length;
 
-  const totalSize = files.reduce((total, file) => total + file.size, 0);
-  const progress = totalSize ? Math.floor((uploaded.reduce((total, size) => total + size, 0) / totalSize) * 100) : 0;
+  const totalSize = items.reduce((total, item) => total + item.file.size, 0);
+  const progress = totalSize ? Math.min(Math.floor((items.reduce((total, item) => total + item.loaded, 0) / totalSize) * 100), 100) : 0;
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     multiple: true,
@@ -59,50 +53,61 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
       return message ? { code: 'invalid-file', message } : null;
     },
     onDrop: (accepted, rejected) => {
-      setFiles((prev) => [...prev, ...accepted]);
+      const added = accepted.map((file) => ({ url: URL.createObjectURL(file), file, isPublic: false, state: 'ready' as const, loaded: 0 }));
+      setItems((prev) => [...prev, ...added]);
       rejected.forEach(({ file, errors }) => toast.error(`${file.name} was rejected. ${errors[0]?.message}.`));
     }
   });
 
   function handleOpen(value: boolean) {
     setOpen(value);
-    if (!loading) setIsPublic(false);
+    if (!loading) handlePublic(false);
+  }
+
+  function handlePublic(isPublic: boolean) {
+    setItems((prev) => prev.map((item) => ({ ...item, isPublic })));
+  }
+
+  function updateItem(url: string, changes: Partial<UploadItem>) {
+    setItems((prev) => prev.map((item) => (item.url === url ? { ...item, ...changes } : item)));
+  }
+
+  async function uploadItem({ url, file, isPublic }: UploadItem) {
+    updateItem(url, { state: 'uploading', loaded: 0, error: undefined });
+    try {
+      // Browsers leave the type of unknown files empty
+      const type = file.type || 'application/octet-stream';
+      const uploadFile = isPublic ? uploadPublic : uploadPrivate;
+      const key = await uploadFile(new File([file], file.name, { type }), {
+        onProgress: ({ loaded }) => updateItem(url, { loaded })
+      });
+      await createFile({ name: file.name, key, bucket: isPublic ? 'public' : 'private', type, size: file.size, organizationId });
+      updateItem(url, { state: 'done', loaded: file.size });
+      return true;
+    } catch (error) {
+      updateItem(url, { state: 'error', loaded: 0, error: error instanceof ConvexError && typeof error.data === 'string' ? error.data : 'An internal error has occurred' });
+      return false;
+    }
   }
 
   async function handleUpload() {
     setLoading(true);
-    setUploaded(files.map(() => 0));
-
-    // Upload Files
-    const results = await Promise.allSettled(
-      files.map(async (file, index) => {
-        // Browsers leave the type of unknown files empty
-        const type = file.type || 'application/octet-stream';
-        const uploadFile = isPublic ? uploadPublic : uploadPrivate;
-        const key = await uploadFile(new File([file], file.name, { type }), {
-          onProgress: ({ loaded }) => setUploaded((prev) => prev.map((size, position) => (position === index ? loaded : size)))
-        });
-        await createFile({ name: file.name, key, bucket: isPublic ? 'public' : 'private', type, size: file.size, organizationId });
-      })
-    );
+    const results = await Promise.all(items.map(uploadItem));
     setLoading(false);
 
     // Show Uploaded
-    const succeeded = results.filter((result) => result.status === 'fulfilled').length;
+    const succeeded = results.filter(Boolean).length;
     if (succeeded > 0) toast.success(`${succeeded} file${succeeded > 1 ? 's' : ''} uploaded successfully.`);
 
     // Keep Failed
-    const failed = results.find((result) => result.status === 'rejected');
-    if (failed) {
-      setFiles(files.filter((_, index) => results[index]?.status === 'rejected'));
-      const reason = failed.reason instanceof ConvexError && typeof failed.reason.data === 'string' ? failed.reason.data : 'An internal error has occurred';
-      toast.error(`${files.length - succeeded} file${files.length - succeeded > 1 ? 's' : ''} not uploaded. ${reason}.`);
+    const failed = items.length - succeeded;
+    setItems((prev) => prev.filter((item) => item.state === 'error'));
+    if (failed > 0) {
+      toast.error(`${failed} file${failed > 1 ? 's' : ''} not uploaded.`);
       return;
     }
 
     // Close Dialog
-    setFiles([]);
-    setIsPublic(false);
     setOpen(false);
     onSuccess?.();
   }
@@ -113,63 +118,49 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
       onOpenChange={handleOpen}
     >
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent>
+      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>Upload Files</DialogTitle>
           <DialogDescription className="lg:hidden">Any file except html.</DialogDescription>
           <DialogDescription className="hidden lg:block">Upload any file except html, up to 2 GB each.</DialogDescription>
         </DialogHeader>
-        {files.length !== 0 && (
-          <div className={cn('cursor-pointer overflow-hidden', files.length === 1 && 'pointer-events-none')}>
-            <Carousel>
-              <CarouselContent>
-                {files.map((file, index) => (
-                  <CarouselItem key={index}>
-                    <div className="flex flex-col gap-5">
-                      <MultimediaPreview
-                        src={previews[index]!}
-                        type={file.type}
-                      />
-                      <MultimediaInfo
-                        name={file.name}
-                        size={file.size}
-                        type={file.type}
-                      />
-                    </div>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-            </Carousel>
-          </div>
-        )}
         <FileDropzone
           isDragActive={isDragActive}
           getRootProps={getRootProps}
           getInputProps={getInputProps}
-          className={cn(files.length !== 0 && 'hidden')}
+          className={cn(loading && 'pointer-events-none opacity-50')}
         />
-        <Field
-          orientation="horizontal"
-          data-disabled={loading}
-        >
-          <FieldContent>
-            <FieldLabel htmlFor="public">Public</FieldLabel>
-            <FieldDescription>{isPublic ? 'Anyone with the link can open it without signing in.' : 'Private, only visible after signing in.'}</FieldDescription>
-          </FieldContent>
-          <Switch
-            id="public"
-            disabled={loading}
-            checked={isPublic}
-            onCheckedChange={setIsPublic}
-          />
-        </Field>
-        {loading && (
-          <Progress
-            value={progress}
-            aria-label="Upload progress"
-          />
+        {items.length !== 0 && (
+          <div className="flex max-h-66 min-w-0 flex-col gap-2 overflow-y-auto p-px">
+            {items.map((item) => (
+              <RenderUpload
+                key={item.url}
+                item={item}
+                disabled={loading}
+                onToggle={items.length > 1 ? () => updateItem(item.url, { isPublic: !item.isPublic }) : undefined}
+                onRemove={() => setItems((prev) => prev.filter(({ url }) => url !== item.url))}
+              />
+            ))}
+          </div>
         )}
-        {files.length !== 0 && (
+        {items.length !== 0 && (
+          <Field
+            orientation="horizontal"
+            data-disabled={loading}
+          >
+            <FieldContent>
+              <FieldLabel htmlFor="public">{items.length > 1 ? 'All Public' : 'Public'}</FieldLabel>
+              <FieldDescription>{allPublic ? 'Anyone with the link can open without signing in.' : publicItems > 0 ? `${publicItems} of ${items.length} files will be public.` : 'Private, only visible after signing in.'}</FieldDescription>
+            </FieldContent>
+            <Switch
+              id="public"
+              disabled={loading}
+              checked={allPublic}
+              onCheckedChange={handlePublic}
+            />
+          </Field>
+        )}
+        {items.length !== 0 && (
           <DialogFooter className="flex-row">
             {loading ? (
               <Button
@@ -183,18 +174,19 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
             ) : (
               <>
                 <Button
-                  onClick={handleUpload}
-                  className="flex-1"
-                >
-                  <PlusIcon />
-                  Upload {files.length} File{files.length > 1 ? 's' : ''}
-                </Button>
-                <Button
-                  onClick={() => setFiles([])}
+                  variant="outline"
+                  onClick={() => setItems([])}
                   className="flex-1"
                 >
                   <TrashIcon />
                   Remove All
+                </Button>
+                <Button
+                  onClick={handleUpload}
+                  className="flex-1"
+                >
+                  <PlusIcon />
+                  Upload {items.length} File{items.length > 1 ? 's' : ''}
                 </Button>
               </>
             )}

@@ -16,6 +16,7 @@ export const env = {
   CLERK_CLIENTS_WEBHOOK_SECRET: getKey('CLERK_CLIENTS_WEBHOOK_SECRET'),
 
   // Calcom
+  CALCOM_API_KEY: getKey('CALCOM_API_KEY'),
   CALCOM_WEBHOOK_SECRET: getKey('CALCOM_WEBHOOK_SECRET'),
 
   // Resend

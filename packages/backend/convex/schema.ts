@@ -120,7 +120,8 @@ export default defineSchema({
     // Primary Columns
     calcomId: v.string(),
     name: v.string(),
-    link: v.string(),
+    note: v.string(),
+
     start: v.number(),
     end: v.number(),
     organizer: v.string(),
@@ -131,7 +132,8 @@ export default defineSchema({
     updated: v.number(),
 
     // Additional Columns
-    note: v.optional(v.string()),
+    link: v.optional(v.string()), // Only in Video Calls
+    message: v.optional(v.string()), // Written When Booking
     website: v.optional(v.string()),
     attribution: v.optional(v.string()),
 
@@ -144,7 +146,9 @@ export default defineSchema({
 
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
-  }).index('by_calcomId', ['calcomId']),
+  })
+    .index('by_calcomId', ['calcomId'])
+    .index('by_organizationId', ['organizationId']),
 
   // Organization Notifications
   notifications: defineTable({
@@ -252,6 +256,7 @@ export type Organization = Doc<'organizations'>;
 export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
+export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Document = Doc<'documents'>;

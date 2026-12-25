@@ -1,101 +1,97 @@
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
-import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { CalendarX2Icon, CheckCircleIcon, CircleSlash, ClockIcon, ExternalLinkIcon, RadioIcon, SettingsIcon, StarIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { HeadsetIcon, StarIcon } from 'lucide-react';
 
-import { useAgents } from '@workspace/agents/hooks/use-agents';
-import { api } from '@workspace/backend/_generated/api';
 import type { Meeting } from '@workspace/backend/schema';
-import { Button } from '@workspace/ui/components/button';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@workspace/ui/components/card';
-import { cn } from '@workspace/ui/lib/utils';
+import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
+import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 
+import { MeetingsMenu } from '@/components/meetings/meetings-menu';
 import { useLocation } from '@/hooks/use-location';
+import { useOrganizations } from '@/hooks/use-organizations';
 
-function MeetingsItem({ meeting }: { meeting: Meeting }) {
-  const { push } = useRouter();
+function MeetingsRow({ meeting }: { meeting: Meeting }) {
+  const router = useRouter();
   const { base } = useLocation();
-  const { open } = useAgents();
+  const { organizations } = useOrganizations();
 
-  const updateMeeting = useMutation(api.meetings.update);
+  const organization = organizations?.find((organization) => organization._id === meeting.organizationId);
 
-  function handleManage(id: string) {
-    if (!id) return;
-    push(`${base}/meetings/${id}` as Route);
-  }
-
-  function handleOpen(url: string) {
-    if (!url) return;
-    window.open(url, '_blank');
-  }
-
-  function handleUpdate() {
-    updateMeeting({ id: meeting._id, starred: !meeting.starred })
-      .then(() => toast.success(meeting.starred ? 'Meeting unstarred successfully.' : 'Meeting starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+  function openInternally() {
+    router.push(`${base}/meetings/${meeting._id}` as Route);
   }
 
   return (
-    <Card className="min-h-fit">
-      <CardHeader>
-        <CardTitle className={cn('flex items-center gap-3 truncate', open && 'lg:flex-col lg:items-start lg:gap-5')}>
-          <div className={cn('pointer-events-none flex max-w-40 items-center justify-center rounded-lg p-2 text-black select-none lg:min-w-40', meeting.status === 'scheduled' ? 'bg-motakaro text-white' : meeting.status === 'cancelled' ? 'bg-red-300' : meeting.status === 'ongoing' ? 'animate-pulse bg-green-300' : meeting.status === 'finished' ? 'bg-primary text-white dark:text-black' : 'bg-yellow-300')}>
-            <div className="flex gap-2">
-              {meeting.status === 'scheduled' ? <ClockIcon className="size-5" /> : meeting.status === 'cancelled' ? <CalendarX2Icon className="size-5" /> : meeting.status === 'ongoing' ? <RadioIcon className="size-5" /> : meeting.status === 'finished' ? <CheckCircleIcon className="size-5" /> : <CircleSlash className="size-5" />}
-              <span className="hidden justify-center text-sm font-bold lg:flex">{meeting.status.toUpperCase()}</span>
-            </div>
-          </div>
-          <span className="truncate text-sm lg:text-lg">{meeting.name}</span>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-5">
-        <p>
-          <span className="pointer-events-none font-semibold select-none">Starting: </span>
-          {format(meeting.start, "EEEE, d 'of' MMMM yyyy, HH:mm")}
-        </p>
-        <p>
-          <span className="pointer-events-none font-semibold select-none">Organizer: </span>
-          {meeting.organizer}
-        </p>
-      </CardContent>
-      <CardFooter className="flex gap-2">
-        <Button
-          variant={meeting.starred ? 'default' : 'secondary'}
-          onClick={handleUpdate}
-        >
-          <StarIcon />
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => handleOpen(meeting.link)}
-        >
-          <ExternalLinkIcon />
-          {!open && <span>Open Meeting</span>}
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => handleManage(meeting._id)}
-        >
-          <SettingsIcon />
-          Manage Booking
-        </Button>
-      </CardFooter>
-    </Card>
+    <TableRow className="h-14 cursor-pointer">
+      <TableCell
+        onClick={openInternally}
+        className="w-12.5 px-4"
+      >
+        <div className="relative w-fit">
+          <HeadsetIcon />
+          {meeting.starred && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
+        </div>
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="font-medium"
+      >
+        <div className="w-35 max-w-120 truncate md:w-fit">{meeting.name || 'Untitled Meeting'}</div>
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground md:table-cell"
+      >
+        {organization?.name}
+      </TableCell>
+      <TableCell onClick={openInternally}>
+        <MeetingsStatus status={meeting.status} />
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground md:table-cell"
+      >
+        {format(new Date(meeting.start), 'MMM dd, yyyy · HH:mm')}
+      </TableCell>
+      <TableCell className="text-right">
+        <MeetingsMenu meeting={meeting} />
+      </TableCell>
+    </TableRow>
   );
 }
 
 export function MeetingsTable({ meetings }: { meetings: Meeting[] }) {
+  const { nextMeetings, pastMeetings } = sortMeetings(meetings);
+  const sortedMeetings = [...nextMeetings, ...pastMeetings];
+
+  const starredMeetings = sortedMeetings.filter((meeting) => meeting.starred);
+  const nonStarredMeetings = sortedMeetings.filter((meeting) => !meeting.starred);
+
   return (
-    <section className="flex w-full flex-col gap-5 overflow-y-auto">
-      {meetings.map((meeting) => (
-        <MeetingsItem
-          key={meeting._id}
-          meeting={meeting}
-        />
-      ))}
+    <section className="h-0 flex-1 overflow-y-auto">
+      <Table>
+        <TableHeader>
+          <TableRow className="border-none hover:bg-transparent">
+            <TableHead>Name</TableHead>
+            <TableHead>&nbsp;</TableHead>
+            <TableHead className="hidden md:table-cell">Organization</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="hidden md:table-cell">Date</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {[...starredMeetings, ...nonStarredMeetings].map((meeting) => (
+            <MeetingsRow
+              key={meeting._id}
+              meeting={meeting}
+            />
+          ))}
+        </TableBody>
+      </Table>
     </section>
   );
 }

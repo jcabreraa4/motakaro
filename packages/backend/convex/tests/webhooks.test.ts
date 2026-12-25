@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { api, internal } from '../_generated/api';
+import { createToken } from '../signer';
 import { asAdmin, asClient, createTestBackend, testEnv } from './test.setup';
 import type { TestBackend } from './test.setup';
 
@@ -97,8 +98,69 @@ describe('Convex webhooks', () => {
       organizer: 'admin@example.com',
       attendees: ['client@example.com'],
       status: 'scheduled',
-      note: 'Discuss project goals'
+      note: '',
+      message: 'Discuss project goals'
     });
+  });
+
+  test('keeps the new time and link of a rescheduled meeting', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Send Webhooks
+    const booking = (uid: string, day: string) => ({ uid, title: 'Client Call', startTime: `${day}T10:00:00.000Z`, endTime: `${day}T10:30:00.000Z`, organizer: { email: 'admin@example.com' }, attendees: [{ email: 'client@example.com' }], metadata: { videoCallUrl: `https://meet.example.com/${uid}` } });
+    for (const event of [
+      { triggerEvent: 'BOOKING_CREATED', payload: booking('old', '2026-09-15') },
+      { triggerEvent: 'BOOKING_RESCHEDULED', payload: { ...booking('new', '2026-09-16'), rescheduleUid: 'old' } }
+    ]) {
+      const body = JSON.stringify(event);
+      const response = await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(body) }, body });
+      expect(response.status).toBe(200);
+    }
+
+    // Verify Meetings
+    const meetings = await asAdmin(t).query(api.meetings.list, {});
+    expect(meetings).toHaveLength(1);
+    expect(meetings[0]).toMatchObject({ calcomId: 'new', link: 'https://meet.example.com/new', start: Date.parse('2026-09-16T10:00:00.000Z') });
+  });
+
+  test('assigns a meeting to an organization only with its signed token', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create Organizations
+    const [organizationId, otherId] = await t.run((ctx) => Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 }))));
+
+    // Create Token
+    const token = await createToken(organizationId!);
+
+    // Send Webhooks
+    for (const [uid, organization] of [
+      ['client', token],
+      ['unsigned', organizationId],
+      ['forged', token.replace(organizationId!, otherId!)],
+      ['landing', undefined]
+    ]) {
+      const body = JSON.stringify({
+        triggerEvent: 'BOOKING_CREATED',
+        payload: { uid, title: uid, startTime: '2026-09-15T10:00:00.000Z', endTime: '2026-09-15T10:30:00.000Z', organizer: { email: 'admin@example.com' }, attendees: [{ email: 'client@example.com' }], metadata: { organization } }
+      });
+      const response = await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(body) }, body });
+      expect(response.status).toBe(200);
+    }
+
+    // Verify Meetings
+    const list = async (args: { organizationId?: typeof organizationId }) => (await asAdmin(t).query(api.meetings.list, args)).map((meeting) => meeting.name).sort();
+    await expect(list({})).resolves.toEqual(['client', 'forged', 'landing', 'unsigned']);
+    await expect(list({ organizationId })).resolves.toEqual(['client']);
+    await expect(list({ organizationId: otherId })).resolves.toEqual([]);
+
+    // Verify Changes
+    const [client, landing] = await Promise.all(['client', 'landing'].map(async (calcomId) => (await asAdmin(t).query(api.meetings.get, { calcomId }))!._id));
+    await expect(asClient(t).mutation(api.meetings.update, { id: client!, note: 'Hacked' })).rejects.toThrow('Unauthorized');
+    await asAdmin(t).mutation(api.meetings.update, { id: client!, organizationId: null });
+    await asAdmin(t).mutation(api.meetings.update, { id: landing!, organizationId });
+    await expect(list({ organizationId })).resolves.toEqual(['landing']);
   });
 
   test.each(['/clerk-admins', '/clerk-clients'])('rejects %s requests without Svix headers', async (path) => {

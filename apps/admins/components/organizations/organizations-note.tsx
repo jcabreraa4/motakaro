@@ -3,8 +3,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
-
-import { OrganizationsField } from '@/components/organizations/organizations-field';
+import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
 export function OrganizationsNote({ organization }: { organization: Organization }) {
   const updateOrganization = useMutation(api.organizations.update);
@@ -14,7 +13,7 @@ export function OrganizationsNote({ organization }: { organization: Organization
   }
 
   return (
-    <OrganizationsField
+    <InlineField
       multiline
       label="Note"
       value={organization.note}

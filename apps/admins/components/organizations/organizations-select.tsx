@@ -28,6 +28,7 @@ export function OrganizationsSelect({ id, value, onValueChange }: OrganizationsS
       >
         <ComboboxInput
           id={id}
+          showClear={!!value}
           placeholder="Select Organization"
         />
         <ComboboxContent container={container}>
