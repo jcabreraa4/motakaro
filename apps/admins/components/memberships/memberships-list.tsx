@@ -1,9 +1,9 @@
 import { FastLink } from '@fast-link/next';
 import { useQuery } from 'convex/react';
-import { MoreHorizontalIcon, PenIcon, PlusIcon, TrashIcon, UserRoundIcon } from 'lucide-react';
+import { CrownIcon, MoreHorizontalIcon, PenIcon, PlusIcon, TrashIcon, UserRoundIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Client, Organization } from '@workspace/backend/schema';
+import type { Client, Membership, Organization } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Button } from '@workspace/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
@@ -12,7 +12,12 @@ import { ClientsUpdate } from '@/components/clients/clients-update';
 import { MembershipsInvite } from '@/components/memberships/memberships-invite';
 import { MembershipsRemove } from '@/components/memberships/memberships-remove';
 
-function MembershipsItem({ client, organization }: { client: Client; organization: Organization }) {
+interface MembershipsItemProps {
+  client: Client & Pick<Membership, 'role'>;
+  organization: Organization;
+}
+
+function MembershipsItem({ client, organization }: MembershipsItemProps) {
   return (
     <div className="flex items-center gap-2 rounded-md pr-1 hover:bg-muted">
       <FastLink
@@ -27,6 +32,12 @@ function MembershipsItem({ client, organization }: { client: Client; organizatio
           <AvatarFallback>
             <UserRoundIcon />
           </AvatarFallback>
+          {client.role === 'org:admin' && (
+            <CrownIcon
+              aria-label="Admin"
+              className="absolute -right-1.5 -bottom-1.5 z-10 size-4.5 fill-yellow-500 text-background"
+            />
+          )}
         </Avatar>
         <div className="grid min-w-0 text-sm">
           <span className="truncate font-medium">{`${client.name} ${client.surname}`}</span>
@@ -48,7 +59,10 @@ function MembershipsItem({ client, organization }: { client: Client; organizatio
           align="end"
           className="w-fit"
         >
-          <ClientsUpdate client={client}>
+          <ClientsUpdate
+            client={client}
+            organization={organization}
+          >
             <DropdownMenuItem
               className="cursor-pointer"
               onSelect={(e) => e.preventDefault()}

@@ -97,7 +97,7 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
               }}
             >
               {document.starred ? <StarOffIcon /> : <StarIcon />}
-              {document.starred ? 'Quit from Favorites' : 'Add to Favorites'}
+              {document.starred ? 'Remove from Favorites' : 'Add to Favorites'}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={openExternally}

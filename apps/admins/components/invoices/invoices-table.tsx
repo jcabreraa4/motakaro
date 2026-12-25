@@ -1,17 +1,24 @@
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { ReceiptTextIcon, StarIcon } from 'lucide-react';
+import { ExternalLinkIcon, MoreHorizontalIcon, PenIcon, ReceiptTextIcon, StarIcon, StarOffIcon } from 'lucide-react';
+import { toast } from 'sonner';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Invoice } from '@workspace/backend/schema';
+import { Button } from '@workspace/ui/components/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 
+import { InvoicesUpdate } from '@/components/invoices/invoices-update';
 import { useOrganizations } from '@/hooks/use-organizations';
 import { formatCurrency } from '@/utils/format-currency';
 
 function InvoicesRow({ invoice }: { invoice: Invoice }) {
   const router = useRouter();
   const { organizations } = useOrganizations();
+  const updateInvoice = useMutation(api.invoices.update);
 
   const organization = organizations?.find((organization) => organization._id === invoice.organizationId);
 
@@ -19,19 +26,97 @@ function InvoicesRow({ invoice }: { invoice: Invoice }) {
     router.push(`/motakaro/invoices/${invoice._id}`);
   }
 
+  function openExternally() {
+    window.open(`/motakaro/invoices/${invoice._id}`, '_blank');
+  }
+
+  function handleUpdate() {
+    updateInvoice({ id: invoice._id, starred: !invoice.starred })
+      .then(() => toast.success(invoice.starred ? 'Invoice unstarred successfully.' : 'Invoice starred successfully.'))
+      .catch(() => toast.error('An internal error has occurred.'));
+  }
+
   return (
-    <TableRow
-      onClick={openInternally}
-      className="h-14 cursor-pointer"
-    >
-      <TableCell className="w-12.5 px-4">{invoice.starred ? <StarIcon className="text-yellow-500" /> : <ReceiptTextIcon />}</TableCell>
-      <TableCell className="font-medium">
+    <TableRow className="h-14 cursor-pointer">
+      <TableCell
+        onClick={openInternally}
+        className="w-12.5 px-4"
+      >
+        <div className="relative w-fit">
+          <ReceiptTextIcon />
+          {invoice.starred && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
+        </div>
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="font-medium"
+      >
         <div className="w-35 max-w-120 truncate md:w-fit">{invoice.name}</div>
       </TableCell>
-      <TableCell className="text-muted-foreground">{organization?.name}</TableCell>
-      <TableCell>{formatCurrency(invoice.amount)}</TableCell>
-      <TableCell className="hidden text-muted-foreground lg:table-cell">{format(new Date(invoice._creationTime), 'MMM dd, yyyy')}</TableCell>
-      <TableCell className="hidden text-muted-foreground md:table-cell">{format(new Date(invoice.updated), 'MMM dd, yyyy')}</TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="text-muted-foreground"
+      >
+        {organization?.name}
+      </TableCell>
+      <TableCell onClick={openInternally}>{formatCurrency(invoice.amount)}</TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground lg:table-cell"
+      >
+        {format(new Date(invoice._creationTime), 'MMM dd, yyyy')}
+      </TableCell>
+      <TableCell
+        onClick={openInternally}
+        className="hidden text-muted-foreground md:table-cell"
+      >
+        {format(new Date(invoice.updated), 'MMM dd, yyyy')}
+      </TableCell>
+      <TableCell className="text-right">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 cursor-pointer"
+            >
+              <MoreHorizontalIcon />
+              <span className="sr-only">Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="w-fit"
+          >
+            <InvoicesUpdate invoice={invoice}>
+              <DropdownMenuItem
+                className="cursor-pointer"
+                onSelect={(e) => e.preventDefault()}
+              >
+                <PenIcon />
+                Update Invoice
+              </DropdownMenuItem>
+            </InvoicesUpdate>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => {
+                e.preventDefault();
+                handleUpdate();
+              }}
+            >
+              {invoice.starred ? <StarOffIcon /> : <StarIcon />}
+              {invoice.starred ? 'Remove from Favorites' : 'Add to Favorites'}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={openExternally}
+              className="cursor-pointer"
+            >
+              <ExternalLinkIcon />
+              Open in a new Tab
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
     </TableRow>
   );
 }
@@ -51,6 +136,7 @@ export function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
             <TableHead>Amount</TableHead>
             <TableHead className="hidden lg:table-cell">Created</TableHead>
             <TableHead className="hidden md:table-cell">Updated</TableHead>
+            <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -1,7 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 
 import type { Id } from './_generated/dataModel';
-import { internalMutation, query } from './_generated/server';
+import { internalMutation, mutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
 
 export const list = query({
@@ -29,6 +29,29 @@ export const get = query({
     } catch {
       return null;
     }
+  }
+});
+
+export const update = mutation({
+  args: {
+    id: v.id('invoices'),
+    note: v.optional(v.string()),
+    starred: v.optional(v.boolean())
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain Invoice
+    const invoice = await ctx.db.get(args.id);
+    if (!invoice) throw new ConvexError('Invoice not found');
+
+    // Update Invoice
+    await ctx.db.patch(args.id, {
+      ...(args.note !== undefined ? { note: args.note } : {}),
+      ...(args.starred !== undefined ? { starred: args.starred } : {}),
+      updated: Date.now()
+    });
   }
 });
 

@@ -25,8 +25,15 @@ interface MultimediaUpdateProps {
 export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdateProps) {
   const updateFile = useMutation(api.multimedia.clientUpdate);
 
+  const original = { name: file.name, note: file.note, clientStarred: file.clientStarred.toString() };
+
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ name: file.name, note: file.note, clientStarred: file.clientStarred.toString() });
+  const [info, setInfo] = useState(original);
+
+  function handleOpen(value: boolean) {
+    setOpen(value);
+    setInfo(original);
+  }
 
   function handleUpdate() {
     updateFile({ id: file._id, name: info.name, note: info.note, clientStarred: info.clientStarred === 'true' })
@@ -35,28 +42,13 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
         toast.success('File updated successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has ocurred.'));
-  }
-
-  function handleReset() {
-    setInfo({ name: file.name, note: file.note, clientStarred: file.clientStarred.toString() });
-  }
-
-  function disableReset() {
-    return (
-      JSON.stringify(info) ===
-      JSON.stringify({
-        name: file.name,
-        note: file.note,
-        clientStarred: file.clientStarred.toString()
-      })
-    );
+      .catch(() => toast.error('An internal error has occurred.'));
   }
 
   return (
     <Sheet
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpen}
     >
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
@@ -65,7 +57,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
           <SheetDescription className="md:hidden">Update file information.</SheetDescription>
           <SheetDescription className="hidden md:block">Update selected file&apos;s information.</SheetDescription>
         </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 px-4 lg:gap-5">
+        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
           {file.bucket === 'public' ? (
             <Button
               variant="outline"
@@ -123,10 +115,10 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
         </div>
         <SheetFooter className="gap-3">
           <Button
-            disabled={disableReset()}
+            disabled={JSON.stringify(info) === JSON.stringify(original)}
             variant="outline"
             className="hidden xl:flex"
-            onClick={handleReset}
+            onClick={() => setInfo(original)}
           >
             <RotateCcwIcon />
             Clear Changes

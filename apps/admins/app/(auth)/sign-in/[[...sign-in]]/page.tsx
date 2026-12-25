@@ -138,7 +138,7 @@ export default function Page() {
         <FieldGroup>
           <AuthHeader
             title="Verify your Email"
-            description="Introduce the code sent to your email address"
+            description="Enter the code sent to your email address"
           />
           <AuthEmail
             value={emailCode}
@@ -176,7 +176,7 @@ export default function Page() {
       <FieldGroup>
         <AuthHeader
           title="Welcome Back"
-          description="Introduce your credentials to sign in"
+          description="Enter your credentials to sign in"
         />
         <Controller
           control={signInForm.control}
