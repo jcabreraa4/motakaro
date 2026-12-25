@@ -1,10 +1,10 @@
 import { format } from 'date-fns';
-import { StarIcon } from 'lucide-react';
 
+import { MeetingsDate } from '@workspace/meetings/components/meetings-date';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
 import { isNext } from '@workspace/meetings/utils/is-next';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@workspace/ui/components/item';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface MeetingsGroupProps<T extends MeetingData> {
@@ -34,11 +34,7 @@ export function MeetingsGroup<T extends MeetingData>({ title, meetings, onOpen, 
               onClick={() => onOpen(meeting)}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left"
             >
-              <ItemMedia className="relative size-12 flex-col gap-0 rounded-md bg-muted">
-                <span className="text-xs text-muted-foreground uppercase">{format(new Date(meeting.start), 'MMM')}</span>
-                <span className="text-base leading-tight font-semibold">{format(new Date(meeting.start), 'd')}</span>
-                {meeting.starred && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
-              </ItemMedia>
+              <MeetingsDate meeting={meeting} />
               <ItemContent className="min-w-0">
                 <ItemTitle>{meeting.name || 'Untitled Meeting'}</ItemTitle>
                 <ItemDescription className="line-clamp-1">
