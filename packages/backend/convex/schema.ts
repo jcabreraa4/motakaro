@@ -231,6 +231,21 @@ export default defineSchema({
     organizationId: v.id('organizations')
   }).index('by_clerkId', ['clerkId']),
 
+  // Agent Threads
+  threads: defineTable({
+    // Primary Columns
+    sessionId: v.string(), // Eve Session
+    name: v.string(),
+
+    updated: v.number(),
+
+    // Clerk Owner
+    userId: v.string(),
+    orgId: v.optional(v.string()) // Only in Clients
+  })
+    .index('by_sessionId', ['sessionId'])
+    .index('by_userId_orgId_updated', ['userId', 'orgId', 'updated']),
+
   // Motakaro Resources
   resources: defineTable({
     // Primary Columns
@@ -262,4 +277,5 @@ export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Document = Doc<'documents'>;
 export type DocumentMetadata = Omit<Document, 'content'>;
 export type Invoice = Doc<'invoices'>;
+export type Thread = Doc<'threads'>;
 export type Resource = Doc<'resources'>;

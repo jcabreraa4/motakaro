@@ -1,0 +1,45 @@
+import { FileTextIcon, ImageIcon, XIcon } from 'lucide-react';
+
+import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@workspace/ui/components/attachment';
+
+interface AgentsFileProps {
+  name?: string;
+  type: string;
+  url?: string;
+  onRemove?: () => void;
+}
+
+export function AgentsFile({ name, type, url, onRemove }: AgentsFileProps) {
+  const isImage = type.startsWith('image');
+
+  return (
+    <Attachment size="sm">
+      <AttachmentMedia variant={isImage && url ? 'image' : 'icon'}>
+        {isImage && url ? (
+          <img
+            src={url}
+            alt={name ?? 'Image'}
+          />
+        ) : isImage ? (
+          <ImageIcon />
+        ) : (
+          <FileTextIcon />
+        )}
+      </AttachmentMedia>
+      <AttachmentContent>
+        <AttachmentTitle>{name || 'Untitled File'}</AttachmentTitle>
+        <AttachmentDescription>{type}</AttachmentDescription>
+      </AttachmentContent>
+      {onRemove && (
+        <AttachmentActions>
+          <AttachmentAction
+            aria-label="Remove"
+            onClick={onRemove}
+          >
+            <XIcon />
+          </AttachmentAction>
+        </AttachmentActions>
+      )}
+    </Attachment>
+  );
+}
