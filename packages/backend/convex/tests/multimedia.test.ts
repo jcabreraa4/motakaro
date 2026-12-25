@@ -44,6 +44,7 @@ describe('Convex multimedia isolation', () => {
     await expect(withClient.query(api.multimedia.clientGet, { id })).resolves.toBeNull();
     await expect(withClient.mutation(api.multimedia.clientUpdate, { id, name: 'Unauthorized change' })).rejects.toThrow('Unauthorized');
     await expect(withClient.mutation(api.multimedia.clientRemove, { id })).rejects.toThrow('Unauthorized');
+    await expect(withClient.action(api.multimedia.move, { id, bucket: 'public' })).rejects.toThrow('Unauthorized');
     await expect(asAdmin(t).query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id, name: upload.name });
   });
 

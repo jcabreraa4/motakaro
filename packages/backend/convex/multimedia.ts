@@ -1,11 +1,11 @@
-import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { CopyObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { R2 } from '@convex-dev/r2';
 import { ConvexError, v } from 'convex/values';
 
-import { components } from './_generated/api';
+import { api, components, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
-import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/server';
+import { type MutationCtx, type QueryCtx, action, internalMutation, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth, verifyIdentity } from './auth';
 import { env } from './env';
 import { multimediaBucket } from './schema';
@@ -111,6 +111,18 @@ async function obtainDownloadUrl(file: Doc<'multimedia'>) {
   const name = encodeURIComponent(file.name || 'Untitled File').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
   const command = new GetObjectCommand({ Bucket: bucket.config.bucket, Key: file.key, ResponseContentDisposition: `attachment; filename*=UTF-8''${name}` });
   return await getSignedUrl(bucket.client, command, { expiresIn: 60 * 60 });
+}
+
+// Signed and Fetched, Since the S3 Client Can Not Read Xml Responses in Convex
+async function copyFile(source: R2, target: R2, key: string) {
+  const copySource = `${source.config.bucket}/${key}`;
+  const command = new CopyObjectCommand({ Bucket: target.config.bucket, Key: key, CopySource: copySource });
+  const url = await getSignedUrl(target.client, command, { unhoistableHeaders: new Set(['x-amz-copy-source']) });
+  const response = await fetch(url, { method: 'PUT', headers: { 'x-amz-copy-source': copySource } });
+
+  // Copies Can Also Fail With a Successful Status
+  const body = await response.text();
+  if (!response.ok || !body.includes('<CopyObjectResult')) throw new ConvexError('File not copied');
 }
 
 export const list = query({
@@ -250,6 +262,32 @@ export const update = mutation({
       ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
       updated: Date.now()
     });
+  }
+});
+
+// Copies the File to the Other Bucket Before Removing It From the Current One
+export const move = action({
+  args: {
+    id: v.id('multimedia'),
+    bucket: multimediaBucket
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain File
+    const file: Doc<'multimedia'> | null = await ctx.runQuery(api.multimedia.get, { id: args.id });
+    if (!file) throw new ConvexError('File not found');
+    if (file.bucket === args.bucket) return;
+
+    // Copy File
+    const source = file.bucket === 'private' ? privateBucket : publicBucket;
+    const target = args.bucket === 'private' ? privateBucket : publicBucket;
+    await copyFile(source, target, file.key);
+    await target.syncMetadata(ctx, file.key);
+
+    // Update File
+    await ctx.runMutation(internal.multimedia.internalMove, args);
   }
 });
 
@@ -502,6 +540,28 @@ export const clientDownload = mutation({
 
     // Return Url
     return await obtainDownloadUrl(file);
+  }
+});
+
+// Internal Mutations
+
+export const internalMove = internalMutation({
+  args: {
+    id: v.id('multimedia'),
+    bucket: multimediaBucket
+  },
+  handler: async (ctx, args) => {
+    // Obtain File
+    const file = await ctx.db.get(args.id);
+    if (!file) throw new ConvexError('File not found');
+    if (file.bucket === args.bucket) return; // If already moved, race condition
+
+    // Update File
+    await ctx.db.patch(args.id, { bucket: args.bucket, updated: Date.now() });
+
+    // Remove Original
+    const source = file.bucket === 'private' ? privateBucket : publicBucket;
+    await source.deleteObject(ctx, file.key);
   }
 });
 
