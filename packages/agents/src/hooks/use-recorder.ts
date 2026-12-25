@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { toast } from 'sonner';
 
+import { useAgents } from '@workspace/agents/hooks/use-agents';
+import { recordAudio } from '@workspace/agents/utils/record-audio';
+
 // Vercel Rejects Bodies Over 4.5 MB
 const maxTime = 5 * 60 * 1000;
-const audioBitsPerSecond = 32000;
+
+const silence = Array<number>(200).fill(0);
 
 interface RecorderOptions {
   onTranscribe: (audio: Blob) => Promise<string>;
@@ -12,49 +16,62 @@ interface RecorderOptions {
 }
 
 export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
+  const { open } = useAgents();
   const [status, setStatus] = useState<'idle' | 'loading' | 'recording'>('idle');
-  const recorderRef = useRef<MediaRecorder>(null);
+  const [levels, setLevels] = useState(silence);
+  const stopRef = useRef<() => Promise<Blob>>(null);
   const closedRef = useRef(false);
 
   // Release the Microphone on Close
+  const handleClose = useEffectEvent(() => void stop());
   useEffect(() => {
-    closedRef.current = false;
+    closedRef.current = !open;
     return () => {
       closedRef.current = true;
-      recorderRef.current?.stream.getTracks().forEach((track) => track.stop());
+      handleClose();
     };
-  }, []);
+  }, [open]);
 
-  function handleAudio(audio: Blob) {
-    if (closedRef.current) return;
-    setStatus('loading');
-    onTranscribe(audio)
-      .then((text) => (text ? onText(text) : toast.info('No speech was detected.')))
-      .catch(() => toast.error('An internal error has occurred.'))
-      .finally(() => setStatus('idle'));
+  function record(stream: MediaStream) {
+    let finished = false;
+    let preview = Promise.resolve('');
+
+    // Preview Parts in Order While Recording
+    async function previewPart(previous: Promise<string>, audio: Blob) {
+      const written = await previous;
+      if (finished) return written;
+      const part = await onTranscribe(audio).catch(() => '');
+      const text = `${written} ${part}`.trim();
+      if (!finished) onText(text);
+      return text;
+    }
+
+    const stopAudio = recordAudio(stream, {
+      onPart: (audio) => (preview = previewPart(preview, audio)),
+      onLevel: (level) => setLevels((levels) => [...levels.slice(1), level])
+    });
+
+    const timer = setTimeout(stop, maxTime);
+    stream.getTracks().forEach((track) => (track.onended = stop));
+    stopRef.current = () => {
+      finished = true;
+      clearTimeout(timer);
+      return stopAudio();
+    };
   }
 
   async function start() {
     setStatus('loading');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream, { audioBitsPerSecond });
-      recorderRef.current = recorder;
 
       // Closed While Asking for Permission
-      if (closedRef.current) return stream.getTracks().forEach((track) => track.stop());
-
-      const chunks: Blob[] = [];
-      const timer = setTimeout(stop, maxTime);
-      recorder.ondataavailable = (e) => chunks.push(e.data);
-      recorder.onstop = () => {
-        clearTimeout(timer);
+      if (closedRef.current) {
         stream.getTracks().forEach((track) => track.stop());
-        // Firefox Only Tells the Format in the Chunks
-        handleAudio(new Blob(chunks, { type: chunks[0]?.type }));
-      };
+        return setStatus('idle');
+      }
 
-      recorder.start();
+      record(stream);
       setStatus('recording');
     } catch {
       setStatus('idle');
@@ -62,9 +79,26 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
     }
   }
 
-  function stop() {
-    if (recorderRef.current?.state === 'recording') recorderRef.current.stop();
+  // Replace the Preview With the Whole Recording
+  async function stop() {
+    const stopAudio = stopRef.current;
+    if (!stopAudio) return false;
+
+    stopRef.current = null;
+    setStatus('loading');
+    try {
+      const text = await onTranscribe(await stopAudio());
+      onText(text);
+      if (!text) toast.info('No speech detected.');
+      return true;
+    } catch {
+      toast.error('An internal error has occurred.');
+      return false;
+    } finally {
+      setStatus('idle');
+      setLevels(silence);
+    }
   }
 
-  return { status, start, stop };
+  return { status, levels, start, stop };
 }

@@ -1,16 +1,12 @@
 import { MicIcon, SquareIcon } from 'lucide-react';
 
-import { useRecorder } from '@workspace/agents/hooks/use-recorder';
+import type { useRecorder } from '@workspace/agents/hooks/use-recorder';
 import { InputGroupButton } from '@workspace/ui/components/input-group';
 import { Spinner } from '@workspace/ui/components/spinner';
 
-interface AgentsVoiceProps {
-  onTranscribe: (audio: Blob) => Promise<string>;
-  onText: (text: string) => void;
-}
+type AgentsVoiceProps = Pick<ReturnType<typeof useRecorder>, 'status' | 'start' | 'stop'>;
 
-export function AgentsVoice({ onTranscribe, onText }: AgentsVoiceProps) {
-  const { status, start, stop } = useRecorder({ onTranscribe, onText });
+export function AgentsVoice({ status, start, stop }: AgentsVoiceProps) {
   const recording = status === 'recording';
 
   return (

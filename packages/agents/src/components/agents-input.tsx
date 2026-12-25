@@ -7,7 +7,9 @@ import { toast } from 'sonner';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
 import type { Thread } from '@workspace/agents/components/agents-threads';
 import { AgentsVoice } from '@workspace/agents/components/agents-voice';
+import { AgentsWave } from '@workspace/agents/components/agents-wave';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import { useRecorder } from '@workspace/agents/hooks/use-recorder';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { fileLimits } from '@workspace/agents/utils/file-limits';
 import { readFile } from '@workspace/agents/utils/read-file';
@@ -23,9 +25,13 @@ interface AgentsInputProps {
 export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
   const { input, setInput, files, setFiles } = useAgents();
   const fileRef = useRef<HTMLInputElement>(null);
+  const writtenRef = useRef('');
+
+  const { status, levels, start, stop } = useRecorder({ onTranscribe, onText: handleText });
+  const recording = status === 'recording';
 
   const busy = agent.status === 'busy' || agent.status === 'resuming';
-  const disabled = busy || (!input.trim() && files.length === 0);
+  const disabled = busy || status === 'loading' || (!recording && !input.trim() && files.length === 0);
 
   function handleFiles(e: ChangeEvent<HTMLInputElement>) {
     // Check Types
@@ -40,15 +46,20 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
     e.target.value = '';
   }
 
-  async function sendMessage() {
+  async function sendMessage(input: string, files: File[]) {
     const parts = await Promise.all(files.map(async (file) => ({ type: 'file' as const, mediaType: file.type, filename: file.name, data: await readFile(file) })));
     const { sessionId } = await agent.send(input.trim() ? [{ type: 'text', text: input }, ...parts] : parts);
     await onSend({ sessionId, name: input || files[0]!.name });
   }
 
-  function handleSubmit() {
+  async function handleSubmit() {
     // Check Status
     if (disabled) return;
+
+    // Finish Recording
+    if (recording && !(await stop())) return;
+    const { input, files } = useAgentsStore.getState();
+    if (!input.trim() && files.length === 0) return;
 
     // Check Limits
     if (files.length > fileLimits.count || files.reduce((total, file) => total + file.size, 0) > fileLimits.size) {
@@ -57,17 +68,21 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
     }
 
     // Send Message
-    sendMessage().catch(() => toast.error('An internal error has occurred.'));
+    sendMessage(input, files).catch(() => toast.error('An internal error has occurred.'));
 
     // Clean Inputs
     setInput('');
     setFiles([]);
   }
 
-  // Keep What Was Written While Recording
+  function handleRecord() {
+    writtenRef.current = input;
+    return start();
+  }
+
+  // Keep What Was Written Before Recording
   function handleText(text: string) {
-    const written = useAgentsStore.getState().input.trim();
-    setInput(written ? `${written} ${text}` : text);
+    setInput(`${writtenRef.current} ${text}`.trim());
   }
 
   function handleStop() {
@@ -100,6 +115,7 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
       )}
       <InputGroupTextarea
         value={input}
+        readOnly={status !== 'idle'}
         className="min-h-12"
         placeholder="Write a message..."
         onChange={(e) => setInput(e.target.value)}
@@ -122,10 +138,12 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
         >
           <PlusIcon />
         </InputGroupButton>
+        {recording && <AgentsWave levels={levels} />}
         <div className="flex gap-2">
           <AgentsVoice
-            onTranscribe={onTranscribe}
-            onText={handleText}
+            status={status}
+            start={handleRecord}
+            stop={stop}
           />
           {busy ? (
             <InputGroupButton
