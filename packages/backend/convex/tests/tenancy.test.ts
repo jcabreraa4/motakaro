@@ -306,7 +306,7 @@ describe('Convex tenant isolation', () => {
     const clients = await asAdmin(t).query(api.memberships.list, { organizationId: organizationId! });
     expect(clients).toMatchObject([{ clerkId: 'client_a', role: 'org:member' }]);
 
-    await expect(asClient(t, 'client_a', 'org_a').query(api.clients.clientList, {})).resolves.toEqual([{ clerkId: 'client_a', name: 'a', surname: '' }]);
+    await expect(asClient(t, 'client_a', 'org_a').query(api.clients.clientList, {})).resolves.toEqual([{ clerkId: 'client_a', name: 'a', surname: '', avatar: '' }]);
 
     // Verify Note
     const { _id: id } = clients[0]!;

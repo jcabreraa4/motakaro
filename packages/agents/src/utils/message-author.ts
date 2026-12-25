@@ -5,19 +5,37 @@ export interface Member {
   clerkId: string;
   name: string;
   surname: string;
+  avatar: string;
 }
 
-// Only Messages From Other Members Have an Author
-export function messageAuthor(agent: UseEveAgentReturn, message: EveMessage, userId?: string | null, members?: Member[] | null) {
+export interface Author {
+  name: string;
+  avatar?: string;
+}
+
+export function findAuthor(clerkId: string, members: Member[]): Author {
+  const member = members.find((item) => item.clerkId === clerkId);
+  return member ? { name: `${member.name} ${member.surname}`.trim(), avatar: member.avatar } : { name: 'Former Member' };
+}
+
+export function messageDelivery(agent: UseEveAgentReturn, message: EveMessage) {
   const turnId = message.metadata?.turnId;
-  if (!turnId || !members) return;
+  return turnId ? deliveries(agent.view).find((item) => item.turnId === turnId && item.parts) : undefined;
+}
 
-  // Obtain Sender
-  const delivery = deliveries(agent.view).find((item) => item.turnId === turnId && item.parts);
-  const sender = delivery?.principal?.id.split(':').at(-1); // Clients Carry Their Organization
-  if (!sender || sender === userId) return;
+// Messages Without a Turn Are Still Being Sent by You
+function messageSender(agent: UseEveAgentReturn, message: EveMessage, userId?: string | null) {
+  if (!message.metadata?.turnId) return userId;
+  return messageDelivery(agent, message)?.principal?.id.split(':').at(-1); // Clients Carry Their Organization
+}
 
-  // Return Author
-  const member = members.find((item) => item.clerkId === sender);
-  return member ? `${member.name} ${member.surname}`.trim() : 'Former Member';
+export function messageAuthor(agent: UseEveAgentReturn, message: EveMessage, userId?: string | null, members?: Member[] | null) {
+  const sender = messageSender(agent, message, userId);
+  return sender && members ? findAuthor(sender, members) : undefined;
+}
+
+// Answers Only Name Their Author When Several Members Write
+export function severalAuthors(agent: UseEveAgentReturn) {
+  const senders = deliveries(agent.view).flatMap((item) => (item.parts && item.principal ? item.principal.id : []));
+  return new Set(senders).size > 1;
 }

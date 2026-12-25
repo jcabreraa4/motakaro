@@ -1,0 +1,44 @@
+import { createClerkClient } from '@clerk/backend';
+import type { AuthFn } from 'eve/channels/auth';
+
+import { env } from '@/env';
+
+const origin = env.CORS_ORIGINS.split(',');
+
+export const cors = {
+  origin,
+  methods: ['GET', 'POST'],
+  allowHeaders: ['authorization', 'content-type']
+};
+
+const clerk = createClerkClient({
+  secretKey: env.CLERK_SECRET_KEY,
+  publishableKey: env.CLERK_PUBLISHABLE_KEY
+});
+
+// Clerk Session Token
+async function verifySession(request: Request) {
+  const state = await clerk.authenticateRequest(request, { acceptsToken: 'session_token', authorizedParties: origin });
+  return state.isAuthenticated ? state.toAuth() : null;
+}
+
+export const clerkAuth: AuthFn<Request> = async (request) => {
+  const session = await verifySession(request);
+  if (!session) return null;
+
+  // Sessions Belong to One Organization
+  const { userId, orgId } = session;
+  if (!orgId) return null;
+
+  return {
+    authenticator: 'clerk',
+    principalType: 'user',
+    principalId: `${orgId}:${userId}`,
+    attributes: { userId, orgId }
+  };
+};
+
+export async function convexToken(request: Request) {
+  const session = await verifySession(request);
+  return session?.getToken({ template: 'convex' });
+}

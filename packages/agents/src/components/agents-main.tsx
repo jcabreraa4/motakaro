@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import type { UseEveAgentReturn } from 'eve/react';
-import { Undo2Icon, UserIcon, UsersIcon, XIcon } from 'lucide-react';
+import { Undo2Icon, UsersIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AgentsChat } from '@workspace/agents/components/agents-chat';
@@ -12,7 +12,6 @@ import type { Member } from '@workspace/agents/utils/message-author';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetContent } from '@workspace/ui/components/sheet';
 import { SidebarInset } from '@workspace/ui/components/sidebar';
-import { Toggle } from '@workspace/ui/components/toggle';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface AgentsProps {
@@ -21,7 +20,9 @@ interface AgentsProps {
   userId?: string | null;
   members?: Member[] | null;
   onSend: (thread: Pick<Thread, 'sessionId' | 'name'>) => Promise<unknown>;
-  onShare: (thread: { sessionId: string; shared: boolean }) => Promise<unknown>;
+  onUpdate: (thread: { sessionId: string; name?: string; starred?: boolean; shared?: boolean }) => Promise<unknown>;
+  onRemove: (thread: { sessionId: string }) => Promise<unknown>;
+  onTranscribe: (audio: Blob) => Promise<string>;
 }
 
 function AgentsHeader() {
@@ -43,25 +44,25 @@ function AgentsHeader() {
   );
 }
 
-function AgentsSection({ agent, threads, userId, members, onSend, onShare }: AgentsProps) {
+function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRemove, onTranscribe }: AgentsProps) {
   const [listed, setListed] = useState(false);
-  const [openedId, setOpenedId] = useState<string>();
+  const [knownId, setKnownId] = useState<string>();
 
   const sessionId = agent.session?.sessionId;
   const active = threads?.find((thread) => thread.sessionId === sessionId);
 
-  // Leave Threads Their Owner Stops Sharing
-  const closed = !!threads && !!openedId && openedId === sessionId && !active;
+  // Leave Threads Their Owner Deletes or Stops Sharing
+  if (active && knownId !== sessionId) setKnownId(sessionId);
+  const closed = !!threads && !!knownId && knownId === sessionId && !active;
 
   useEffect(() => {
     if (!closed) return;
     agent.newSession();
-    toast.info('This thread is no longer shared.');
+    toast.info('This thread is no longer available.');
   }, [agent, closed]);
 
   function handleOpen(thread: Thread) {
     setListed(false);
-    setOpenedId(thread.sessionId);
     if (thread.sessionId === sessionId) return;
     agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(() => toast.error('An internal error has occurred.'));
   }
@@ -71,53 +72,70 @@ function AgentsSection({ agent, threads, userId, members, onSend, onShare }: Age
     agent.newSession();
   }
 
-  function handleShare(shared: boolean) {
-    if (!active) return;
-    onShare({ sessionId: active.sessionId, shared })
-      .then(() => toast.success(shared ? 'Thread shared successfully.' : 'Thread unshared successfully.'))
+  function handleShare({ sessionId, shared }: Thread) {
+    onUpdate({ sessionId, shared: !shared })
+      .then(() => toast.success(shared ? 'Thread unshared successfully.' : 'Thread shared successfully.'))
       .catch(() => toast.error('An internal error has occurred.'));
   }
 
+  function handleRename({ sessionId }: Thread, name: string) {
+    return onUpdate({ sessionId, name });
+  }
+
+  function handleStar({ sessionId, starred }: Thread) {
+    onUpdate({ sessionId, starred: !starred })
+      .then(() => toast.success(starred ? 'Thread unstarred successfully.' : 'Thread starred successfully.'))
+      .catch(() => toast.error('An internal error has occurred.'));
+  }
+
+  function handleRemove(thread: Thread) {
+    if (thread.sessionId === sessionId) agent.newSession();
+    return onRemove({ sessionId: thread.sessionId });
+  }
+
   return (
-    <section className="flex flex-1 flex-col gap-3 overflow-hidden py-5">
+    <section className="flex flex-1 flex-col gap-3 overflow-hidden py-3 md:py-4">
       {listed ? (
         <AgentsThreads
           threads={threads}
+          members={members}
           onOpen={handleOpen}
           onCreate={handleCreate}
+          onRename={handleRename}
+          onStar={handleStar}
+          onShare={handleShare}
+          onRemove={handleRemove}
         />
       ) : (
         <>
-          <div className="flex gap-2 px-5">
+          <div className="px-3 md:px-4">
             <Button
               variant="outline"
               title="Back to Threads"
-              className="min-w-0 flex-1 justify-start"
+              className="w-full justify-start"
               onClick={() => setListed(true)}
             >
               <Undo2Icon />
               <span className="truncate">{active ? active.name || 'Untitled Thread' : 'New Thread'}</span>
+              {active?.shared && (
+                <UsersIcon
+                  data-icon="inline-end"
+                  aria-label="Shared"
+                  className="ml-auto text-muted-foreground"
+                />
+              )}
             </Button>
-            <Toggle
-              variant="outline"
-              title={active?.shared ? 'Unshare Thread' : 'Share Thread'}
-              aria-label="Share Thread"
-              pressed={!!active?.shared}
-              disabled={!active?.owned}
-              onPressedChange={handleShare}
-            >
-              {active?.shared ? <UsersIcon /> : <UserIcon />}
-            </Toggle>
           </div>
           <AgentsChat
             agent={agent}
             userId={userId}
             members={members}
           />
-          <div className="px-5">
+          <div className="px-3 md:px-4">
             <AgentsInput
               agent={agent}
               onSend={onSend}
+              onTranscribe={onTranscribe}
             />
           </div>
         </>

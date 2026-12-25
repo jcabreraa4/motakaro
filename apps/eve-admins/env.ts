@@ -18,6 +18,7 @@ export const env = z
     // OpenRouter
     OPENROUTER_API_KEY: z.string().min(1),
     OPENROUTER_MODEL: z.string().min(1).default('z-ai/glm-5.3-flash'),
+    OPENROUTER_TRANSCRIPTION: z.string().min(1).default('openai/gpt-transcribe'),
     OPENROUTER_CONTEXT: z.coerce.number().int().positive().default(1048576),
     OPENROUTER_REASONING: z.enum(reasonings).default('provider-default')
   })

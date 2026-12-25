@@ -58,7 +58,7 @@ function ResourcesLoaded({ preloaded }: ResourcesPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
       <ResourcesToolbar resource={resource} />
       <ResourcesRender resource={resource} />
     </InsetSection>

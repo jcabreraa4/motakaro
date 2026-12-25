@@ -27,10 +27,18 @@ async function findThread(ctx: QueryCtx | MutationCtx, sessionId: string) {
 
   // Check Access
   const owned = thread.userId === userId;
-  if (thread.orgId !== orgId || (!owned && !thread.shared)) throw new ConvexError('Unauthorized');
+  if (thread.removed || thread.orgId !== orgId || (!owned && !thread.shared)) throw new ConvexError('Unauthorized');
 
   // Return Thread
   return { ...thread, owned };
+}
+
+// Only the Owner Manages a Thread
+async function findOwned(ctx: MutationCtx, sessionId: string) {
+  const thread = await findThread(ctx, sessionId);
+  if (!thread) throw new ConvexError('Thread not found');
+  if (!thread.owned) throw new ConvexError('Unauthorized');
+  return thread;
 }
 
 export const list = query({
@@ -46,6 +54,7 @@ export const list = query({
         .query('threads')
         .withIndex('by_userId_orgId_updated', (q) => q.eq('userId', userId).eq('orgId', orgId).gt('updated', oldest))
         .order('desc')
+        .filter((q) => q.neq(q.field('removed'), true))
         .take(50),
       ctx.db
         .query('threads')
@@ -106,17 +115,32 @@ export const upsert = mutation({
 export const update = mutation({
   args: {
     sessionId: v.string(),
-    shared: v.boolean()
+    name: v.optional(v.string()),
+    starred: v.optional(v.boolean()),
+    shared: v.optional(v.boolean())
   },
   handler: async (ctx, args) => {
     // Obtain Thread
-    const thread = await findThread(ctx, args.sessionId);
-    if (!thread) throw new ConvexError('Thread not found');
-
-    // Only the Owner Shares
-    if (!thread.owned) throw new ConvexError('Unauthorized');
+    const thread = await findOwned(ctx, args.sessionId);
 
     // Update Thread
-    await ctx.db.patch(thread._id, { shared: args.shared });
+    await ctx.db.patch(thread._id, {
+      ...(args.name !== undefined ? { name: args.name.trim().slice(0, 100) } : {}),
+      ...(args.starred !== undefined ? { starred: args.starred } : {}),
+      ...(args.shared !== undefined ? { shared: args.shared } : {})
+    });
+  }
+});
+
+export const remove = mutation({
+  args: {
+    sessionId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Obtain Thread
+    const thread = await findOwned(ctx, args.sessionId);
+
+    // Remove Thread
+    await ctx.db.patch(thread._id, { name: '', shared: false, removed: true });
   }
 });

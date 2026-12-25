@@ -34,8 +34,8 @@ export default function Page() {
   const filtered = documents?.filter((document) => searchFilter === '' || document.name.toLowerCase().includes(searchFilter.toLowerCase()) || document._id.toLowerCase().includes(searchFilter.toLowerCase()));
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
+      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
         <InputGroup className="flex-1">
           <InputGroupInput
             disabled={!documents || documents.length === 0}

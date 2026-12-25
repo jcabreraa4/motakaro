@@ -127,7 +127,7 @@ export const clientList = query({
 
     // Return Clients
     const clients = await Promise.all(memberships.map((membership) => ctx.db.get(membership.clientId)));
-    return clients.filter((client) => client !== null).map(({ clerkId, name, surname }) => ({ clerkId, name, surname })); // Only Public Fields
+    return clients.filter((client) => client !== null).map(({ clerkId, name, surname, avatar }) => ({ clerkId, name, surname, avatar })); // Only Public Fields
   }
 });
 

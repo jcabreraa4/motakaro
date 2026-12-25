@@ -24,7 +24,7 @@ export default function Page() {
   const filtered = invoices?.filter((invoice) => searchFilter === '' || invoice.name.toLowerCase().includes(searchFilter.toLowerCase()) || invoice._id.toLowerCase().includes(searchFilter.toLowerCase()));
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
       <InputGroup>
         <InputGroupInput
           disabled={!invoices || invoices.length === 0}

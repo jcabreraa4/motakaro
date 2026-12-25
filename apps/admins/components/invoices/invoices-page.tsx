@@ -65,7 +65,7 @@ function InvoicesLoaded({ preloaded }: InvoicesPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
       <InvoicesToolbar
         invoice={invoice}
         organization={organization}

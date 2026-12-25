@@ -6,7 +6,9 @@ import { toast } from 'sonner';
 
 import { AgentsFile } from '@workspace/agents/components/agents-file';
 import type { Thread } from '@workspace/agents/components/agents-threads';
+import { AgentsVoice } from '@workspace/agents/components/agents-voice';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { fileLimits } from '@workspace/agents/utils/file-limits';
 import { readFile } from '@workspace/agents/utils/read-file';
 import { AttachmentGroup } from '@workspace/ui/components/attachment';
@@ -15,9 +17,10 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } fro
 interface AgentsInputProps {
   agent: UseEveAgentReturn;
   onSend: (thread: Pick<Thread, 'sessionId' | 'name'>) => Promise<unknown>;
+  onTranscribe: (audio: Blob) => Promise<string>;
 }
 
-export function AgentsInput({ agent, onSend }: AgentsInputProps) {
+export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
   const { input, setInput, files, setFiles } = useAgents();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -59,6 +62,12 @@ export function AgentsInput({ agent, onSend }: AgentsInputProps) {
     // Clean Inputs
     setInput('');
     setFiles([]);
+  }
+
+  // Keep What Was Written While Recording
+  function handleText(text: string) {
+    const written = useAgentsStore.getState().input.trim();
+    setInput(written ? `${written} ${text}` : text);
   }
 
   function handleStop() {
@@ -113,26 +122,32 @@ export function AgentsInput({ agent, onSend }: AgentsInputProps) {
         >
           <PlusIcon />
         </InputGroupButton>
-        {busy ? (
-          <InputGroupButton
-            size="icon-sm"
-            variant="outline"
-            aria-label="Stop"
-            onClick={handleStop}
-          >
-            <SquareIcon />
-          </InputGroupButton>
-        ) : (
-          <InputGroupButton
-            size="icon-sm"
-            variant="default"
-            aria-label="Send"
-            onClick={handleSubmit}
-            disabled={disabled}
-          >
-            <SendHorizontalIcon />
-          </InputGroupButton>
-        )}
+        <div className="flex gap-2">
+          <AgentsVoice
+            onTranscribe={onTranscribe}
+            onText={handleText}
+          />
+          {busy ? (
+            <InputGroupButton
+              size="icon-sm"
+              variant="outline"
+              aria-label="Stop"
+              onClick={handleStop}
+            >
+              <SquareIcon />
+            </InputGroupButton>
+          ) : (
+            <InputGroupButton
+              size="icon-sm"
+              variant="default"
+              aria-label="Send"
+              onClick={handleSubmit}
+              disabled={disabled}
+            >
+              <SendHorizontalIcon />
+            </InputGroupButton>
+          )}
+        </div>
       </InputGroupAddon>
     </InputGroup>
   );
