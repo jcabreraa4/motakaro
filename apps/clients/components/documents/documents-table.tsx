@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation';
 
 import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { ExternalLinkIcon, FilePenIcon, FileTextIcon, MoreHorizontalIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
+import { ExternalLinkIcon, FileTextIcon, MoreHorizontalIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -82,7 +82,7 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
                 className="cursor-pointer"
                 onSelect={(e) => e.preventDefault()}
               >
-                <FilePenIcon />
+                <PenIcon />
                 Update Document
               </DropdownMenuItem>
             </DocumentsUpdate>
@@ -94,7 +94,7 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
               }}
             >
               {document.clientStarred ? <StarOffIcon /> : <StarIcon />}
-              {document.clientStarred ? 'Remove from Favorites' : 'Add to Favorites'}
+              {document.clientStarred ? 'Unmark as Favorite' : 'Mark as Favorite'}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={openExternally}

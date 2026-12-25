@@ -105,7 +105,7 @@ function InvoicesRow({ invoice }: { invoice: Invoice }) {
               }}
             >
               {invoice.starred ? <StarOffIcon /> : <StarIcon />}
-              {invoice.starred ? 'Remove from Favorites' : 'Add to Favorites'}
+              {invoice.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={openExternally}
