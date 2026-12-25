@@ -8,7 +8,7 @@ import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
 import { groupParts, openRequest } from '@workspace/agents/utils/group-parts';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
-import { Message, MessageContent, MessageFooter } from '@workspace/ui/components/message';
+import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
 import { Trace } from '@workspace/ui/components/trace';
 
 interface AgentsPartProps {
@@ -70,13 +70,14 @@ function AgentsPart({ agent, part, streaming }: AgentsPartProps) {
   }
 }
 
-function UserMessage({ message }: { message: EveMessage }) {
+function UserMessage({ message, author }: Omit<AgentsMessageProps, 'agent'>) {
   return (
     <Message
       align="end"
       className="px-5"
     >
       <MessageContent>
+        {author && <MessageHeader className="px-0">{author}</MessageHeader>}
         {message.parts.map((part, index) =>
           part.type === 'file' ? (
             <AgentsFile
@@ -103,7 +104,7 @@ function UserMessage({ message }: { message: EveMessage }) {
   );
 }
 
-function AgentMessage({ agent, message }: AgentsMessageProps) {
+function AgentMessage({ agent, message }: Omit<AgentsMessageProps, 'author'>) {
   const streaming = message.metadata?.status === 'streaming';
 
   return (
@@ -128,10 +129,19 @@ function AgentMessage({ agent, message }: AgentsMessageProps) {
 interface AgentsMessageProps {
   agent: UseEveAgentReturn;
   message: EveMessage;
+  author?: string;
 }
 
-export function AgentsMessage({ agent, message }: AgentsMessageProps) {
-  if (message.role === 'user') return <UserMessage message={message} />;
+export function AgentsMessage({ agent, message, author }: AgentsMessageProps) {
+  if (message.role === 'user') {
+    return (
+      <UserMessage
+        message={message}
+        author={author}
+      />
+    );
+  }
+
   return (
     <AgentMessage
       agent={agent}

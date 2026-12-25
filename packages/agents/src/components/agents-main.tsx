@@ -1,22 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { UseEveAgentReturn } from 'eve/react';
-import { Undo2Icon, XIcon } from 'lucide-react';
+import { Undo2Icon, UserIcon, UsersIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AgentsChat } from '@workspace/agents/components/agents-chat';
 import { AgentsInput } from '@workspace/agents/components/agents-input';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import type { Member } from '@workspace/agents/utils/message-author';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetContent } from '@workspace/ui/components/sheet';
 import { SidebarInset } from '@workspace/ui/components/sidebar';
+import { Toggle } from '@workspace/ui/components/toggle';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface AgentsProps {
   agent: UseEveAgentReturn;
   threads?: Thread[];
-  onSend: (thread: Omit<Thread, 'updated'>) => Promise<unknown>;
+  userId?: string | null;
+  members?: Member[] | null;
+  onSend: (thread: Pick<Thread, 'sessionId' | 'name'>) => Promise<unknown>;
+  onShare: (thread: { sessionId: string; shared: boolean }) => Promise<unknown>;
 }
 
 function AgentsHeader() {
@@ -38,14 +43,25 @@ function AgentsHeader() {
   );
 }
 
-function AgentsSection({ agent, threads, onSend }: AgentsProps) {
+function AgentsSection({ agent, threads, userId, members, onSend, onShare }: AgentsProps) {
   const [listed, setListed] = useState(false);
+  const [openedId, setOpenedId] = useState<string>();
 
   const sessionId = agent.session?.sessionId;
   const active = threads?.find((thread) => thread.sessionId === sessionId);
 
+  // Leave Threads Their Owner Stops Sharing
+  const closed = !!threads && !!openedId && openedId === sessionId && !active;
+
+  useEffect(() => {
+    if (!closed) return;
+    agent.newSession();
+    toast.info('This thread is no longer shared.');
+  }, [agent, closed]);
+
   function handleOpen(thread: Thread) {
     setListed(false);
+    setOpenedId(thread.sessionId);
     if (thread.sessionId === sessionId) return;
     agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(() => toast.error('An internal error has occurred.'));
   }
@@ -53,6 +69,13 @@ function AgentsSection({ agent, threads, onSend }: AgentsProps) {
   function handleCreate() {
     setListed(false);
     agent.newSession();
+  }
+
+  function handleShare(shared: boolean) {
+    if (!active) return;
+    onShare({ sessionId: active.sessionId, shared })
+      .then(() => toast.success(shared ? 'Thread shared successfully.' : 'Thread unshared successfully.'))
+      .catch(() => toast.error('An internal error has occurred.'));
   }
 
   return (
@@ -65,18 +88,32 @@ function AgentsSection({ agent, threads, onSend }: AgentsProps) {
         />
       ) : (
         <>
-          <div className="px-5">
+          <div className="flex gap-2 px-5">
             <Button
               variant="outline"
               title="Back to Threads"
-              className="w-full justify-start"
+              className="min-w-0 flex-1 justify-start"
               onClick={() => setListed(true)}
             >
               <Undo2Icon />
               <span className="truncate">{active ? active.name || 'Untitled Thread' : 'New Thread'}</span>
             </Button>
+            <Toggle
+              variant="outline"
+              title={active?.shared ? 'Unshare Thread' : 'Share Thread'}
+              aria-label="Share Thread"
+              pressed={!!active?.shared}
+              disabled={!active?.owned}
+              onPressedChange={handleShare}
+            >
+              {active?.shared ? <UsersIcon /> : <UserIcon />}
+            </Toggle>
           </div>
-          <AgentsChat agent={agent} />
+          <AgentsChat
+            agent={agent}
+            userId={userId}
+            members={members}
+          />
           <div className="px-5">
             <AgentsInput
               agent={agent}

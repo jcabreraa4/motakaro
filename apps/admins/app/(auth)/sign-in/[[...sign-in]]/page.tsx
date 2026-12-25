@@ -237,10 +237,6 @@ export default function Page() {
           </FieldDescription>
         </Field>
       </FieldGroup>
-      <div
-        id="clerk-captcha"
-        className="hidden"
-      />
     </form>
   );
 }

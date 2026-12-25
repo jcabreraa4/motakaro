@@ -1,15 +1,17 @@
 import { format } from 'date-fns';
-import { GhostIcon, PlusIcon } from 'lucide-react';
+import { GhostIcon, PlusIcon, UsersIcon } from 'lucide-react';
 
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
 
 export interface Thread {
   sessionId: string;
   name: string;
   updated: number;
+  shared?: boolean;
+  owned: boolean;
 }
 
 interface AgentsThreadsProps {
@@ -57,6 +59,14 @@ export function AgentsThreads({ threads, onOpen, onCreate }: AgentsThreadsProps)
                   <ItemTitle className="line-clamp-1">{thread.name || 'Untitled Thread'}</ItemTitle>
                   <ItemDescription>{format(new Date(thread.updated), 'MMM dd, HH:mm')}</ItemDescription>
                 </ItemContent>
+                {thread.shared && (
+                  <ItemActions>
+                    <UsersIcon
+                      aria-label="Shared"
+                      className="size-4 text-muted-foreground"
+                    />
+                  </ItemActions>
+                )}
               </button>
             </Item>
           ))}

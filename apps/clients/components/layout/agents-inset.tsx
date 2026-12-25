@@ -12,20 +12,25 @@ import { env } from '@/env';
 const baseUrl = env.NEXT_PUBLIC_EVE_URL;
 
 function AgentsSession() {
-  const { isLoaded, getToken } = useAuth();
+  const { isLoaded, userId, getToken } = useAuth();
   const agent = useEveAgent({
     baseUrl,
     auth: { bearer: async () => (await getToken()) ?? '' }
   });
 
   const threads = useQuery(api.threads.list, isLoaded ? {} : 'skip');
+  const members = useQuery(api.clients.clientList, isLoaded ? {} : 'skip');
   const upsertThread = useMutation(api.threads.upsert);
+  const updateThread = useMutation(api.threads.update);
 
   return (
     <AgentsMain
       agent={agent}
       threads={threads}
+      userId={userId}
+      members={members}
       onSend={upsertThread}
+      onShare={updateThread}
     />
   );
 }

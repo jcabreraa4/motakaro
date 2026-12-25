@@ -14,7 +14,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } fro
 
 interface AgentsInputProps {
   agent: UseEveAgentReturn;
-  onSend: (thread: Omit<Thread, 'updated'>) => Promise<unknown>;
+  onSend: (thread: Pick<Thread, 'sessionId' | 'name'>) => Promise<unknown>;
 }
 
 export function AgentsInput({ agent, onSend }: AgentsInputProps) {

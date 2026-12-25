@@ -270,10 +270,6 @@ export default function SignInPage() {
           </FieldDescription>
         </Field>
       </FieldGroup>
-      <div
-        id="clerk-captcha"
-        className="hidden"
-      />
     </form>
   );
 }

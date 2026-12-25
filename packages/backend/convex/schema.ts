@@ -241,9 +241,13 @@ export default defineSchema({
 
     // Clerk Owner
     userId: v.string(),
-    orgId: v.optional(v.string()) // Only in Clients
+    orgId: v.optional(v.string()), // Only in Clients
+
+    // Additional Columns
+    shared: v.optional(v.boolean()) // Open to the Organization
   })
     .index('by_sessionId', ['sessionId'])
+    .index('by_orgId_shared_updated', ['orgId', 'shared', 'updated'])
     .index('by_userId_orgId_updated', ['userId', 'orgId', 'updated']),
 
   // Motakaro Resources

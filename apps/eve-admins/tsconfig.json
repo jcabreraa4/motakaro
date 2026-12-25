@@ -2,7 +2,8 @@
   "extends": "@workspace/typescript/eve.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@workspace/backend/*": ["../../packages/backend/convex/*"]
     }
   },
   "include": ["agent/**/*.ts", "evals/**/*.ts"]
