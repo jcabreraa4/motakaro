@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Client } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Button } from '@workspace/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
@@ -29,7 +30,7 @@ function ClientsRow({ client }: { client: Client }) {
   function handleUpdate() {
     updateClient({ id: client._id, starred: !client.starred })
       .then(() => toast.success(client.starred ? 'Client unstarred successfully.' : 'Client starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

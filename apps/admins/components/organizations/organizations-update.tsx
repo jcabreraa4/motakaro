@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
@@ -56,8 +57,8 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
       await updateOrganization({ id: organization._id, starred: starred === 'true', ...data });
       setOpen(false);
       toast.success('Organization updated successfully.');
-    } catch {
-      toast.error('Something went wrong.');
+    } catch (error) {
+      showError(error);
     }
   }
 

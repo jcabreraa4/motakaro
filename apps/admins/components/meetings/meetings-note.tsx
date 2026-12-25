@@ -1,15 +1,15 @@
 import { useMutation } from 'convex/react';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Meeting } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
 export function MeetingsNote({ meeting }: { meeting: Meeting }) {
   const updateMeeting = useMutation(api.meetings.update);
 
   function handleNote(note: string) {
-    updateMeeting({ id: meeting._id, note }).catch(() => toast.error('Something went wrong.'));
+    updateMeeting({ id: meeting._id, note }).catch(showError);
   }
 
   return (

@@ -4,6 +4,7 @@ import { SaveIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import type { Thread } from '@workspace/agents/components/agents-threads';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Input } from '@workspace/ui/components/input';
@@ -31,7 +32,7 @@ export function AgentsRename({ thread, onRename, children }: AgentsRenameProps) 
         setOpen(false);
         toast.success('Thread renamed successfully.');
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

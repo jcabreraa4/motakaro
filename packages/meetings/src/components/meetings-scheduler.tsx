@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { endOfMonth, format, isSameDay, startOfMonth } from 'date-fns';
 
-import { showError } from '@workspace/meetings/utils/show-error';
+import { showMeetingError } from '@workspace/meetings/utils/show-meeting-error';
 import { Button } from '@workspace/ui/components/button';
 import { Calendar } from '@workspace/ui/components/calendar';
 import { Spinner } from '@workspace/ui/components/spinner';
@@ -28,7 +28,7 @@ export function MeetingsScheduler({ loadSlots, value, onValueChange }: MeetingsS
     let active = true;
     loadSlots({ start: Math.max(key, Date.now()), end: endOfMonth(key).getTime() })
       .catch((error) => {
-        showError(error);
+        showMeetingError(error);
         return [];
       })
       .then((slots) => active && setMonths((months) => ({ ...months, [key]: slots })));

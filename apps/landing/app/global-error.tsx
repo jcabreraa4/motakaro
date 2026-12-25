@@ -1,6 +1,9 @@
 'use client';
 
 import { Geist, Geist_Mono } from 'next/font/google';
+import { useEffect } from 'react';
+
+import { captureException } from '@sentry/nextjs';
 
 import { Exception } from '@workspace/branding/components/exception';
 import '@workspace/ui/globals.css';
@@ -16,7 +19,15 @@ const fontMono = Geist_Mono({
   variable: '--font-mono'
 });
 
-export default function GlobalError() {
+interface GlobalErrorProps {
+  error: Error & { digest?: string };
+}
+
+export default function GlobalError({ error }: GlobalErrorProps) {
+  useEffect(() => {
+    captureException(error);
+  }, [error]);
+
   return (
     <html
       lang="en"

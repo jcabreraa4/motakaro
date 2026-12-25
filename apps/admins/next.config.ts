@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   typedRoutes: true,
-  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/layout', '@workspace/meetings', '@workspace/pdf', '@workspace/render', '@workspace/tiptap', '@workspace/ui'],
+  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/layout', '@workspace/meetings', '@workspace/pdf', '@workspace/render', '@workspace/sentry', '@workspace/tiptap', '@workspace/ui'],
   allowedDevOrigins: ['*.cabrerajorge.com'],
   images: {
     remotePatterns: [
@@ -37,8 +37,8 @@ export default withSentryConfig(nextConfig, {
   project: 'motakaro-admins',
   silent: !process.env.CI,
   widenClientFileUpload: true,
+  tunnelRoute: '/monitoring', // Ad Blockers Stop Requests to Sentry
   webpack: {
-    automaticVercelMonitors: true,
     treeshake: {
       removeDebugLogging: true
     }

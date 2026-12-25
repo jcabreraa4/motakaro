@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { DocumentMetadata } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
@@ -32,7 +33,7 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
   function handleUpdate() {
     updateDocument({ id: document._id, starred: !document.starred })
       .then(() => toast.success(document.starred ? 'Document unstarred successfully.' : 'Document starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

@@ -15,6 +15,7 @@ import { AuthEmail } from '@workspace/auth/components/auth-email';
 import { AuthHeader } from '@workspace/auth/components/auth-header';
 import { signInSchema } from '@workspace/auth/schemas/sign-in';
 import type { SignInFormType } from '@workspace/auth/schemas/sign-in';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
@@ -24,7 +25,6 @@ import { env } from '@/env';
 const isActive = env.NEXT_PUBLIC_SIGN_IN_ACTIVE;
 const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
-const errorMessage = 'Something went wrong.';
 const successMessage = 'You signed in successfully.';
 const checkMessage = 'Please check your credentials.';
 const emailMessage = 'A code has been sent to your email.';
@@ -54,7 +54,7 @@ export default function SignInPage() {
       if (isSignedIn) await signOut();
       const { error } = await signIn.ticket({ ticket: clerkTicket });
       if (error) {
-        toast.error(errorMessage);
+        showError(error);
         return;
       }
       if (signIn.status === 'complete') {
@@ -67,7 +67,7 @@ export default function SignInPage() {
           }
         });
       } else {
-        toast.error(errorMessage);
+        showError(new Error(`Unexpected status: ${signIn.status}`));
       }
     }
     checkInvitation();
@@ -108,12 +108,12 @@ export default function SignInPage() {
         await signIn.mfa
           .sendEmailCode()
           .then(() => toast.info(emailMessage))
-          .catch(() => toast.error(errorMessage));
+          .catch(showError);
       } else {
-        toast.error(errorMessage);
+        showError(new Error(`Unexpected status: ${signIn.status}`));
       }
     } else {
-      toast.error(errorMessage);
+      showError(new Error(`Unexpected status: ${signIn.status}`));
     }
   }
 
@@ -135,7 +135,7 @@ export default function SignInPage() {
         }
       });
     } else {
-      toast.error(errorMessage);
+      showError(new Error(`Unexpected status: ${signIn.status}`));
     }
   }
 
@@ -144,12 +144,12 @@ export default function SignInPage() {
     signIn.mfa
       .sendEmailCode()
       .then(() => toast.info(emailMessage))
-      .catch(() => toast.error(errorMessage));
+      .catch(showError);
   }
 
   // Reset Process
   function handleReset() {
-    signIn.reset().catch(() => toast.error(errorMessage));
+    signIn.reset().catch(showError);
   }
 
   // Disabled Card

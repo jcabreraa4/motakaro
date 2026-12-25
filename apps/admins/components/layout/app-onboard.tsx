@@ -8,6 +8,7 @@ import { ArrowLeftIcon, ArrowRightIcon, LinkIcon, MailIcon, PhoneIcon, RocketIco
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@workspace/ui/components/dialog';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/components/input-group';
@@ -35,7 +36,7 @@ export function AppOnboard() {
   function handleUpdate() {
     updateAdmin({ onboarded: true, phone: info.phone, twitter: info.twitter, linkedin: info.linkedin })
       .then(() => toast.success('Onboarding completed successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   function nextStep() {

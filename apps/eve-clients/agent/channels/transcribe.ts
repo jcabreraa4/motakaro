@@ -1,3 +1,4 @@
+import { captureException, flush } from '@sentry/node-core/light';
 import { POST, defineChannel } from 'eve/channels';
 
 import { clerkAuth, cors } from '@/agent/lib/clerk';
@@ -31,6 +32,8 @@ export default defineChannel({
       });
       if (!response.ok) {
         console.error('Transcription failed', response.status, await response.text());
+        captureException(new Error(`Transcription failed with ${response.status}`));
+        await flush(2000);
         return Response.json({ error: 'Transcription failed' }, { status: 502 });
       }
 

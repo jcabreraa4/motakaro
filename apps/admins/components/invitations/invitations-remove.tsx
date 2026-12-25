@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Invitation, Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 
@@ -23,7 +24,7 @@ export function InvitationsRemove({ invitation, organization, children }: Invita
   function handleRemove() {
     removeInvitation({ clerkId: invitation.clerkId, organizationClerkId: organization.clerkId })
       .then(() => toast.success('Invitation removed successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

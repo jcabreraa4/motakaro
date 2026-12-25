@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Resource } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 
 import { ResourcesInfo } from '@/components/resources/resources-info';
@@ -35,7 +36,7 @@ function ResourcesItem({ resource }: { resource: Resource }) {
   function handleUpdate() {
     updateResource({ id: resource._id, starred: !resource.starred })
       .then(() => toast.success(resource.starred ? 'Resource unstarred successfully.' : 'Resource starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   function openLink() {

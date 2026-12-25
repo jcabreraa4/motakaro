@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Badge } from '@workspace/ui/components/badge';
 import { Button } from '@workspace/ui/components/button';
@@ -30,7 +31,7 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
   function handleUpdate() {
     updateOrganization({ id: organization._id, starred: !organization.starred })
       .then(() => toast.success(organization.starred ? 'Organization unstarred successfully.' : 'Organization starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

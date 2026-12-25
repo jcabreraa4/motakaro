@@ -69,7 +69,7 @@ export const update = mutation({
       ...(args.phone !== undefined ? { phone: args.phone } : {}),
       ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
       ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
-      updated: Date.now(),
+      ...(Object.keys(args).length ? { updated: Date.now() } : {}), // Presence Sends Nothing
       seen: Date.now()
     });
   }

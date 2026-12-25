@@ -5,6 +5,7 @@ import type { ChatStatus, UIMessage } from 'ai';
 import { FileTextIcon, PlusIcon, SendHorizontalIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentMedia, AttachmentTitle } from '@workspace/ui/components/attachment';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
 import { Spinner } from '@workspace/ui/components/spinner';
@@ -42,7 +43,7 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
     files.forEach((file) => transfer.items.add(file));
 
     // Send Message
-    sendMessage({ text: input, files: transfer.files }).catch(() => toast.error('Something went wrong.'));
+    sendMessage({ text: input, files: transfer.files }).catch(showError);
 
     // Clean Inputs
     setInput('');

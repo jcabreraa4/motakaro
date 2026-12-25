@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 
@@ -20,7 +21,7 @@ export function AgentsRemove({ onRemove, children }: AgentsRemoveProps) {
         setOpen(false);
         toast.success('Thread deleted successfully.');
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

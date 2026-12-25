@@ -1,7 +1,6 @@
 import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
-import type { Id } from './_generated/dataModel';
 import { action, internalAction, internalMutation, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth } from './auth';
 import { env } from './env';
@@ -27,18 +26,15 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Return Organization
-      if (args.id) {
-        return await ctx.db.get(args.id as Id<'organizations'>);
-      } else if (args.clerkId) {
-        return await ctx.db
-          .query('organizations')
-          .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId!))
-          .first();
-      }
-    } catch {
-      return null;
+    // Return Organization
+    if (args.id) {
+      const id = ctx.db.normalizeId('organizations', args.id);
+      return id && (await ctx.db.get(id));
+    } else if (args.clerkId) {
+      return await ctx.db
+        .query('organizations')
+        .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId!))
+        .first();
     }
   }
 });

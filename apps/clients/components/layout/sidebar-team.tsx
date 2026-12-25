@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import { Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@workspace/ui/components/sidebar';
@@ -115,7 +116,7 @@ function TeamSelector({ organizations, activeOrganization, setActiveOrganization
     if (setActive) {
       await setActive({ organization: organization.clerkId })
         .then(() => toast.success('Organization switched successfully.'))
-        .catch(() => toast.error('Something went wrong.'));
+        .catch(showError);
     }
   }
 

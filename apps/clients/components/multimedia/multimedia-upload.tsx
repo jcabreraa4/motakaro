@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 
 import { useUploadFile } from '@convex-dev/r2/react';
+import { captureException } from '@sentry/nextjs';
 import { useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { Loader2Icon, PlusIcon, TrashIcon } from 'lucide-react';
@@ -83,7 +84,10 @@ export function MultimediaUpload({ onSuccess, children }: MultimediaUploadProps)
       updateItem(url, { state: 'done', loaded: file.size });
       return true;
     } catch (error) {
-      updateItem(url, { state: 'error', loaded: 0, error: error instanceof ConvexError && typeof error.data === 'string' ? error.data : 'Something went wrong' });
+      // Expected Errors Explain What Happened
+      const message = error instanceof ConvexError && typeof error.data === 'string' ? error.data : null;
+      if (!message) captureException(error);
+      updateItem(url, { state: 'error', loaded: 0, error: message ?? 'Something went wrong' });
       return false;
     }
   }

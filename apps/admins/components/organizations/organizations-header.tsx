@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
 import { OrganizationsLogo } from '@/components/organizations/organizations-logo';
@@ -13,7 +14,7 @@ export function OrganizationsHeader({ organization }: { organization: Organizati
   function handleName(name: string) {
     renameOrganization({ clerkId: organization.clerkId, name })
       .then(() => toast.success('Organization renamed successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

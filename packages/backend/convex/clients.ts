@@ -1,9 +1,8 @@
 import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
-import type { Id } from './_generated/dataModel';
 import { action, internalMutation, mutation, query } from './_generated/server';
-import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
+import { getClientAuth, getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
 import { env } from './env';
 import { peopleLocation } from './schema';
 
@@ -39,18 +38,15 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Return Client
-      if (args.id) {
-        return await ctx.db.get(args.id as Id<'clients'>);
-      } else if (args.clerkId) {
-        return await ctx.db
-          .query('clients')
-          .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId!))
-          .first();
-      }
-    } catch {
-      return null;
+    // Return Client
+    if (args.id) {
+      const id = ctx.db.normalizeId('clients', args.id);
+      return id && (await ctx.db.get(id));
+    } else if (args.clerkId) {
+      return await ctx.db
+        .query('clients')
+        .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId!))
+        .first();
     }
   }
 });
@@ -106,19 +102,9 @@ export const rename = action({
 export const clientList = query({
   args: {},
   handler: async (ctx) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
     // Obtain Memberships
     const memberships = await ctx.db
@@ -178,7 +164,7 @@ export const clientUpdate = mutation({
       ...(args.phone !== undefined ? { phone: args.phone } : {}),
       ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
       ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
-      updated: Date.now(),
+      ...(Object.keys(args).length ? { updated: Date.now() } : {}), // Presence Sends Nothing
       seen: Date.now()
     });
   }

@@ -9,6 +9,7 @@ import { BuildingIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AuthHeader } from '@workspace/auth/components/auth-header';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Button } from '@workspace/ui/components/button';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
@@ -18,7 +19,6 @@ import { env } from '@/env';
 
 const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
-const errorMessage = 'Something went wrong.';
 const successMessage = 'Organization selected successfully.';
 
 export default function OrgSelectionPage() {
@@ -59,8 +59,8 @@ export default function OrgSelectionPage() {
           push(url as Route);
         }
       });
-    } catch {
-      toast.error(errorMessage);
+    } catch (error) {
+      showError(error);
       setIsSelecting(false);
     }
   }
@@ -69,7 +69,7 @@ export default function OrgSelectionPage() {
   function handleSignOut() {
     signOut()
       .then(() => toast.success('Signed out successfully.'))
-      .catch(() => toast.error(errorMessage));
+      .catch(showError);
   }
 
   // Loading State

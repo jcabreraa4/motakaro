@@ -1,8 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 
-import type { Id } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
-import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
+import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
 import { removeContent } from './prosemirror';
 import type { Document, DocumentMetadata } from './schema';
 
@@ -42,12 +41,9 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Return Document
-      return await ctx.db.get(args.id as Id<'documents'>);
-    } catch {
-      return null;
-    }
+    // Return Document
+    const id = ctx.db.normalizeId('documents', args.id);
+    return id && (await ctx.db.get(id));
   }
 });
 
@@ -129,19 +125,9 @@ export const clientList = query({
     fields: v.optional(v.literal('metadata'))
   },
   handler: async (ctx, args) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
     // Obtain Documents
     const documents = await ctx.db
@@ -160,51 +146,28 @@ export const clientGet = query({
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Obtain Document
+    const id = ctx.db.normalizeId('documents', args.id);
+    const document = id && (await ctx.db.get(id));
+    if (!document) return null;
 
-    try {
-      // Obtain Document
-      const document = await ctx.db.get(args.id as Id<'documents'>);
-      if (!document) return null;
+    // Check Access
+    if (document.organizationId !== organization._id || !document.clientVisible) return null;
 
-      // Check Access
-      if (document.organizationId !== organization._id || !document.clientVisible) return null;
-
-      // Return Document
-      return document;
-    } catch {
-      return null;
-    }
+    // Return Document
+    return document;
   }
 });
 
 export const clientCreate = mutation({
   args: {},
   handler: async (ctx) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Create Document
     return await ctx.db.insert('documents', {
@@ -225,18 +188,8 @@ export const clientRemove = mutation({
     id: v.id('documents')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Obtain Document
     const document = await ctx.db.get(args.id);
@@ -262,18 +215,8 @@ export const clientUpdate = mutation({
     clientStarred: v.optional(v.boolean())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Obtain Document
     const document = await ctx.db.get(args.id);

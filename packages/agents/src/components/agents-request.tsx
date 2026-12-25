@@ -1,6 +1,6 @@
 import type { Interaction, UseEveAgentReturn } from 'eve/react';
-import { toast } from 'sonner';
 
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@workspace/ui/components/item';
 import { Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoiceDescription, QuestionnaireChoices, QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireSubmit, QuestionnaireTitle } from '@workspace/ui/components/questionnaire';
@@ -121,7 +121,7 @@ export function AgentsRequest({ agent, interaction }: AgentsRequestProps) {
   const Request = request.kind === 'question' ? RequestQuestion : RequestConfirm;
 
   function handleAnswer(answer: Answer) {
-    agent.respond([{ interactionId, ...answer }]).catch(() => toast.error('Something went wrong.'));
+    agent.respond([{ interactionId, ...answer }]).catch(showError);
   }
 
   return (

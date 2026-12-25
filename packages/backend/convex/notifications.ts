@@ -1,8 +1,7 @@
 import { ConvexError, v } from 'convex/values';
 
-import { Id } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
-import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
+import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
 
 export const list = query({
   args: {
@@ -30,12 +29,9 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Return Notification
-      return await ctx.db.get(args.id as Id<'notifications'>);
-    } catch {
-      return null;
-    }
+    // Return Notification
+    const id = ctx.db.normalizeId('notifications', args.id);
+    return id && (await ctx.db.get(id));
   }
 });
 
@@ -67,19 +63,9 @@ export const clientList = query({
     limit: v.optional(v.number())
   },
   handler: async (ctx, args) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
     // Return Notifications
     const query = ctx.db
@@ -96,18 +82,8 @@ export const clientUpdate = mutation({
     read: v.optional(v.boolean())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Obtain Notification
     const notification = await ctx.db.get(args.id);

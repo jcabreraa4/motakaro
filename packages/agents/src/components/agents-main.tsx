@@ -9,6 +9,7 @@ import { AgentsInput } from '@workspace/agents/components/agents-input';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import type { Member } from '@workspace/agents/utils/message-author';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetContent } from '@workspace/ui/components/sheet';
 import { SidebarInset } from '@workspace/ui/components/sidebar';
@@ -64,7 +65,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   function handleOpen(thread: Thread) {
     setListed(false);
     if (thread.sessionId === sessionId) return;
-    agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(() => toast.error('Something went wrong.'));
+    agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(showError);
   }
 
   function handleCreate() {
@@ -75,7 +76,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   function handleShare({ sessionId, shared }: Thread) {
     onUpdate({ sessionId, shared: !shared })
       .then(() => toast.success(shared ? 'Thread unshared successfully.' : 'Thread shared successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   function handleRename({ sessionId }: Thread, name: string) {
@@ -85,7 +86,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   function handleStar({ sessionId, starred }: Thread) {
     onUpdate({ sessionId, starred: !starred })
       .then(() => toast.success(starred ? 'Thread unstarred successfully.' : 'Thread starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   function handleRemove(thread: Thread) {

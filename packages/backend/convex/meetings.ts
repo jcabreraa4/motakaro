@@ -1,9 +1,8 @@
 import { ConvexError, v } from 'convex/values';
 
 import { api } from './_generated/api';
-import type { Id } from './_generated/dataModel';
 import { action, internalMutation, mutation, query } from './_generated/server';
-import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
+import { getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './calcom';
 import { type Client, type ClientMeeting, type Meeting, meetingsStatus } from './schema';
 import { createToken } from './signer';
@@ -71,18 +70,15 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Return Meeting
-      if (args.id) {
-        return await ctx.db.get(args.id as Id<'meetings'>);
-      } else if (args.calcomId) {
-        return await ctx.db
-          .query('meetings')
-          .withIndex('by_calcomId', (q) => q.eq('calcomId', args.calcomId!))
-          .first();
-      }
-    } catch {
-      return null;
+    // Return Meeting
+    if (args.id) {
+      const id = ctx.db.normalizeId('meetings', args.id);
+      return id && (await ctx.db.get(id));
+    } else if (args.calcomId) {
+      return await ctx.db
+        .query('meetings')
+        .withIndex('by_calcomId', (q) => q.eq('calcomId', args.calcomId!))
+        .first();
     }
   }
 });
@@ -182,19 +178,9 @@ export const cancel = action({
 export const clientList = query({
   args: {},
   handler: async (ctx) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
     // Obtain Meetings
     const meetings = await ctx.db
@@ -213,33 +199,20 @@ export const clientGet = query({
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Obtain Meeting
+    const id = ctx.db.normalizeId('meetings', args.id);
+    const meeting = id && (await ctx.db.get(id));
+    if (!meeting) return null;
 
-    try {
-      // Obtain Meeting
-      const meeting = await ctx.db.get(args.id as Id<'meetings'>);
-      if (!meeting) return null;
+    // Check Access
+    if (meeting.organizationId !== organization._id) return null;
 
-      // Check Access
-      if (meeting.organizationId !== organization._id) return null;
-
-      // Return Meeting
-      return toClient(meeting);
-    } catch {
-      return null;
-    }
+    // Return Meeting
+    return toClient(meeting);
   }
 });
 

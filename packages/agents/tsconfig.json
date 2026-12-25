@@ -4,6 +4,7 @@
     "paths": {
       "@workspace/agents/*": ["./src/*"],
       "@workspace/assets/*": ["../../packages/assets/*"],
+      "@workspace/sentry/*": ["../../packages/sentry/src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },

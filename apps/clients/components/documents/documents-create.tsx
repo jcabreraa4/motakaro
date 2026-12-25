@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
+import { showError } from '@workspace/sentry/utils/show-error';
 
 interface DocumentsCreateProps {
   onSuccess?: (id: Id<'documents'>) => void;
@@ -20,7 +21,7 @@ export function DocumentsCreate({ onSuccess, children }: DocumentsCreateProps) {
         toast.success('Document created successfully.');
         onSuccess?.(id);
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return cloneElement(children as React.ReactElement<{ onClick: () => void }>, {

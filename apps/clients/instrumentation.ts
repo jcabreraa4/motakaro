@@ -1,13 +1,11 @@
 import * as Sentry from '@sentry/nextjs';
 
-export async function register() {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('./sentry.server.config');
-  }
+import { sentryOptions } from '@workspace/sentry/options';
 
-  if (process.env.NEXT_RUNTIME === 'edge') {
-    await import('./sentry.edge.config');
-  }
+import { env } from '@/env';
+
+export function register() {
+  Sentry.init({ ...sentryOptions, dsn: env.NEXT_PUBLIC_SENTRY_DSN });
 }
 
 export const onRequestError = Sentry.captureRequestError;

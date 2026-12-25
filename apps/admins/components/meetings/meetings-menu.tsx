@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { api } from '@workspace/backend/_generated/api';
 import type { Meeting } from '@workspace/backend/schema';
 import { isNext } from '@workspace/meetings/utils/is-next';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 
@@ -24,7 +25,7 @@ export function MeetingsMenu({ meeting }: { meeting: Meeting }) {
   function handleUpdate() {
     updateMeeting({ id: meeting._id, starred: !meeting.starred })
       .then(() => toast.success(meeting.starred ? 'Meeting unstarred successfully.' : 'Meeting starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

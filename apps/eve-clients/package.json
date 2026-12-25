@@ -15,6 +15,7 @@
   "dependencies": {
     "@clerk/backend": "catalog:",
     "@openrouter/ai-sdk-provider": "catalog:",
+    "@sentry/node-core": "catalog:",
     "@vercel/connect": "catalog:",
     "@workspace/backend": "workspace:*",
     "ai": "catalog:",

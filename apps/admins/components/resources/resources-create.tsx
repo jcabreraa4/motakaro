@@ -5,6 +5,7 @@ import { CopyIcon, LinkIcon, PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
@@ -46,7 +47,7 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
         setInfo({ name: '', note: '', starred: 'false', link: '', embed: '', thumbnail: '', published: 'false' });
         onSuccess?.();
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

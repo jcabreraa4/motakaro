@@ -13,6 +13,7 @@ import { useRecorder } from '@workspace/agents/hooks/use-recorder';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { fileLimits } from '@workspace/agents/utils/file-limits';
 import { readFile } from '@workspace/agents/utils/read-file';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { AttachmentGroup } from '@workspace/ui/components/attachment';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
 
@@ -68,7 +69,7 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
     }
 
     // Send Message
-    sendMessage(input, files).catch(() => toast.error('Something went wrong.'));
+    sendMessage(input, files).catch(showError);
 
     // Clean Inputs
     setInput('');
@@ -86,7 +87,7 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
   }
 
   function handleStop() {
-    agent.cancel().catch(() => toast.error('Something went wrong.'));
+    agent.cancel().catch(showError);
   }
 
   return (

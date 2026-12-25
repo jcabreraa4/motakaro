@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 
 import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
@@ -42,7 +43,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
   function handleUpdate() {
     updateFile({ id: file._id, starred: !file.starred })
       .then(() => toast.success(file.starred ? 'File unstarred successfully.' : 'File starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import { format } from 'date-fns';
-import { toast } from 'sonner';
 
 import type { Invoice, Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 
 import { formatCurrency } from '@/utils/format-currency';
 
@@ -29,7 +29,7 @@ export function useInvoice(invoice: Invoice | null, organization?: Organization)
         current = URL.createObjectURL(pdf);
         setUrl(current);
       })
-      .catch(() => active && toast.error('Something went wrong.'));
+      .catch((error) => active && showError(error));
 
     return () => {
       active = false;

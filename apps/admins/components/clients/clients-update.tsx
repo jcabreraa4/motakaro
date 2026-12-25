@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Client, Membership, Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
@@ -73,8 +74,8 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
       await updateClient({ id: client._id, starred: starred === 'true', ...data });
       setOpen(false);
       toast.success('Client updated successfully.');
-    } catch {
-      toast.error('Something went wrong.');
+    } catch (error) {
+      showError(error);
     }
   }
 

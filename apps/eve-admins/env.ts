@@ -20,6 +20,9 @@ export const env = z
     OPENROUTER_MODEL: z.string().min(1).default('z-ai/glm-5.3-flash'),
     OPENROUTER_TRANSCRIPTION: z.string().min(1).default('openai/gpt-transcribe'),
     OPENROUTER_CONTEXT: z.coerce.number().int().positive().default(1048576),
-    OPENROUTER_REASONING: z.enum(reasonings).default('provider-default')
+    OPENROUTER_REASONING: z.enum(reasonings).default('provider-default'),
+
+    // Sentry
+    SENTRY_DSN: z.url().optional() // Production Only
   })
   .parse(process.env);

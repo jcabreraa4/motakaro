@@ -67,8 +67,11 @@ jobs:
       - name: Pull Env Variables
         run: bunx vercel pull --yes --environment=production --token=$VERCEL_TOKEN
 
+      # Vercel never hands out sensitive variables, so the token comes from GitHub
       - name: Build Application
         run: bunx vercel build --prod --token=$VERCEL_TOKEN
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
       # Domains are not assigned until the promote job
       - name: Deploy to Vercel

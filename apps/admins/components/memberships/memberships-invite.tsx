@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Membership, Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Input } from '@workspace/ui/components/input';
@@ -35,7 +36,7 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
         setRole('org:member');
         toast.success('Invitation sent successfully.');
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
     setLoading(false);
   }
 

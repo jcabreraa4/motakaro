@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Invoice } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
@@ -33,7 +34,7 @@ function InvoicesRow({ invoice }: { invoice: Invoice }) {
   function handleUpdate() {
     updateInvoice({ id: invoice._id, starred: !invoice.starred })
       .then(() => toast.success(invoice.starred ? 'Invoice unstarred successfully.' : 'Invoice starred successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

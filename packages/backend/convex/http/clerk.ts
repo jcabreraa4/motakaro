@@ -1,4 +1,4 @@
-import type { WebhookEvent } from '@clerk/backend';
+import type { UserJSON, WebhookEvent } from '@clerk/backend';
 import { Infer } from 'convex/values';
 
 import { internal } from '../_generated/api';
@@ -9,6 +9,12 @@ import { membershipsRole, organizationsPlan } from '../schema';
 type MembershipsRole = Infer<typeof membershipsRole>;
 type OrganizationsPlan = Infer<typeof organizationsPlan>;
 type ClerkWebhookType = 'admins' | 'clients';
+
+// The First Email Is Not Always the Primary One
+function obtainEmail(user: UserJSON) {
+  const email = user.email_addresses.find((email) => email.id === user.primary_email_address_id);
+  return (email ?? user.email_addresses[0]!).email_address;
+}
 
 // Clerk Admins (/clerk-admins)
 
@@ -21,7 +27,7 @@ export const clerkAdmins = httpAction(async (ctx, request) => {
   if (event.type === 'user.created' || event.type === 'user.updated') {
     // Upsert Admin
     await ctx.runMutation(internal.admins.internalUpsert, {
-      email: event.data.email_addresses[0]!.email_address!,
+      email: obtainEmail(event.data),
       name: event.data.first_name ?? '',
       surname: event.data.last_name ?? '',
       avatar: event.data.image_url ?? '',
@@ -49,7 +55,7 @@ export const clerkClients = httpAction(async (ctx, request) => {
   if (event.type === 'user.created' || event.type === 'user.updated') {
     // Upsert Client
     await ctx.runMutation(internal.clients.internalUpsert, {
-      email: event.data.email_addresses[0]!.email_address!,
+      email: obtainEmail(event.data),
       name: event.data.first_name ?? '',
       surname: event.data.last_name ?? '',
       avatar: event.data.image_url ?? '',

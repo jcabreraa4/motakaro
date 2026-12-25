@@ -1,9 +1,9 @@
 import { useMutation, useQuery } from 'convex/react';
 import { format } from 'date-fns';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
@@ -24,7 +24,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
   const paid = invoices?.filter((invoice) => invoice.organizationId === organization._id).reduce((total, invoice) => total + invoice.amount, 0);
 
   function handleUpdate(data: Partial<Pick<Organization, (typeof organizationFields)[number]['key']>>) {
-    updateOrganization({ id: organization._id, ...data }).catch(() => toast.error('Something went wrong.'));
+    updateOrganization({ id: organization._id, ...data }).catch(showError);
   }
 
   return (

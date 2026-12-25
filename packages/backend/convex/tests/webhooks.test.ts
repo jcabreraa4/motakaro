@@ -177,6 +177,21 @@ describe('Convex webhooks', () => {
     expect(response.status).toBe(400);
   });
 
+  test('saves the primary email of a Clerk user', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Send Webhook
+    const emails = [
+      { id: 'email_1', email_address: 'old@example.com' },
+      { id: 'email_2', email_address: 'primary@example.com' }
+    ];
+    await sendClerkEvent(t, { type: 'user.created', data: { id: 'client_123', email_addresses: emails, primary_email_address_id: 'email_2' } });
+
+    // Verify Email
+    await expect(asClient(t).query(api.clients.clientGet, {})).resolves.toMatchObject({ email: 'primary@example.com' });
+  });
+
   test('keeps only the pending Clerk invitations', async () => {
     // Create Backend
     const t = createTestBackend();

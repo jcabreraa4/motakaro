@@ -96,4 +96,30 @@ describe('Convex authorization', () => {
     await expect(asClient(t).mutation(api.admins.locate, { location })).rejects.toThrow('Unauthorized');
     await expect(asClient(t, 'client_new').mutation(api.clients.clientLocate, { location })).resolves.toBeNull();
   });
+
+  test('marks people as updated when they edit their data, not when they are connected', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create People
+    const person = { email: 'person@example.com', name: 'Grace', surname: 'Hopper', avatar: '' };
+    await t.mutation(internal.clients.internalUpsert, { clerkId: 'client_123', ...person });
+    await t.mutation(internal.admins.internalUpsert, { clerkId: 'admin_123', ...person });
+    await t.run(async (ctx) => {
+      for (const { _id } of await ctx.db.query('clients').collect()) await ctx.db.patch(_id, { updated: 1 });
+      for (const { _id } of await ctx.db.query('admins').collect()) await ctx.db.patch(_id, { updated: 1 });
+    });
+
+    // Verify Presence
+    await asClient(t).mutation(api.clients.clientUpdate, {});
+    await asAdmin(t).mutation(api.admins.update, {});
+    await expect(asClient(t).query(api.clients.clientGet, {})).resolves.toMatchObject({ updated: 1, seen: expect.any(Number) });
+    await expect(asAdmin(t).query(api.admins.get, {})).resolves.toMatchObject({ updated: 1, seen: expect.any(Number) });
+
+    // Verify Edits
+    await asClient(t).mutation(api.clients.clientUpdate, { phone: '123' });
+    await asAdmin(t).mutation(api.admins.update, { phone: '123' });
+    expect((await asClient(t).query(api.clients.clientGet, {}))!.updated).toBeGreaterThan(1);
+    expect((await asAdmin(t).query(api.admins.get, {}))!.updated).toBeGreaterThan(1);
+  });
 });

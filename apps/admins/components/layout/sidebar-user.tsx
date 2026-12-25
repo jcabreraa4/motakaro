@@ -6,11 +6,13 @@ import { useEffect } from 'react';
 
 import { useAuth, useClerk } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
+import { setUser } from '@sentry/nextjs';
 import { useMutation, useQuery } from 'convex/react';
 import { BellIcon, ChevronsUpDown, CircleUserIcon, LogOutIcon, MoonIcon, SunIcon, UserRoundIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@workspace/ui/components/sidebar';
@@ -48,13 +50,18 @@ interface SidebarUserProps {
 }
 
 export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
-  const { isLoaded } = useAuth();
+  const { isLoaded, userId } = useAuth();
   const { isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
   const { signOut, openUserProfile } = useClerk();
 
   const admin = useQuery(api.admins.get, isLoaded ? {} : 'skip');
   const updateAdmin = useMutation(api.admins.update);
+
+  // Name the Person in Sentry by ID Only
+  useEffect(() => {
+    setUser(userId ? { id: userId } : null);
+  }, [userId]);
 
   // Indicate Presence
   useEffect(() => {
@@ -71,7 +78,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
   function handleSignOut() {
     signOut()
       .then(() => toast.success('Signed out successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

@@ -1,9 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
+import { captureException } from '@sentry/nextjs';
 import { toast } from 'sonner';
 
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { recordAudio } from '@workspace/agents/utils/record-audio';
+import { showError } from '@workspace/sentry/utils/show-error';
 
 // Vercel Rejects Bodies Over 4.5 MB
 const maxTime = 5 * 60 * 1000;
@@ -73,9 +75,13 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
 
       record(stream);
       setStatus('recording');
-    } catch {
+    } catch (error) {
       setStatus('idle');
       toast.error('Microphone not available.');
+
+      // Without Permission or Microphone Is Expected
+      const { name } = error as Error;
+      if (name !== 'NotAllowedError' && name !== 'NotFoundError') captureException(error);
     }
   }
 
@@ -91,8 +97,8 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
       onText(text);
       if (!text) toast.info('No speech detected.');
       return true;
-    } catch {
-      toast.error('Something went wrong.');
+    } catch (error) {
+      showError(error);
       return false;
     } finally {
       setStatus('idle');

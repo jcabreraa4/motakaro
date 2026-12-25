@@ -1,6 +1,5 @@
 import { ConvexError, v } from 'convex/values';
 
-import type { Id } from './_generated/dataModel';
 import { mutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
 
@@ -38,12 +37,9 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Return Resource
-      return await ctx.db.get(args.id as Id<'resources'>);
-    } catch {
-      return null;
-    }
+    // Return Resource
+    const id = ctx.db.normalizeId('resources', args.id);
+    return id && (await ctx.db.get(id));
   }
 });
 

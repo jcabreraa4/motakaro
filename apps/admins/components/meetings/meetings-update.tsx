@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Meeting } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Label } from '@workspace/ui/components/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
@@ -46,7 +47,7 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
         setOpen(false);
         toast.success('Meeting updated successfully.');
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

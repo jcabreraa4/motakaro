@@ -50,7 +50,7 @@ bun install        # install dependencies
 bun dev            # run all apps in dev mode via Turborepo
 ```
 
-Requires Bun 1.4.4 and Node 26.x.
+Requires Bun 1.4.5 and Node 26.x.
 
 ---
 

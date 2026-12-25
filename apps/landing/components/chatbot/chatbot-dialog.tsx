@@ -9,6 +9,7 @@ import { BotIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Motakaro } from '@workspace/branding/components/motakaro';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Separator } from '@workspace/ui/components/separator';
@@ -46,7 +47,8 @@ export function ChatbotDialog() {
       }
 
       // Show Error
-      toast.error(code === 429 ? 'Too many messages. Please try again later.' : 'Something went wrong.');
+      if (code === 429) toast.error('Too many messages. Please try again later.');
+      else showError(error);
     }
   });
 

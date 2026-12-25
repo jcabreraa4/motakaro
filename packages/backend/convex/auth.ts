@@ -1,3 +1,4 @@
+import type { UserIdentity } from 'convex/server';
 import { ConvexError } from 'convex/values';
 
 import { ActionCtx, MutationCtx, QueryCtx } from './_generated/server';
@@ -55,6 +56,38 @@ export async function verifyClientAuth(ctx: AnyCtx) {
 
   // Return Identity
   return identity;
+}
+
+async function obtainOrganization(ctx: QueryCtx | MutationCtx, identity: UserIdentity) {
+  // Obtain Organization
+  const clerkId = identity.org_id as string;
+  if (!clerkId) throw new ConvexError('Organization not found');
+
+  const organization = await ctx.db
+    .query('organizations')
+    .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+    .first();
+  if (!organization) throw new ConvexError('Organization not found');
+
+  // Return Organization
+  return organization;
+}
+
+export async function getClientOrganization(ctx: QueryCtx | MutationCtx) {
+  // Obtain Identity
+  const identity = await getClientAuth(ctx);
+  if (!identity) return null;
+
+  // Return Organization
+  return await obtainOrganization(ctx, identity);
+}
+
+export async function verifyClientOrganization(ctx: QueryCtx | MutationCtx) {
+  // Verify Identity
+  const identity = await verifyClientAuth(ctx);
+
+  // Return Organization
+  return await obtainOrganization(ctx, identity);
 }
 
 // Shared Functions

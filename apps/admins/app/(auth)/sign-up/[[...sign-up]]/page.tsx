@@ -15,6 +15,7 @@ import { AuthEmail } from '@workspace/auth/components/auth-email';
 import { AuthHeader } from '@workspace/auth/components/auth-header';
 import type { SignUpFormType } from '@workspace/auth/schemas/sign-up';
 import { signUpSchema } from '@workspace/auth/schemas/sign-up';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@workspace/ui/components/field';
 import { Input } from '@workspace/ui/components/input';
@@ -24,7 +25,6 @@ import { env } from '@/env';
 const isActive = env.NEXT_PUBLIC_SIGN_UP_ACTIVE;
 const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
-const errorMessage = 'Something went wrong.';
 const successMessage = 'You signed up successfully.';
 const checkMessage = 'Please check your credentials.';
 const emailMessage = 'A code has been sent to your email.';
@@ -66,7 +66,7 @@ export default function SignUp() {
       password: data.password
     });
     if (error) {
-      toast.error(errorMessage);
+      showError(error);
       return;
     }
     if (signUp.status === 'complete') {
@@ -82,13 +82,13 @@ export default function SignUp() {
       if (signUp.unverifiedFields.includes('email_address')) {
         const { error: emailError } = await signUp.verifications.sendEmailCode();
         if (emailError) {
-          toast.error(errorMessage);
+          showError(emailError);
         } else {
           toast.info(emailMessage);
         }
       }
     } else {
-      toast.error(errorMessage);
+      showError(new Error(`Unexpected status: ${signUp.status}`));
     }
   }
 
@@ -110,7 +110,7 @@ export default function SignUp() {
         }
       });
     } else {
-      toast.error(errorMessage);
+      showError(new Error(`Unexpected status: ${signUp.status}`));
     }
   }
 
@@ -119,12 +119,12 @@ export default function SignUp() {
     signUp.verifications
       .sendEmailCode()
       .then(() => toast.info(emailMessage))
-      .catch(() => toast.error(errorMessage));
+      .catch(showError);
   }
 
   // Reset Process
   function handleReset() {
-    signUp.reset().catch(() => toast.error(errorMessage));
+    signUp.reset().catch(showError);
   }
 
   // Disabled Card

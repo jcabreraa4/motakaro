@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Spinner } from '@workspace/ui/components/spinner';
 import { cn } from '@workspace/ui/lib/utils';
@@ -32,7 +33,7 @@ export function OrganizationsLogo({ organization }: { organization: Organization
       .arrayBuffer()
       .then((buffer) => uploadLogo({ clerkId: organization.clerkId, file: buffer, type: file.type }))
       .then(() => toast.success('Logo updated successfully.'))
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
     setLoading(false);
   }
 

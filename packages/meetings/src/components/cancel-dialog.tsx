@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { CalendarXIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { showError } from '@workspace/meetings/utils/show-error';
+import { showMeetingError } from '@workspace/meetings/utils/show-meeting-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Input } from '@workspace/ui/components/input';
@@ -31,7 +31,7 @@ export function CancelDialog({ onCancel, children }: CancelDialogProps) {
         handleOpen(false);
         toast.success('Meeting cancelled successfully.');
       })
-      .catch(showError);
+      .catch(showMeetingError);
     setLoading(false);
   }
 

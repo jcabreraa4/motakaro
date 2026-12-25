@@ -21,7 +21,10 @@
     "OPENROUTER_MODEL",
     "OPENROUTER_TRANSCRIPTION",
     "OPENROUTER_CONTEXT",
-    "OPENROUTER_REASONING"
+    "OPENROUTER_REASONING",
+
+    // Sentry
+    "SENTRY_DSN"
   ],
   "tasks": {
     "transit": {

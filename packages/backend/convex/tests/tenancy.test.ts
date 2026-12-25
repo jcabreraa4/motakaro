@@ -63,7 +63,7 @@ async function seedTenantDocuments(t: TestBackend) {
     });
 
     // Return Documents
-    return { visibleDocument, hiddenDocument, foreignDocument };
+    return { visibleDocument, hiddenDocument, foreignDocument, organizationA };
   });
 }
 
@@ -283,6 +283,21 @@ describe('Convex tenant isolation', () => {
     for (const meeting of [meetings[0], await asClient(t).query(api.meetings.clientGet, { id: own! })]) {
       expect(meeting).toMatchObject({ name: 'Client Call' });
       expect(JSON.stringify(meeting)).not.toMatch(/note|starred|attribution/);
+    }
+  });
+
+  test('does not return a hidden document or an invoice through another table', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { hiddenDocument, organizationA } = await seedTenantDocuments(t);
+
+    // Create Invoice
+    const invoice = await t.run(async (ctx) => await ctx.db.insert('invoices', { name: 'Invoice', note: '', amount: 950, starred: false, updated: 1, organizationId: organizationA }));
+
+    // Verify Access
+    for (const id of [hiddenDocument, invoice]) {
+      await expect(asClient(t).query(api.meetings.clientGet, { id })).resolves.toBeNull();
+      await expect(asClient(t).query(api.multimedia.clientGet, { id })).resolves.toBeNull();
     }
   });
 

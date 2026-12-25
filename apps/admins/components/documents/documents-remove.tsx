@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 
@@ -27,7 +28,7 @@ export function DocumentsRemove({ id, onSuccess, children }: DocumentsRemoveProp
         toast.success('Document deleted successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('Something went wrong.'));
+      .catch(showError);
   }
 
   return (

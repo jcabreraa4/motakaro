@@ -19,7 +19,10 @@ export const env = createEnv({
     NEXT_PUBLIC_GAMMA_URL: z.url(),
 
     // Calcom
-    NEXT_PUBLIC_CALCOM_URL: z.string()
+    NEXT_PUBLIC_CALCOM_URL: z.string(),
+
+    // Sentry
+    NEXT_PUBLIC_SENTRY_DSN: z.url().optional() // Production Only
   },
   // Client Destructuring
   experimental__runtimeEnv: {
@@ -34,7 +37,10 @@ export const env = createEnv({
     NEXT_PUBLIC_GAMMA_URL: process.env.NEXT_PUBLIC_GAMMA_URL,
 
     // Calcom
-    NEXT_PUBLIC_CALCOM_URL: process.env.NEXT_PUBLIC_CALCOM_URL
+    NEXT_PUBLIC_CALCOM_URL: process.env.NEXT_PUBLIC_CALCOM_URL,
+
+    // Sentry
+    NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN
   },
   // Empty Strings
   emptyStringAsUndefined: true

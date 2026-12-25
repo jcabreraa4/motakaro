@@ -5,7 +5,7 @@ export async function transcribeAudio(baseUrl: string, token: string, audio: Blo
     headers: { authorization: `Bearer ${token}`, 'content-type': audio.type },
     body: audio
   });
-  if (!response.ok) throw new Error('Transcription failed');
+  if (!response.ok) throw new Error(`Transcription failed with ${response.status}`);
 
   const { text } = (await response.json()) as { text: string };
   return text;

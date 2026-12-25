@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
@@ -49,8 +50,8 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
       setOpen(false);
       toast.success('File updated successfully.');
       onSuccess?.();
-    } catch {
-      toast.error('Something went wrong.');
+    } catch (error) {
+      showError(error);
     } finally {
       setLoading(false);
     }

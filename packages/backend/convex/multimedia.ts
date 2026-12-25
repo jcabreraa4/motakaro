@@ -4,9 +4,9 @@ import { R2 } from '@convex-dev/r2';
 import { ConvexError, v } from 'convex/values';
 
 import { api, components, internal } from './_generated/api';
-import type { DataModel, Doc, Id } from './_generated/dataModel';
+import type { DataModel, Doc } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, action, internalMutation, mutation, query } from './_generated/server';
-import { getClientAuth, verifyAdminAuth, verifyClientAuth, verifyIdentity } from './auth';
+import { getClientOrganization, verifyAdminAuth, verifyClientOrganization, verifyIdentity } from './auth';
 import { env } from './env';
 import { multimediaBucket } from './schema';
 import { getUploadError } from './uploads';
@@ -32,20 +32,13 @@ const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 // Client keys are issued as `<organizationId>/<uuid>`, admin keys as `<uuid>`
 async function obtainKeyPrefix(ctx: QueryCtx | MutationCtx) {
   // Verify Identity
-  const { identity, issuer } = await verifyIdentity(ctx);
+  const { issuer } = await verifyIdentity(ctx);
 
   // Filter Clients
   if (issuer === 'admins') return null;
 
-  // Obtain Organization
-  const clerkId = identity.org_id as string;
-  if (!clerkId) throw new ConvexError('Organization not found');
-
-  const organization = await ctx.db
-    .query('organizations')
-    .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-    .first();
-  if (!organization) throw new ConvexError('Organization not found');
+  // Verify Organization
+  const organization = await verifyClientOrganization(ctx);
 
   // Return Prefix
   return `${organization._id}/`;
@@ -161,20 +154,17 @@ export const get = query({
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    try {
-      // Obtain File
-      const file = await ctx.db.get(args.id as Id<'multimedia'>);
-      if (!file) return null;
+    // Obtain File
+    const id = ctx.db.normalizeId('multimedia', args.id);
+    const file = id && (await ctx.db.get(id));
+    if (!file) return null;
 
-      // Obtain Url
-      const url = await obtainFileUrl(file);
-      if (!url) return null;
+    // Obtain Url
+    const url = await obtainFileUrl(file);
+    if (!url) return null;
 
-      // Return File
-      return { ...file, url };
-    } catch {
-      return null;
-    }
+    // Return File
+    return { ...file, url };
   }
 });
 
@@ -314,19 +304,9 @@ export const download = mutation({
 export const clientList = query({
   args: {},
   handler: async (ctx) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
     // Obtain Multimedia
     const multimedia = await ctx.db
@@ -353,37 +333,24 @@ export const clientGet = query({
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Identity
-    const identity = await getClientAuth(ctx);
-    if (!identity) return null;
-
     // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
 
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Obtain File
+    const id = ctx.db.normalizeId('multimedia', args.id);
+    const file = id && (await ctx.db.get(id));
+    if (!file) return null;
 
-    try {
-      // Obtain File
-      const file = await ctx.db.get(args.id as Id<'multimedia'>);
-      if (!file) return null;
+    // Check Access
+    if (file.organizationId !== organization._id || !file.clientVisible) return null;
 
-      // Check Access
-      if (file.organizationId !== organization._id || !file.clientVisible) return null;
+    // Obtain Url
+    const url = await obtainFileUrl(file);
+    if (!url) return null;
 
-      // Obtain Url
-      const url = await obtainFileUrl(file);
-      if (!url) return null;
-
-      // Return File
-      return { ...file, url };
-    } catch {
-      return null;
-    }
+    // Return File
+    return { ...file, url };
   }
 });
 
@@ -396,18 +363,8 @@ export const clientCreate = mutation({
     size: v.number()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Verify Limits
     verifyUploadLimits(args);
@@ -438,18 +395,8 @@ export const clientRemove = mutation({
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Obtain File
     const file = await ctx.db.get(args.id);
@@ -478,18 +425,8 @@ export const clientUpdate = mutation({
     clientStarred: v.optional(v.boolean())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Obtain File
     const file = await ctx.db.get(args.id);
@@ -516,18 +453,8 @@ export const clientDownload = mutation({
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
-    // Obtain Organization
-    const clerkId = identity.org_id as string;
-    if (!clerkId) throw new ConvexError('Organization not found');
-
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    // Verify Organization
+    const organization = await verifyClientOrganization(ctx);
 
     // Obtain File
     const file = await ctx.db.get(args.id);

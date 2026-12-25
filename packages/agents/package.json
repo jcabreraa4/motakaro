@@ -9,8 +9,10 @@
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
+    "@sentry/nextjs": "catalog:",
     "@streamdown/math": "catalog:",
     "@workspace/assets": "workspace:*",
+    "@workspace/sentry": "workspace:*",
     "@workspace/ui": "workspace:*",
     "date-fns": "catalog:",
     "eve": "catalog:",

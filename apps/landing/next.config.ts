@@ -1,12 +1,14 @@
 import type { NextConfig } from 'next';
 
+import { withSentryConfig } from '@sentry/nextjs/config';
+
 import './env';
 
 const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   typedRoutes: true,
-  transpilePackages: ['@workspace/agents', '@workspace/branding', '@workspace/layout', '@workspace/ui'],
+  transpilePackages: ['@workspace/agents', '@workspace/branding', '@workspace/layout', '@workspace/sentry', '@workspace/ui'],
   allowedDevOrigins: ['*.cabrerajorge.com'],
   images: {
     remotePatterns: [
@@ -26,4 +28,15 @@ const nextConfig: NextConfig = {
   }
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: 'motakaro',
+  project: 'motakaro-landing',
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  tunnelRoute: '/monitoring', // Ad Blockers Stop Requests to Sentry
+  webpack: {
+    treeshake: {
+      removeDebugLogging: true
+    }
+  }
+});
