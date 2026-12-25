@@ -29,7 +29,7 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
   function handleUpdate() {
     updateDocument({ id: document._id, clientStarred: !document.clientStarred })
       .then(() => toast.success(document.clientStarred ? 'Document unstarred successfully.' : 'Document starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

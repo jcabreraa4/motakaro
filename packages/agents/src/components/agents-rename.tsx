@@ -31,7 +31,7 @@ export function AgentsRename({ thread, onRename, children }: AgentsRenameProps) 
         setOpen(false);
         toast.success('Thread renamed successfully.');
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

@@ -30,7 +30,7 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
   function handleUpdate() {
     updateOrganization({ id: organization._id, starred: !organization.starred })
       .then(() => toast.success(organization.starred ? 'Organization unstarred successfully.' : 'Organization starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

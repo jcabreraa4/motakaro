@@ -35,7 +35,7 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
         setRole('org:member');
         toast.success('Invitation sent successfully.');
       })
-      .catch(() => toast.error('The invitation could not be sent.'));
+      .catch(() => toast.error('Something went wrong.'));
     setLoading(false);
   }
 

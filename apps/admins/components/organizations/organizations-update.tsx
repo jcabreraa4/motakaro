@@ -57,7 +57,7 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
       setOpen(false);
       toast.success('Organization updated successfully.');
     } catch {
-      toast.error('An internal error has occurred.');
+      toast.error('Something went wrong.');
     }
   }
 

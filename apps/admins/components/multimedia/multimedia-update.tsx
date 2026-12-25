@@ -50,7 +50,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
       toast.success('File updated successfully.');
       onSuccess?.();
     } catch {
-      toast.error('An internal error has occurred.');
+      toast.error('Something went wrong.');
     } finally {
       setLoading(false);
     }

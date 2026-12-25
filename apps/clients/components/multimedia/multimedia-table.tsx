@@ -38,7 +38,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
   function handleUpdate() {
     updateFile({ id: file._id, clientStarred: !file.clientStarred })
       .then(() => toast.success(file.clientStarred ? 'File unstarred successfully.' : 'File starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

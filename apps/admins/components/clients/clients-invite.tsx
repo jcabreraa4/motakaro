@@ -31,7 +31,7 @@ export function ClientsInvite({ children }: { children: React.ReactNode }) {
         toast.success('Invitation sent successfully.');
         setInfo(emptyInfo);
       })
-      .catch(() => toast.error('The invitation could not be sent.'));
+      .catch(() => toast.error('Something went wrong.'));
     setLoading(false);
   }
 

@@ -55,7 +55,7 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
         toast.success('Resource updated successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

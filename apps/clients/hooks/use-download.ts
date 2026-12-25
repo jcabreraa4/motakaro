@@ -10,6 +10,6 @@ export function useDownload() {
   return (id: Id<'multimedia'>) => {
     downloadFile({ id })
       .then((url) => window.location.assign(url))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   };
 }

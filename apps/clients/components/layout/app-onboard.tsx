@@ -35,7 +35,7 @@ export function AppOnboard() {
   function handleUpdate() {
     updateClient({ onboarded: true, phone: info.phone, twitter: info.twitter, linkedin: info.linkedin })
       .then(() => toast.success('Onboarding completed successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   function nextStep() {

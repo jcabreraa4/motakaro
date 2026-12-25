@@ -23,7 +23,7 @@ export function InvitationsRemove({ invitation, organization, children }: Invita
   function handleRemove() {
     removeInvitation({ clerkId: invitation.clerkId, organizationClerkId: organization.clerkId })
       .then(() => toast.success('Invitation removed successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

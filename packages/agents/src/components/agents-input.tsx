@@ -37,7 +37,7 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
     // Check Types
     const selected = Array.from(e.target.files ?? []);
     const allowed = selected.filter((file) => fileLimits.types.includes(file.type));
-    if (allowed.length < selected.length) toast.error('Only images and pdfs can be attached.');
+    if (allowed.length < selected.length) toast.error('Only images and PDFs.');
 
     // Insert Files
     setFiles([...files, ...allowed]);
@@ -68,7 +68,7 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
     }
 
     // Send Message
-    sendMessage(input, files).catch(() => toast.error('An internal error has occurred.'));
+    sendMessage(input, files).catch(() => toast.error('Something went wrong.'));
 
     // Clean Inputs
     setInput('');
@@ -86,7 +86,7 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
   }
 
   function handleStop() {
-    agent.cancel().catch(() => toast.error('An internal error has occurred.'));
+    agent.cancel().catch(() => toast.error('Something went wrong.'));
   }
 
   return (

@@ -115,7 +115,7 @@ function TeamSelector({ organizations, activeOrganization, setActiveOrganization
     if (setActive) {
       await setActive({ organization: organization.clerkId })
         .then(() => toast.success('Organization switched successfully.'))
-        .catch(() => toast.error('An internal error has occurred.'));
+        .catch(() => toast.error('Something went wrong.'));
     }
   }
 

@@ -46,7 +46,7 @@ export function ChatbotDialog() {
       }
 
       // Show Error
-      toast.error(code === 429 ? 'Too many messages. Please try again later.' : 'An internal error has occurred.');
+      toast.error(code === 429 ? 'Too many messages. Please try again later.' : 'Something went wrong.');
     }
   });
 

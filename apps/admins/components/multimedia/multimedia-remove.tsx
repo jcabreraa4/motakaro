@@ -27,7 +27,7 @@ export function MultimediaRemove({ id, onSuccess, children }: MultimediaRemovePr
         toast.success('File deleted successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

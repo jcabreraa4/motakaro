@@ -9,7 +9,7 @@ export function MeetingsNote({ meeting }: { meeting: Meeting }) {
   const updateMeeting = useMutation(api.meetings.update);
 
   function handleNote(note: string) {
-    updateMeeting({ id: meeting._id, note }).catch(() => toast.error('An internal error has occurred.'));
+    updateMeeting({ id: meeting._id, note }).catch(() => toast.error('Something went wrong.'));
   }
 
   return (

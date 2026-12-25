@@ -27,7 +27,7 @@ export function ResourcesRemove({ id, onSuccess, children }: ResourcesRemoveProp
         toast.success('Resource deleted successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

@@ -46,7 +46,7 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
         setInfo({ name: '', note: '', starred: 'false', link: '', embed: '', thumbnail: '', published: 'false' });
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

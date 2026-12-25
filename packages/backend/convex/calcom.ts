@@ -13,7 +13,7 @@ async function callApi(path: string, version: string, body?: object) {
   });
 
   // Someone Else Booked It First
-  if (response.status === 409) throw new ConvexError('This time is no longer available.');
+  if (response.status === 409) throw new ConvexError('Time not available.');
   if (!response.ok) throw new Error(`Cal.com ${response.status}: ${await response.text()}`);
 
   return (await response.json()).data;

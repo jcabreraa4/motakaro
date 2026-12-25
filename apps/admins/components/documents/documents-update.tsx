@@ -41,7 +41,7 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
         toast.success('Document updated successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

@@ -46,7 +46,7 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
         setOpen(false);
         toast.success('Meeting updated successfully.');
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

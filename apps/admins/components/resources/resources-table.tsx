@@ -35,12 +35,12 @@ function ResourcesItem({ resource }: { resource: Resource }) {
   function handleUpdate() {
     updateResource({ id: resource._id, starred: !resource.starred })
       .then(() => toast.success(resource.starred ? 'Resource unstarred successfully.' : 'Resource starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   function openLink() {
     if (resource.link) window.open(resource.link, '_blank');
-    else toast.error('No video attached to this resource.');
+    else toast.error('No video attached.');
   }
 
   return (

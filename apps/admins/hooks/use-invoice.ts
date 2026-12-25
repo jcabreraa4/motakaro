@@ -29,7 +29,7 @@ export function useInvoice(invoice: Invoice | null, organization?: Organization)
         current = URL.createObjectURL(pdf);
         setUrl(current);
       })
-      .catch(() => active && toast.error('The invoice could not be generated.'));
+      .catch(() => active && toast.error('Something went wrong.'));
 
     return () => {
       active = false;

@@ -18,7 +18,7 @@ import { env } from '@/env';
 
 const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
-const errorMessage = 'An internal error has occurred.';
+const errorMessage = 'Something went wrong.';
 const successMessage = 'Organization selected successfully.';
 
 export default function OrgSelectionPage() {
@@ -68,7 +68,7 @@ export default function OrgSelectionPage() {
   // Sign Out
   function handleSignOut() {
     signOut()
-      .then(() => toast.success('You signed out successfully.'))
+      .then(() => toast.success('Signed out successfully.'))
       .catch(() => toast.error(errorMessage));
   }
 

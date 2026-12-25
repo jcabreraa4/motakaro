@@ -58,13 +58,13 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   useEffect(() => {
     if (!closed) return;
     agent.newSession();
-    toast.info('This thread is no longer available.');
+    toast.info('Thread not available.');
   }, [agent, closed]);
 
   function handleOpen(thread: Thread) {
     setListed(false);
     if (thread.sessionId === sessionId) return;
-    agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(() => toast.error('An internal error has occurred.'));
+    agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(() => toast.error('Something went wrong.'));
   }
 
   function handleCreate() {
@@ -75,7 +75,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   function handleShare({ sessionId, shared }: Thread) {
     onUpdate({ sessionId, shared: !shared })
       .then(() => toast.success(shared ? 'Thread unshared successfully.' : 'Thread shared successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   function handleRename({ sessionId }: Thread, name: string) {
@@ -85,7 +85,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   function handleStar({ sessionId, starred }: Thread) {
     onUpdate({ sessionId, starred: !starred })
       .then(() => toast.success(starred ? 'Thread unstarred successfully.' : 'Thread starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   function handleRemove(thread: Thread) {

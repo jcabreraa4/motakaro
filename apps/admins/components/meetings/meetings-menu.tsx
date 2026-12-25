@@ -24,7 +24,7 @@ export function MeetingsMenu({ meeting }: { meeting: Meeting }) {
   function handleUpdate() {
     updateMeeting({ id: meeting._id, starred: !meeting.starred })
       .then(() => toast.success(meeting.starred ? 'Meeting unstarred successfully.' : 'Meeting starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

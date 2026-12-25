@@ -20,7 +20,7 @@ export function AgentsRemove({ onRemove, children }: AgentsRemoveProps) {
         setOpen(false);
         toast.success('Thread deleted successfully.');
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

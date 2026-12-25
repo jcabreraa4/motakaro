@@ -42,7 +42,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
         toast.success('File updated successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

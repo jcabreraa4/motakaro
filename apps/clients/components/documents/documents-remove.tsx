@@ -27,7 +27,7 @@ export function DocumentsRemove({ id, onSuccess, children }: DocumentsRemoveProp
         toast.success('Document deleted successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

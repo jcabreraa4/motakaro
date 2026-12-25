@@ -24,7 +24,7 @@ import { env } from '@/env';
 const isActive = env.NEXT_PUBLIC_SIGN_UP_ACTIVE;
 const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
-const errorMessage = 'An internal error has occurred.';
+const errorMessage = 'Something went wrong.';
 const successMessage = 'You signed up successfully.';
 const checkMessage = 'Please check your credentials.';
 const emailMessage = 'A code has been sent to your email.';

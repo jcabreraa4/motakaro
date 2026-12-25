@@ -92,7 +92,7 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
       if (!text) toast.info('No speech detected.');
       return true;
     } catch {
-      toast.error('An internal error has occurred.');
+      toast.error('Something went wrong.');
       return false;
     } finally {
       setStatus('idle');

@@ -32,7 +32,7 @@ export function OrganizationsLogo({ organization }: { organization: Organization
       .arrayBuffer()
       .then((buffer) => uploadLogo({ clerkId: organization.clerkId, file: buffer, type: file.type }))
       .then(() => toast.success('Logo updated successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
     setLoading(false);
   }
 

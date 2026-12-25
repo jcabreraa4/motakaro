@@ -33,7 +33,7 @@ function InvoicesRow({ invoice }: { invoice: Invoice }) {
   function handleUpdate() {
     updateInvoice({ id: invoice._id, starred: !invoice.starred })
       .then(() => toast.success(invoice.starred ? 'Invoice unstarred successfully.' : 'Invoice starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

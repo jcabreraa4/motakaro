@@ -23,7 +23,7 @@ export function MembershipsRemove({ client, organization, children }: Membership
   function handleRemove() {
     removeMembership({ clientClerkId: client.clerkId, organizationClerkId: organization.clerkId })
       .then(() => toast.success('Client removed successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

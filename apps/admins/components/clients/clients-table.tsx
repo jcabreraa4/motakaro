@@ -29,7 +29,7 @@ function ClientsRow({ client }: { client: Client }) {
   function handleUpdate() {
     updateClient({ id: client._id, starred: !client.starred })
       .then(() => toast.success(client.starred ? 'Client unstarred successfully.' : 'Client starred successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

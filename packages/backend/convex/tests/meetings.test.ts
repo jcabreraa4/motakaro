@@ -105,6 +105,6 @@ describe('Convex meetings', () => {
 
     // Verify Conflict
     calcom.mockResolvedValueOnce(Response.json({}, { status: 409 }));
-    await expect(asAdmin(t).action(api.meetings.create, { ...booking, clientId, organizationId: organizationA })).rejects.toThrow('This time is no longer available.');
+    await expect(asAdmin(t).action(api.meetings.create, { ...booking, clientId, organizationId: organizationA })).rejects.toThrow('Time not available.');
   });
 });

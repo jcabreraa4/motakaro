@@ -121,7 +121,7 @@ export function AgentsRequest({ agent, interaction }: AgentsRequestProps) {
   const Request = request.kind === 'question' ? RequestQuestion : RequestConfirm;
 
   function handleAnswer(answer: Answer) {
-    agent.respond([{ interactionId, ...answer }]).catch(() => toast.error('An internal error has occurred.'));
+    agent.respond([{ interactionId, ...answer }]).catch(() => toast.error('Something went wrong.'));
   }
 
   return (

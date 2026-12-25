@@ -38,7 +38,7 @@ export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
         setOpen(false);
         toast.success('Invoice updated successfully.');
       })
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

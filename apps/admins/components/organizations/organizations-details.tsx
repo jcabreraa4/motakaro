@@ -24,7 +24,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
   const paid = invoices?.filter((invoice) => invoice.organizationId === organization._id).reduce((total, invoice) => total + invoice.amount, 0);
 
   function handleUpdate(data: Partial<Pick<Organization, (typeof organizationFields)[number]['key']>>) {
-    updateOrganization({ id: organization._id, ...data }).catch(() => toast.error('An internal error has occurred.'));
+    updateOrganization({ id: organization._id, ...data }).catch(() => toast.error('Something went wrong.'));
   }
 
   return (

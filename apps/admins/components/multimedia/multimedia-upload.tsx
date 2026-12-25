@@ -85,7 +85,7 @@ export function MultimediaUpload({ organizationId, onSuccess, children }: Multim
       updateItem(url, { state: 'done', loaded: file.size });
       return true;
     } catch (error) {
-      updateItem(url, { state: 'error', loaded: 0, error: error instanceof ConvexError && typeof error.data === 'string' ? error.data : 'An internal error has occurred' });
+      updateItem(url, { state: 'error', loaded: 0, error: error instanceof ConvexError && typeof error.data === 'string' ? error.data : 'Something went wrong' });
       return false;
     }
   }

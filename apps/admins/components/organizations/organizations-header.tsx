@@ -13,7 +13,7 @@ export function OrganizationsHeader({ organization }: { organization: Organizati
   function handleName(name: string) {
     renameOrganization({ clerkId: organization.clerkId, name })
       .then(() => toast.success('Organization renamed successfully.'))
-      .catch(() => toast.error('An internal error has occurred.'));
+      .catch(() => toast.error('Something went wrong.'));
   }
 
   return (

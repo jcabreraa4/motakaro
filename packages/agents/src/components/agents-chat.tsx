@@ -86,7 +86,7 @@ export function AgentsChat({ agent, userId, members }: AgentsChatProps) {
                   <MessageContent>
                     <Trace>
                       <AgentsLine
-                        title={thinking ? 'Thinking' : 'An internal error has occurred.'}
+                        title={thinking ? 'Thinking' : 'Something went wrong.'}
                         status={thinking ? 'running' : 'error'}
                       />
                     </Trace>

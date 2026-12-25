@@ -74,7 +74,7 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
       setOpen(false);
       toast.success('Client updated successfully.');
     } catch {
-      toast.error('An internal error has occurred.');
+      toast.error('Something went wrong.');
     }
   }
 

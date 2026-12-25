@@ -42,7 +42,7 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
     files.forEach((file) => transfer.items.add(file));
 
     // Send Message
-    sendMessage({ text: input, files: transfer.files }).catch(() => toast.error('An internal error has occurred.'));
+    sendMessage({ text: input, files: transfer.files }).catch(() => toast.error('Something went wrong.'));
 
     // Clean Inputs
     setInput('');
@@ -61,7 +61,7 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
           // Convert Files
           const selected = Array.from(e.target.files ?? []);
           const allowed = selected.filter((file) => chatbotLimits.fileTypes.includes(file.type));
-          if (allowed.length < selected.length) toast.error('Only images and pdfs can be attached.');
+          if (allowed.length < selected.length) toast.error('Only images and PDFs.');
 
           // Insert Files
           setFiles((current) => [...current, ...allowed]);
