@@ -106,7 +106,7 @@ function ClientsRow({ client }: { client: Client }) {
               }}
             >
               {client.starred ? <StarOffIcon /> : <StarIcon />}
-              {client.starred ? 'Remove from Favorites' : 'Add to Favorites'}
+              {client.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={openExternally}

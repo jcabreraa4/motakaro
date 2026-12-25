@@ -69,7 +69,7 @@ export function MeetingsMenu({ meeting }: { meeting: Meeting }) {
           }}
         >
           {meeting.starred ? <StarOffIcon /> : <StarIcon />}
-          {meeting.starred ? 'Remove from Favorites' : 'Add to Favorites'}
+          {meeting.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={openExternally}

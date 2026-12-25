@@ -8,51 +8,43 @@ import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
+import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
 import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 
 import { ResourcesCreate } from '@/components/resources/resources-create';
 import { ResourcesTable } from '@/components/resources/resources-table';
 import { useParams } from '@/hooks/use-params';
+
+const statuses = [
+  { value: 'true', label: 'Published' },
+  { value: 'false', label: 'Not Published' }
+];
 
 export default function Page() {
   const { isLoaded } = useAuth();
 
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('published');
-  const effectiveStatusFilter = statusFilter || 'all';
 
   const resources = useQuery(api.resources.list, isLoaded ? {} : 'skip');
 
   const filtered = resources?.filter((resource) => {
     const matchesSearch = searchFilter === '' || resource.name.toLowerCase().includes(searchFilter.toLowerCase()) || resource._id.toLowerCase().includes(searchFilter.toLowerCase()) || resource.link.toLowerCase().includes(searchFilter.toLowerCase());
-    const matchesStatus = effectiveStatusFilter === 'all' || resource.published === (effectiveStatusFilter === 'true');
+    const matchesStatus = statusFilter === '' || resource.published === (statusFilter === 'true');
     return matchesSearch && matchesStatus;
   });
 
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-5">
       <section className="flex flex-col gap-3 lg:flex-row lg:gap-5">
-        <Select
-          value={effectiveStatusFilter}
-          onValueChange={(value) => setStatusFilter(value === 'all' ? '' : value)}
-        >
-          <SelectTrigger
-            disabled={!resources || resources.length === 0}
-            className="hidden min-w-50 xl:flex"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="all">Unfiltered</SelectItem>
-              <SelectItem value="true">Published</SelectItem>
-              <SelectItem value="false">Not Published</SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        <FilterSelect
+          options={statuses}
+          value={statusFilter}
+          onValueChange={setStatusFilter}
+          disabled={!resources || resources.length === 0}
+        />
         <InputGroup className="flex-1">
           <InputGroupInput
             disabled={!resources || resources.length === 0}

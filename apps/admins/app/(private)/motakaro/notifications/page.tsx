@@ -6,26 +6,30 @@ import { SearchIcon, XIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
+import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
 import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 
 import { NotificationsLoader } from '@/components/notifications/notifications-loader';
 import { NotificationsTable } from '@/components/notifications/notifications-table';
 import { useParams } from '@/hooks/use-params';
+
+const types = [
+  { value: 'unread', label: 'Unread' },
+  { value: 'important', label: 'Important' }
+];
 
 export default function Page() {
   const { isLoaded } = useAuth();
 
   const [searchFilter, setSearchFilter] = useParams('search');
   const [typeFilter, setTypeFilter] = useParams('filter');
-  const effectiveTypeFilter = typeFilter || 'all';
 
   const notifications = useQuery(api.notifications.list, isLoaded ? {} : 'skip');
 
   const filtered = notifications?.filter((file) => {
     const matchesSearch = searchFilter === '' || file.name.toLowerCase().includes(searchFilter.toLowerCase()) || file.content.toLowerCase().includes(searchFilter.toLowerCase()) || file._id.toLowerCase().includes(searchFilter.toLowerCase());
-    const matchesType = effectiveTypeFilter === 'all' || (effectiveTypeFilter === 'unread' && file.read === false) || (effectiveTypeFilter === 'important' && file.starred === true);
+    const matchesType = typeFilter === '' || (typeFilter === 'unread' && file.read === false) || (typeFilter === 'important' && file.starred === true);
     return matchesSearch && matchesType;
   });
 
@@ -67,24 +71,13 @@ export default function Page() {
               </InputGroupAddon>
             )}
           </InputGroup>
-          <Select
-            value={effectiveTypeFilter}
-            onValueChange={(value) => setTypeFilter(value === 'all' ? '' : value)}
-          >
-            <SelectTrigger
-              disabled={!notifications || notifications.length === 0}
-              className="w-full min-w-50 lg:max-w-50"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="all">Unfiltered</SelectItem>
-                <SelectItem value="unread">Unread</SelectItem>
-                <SelectItem value="important">Important</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <FilterSelect
+            options={types}
+            value={typeFilter}
+            onValueChange={setTypeFilter}
+            disabled={!notifications || notifications.length === 0}
+            className="flex w-full lg:max-w-50"
+          />
         </section>
         {!notifications ? (
           <NotificationsLoader />
