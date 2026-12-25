@@ -1,6 +1,7 @@
+import { useRouter } from 'next/navigation';
+
 import { format } from 'date-fns';
 import { ReceiptTextIcon, StarIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import type { Invoice } from '@workspace/backend/schema';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
@@ -9,18 +10,18 @@ import { useOrganizations } from '@/hooks/use-organizations';
 import { formatCurrency } from '@/utils/format-currency';
 
 function InvoicesRow({ invoice }: { invoice: Invoice }) {
+  const router = useRouter();
   const { organizations } = useOrganizations();
 
   const organization = organizations?.find((organization) => organization._id === invoice.organizationId);
 
-  function openLink() {
-    if (invoice.link) window.open(invoice.link, '_blank');
-    else toast.error('No link attached to this invoice.');
+  function openInternally() {
+    router.push(`/motakaro/invoices/${invoice._id}`);
   }
 
   return (
     <TableRow
-      onClick={openLink}
+      onClick={openInternally}
       className="h-14 cursor-pointer"
     >
       <TableCell className="w-12.5 px-4">{invoice.starred ? <StarIcon className="text-yellow-500" /> : <ReceiptTextIcon />}</TableCell>

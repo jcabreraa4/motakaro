@@ -10,7 +10,7 @@ import { RenderVideo } from '@workspace/render/components/render-video';
 import { extractType } from '@workspace/render/utils/extract-type';
 import { cn } from '@workspace/ui/lib/utils';
 
-const RenderIframe = dynamic(() => import('@workspace/render/components/render-iframe').then((m) => m.RenderIframe), { ssr: false });
+const RenderPdf = dynamic(() => import('@workspace/render/components/render-pdf').then((m) => m.RenderPdf), { ssr: false });
 
 interface MultimediaPreviewProps {
   src: string;
@@ -42,7 +42,11 @@ export function MultimediaPreview({ src, type, className }: MultimediaPreviewPro
           src={src}
         />
       ) : fileType === 'pdf' ? (
-        <RenderIframe src={src} />
+        <RenderPdf
+          fill
+          src={src}
+          onError={() => setFailedSrc(src)}
+        />
       ) : (
         <RenderPoster
           icon={FileIcon}

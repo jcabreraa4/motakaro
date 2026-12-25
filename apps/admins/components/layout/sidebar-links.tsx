@@ -37,38 +37,13 @@ const internalSections: Section[] = [
     ]
   },
   {
-    title: 'Internal',
+    title: 'Workspace',
     items: [
       {
         title: 'Meetings',
         url: '/meetings',
         icon: HeadsetIcon
       },
-      {
-        title: 'Invoices',
-        url: '/invoices',
-        icon: WalletIcon
-      }
-    ]
-  },
-  {
-    title: 'Landing',
-    items: [
-      {
-        title: 'Chatbot',
-        url: '/chatbot',
-        icon: BotIcon
-      },
-      {
-        title: 'Resources',
-        url: '/resources',
-        icon: ListVideoIcon
-      }
-    ]
-  },
-  {
-    title: 'Storage',
-    items: [
       {
         title: 'Multimedia',
         url: '/multimedia',
@@ -93,6 +68,26 @@ const internalSections: Section[] = [
         title: 'Organizations',
         url: '/organizations',
         icon: Building2Icon
+      },
+      {
+        title: 'Invoices',
+        url: '/invoices',
+        icon: WalletIcon
+      }
+    ]
+  },
+  {
+    title: 'Landing',
+    items: [
+      {
+        title: 'Chatbot',
+        url: '/chatbot',
+        icon: BotIcon
+      },
+      {
+        title: 'Resources',
+        url: '/resources',
+        icon: ListVideoIcon
       }
     ]
   }
@@ -116,18 +111,13 @@ const organizationSections: Section[] = [
     ]
   },
   {
-    title: 'Internal',
+    title: 'Workspace',
     items: [
       {
         title: 'Meetings',
         url: '/meetings',
         icon: HeadsetIcon
-      }
-    ]
-  },
-  {
-    title: 'Storage',
-    items: [
+      },
       {
         title: 'Multimedia',
         url: '/multimedia',

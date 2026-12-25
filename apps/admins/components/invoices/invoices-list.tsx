@@ -1,3 +1,4 @@
+import { FastLink } from '@fast-link/next';
 import { useQuery } from 'convex/react';
 import { format } from 'date-fns';
 import { ReceiptTextIcon } from 'lucide-react';
@@ -17,9 +18,10 @@ export function InvoicesList({ organization }: { organization: Organization }) {
       <h2 className="pl-2 font-medium select-none">Invoices</h2>
       {invoices?.length === 0 && <p className="px-2 text-sm text-muted-foreground">There are no invoices yet.</p>}
       {invoices?.map((invoice) => (
-        <div
+        <FastLink
           key={invoice._id}
-          className="flex items-center gap-3 p-2 text-sm"
+          href={`/motakaro/invoices/${invoice._id}`}
+          className="flex items-center gap-3 rounded-md p-2 text-sm hover:bg-muted"
         >
           <Avatar>
             <AvatarFallback>
@@ -31,7 +33,7 @@ export function InvoicesList({ organization }: { organization: Organization }) {
             <span className="truncate text-muted-foreground">{format(new Date(invoice._creationTime), 'MMM dd, yyyy')}</span>
           </div>
           <span className="font-medium">{formatCurrency(invoice.amount)}</span>
-        </div>
+        </FastLink>
       ))}
     </section>
   );

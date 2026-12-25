@@ -30,6 +30,7 @@
     "@workspace/backend": "workspace:*",
     "@workspace/branding": "workspace:*",
     "@workspace/layout": "workspace:*",
+    "@workspace/pdf": "workspace:*",
     "@workspace/render": "workspace:*",
     "@workspace/tiptap": "workspace:*",
     "@workspace/trigger": "workspace:*",

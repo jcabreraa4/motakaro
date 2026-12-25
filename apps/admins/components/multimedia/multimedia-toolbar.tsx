@@ -1,10 +1,12 @@
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
+import { format } from 'date-fns';
 import { DownloadIcon, PenIcon, TrashIcon } from 'lucide-react';
 
 import type { MediaFile } from '@workspace/backend/schema';
-import { Button } from '@workspace/ui/components/button';
+import { stringifySize } from '@workspace/render/utils/stringify-size';
+import { ToolbarButton } from '@workspace/ui/components/custom/toolbar';
 
 import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
@@ -17,29 +19,30 @@ export function MultimediaToolbar({ file }: { file: MediaFile }) {
   const downloadFile = useDownload();
 
   return (
-    <section className="flex gap-3">
+    <section className="flex items-center gap-1">
       <MultimediaUpdate file={file}>
-        <Button variant="outline">
-          <PenIcon />
-          Update
-        </Button>
+        <ToolbarButton
+          icon={PenIcon}
+          label="Update"
+        />
       </MultimediaUpdate>
       <MultimediaRemove
         id={file._id}
         onSuccess={() => push(`${base}/multimedia` as Route)}
       >
-        <Button variant="outline">
-          <TrashIcon />
-          Delete
-        </Button>
+        <ToolbarButton
+          icon={TrashIcon}
+          label="Delete"
+        />
       </MultimediaRemove>
-      <Button
-        variant="outline"
+      <ToolbarButton
+        icon={DownloadIcon}
+        label="Download"
         onClick={() => downloadFile(file._id)}
-      >
-        <DownloadIcon />
-        Download
-      </Button>
+      />
+      <p className="ml-auto truncate text-sm text-muted-foreground">
+        {stringifySize(file.size)} · {format(new Date(file._creationTime), 'MMM dd, yyyy')}
+      </p>
     </section>
   );
 }

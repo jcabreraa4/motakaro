@@ -40,10 +40,10 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
       <DetailRow label="Plan">
         <span className="px-2 capitalize">{organization.plan}</span>
       </DetailRow>
-      <DetailRow label="Total paid">
+      <DetailRow label="Paid">
         <span className="px-2">{paid !== undefined && formatCurrency(paid)}</span>
       </DetailRow>
-      <DetailRow label="Client since">
+      <DetailRow label="Created">
         <span className="px-2">{format(new Date(organization._creationTime), 'MMM dd, yyyy')}</span>
       </DetailRow>
       {organizationFields.map(({ key, label }) => (
