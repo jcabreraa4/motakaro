@@ -3,6 +3,7 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./*"],
+      "@workspace/agents/*": ["../../packages/agents/src/*"],
       "@workspace/assets/*": ["../../packages/assets/*"],
       "@workspace/backend/*": ["../../packages/backend/convex/*"],
       "@workspace/branding/*": ["../../packages/branding/src/*"],

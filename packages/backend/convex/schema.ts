@@ -244,7 +244,9 @@ export default defineSchema({
     orgId: v.optional(v.string()), // Only in Clients
 
     // Additional Columns
-    shared: v.optional(v.boolean()) // Open to the Organization
+    starred: v.optional(v.boolean()),
+    shared: v.optional(v.boolean()), // Open to the Organization
+    removed: v.optional(v.boolean()) // Kept So Nobody Else Can Claim It
   })
     .index('by_sessionId', ['sessionId'])
     .index('by_orgId_shared_updated', ['orgId', 'shared', 'updated'])

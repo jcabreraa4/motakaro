@@ -19,6 +19,7 @@
     "@t3-oss/env-nextjs": "catalog:",
     "@vercel/analytics": "catalog:",
     "@vercel/speed-insights": "catalog:",
+    "@workspace/agents": "workspace:*",
     "@workspace/assets": "workspace:*",
     "@workspace/backend": "workspace:*",
     "@workspace/branding": "workspace:*",
@@ -31,7 +32,6 @@
     "react-dom": "catalog:",
     "react-icons": "catalog:",
     "sonner": "catalog:",
-    "streamdown": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

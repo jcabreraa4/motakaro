@@ -66,7 +66,7 @@ function DocumentsPageLoaded({ preloaded }: DocumentsPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
       <DocumentsToolbar document={document} />
       <DocumentsEditor document={document} />
     </InsetSection>

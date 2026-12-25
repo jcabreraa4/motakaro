@@ -1,14 +1,30 @@
+import type { ReactNode } from 'react';
+
 import type { UseEveAgentReturn } from 'eve/react';
 import { GhostIcon } from 'lucide-react';
 
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsMessage } from '@workspace/agents/components/agents-message';
-import { type Member, messageAuthor } from '@workspace/agents/utils/message-author';
+import { type Member, messageAuthor, severalAuthors } from '@workspace/agents/utils/message-author';
+import { compactedTurns } from '@workspace/agents/utils/message-compaction';
+import { messageTime } from '@workspace/agents/utils/message-time';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
+import { Marker, MarkerContent } from '@workspace/ui/components/marker';
 import { Message, MessageContent } from '@workspace/ui/components/message';
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@workspace/ui/components/message-scroller';
 import { Trace } from '@workspace/ui/components/trace';
+
+function AgentsMarker({ children }: { children: ReactNode }) {
+  return (
+    <Marker
+      variant="separator"
+      className="px-3 pt-8 text-xs md:px-4"
+    >
+      <MarkerContent>{children}</MarkerContent>
+    </Marker>
+  );
+}
 
 interface AgentsChatProps {
   agent: UseEveAgentReturn;
@@ -19,6 +35,8 @@ interface AgentsChatProps {
 export function AgentsChat({ agent, userId, members }: AgentsChatProps) {
   const busy = agent.status === 'busy';
   const last = agent.messages.at(-1);
+  const several = severalAuthors(agent);
+  const compacted = compactedTurns(agent);
 
   const thinking = busy && (last?.role === 'user' || last?.parts.length === 0);
   const failed = !busy && !!agent.error && last?.metadata?.status !== 'failed';
@@ -39,23 +57,32 @@ export function AgentsChat({ agent, userId, members }: AgentsChatProps) {
     <MessageScrollerProvider autoScroll>
       <MessageScroller className="flex-1">
         <MessageScrollerViewport>
-          <MessageScrollerContent aria-busy={busy}>
-            {agent.messages.map((message) => (
-              <MessageScrollerItem
-                key={message.id}
-                messageId={message.id}
-                scrollAnchor={message.role === 'user'}
-              >
-                <AgentsMessage
-                  agent={agent}
-                  message={message}
-                  author={messageAuthor(agent, message, userId, members)}
-                />
-              </MessageScrollerItem>
-            ))}
+          <MessageScrollerContent
+            aria-busy={busy}
+            className="pt-3"
+          >
+            {agent.messages.map((message, index) => {
+              const next = agent.messages[index + 1];
+
+              return (
+                <MessageScrollerItem
+                  key={message.id}
+                  messageId={message.id}
+                  scrollAnchor={message.role === 'user'}
+                >
+                  <AgentsMessage
+                    agent={agent}
+                    message={message}
+                    author={message.role === 'user' || several ? messageAuthor(agent, message, userId, members) : undefined}
+                  />
+                  {message.role === 'user' && compacted.has(message.metadata?.turnId ?? '') && <AgentsMarker>Conversation compacted</AgentsMarker>}
+                  {message.role === 'assistant' && next?.role === 'user' && <AgentsMarker>{messageTime(agent, next)}</AgentsMarker>}
+                </MessageScrollerItem>
+              );
+            })}
             {(thinking || failed) && (
               <MessageScrollerItem messageId="status">
-                <Message className="px-5">
+                <Message className="px-3 md:px-4">
                   <MessageContent>
                     <Trace>
                       <AgentsLine

@@ -9,10 +9,12 @@
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
+    "@streamdown/math": "catalog:",
     "@workspace/assets": "workspace:*",
     "@workspace/ui": "workspace:*",
     "date-fns": "catalog:",
     "eve": "catalog:",
+    "katex": "catalog:",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

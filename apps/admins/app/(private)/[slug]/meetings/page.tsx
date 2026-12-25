@@ -52,8 +52,8 @@ export default function Page() {
   });
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
+      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
         {isInternal && (
           <FilterSelect
             options={statuses}

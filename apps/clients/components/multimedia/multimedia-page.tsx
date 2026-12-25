@@ -58,7 +58,7 @@ function MultimediaLoaded({ preloaded }: MultimediaPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
+    <InsetSection className="flex flex-col gap-3 md:gap-4">
       <MultimediaToolbar file={file} />
       <MultimediaRender file={file} />
     </InsetSection>

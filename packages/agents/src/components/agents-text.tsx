@@ -1,6 +1,9 @@
 import { type Components, Streamdown } from 'streamdown';
 
 import { AgentsCode } from '@workspace/agents/components/agents-code';
+import { useMath } from '@workspace/agents/hooks/use-math';
+import { formatMath } from '@workspace/agents/utils/format-math';
+import { cn } from '@workspace/ui/lib/utils';
 
 // Plain Tags Get Their Style From Typeset
 const components: Components = {
@@ -38,17 +41,22 @@ const components: Components = {
 interface AgentsTextProps {
   text: string;
   streaming: boolean;
+  className?: string;
 }
 
-export function AgentsText({ text, streaming }: AgentsTextProps) {
+export function AgentsText({ text, streaming, className }: AgentsTextProps) {
+  const content = formatMath(text);
+  const math = useMath(content);
+
   return (
     <Streamdown
-      className="typeset"
+      className={cn('typeset [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden', className)}
       components={components}
+      plugins={{ math }}
       isAnimating={streaming}
       linkSafety={{ enabled: false }}
     >
-      {text}
+      {content}
     </Streamdown>
   );
 }

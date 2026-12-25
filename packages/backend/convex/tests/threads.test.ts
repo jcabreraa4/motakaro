@@ -88,4 +88,37 @@ describe('Agent threads', () => {
     await expect(asClient(t, 'client_123', '').query(api.threads.get, thread)).resolves.toBeNull();
     await expect(asClient(t, 'client_123', '').query(api.threads.list, {})).rejects.toThrow('Unauthorized');
   });
+
+  test('are only renamed, starred and deleted by their owner, and never come back', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const owner = asClient(t);
+    const member = asClient(t, 'client_456');
+    const thread = { sessionId: 'session_client' };
+
+    // Create Shared Thread
+    await owner.mutation(api.threads.upsert, { ...thread, name: 'Client' });
+    await owner.mutation(api.threads.update, { ...thread, shared: true });
+
+    // Rename Thread
+    await expect(member.mutation(api.threads.update, { ...thread, name: 'Hacked' })).rejects.toThrow('Unauthorized');
+    await owner.mutation(api.threads.update, { ...thread, name: ' Renamed ' });
+    await expect(member.query(api.threads.list, {})).resolves.toMatchObject([{ name: 'Renamed', shared: true }]);
+
+    // Star Thread
+    await expect(member.mutation(api.threads.update, { ...thread, starred: true })).rejects.toThrow('Unauthorized');
+    await owner.mutation(api.threads.update, { ...thread, starred: true });
+    await expect(member.query(api.threads.list, {})).resolves.toMatchObject([{ name: 'Renamed', starred: true, shared: true }]);
+
+    // Remove Thread
+    await expect(member.mutation(api.threads.remove, thread)).rejects.toThrow('Unauthorized');
+    await owner.mutation(api.threads.remove, thread);
+
+    // Verify Access
+    for (const person of [owner, member]) {
+      await expect(person.query(api.threads.list, {})).resolves.toEqual([]);
+      await expect(person.query(api.threads.get, thread)).resolves.toBeNull();
+      await expect(person.mutation(api.threads.upsert, { ...thread, name: 'Claimed' })).rejects.toThrow('Unauthorized');
+    }
+  });
 });

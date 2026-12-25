@@ -1,6 +1,6 @@
 import type { ChatStatus, UIMessage } from 'ai';
-import { Streamdown } from 'streamdown';
 
+import { AgentsText } from '@workspace/agents/components/agents-text';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent } from '@workspace/ui/components/message';
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@workspace/ui/components/message-scroller';
@@ -45,12 +45,11 @@ export function ChatbotMain({ status, messages }: ChatbotMainProps) {
                                 <BubbleContent className="text-base font-medium">{part.text}</BubbleContent>
                               </Bubble>
                             ) : (
-                              <Streamdown
-                                className="typeset typeset-docs text-base font-medium"
-                                isAnimating={status === 'streaming' && message.id === lastId}
-                              >
-                                {part.text}
-                              </Streamdown>
+                              <AgentsText
+                                text={part.text}
+                                streaming={status === 'streaming' && message.id === lastId}
+                                className="typeset-docs text-base font-medium"
+                              />
                             )}
                           </MessageContent>
                         </Message>

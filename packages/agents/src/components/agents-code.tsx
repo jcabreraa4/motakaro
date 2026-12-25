@@ -11,13 +11,19 @@ export function AgentsCode({ code, language }: AgentsCodeProps) {
 
   return (
     <CodeBlock>
-      <CodeBlockHeader>
-        <CodeBlockTitle>{language || 'text'}</CodeBlockTitle>
+      {language ? (
+        <CodeBlockHeader>
+          <CodeBlockTitle>{language}</CodeBlockTitle>
+          <CodeBlockActions>
+            <CodeBlockCopyButton value={code} />
+          </CodeBlockActions>
+        </CodeBlockHeader>
+      ) : (
         <CodeBlockActions>
           <CodeBlockCopyButton value={code} />
         </CodeBlockActions>
-      </CodeBlockHeader>
-      <CodeBlockContent>
+      )}
+      <CodeBlockContent wrap={!language}>
         {lines.map((line, index) => (
           <CodeBlockLine key={index}>{line}</CodeBlockLine>
         ))}

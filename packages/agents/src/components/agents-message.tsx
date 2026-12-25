@@ -1,5 +1,6 @@
 import type { EveMessage, EveMessagePart, UseEveAgentReturn } from 'eve/react';
 
+import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
@@ -7,6 +8,7 @@ import { AgentsRequest } from '@workspace/agents/components/agents-request';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
 import { groupParts, openRequest } from '@workspace/agents/utils/group-parts';
+import type { Author } from '@workspace/agents/utils/message-author';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
 import { Trace } from '@workspace/ui/components/trace';
@@ -74,10 +76,15 @@ function UserMessage({ message, author }: Omit<AgentsMessageProps, 'agent'>) {
   return (
     <Message
       align="end"
-      className="px-5"
+      className="px-3 md:px-4"
     >
       <MessageContent>
-        {author && <MessageHeader className="px-0">{author}</MessageHeader>}
+        {author && (
+          <MessageHeader className="gap-2 px-0">
+            <span className="truncate">{author.name}</span>
+            <AgentsAvatar author={author} />
+          </MessageHeader>
+        )}
         {message.parts.map((part, index) =>
           part.type === 'file' ? (
             <AgentsFile
@@ -104,12 +111,13 @@ function UserMessage({ message, author }: Omit<AgentsMessageProps, 'agent'>) {
   );
 }
 
-function AgentMessage({ agent, message }: Omit<AgentsMessageProps, 'author'>) {
+function AgentMessage({ agent, message, author }: AgentsMessageProps) {
   const streaming = message.metadata?.status === 'streaming';
 
   return (
-    <Message className="px-5">
+    <Message className="px-3 md:px-4">
       <MessageContent className="gap-4">
+        {author && message.parts.length > 0 && <MessageHeader className="px-0">In response to {author.name}</MessageHeader>}
         {groupParts(message.parts).map((group, index) => {
           const parts = group.parts.map((part, partIndex) => (
             <AgentsPart
@@ -129,7 +137,7 @@ function AgentMessage({ agent, message }: Omit<AgentsMessageProps, 'author'>) {
 interface AgentsMessageProps {
   agent: UseEveAgentReturn;
   message: EveMessage;
-  author?: string;
+  author?: Author;
 }
 
 export function AgentsMessage({ agent, message, author }: AgentsMessageProps) {
@@ -146,6 +154,7 @@ export function AgentsMessage({ agent, message, author }: AgentsMessageProps) {
     <AgentMessage
       agent={agent}
       message={message}
+      author={author}
     />
   );
 }

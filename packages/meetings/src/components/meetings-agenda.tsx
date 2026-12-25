@@ -29,7 +29,7 @@ export function MeetingsAgenda<T extends MeetingData>({ meetings, onOpen, render
   return (
     // Adapts to the Section Width, the Chatbot Can Be Open
     <section className="@container min-h-0 flex-1">
-      <div className="flex h-full gap-5">
+      <div className="flex h-full gap-4">
         <aside className="hidden shrink-0 overflow-y-auto p-px @3xl:block">
           <MeetingsCalendar
             dates={bookedDates}

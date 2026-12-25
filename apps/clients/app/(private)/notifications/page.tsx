@@ -35,11 +35,11 @@ export default function Page() {
 
   return (
     <InsetSection className="flex justify-center">
-      <div className="flex w-full max-w-5xl flex-col gap-5">
+      <div className="flex w-full max-w-5xl flex-col gap-4">
         <div className="hidden h-9 items-center lg:flex">
           <h2 className="text-2xl font-semibold select-none">Notifications</h2>
         </div>
-        <section className="flex flex-col gap-3 lg:flex-row lg:gap-5">
+        <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
           <InputGroup>
             <InputGroupInput
               disabled={!notifications || notifications.length === 0}

@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { useEveAgent } from 'eve/react';
 
 import { AgentsMain } from '@workspace/agents/components/agents-main';
+import { transcribeAudio } from '@workspace/agents/utils/transcribe-audio';
 import { api } from '@workspace/backend/_generated/api';
 
 import { env } from '@/env';
@@ -22,6 +23,7 @@ export function AgentsInset() {
   const members = useQuery(api.admins.list, isLoaded ? {} : 'skip');
   const upsertThread = useMutation(api.threads.upsert);
   const updateThread = useMutation(api.threads.update);
+  const removeThread = useMutation(api.threads.remove);
 
   return (
     <AgentsMain
@@ -30,7 +32,9 @@ export function AgentsInset() {
       userId={userId}
       members={members}
       onSend={upsertThread}
-      onShare={updateThread}
+      onUpdate={updateThread}
+      onRemove={removeThread}
+      onTranscribe={async (audio) => transcribeAudio(baseUrl, (await getToken()) ?? '', audio)}
     />
   );
 }

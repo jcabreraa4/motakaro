@@ -4,6 +4,7 @@ import './env';
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   typedRoutes: true,
   transpilePackages: ['@workspace/agents', '@workspace/branding', '@workspace/layout', '@workspace/ui'],
   allowedDevOrigins: ['*.cabrerajorge.com'],

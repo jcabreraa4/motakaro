@@ -6,5 +6,5 @@ interface InsetSectionProps {
 }
 
 export function InsetSection({ children, className }: InsetSectionProps) {
-  return <main className={cn('h-full w-full overflow-hidden p-3 md:p-5', className)}>{children}</main>;
+  return <main className={cn('h-full w-full overflow-hidden p-3 md:p-4', className)}>{children}</main>;
 }
