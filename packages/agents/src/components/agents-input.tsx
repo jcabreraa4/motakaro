@@ -1,30 +1,94 @@
+import { type ChangeEvent, useRef } from 'react';
+
 import type { UseEveAgentReturn } from 'eve/react';
-import { SendHorizontalIcon } from 'lucide-react';
+import { PlusIcon, SendHorizontalIcon, SquareIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AgentsFile } from '@workspace/agents/components/agents-file';
+import type { Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import { fileLimits } from '@workspace/agents/utils/file-limits';
+import { readFile } from '@workspace/agents/utils/read-file';
+import { AttachmentGroup } from '@workspace/ui/components/attachment';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
-import { Spinner } from '@workspace/ui/components/spinner';
 
-export function AgentsInput({ agent }: { agent: UseEveAgentReturn }) {
-  const { input, setInput } = useAgents();
+interface AgentsInputProps {
+  agent: UseEveAgentReturn;
+  onSend: (thread: Omit<Thread, 'updated'>) => Promise<unknown>;
+}
+
+export function AgentsInput({ agent, onSend }: AgentsInputProps) {
+  const { input, setInput, files, setFiles } = useAgents();
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const busy = agent.status === 'busy' || agent.status === 'resuming';
-  const disabled = busy || !input.trim();
+  const disabled = busy || (!input.trim() && files.length === 0);
+
+  function handleFiles(e: ChangeEvent<HTMLInputElement>) {
+    // Check Types
+    const selected = Array.from(e.target.files ?? []);
+    const allowed = selected.filter((file) => fileLimits.types.includes(file.type));
+    if (allowed.length < selected.length) toast.error('Only images and pdfs can be attached.');
+
+    // Insert Files
+    setFiles([...files, ...allowed]);
+
+    // Reset Input
+    e.target.value = '';
+  }
+
+  async function sendMessage() {
+    const parts = await Promise.all(files.map(async (file) => ({ type: 'file' as const, mediaType: file.type, filename: file.name, data: await readFile(file) })));
+    const { sessionId } = await agent.send(input.trim() ? [{ type: 'text', text: input }, ...parts] : parts);
+    await onSend({ sessionId, name: input || files[0]!.name });
+  }
 
   function handleSubmit() {
     // Check Status
     if (disabled) return;
 
-    // Send Message
-    agent.send(input).catch(() => toast.error('An internal error has occurred.'));
+    // Check Limits
+    if (files.length > fileLimits.count || files.reduce((total, file) => total + file.size, 0) > fileLimits.size) {
+      toast.error(`Attach up to ${fileLimits.count} files, ${fileLimits.size / (1024 * 1024)} MB in total.`);
+      return;
+    }
 
-    // Clean Input
+    // Send Message
+    sendMessage().catch(() => toast.error('An internal error has occurred.'));
+
+    // Clean Inputs
     setInput('');
+    setFiles([]);
+  }
+
+  function handleStop() {
+    agent.cancel().catch(() => toast.error('An internal error has occurred.'));
   }
 
   return (
     <InputGroup>
+      <input
+        multiple
+        type="file"
+        ref={fileRef}
+        className="hidden"
+        accept={fileLimits.types.join(',')}
+        onChange={handleFiles}
+      />
+      {files.length > 0 && (
+        <InputGroupAddon align="block-start">
+          <AttachmentGroup>
+            {files.map((file, index) => (
+              <AgentsFile
+                key={index}
+                name={file.name}
+                type={file.type}
+                onRemove={() => setFiles(files.filter((item) => item !== file))}
+              />
+            ))}
+          </AttachmentGroup>
+        </InputGroupAddon>
+      )}
       <InputGroupTextarea
         value={input}
         className="min-h-12"
@@ -43,12 +107,32 @@ export function AgentsInput({ agent }: { agent: UseEveAgentReturn }) {
       >
         <InputGroupButton
           size="icon-sm"
-          variant="default"
-          onClick={handleSubmit}
-          disabled={disabled}
+          variant="outline"
+          aria-label="Attach Files"
+          onClick={() => fileRef.current?.click()}
         >
-          {busy ? <Spinner /> : <SendHorizontalIcon />}
+          <PlusIcon />
         </InputGroupButton>
+        {busy ? (
+          <InputGroupButton
+            size="icon-sm"
+            variant="outline"
+            aria-label="Stop"
+            onClick={handleStop}
+          >
+            <SquareIcon />
+          </InputGroupButton>
+        ) : (
+          <InputGroupButton
+            size="icon-sm"
+            variant="default"
+            aria-label="Send"
+            onClick={handleSubmit}
+            disabled={disabled}
+          >
+            <SendHorizontalIcon />
+          </InputGroupButton>
+        )}
       </InputGroupAddon>
     </InputGroup>
   );

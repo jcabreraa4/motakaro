@@ -11,15 +11,20 @@ import { HeadsetIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
 import { useHeader } from '@workspace/layout/hooks/use-header';
+import { MeetingsDetails } from '@workspace/meetings/components/meetings-details';
+import { MeetingsHeader } from '@workspace/meetings/components/meetings-header';
+import { MeetingsMessage } from '@workspace/meetings/components/meetings-message';
 import { Button } from '@workspace/ui/components/button';
+import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { Separator } from '@workspace/ui/components/separator';
 
+import { MeetingsActions } from '@/components/meetings/meetings-actions';
 import { MeetingsAttendees } from '@/components/meetings/meetings-attendees';
-import { MeetingsDetails } from '@/components/meetings/meetings-details';
 import { MeetingsNote } from '@/components/meetings/meetings-note';
-import { MeetingsToolbar } from '@/components/meetings/meetings-toolbar';
+import { MeetingsUpdate } from '@/components/meetings/meetings-update';
+import { OrganizationsLink } from '@/components/organizations/organizations-link';
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
 
@@ -70,32 +75,43 @@ function MeetingsLoaded({ preloaded }: MeetingsPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-5">
-      <MeetingsToolbar
-        meeting={meeting}
-        organization={organization}
-      />
+    <InsetSection className="@container p-0 md:p-0">
       {/* Adapts to the Section Width, the Chatbot Can Be Open */}
-      <div className="@container min-h-0 flex-1 overflow-y-auto">
-        <div className="flex flex-col gap-8 @3xl:flex-row">
-          <aside className="flex flex-col gap-6 px-2 @3xl:w-96 @3xl:shrink-0">
-            <h1 className="text-2xl font-semibold">{meeting.name || 'Untitled Meeting'}</h1>
-            <MeetingsDetails meeting={meeting} />
-          </aside>
-          <Separator className="@3xl:hidden" />
-          <div className="flex flex-col gap-8 @3xl:flex-1">
-            <MeetingsAttendees meeting={meeting} />
-            {meeting.message && (
-              <section className="flex flex-col gap-2 px-2">
-                <h2 className="font-medium select-none">Message</h2>
-                <p className="text-sm whitespace-pre-wrap text-muted-foreground">{meeting.message}</p>
-              </section>
+      <div className="flex h-full flex-col gap-8 overflow-y-auto p-3 md:p-5 @3xl:flex-row @3xl:gap-0 @3xl:p-0">
+        <aside className="flex flex-col gap-8 @3xl:w-96 @3xl:shrink-0 @3xl:gap-6 @3xl:overflow-y-auto @3xl:border-r @3xl:p-6">
+          <MeetingsHeader meeting={meeting} />
+          <MeetingsActions meeting={meeting} />
+          <MeetingsDetails meeting={meeting}>
+            {meeting.attribution && (
+              <DetailRow label="Attribution">
+                <p className="px-2">{meeting.attribution}</p>
+              </DetailRow>
             )}
-            <section className="flex flex-col gap-2">
-              <h2 className="pl-2 font-medium select-none">Note</h2>
-              <MeetingsNote meeting={meeting} />
-            </section>
-          </div>
+            {isInternal && (
+              <DetailRow label="Organization">
+                {organization ? (
+                  <OrganizationsLink organization={organization} />
+                ) : (
+                  <MeetingsUpdate meeting={meeting}>
+                    <Button
+                      variant="ghost"
+                      className="px-2 text-muted-foreground"
+                    >
+                      Add Organization
+                    </Button>
+                  </MeetingsUpdate>
+                )}
+              </DetailRow>
+            )}
+          </MeetingsDetails>
+          <Separator className="@3xl:hidden" />
+          <MeetingsNote meeting={meeting} />
+        </aside>
+        <Separator className="@3xl:hidden" />
+        <div className="flex flex-col gap-8 @3xl:flex-1 @3xl:overflow-y-auto @3xl:p-8">
+          <MeetingsAttendees meeting={meeting} />
+          <Separator />
+          <MeetingsMessage meeting={meeting} />
         </div>
       </div>
     </InsetSection>
