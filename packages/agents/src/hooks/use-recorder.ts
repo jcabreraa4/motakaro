@@ -57,7 +57,7 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
       setStatus('recording');
     } catch {
       setStatus('idle');
-      toast.error('The microphone is not available.');
+      toast.error('Microphone not available.');
     }
   }
 
