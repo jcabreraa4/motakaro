@@ -50,7 +50,8 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
       recorder.onstop = () => {
         clearTimeout(timer);
         stream.getTracks().forEach((track) => track.stop());
-        handleAudio(new Blob(chunks, { type: recorder.mimeType }));
+        // Firefox Only Tells the Format in the Chunks
+        handleAudio(new Blob(chunks, { type: chunks[0]?.type }));
       };
 
       recorder.start();
