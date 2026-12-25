@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useMutation } from 'convex/react';
+import { useAction, useMutation } from 'convex/react';
 import { InfoIcon, LinkIcon, RotateCcwIcon, SaveIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -12,6 +12,7 @@ import { Label } from '@workspace/ui/components/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
+import { Spinner } from '@workspace/ui/components/spinner';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -25,22 +26,31 @@ interface MultimediaUpdateProps {
 
 export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdateProps) {
   const updateFile = useMutation(api.multimedia.update);
+  const moveFile = useAction(api.multimedia.move);
 
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ name: file.name, note: file.note, starred: file.starred.toString(), clientVisible: file.clientVisible.toString(), clientStarred: file.clientStarred.toString() });
+  const [loading, setLoading] = useState(false);
+  const [info, setInfo] = useState({ name: file.name, note: file.note, starred: file.starred.toString(), isPublic: (file.bucket === 'public').toString(), clientVisible: file.clientVisible.toString(), clientStarred: file.clientStarred.toString() });
 
-  function handleUpdate() {
-    updateFile({ id: file._id, name: info.name, note: info.note, starred: info.starred === 'true', clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' })
-      .then(() => {
-        setOpen(false);
-        toast.success('File updated successfully.');
-        onSuccess?.();
-      })
-      .catch(() => toast.error('An internal error has ocurred.'));
+  const bucket = info.isPublic === 'true' ? 'public' : 'private';
+
+  async function handleUpdate() {
+    setLoading(true);
+    try {
+      await updateFile({ id: file._id, name: info.name, note: info.note, starred: info.starred === 'true', clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' });
+      if (bucket !== file.bucket) await moveFile({ id: file._id, bucket });
+      setOpen(false);
+      toast.success('File updated successfully.');
+      onSuccess?.();
+    } catch {
+      toast.error('An internal error has ocurred.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   function handleReset() {
-    setInfo({ name: file.name, note: file.note, starred: file.starred.toString(), clientVisible: file.clientVisible.toString(), clientStarred: file.clientStarred.toString() });
+    setInfo({ name: file.name, note: file.note, starred: file.starred.toString(), isPublic: (file.bucket === 'public').toString(), clientVisible: file.clientVisible.toString(), clientStarred: file.clientStarred.toString() });
   }
 
   function disableReset() {
@@ -50,6 +60,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
         name: file.name,
         note: file.note,
         starred: file.starred.toString(),
+        isPublic: (file.bucket === 'public').toString(),
         clientVisible: file.clientVisible.toString(),
         clientStarred: file.clientStarred.toString()
       })
@@ -123,6 +134,24 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
               </SelectContent>
             </Select>
           </div>
+          <div className="flex flex-col gap-2">
+            <Label>Public</Label>
+            <Select
+              value={info.isPublic}
+              onValueChange={(value) => setInfo({ ...info, isPublic: value })}
+            >
+              <SelectTrigger className={cn('w-full', bucket !== file.bucket && 'border-red-500')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="true">True</SelectItem>
+                  <SelectItem value="false">False</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+            {bucket !== file.bucket && <p className="text-sm text-muted-foreground">{bucket === 'public' ? 'Anyone with the link will be able to open it without signing in.' : 'The current public link will stop working.'}</p>}
+          </div>
           {file.organizationId && (
             <>
               <Separator />
@@ -173,8 +202,11 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
             <RotateCcwIcon />
             Clear Changes
           </Button>
-          <Button onClick={handleUpdate}>
-            <SaveIcon />
+          <Button
+            disabled={loading}
+            onClick={handleUpdate}
+          >
+            {loading ? <Spinner /> : <SaveIcon />}
             Update File
           </Button>
         </SheetFooter>
