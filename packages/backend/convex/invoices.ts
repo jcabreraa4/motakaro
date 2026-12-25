@@ -1,5 +1,6 @@
 import { ConvexError, v } from 'convex/values';
 
+import type { Id } from './_generated/dataModel';
 import { internalMutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
 
@@ -11,6 +12,23 @@ export const list = query({
 
     // Return Invoices
     return await ctx.db.query('invoices').order('desc').collect();
+  }
+});
+
+export const get = query({
+  args: {
+    id: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    try {
+      // Return Invoice
+      return await ctx.db.get(args.id as Id<'invoices'>);
+    } catch {
+      return null;
+    }
   }
 });
 

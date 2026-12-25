@@ -116,6 +116,7 @@
     "sonner": "^2.0.8",
     "streamdown": "^2.7.1",
     "tailwindcss": "^4.3.5",
+    "takumi-pdf": "^0.22.2",
     "tiptap-extension-resize-image": "^1.4.6",
     "trigger.dev": "^4.9.10",
     "turbo": "^2.11.13",

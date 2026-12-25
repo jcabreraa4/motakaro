@@ -221,7 +221,6 @@ export default defineSchema({
     updated: v.number(),
 
     // Additional Columns
-    link: v.optional(v.string()),
     clerkId: v.optional(v.string()), // Only in Clerk Payments
 
     // Relationship Columns

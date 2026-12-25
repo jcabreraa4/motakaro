@@ -36,18 +36,13 @@ const sections: Section[] = [
     ]
   },
   {
-    title: 'Internal',
+    title: 'Workspace',
     items: [
       {
         title: 'Meetings',
         url: '/meetings',
         icon: HeadsetIcon
-      }
-    ]
-  },
-  {
-    title: 'Storage',
-    items: [
+      },
       {
         title: 'Multimedia',
         url: '/multimedia',

@@ -13,7 +13,7 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 
 import { useDownload } from '@/hooks/use-download';
 
-const RenderIframe = dynamic(() => import('@workspace/render/components/render-iframe').then((m) => m.RenderIframe), { ssr: false });
+const RenderPdf = dynamic(() => import('@workspace/render/components/render-pdf').then((m) => m.RenderPdf), { ssr: false });
 
 export function MultimediaRender({ file }: { file: MediaFile }) {
   const downloadFile = useDownload();
@@ -22,7 +22,7 @@ export function MultimediaRender({ file }: { file: MediaFile }) {
   const type = failedUrl === file.url ? 'other' : extractType(file.type);
 
   return (
-    <section className="relative h-full w-full overflow-hidden lg:rounded-md lg:border lg:p-5">
+    <section className="relative h-full w-full overflow-y-auto">
       {type === 'image' ? (
         <RenderImage
           src={file.url!}
@@ -35,14 +35,11 @@ export function MultimediaRender({ file }: { file: MediaFile }) {
           onError={() => setFailedUrl(file.url)}
         />
       ) : type === 'audio' ? (
-        <RenderAudio
-          controls
-          src={file.url!}
-        />
+        <RenderAudio src={file.url!} />
       ) : type === 'pdf' ? (
-        <RenderIframe
-          controls
+        <RenderPdf
           src={file.url!}
+          onError={() => setFailedUrl(file.url)}
         />
       ) : (
         <EmptySection

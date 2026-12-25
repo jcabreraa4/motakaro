@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
-import { BoldIcon, ItalicIcon, LucideIcon, PenIcon, PrinterIcon, Redo2Icon, RemoveFormattingIcon, SpellCheckIcon, TrashIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
+import { BoldIcon, ItalicIcon, PenIcon, PrinterIcon, Redo2Icon, RemoveFormattingIcon, SpellCheckIcon, TrashIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
 
 import type { Document } from '@workspace/backend/schema';
 import { EditorAlign } from '@workspace/tiptap/components/editor-align';
@@ -14,44 +14,11 @@ import { EditorSize } from '@workspace/tiptap/components/editor-size';
 import { EditorSpacing } from '@workspace/tiptap/components/editor-spacing';
 import { EditorTable } from '@workspace/tiptap/components/editor-table';
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
-import { Button } from '@workspace/ui/components/button';
-import { Separator } from '@workspace/ui/components/separator';
-import { cn } from '@workspace/ui/lib/utils';
+import { ToolbarButton, ToolbarSeparator } from '@workspace/ui/components/custom/toolbar';
 
 import { DocumentsRemove } from '@/components/documents/documents-remove';
 import { DocumentsUpdate } from '@/components/documents/documents-update';
 import { useLocation } from '@/hooks/use-location';
-
-interface ToolbarButtonProps {
-  icon: LucideIcon;
-  isActive?: boolean;
-  disabled?: boolean;
-  onClick?: () => void;
-  className?: string;
-}
-
-function ToolbarButton({ icon: Icon, isActive, disabled, onClick, className }: ToolbarButtonProps) {
-  return (
-    <Button
-      size="icon"
-      variant={isActive ? 'secondary' : 'ghost'}
-      className={className}
-      onClick={onClick}
-      disabled={disabled}
-    >
-      <Icon />
-    </Button>
-  );
-}
-
-function ToolbarSeparator({ className }: { className?: string }) {
-  return (
-    <Separator
-      orientation="vertical"
-      className={cn('mx-1 data-vertical:h-4 data-vertical:self-auto', className)}
-    />
-  );
-}
 
 export function DocumentsToolbar({ document }: { document: Document }) {
   const { push } = useRouter();
@@ -62,16 +29,23 @@ export function DocumentsToolbar({ document }: { document: Document }) {
     <section className="flex w-full items-center overflow-x-auto overflow-y-hidden print:hidden">
       <div className="hidden items-center gap-1 lg:flex">
         <DocumentsUpdate document={document}>
-          <ToolbarButton icon={PenIcon} />
+          <ToolbarButton
+            icon={PenIcon}
+            label="Update"
+          />
         </DocumentsUpdate>
         <DocumentsRemove
           id={document._id}
           onSuccess={() => push(`${base}/documents` as Route)}
         >
-          <ToolbarButton icon={TrashIcon} />
+          <ToolbarButton
+            icon={TrashIcon}
+            label="Delete"
+          />
         </DocumentsRemove>
         <ToolbarButton
           icon={PrinterIcon}
+          label="Print"
           onClick={() => window.print()}
         />
       </div>
