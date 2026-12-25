@@ -2,6 +2,7 @@ import { ConvexError, v } from 'convex/values';
 
 import { internalMutation, mutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
+import { peopleLocation } from './schema';
 
 export const list = query({
   args: {
@@ -71,6 +72,27 @@ export const update = mutation({
       updated: Date.now(),
       seen: Date.now()
     });
+  }
+});
+
+export const locate = mutation({
+  args: {
+    location: peopleLocation
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    const identity = await verifyAdminAuth(ctx);
+
+    // Obtain Admin
+    const admin = await ctx.db
+      .query('admins')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
+      .first();
+    if (!admin) return; // Not Created by the Webhook Yet
+
+    // Update Location
+    if (admin.location?.city === args.location.city && admin.location.country === args.location.country) return;
+    await ctx.db.patch(admin._id, { location: args.location });
   }
 });
 

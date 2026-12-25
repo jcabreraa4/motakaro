@@ -20,6 +20,7 @@ import { InvoicesList } from '@/components/invoices/invoices-list';
 import { MembershipsList } from '@/components/memberships/memberships-list';
 import { OrganizationsDetails } from '@/components/organizations/organizations-details';
 import { OrganizationsHeader } from '@/components/organizations/organizations-header';
+import { OrganizationsMap } from '@/components/organizations/organizations-map';
 import { OrganizationsNote } from '@/components/organizations/organizations-note';
 
 interface OrganizationsPageProps {
@@ -69,7 +70,8 @@ function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
         <aside className="flex flex-col gap-8 @3xl:w-96 @3xl:shrink-0 @3xl:gap-6 @3xl:overflow-y-auto @3xl:border-r @3xl:p-6">
           <OrganizationsHeader organization={organization} />
           <OrganizationsDetails organization={organization} />
-          <Separator className="@3xl:hidden" />
+          <OrganizationsMap organization={organization} />
+          <Separator />
           <OrganizationsNote organization={organization} />
         </aside>
         <Separator className="@3xl:hidden" />

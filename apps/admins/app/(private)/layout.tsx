@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { after } from 'next/server';
 
 import { SidebarInset, SidebarProvider } from '@workspace/ui/components/sidebar';
 
@@ -6,10 +7,14 @@ import { AgentsInset } from '@/components/layout/agents-inset';
 import { AppOnboard } from '@/components/layout/app-onboard';
 import { InsetHeader } from '@/components/layout/inset-header';
 import { SidebarMain } from '@/components/layout/sidebar-main';
+import { saveLocation } from '@/server/save-location';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get('sidebar_state')?.value !== 'false';
+
+  // Without Delaying the Page
+  after(saveLocation());
 
   return (
     <SidebarProvider

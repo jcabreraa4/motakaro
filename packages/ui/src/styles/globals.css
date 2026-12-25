@@ -146,6 +146,12 @@
     scrollbar-width: thin;
     scrollbar-color: #171717 transparent;
   }
+  .maplibregl-popup-content {
+    @apply bg-transparent! shadow-none! p-0! rounded-none!;
+  }
+  .maplibregl-popup-tip {
+    @apply hidden!;
+  }
 }
 
 /* Custom: Selection */

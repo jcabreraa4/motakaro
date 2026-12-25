@@ -3,6 +3,9 @@ import { v } from 'convex/values';
 
 import { Doc } from './_generated/dataModel';
 
+// People
+export const peopleLocation = v.object({ city: v.string(), country: v.string(), latitude: v.number(), longitude: v.number() });
+
 // Organizations
 export const organizationsPlan = v.union(v.literal('inactive'), v.literal('rollout'), v.literal('scaling'));
 
@@ -34,6 +37,7 @@ export default defineSchema({
     // Additional Columns
     seen: v.optional(v.number()),
     note: v.optional(v.string()),
+    location: v.optional(peopleLocation), // City of Their Last Visit
 
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
@@ -57,6 +61,7 @@ export default defineSchema({
     // Additional Columns
     seen: v.optional(v.number()),
     note: v.optional(v.string()),
+    location: v.optional(peopleLocation), // City of Their Last Visit
 
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*.webp": "./*.webp"
+    "./*.webp": "./*.webp",
+    "./*.json": "./*.json"
   }
 }

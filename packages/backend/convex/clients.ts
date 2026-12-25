@@ -5,6 +5,7 @@ import type { Id } from './_generated/dataModel';
 import { action, internalMutation, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth, verifyClientAuth } from './auth';
 import { env } from './env';
+import { peopleLocation } from './schema';
 
 export const list = query({
   args: {
@@ -180,6 +181,27 @@ export const clientUpdate = mutation({
       updated: Date.now(),
       seen: Date.now()
     });
+  }
+});
+
+export const clientLocate = mutation({
+  args: {
+    location: peopleLocation
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    const identity = await verifyClientAuth(ctx);
+
+    // Obtain Client
+    const client = await ctx.db
+      .query('clients')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
+      .first();
+    if (!client) return; // Not Created by the Webhook Yet
+
+    // Update Location
+    if (client.location?.city === args.location.city && client.location.country === args.location.country) return;
+    await ctx.db.patch(client._id, { location: args.location });
   }
 });
 

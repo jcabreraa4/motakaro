@@ -70,4 +70,30 @@ describe('Convex authorization', () => {
     await expect(asClient(t).query(api.invoices.list, {})).rejects.toThrow('Unauthorized');
     await expect(asAdmin(t).query(api.invoices.list, {})).resolves.toEqual([]);
   });
+
+  test('saves the location of the person who visits without marking them as updated', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const location = { city: 'Madrid', country: 'ES', latitude: 40.4165, longitude: -3.7026 };
+
+    // Create People
+    const person = { email: 'person@example.com', name: 'Grace', surname: 'Hopper', avatar: '' };
+    await t.mutation(internal.clients.internalUpsert, { clerkId: 'client_123', ...person });
+    await t.mutation(internal.clients.internalUpsert, { clerkId: 'client_456', ...person });
+    await t.mutation(internal.admins.internalUpsert, { clerkId: 'admin_123', ...person });
+    const before = await asClient(t).query(api.clients.clientGet, {});
+
+    // Verify Locations
+    await asClient(t).mutation(api.clients.clientLocate, { location });
+    await asAdmin(t).mutation(api.admins.locate, { location });
+    await expect(asClient(t).query(api.clients.clientGet, {})).resolves.toMatchObject({ location, updated: before!.updated });
+    await expect(asAdmin(t).query(api.admins.get, {})).resolves.toMatchObject({ location });
+    expect((await asClient(t, 'client_456').query(api.clients.clientGet, {}))?.location).toBeUndefined();
+
+    // Verify Access
+    await expect(t.mutation(api.clients.clientLocate, { location })).rejects.toThrow('Unauthorized');
+    await expect(asAdmin(t).mutation(api.clients.clientLocate, { location })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).mutation(api.admins.locate, { location })).rejects.toThrow('Unauthorized');
+    await expect(asClient(t, 'client_new').mutation(api.clients.clientLocate, { location })).resolves.toBeNull();
+  });
 });
