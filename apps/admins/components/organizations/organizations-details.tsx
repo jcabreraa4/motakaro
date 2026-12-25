@@ -4,8 +4,9 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { DetailRow } from '@workspace/ui/components/custom/detail-row';
+import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
-import { OrganizationsField } from '@/components/organizations/organizations-field';
 import { formatCurrency } from '@/utils/format-currency';
 
 export const organizationFields = [
@@ -15,15 +16,6 @@ export const organizationFields = [
   { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },
   { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
 ] as const;
-
-function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-9 items-center text-sm">
-      <span className="w-28 shrink-0 text-muted-foreground select-none">{label}</span>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
-  );
-}
 
 export function OrganizationsDetails({ organization }: { organization: Organization }) {
   const updateOrganization = useMutation(api.organizations.update);
@@ -51,7 +43,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
           key={key}
           label={label}
         >
-          <OrganizationsField
+          <InlineField
             label={label}
             value={organization[key]}
             placeholder={`Add ${label}`}

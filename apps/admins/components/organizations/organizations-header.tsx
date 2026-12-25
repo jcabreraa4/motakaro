@@ -3,8 +3,8 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
-import { OrganizationsField } from '@/components/organizations/organizations-field';
 import { OrganizationsLogo } from '@/components/organizations/organizations-logo';
 
 export function OrganizationsHeader({ organization }: { organization: Organization }) {
@@ -19,7 +19,7 @@ export function OrganizationsHeader({ organization }: { organization: Organizati
   return (
     <div className="flex items-center gap-2">
       <OrganizationsLogo organization={organization} />
-      <OrganizationsField
+      <InlineField
         required
         label="Name"
         value={organization.name}

@@ -2,7 +2,7 @@ import { Input } from '@workspace/ui/components/input';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
-interface OrganizationsFieldProps {
+interface InlineFieldProps {
   label: string;
   value?: string;
   placeholder: string;
@@ -13,7 +13,7 @@ interface OrganizationsFieldProps {
 }
 
 // Looks Like Text, Saves on Blur
-export function OrganizationsField({ label, value = '', placeholder, required, multiline, className, onSave }: OrganizationsFieldProps) {
+export function InlineField({ label, value = '', placeholder, required, multiline, className, onSave }: InlineFieldProps) {
   const Component = multiline ? Textarea : Input;
 
   function handleBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {

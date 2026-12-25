@@ -18,6 +18,7 @@ export const testEnv = {
   CLERK_CLIENTS_WEBHOOK_SECRET: 'whsec_Y2xpZW50c190ZXN0',
 
   // Calcom
+  CALCOM_API_KEY: 'calcom_test_key',
   CALCOM_WEBHOOK_SECRET: 'calcom_test_secret',
 
   // Resend

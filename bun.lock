@@ -37,6 +37,7 @@
         "@workspace/backend": "workspace:*",
         "@workspace/branding": "workspace:*",
         "@workspace/layout": "workspace:*",
+        "@workspace/meetings": "workspace:*",
         "@workspace/pdf": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/tiptap": "workspace:*",
@@ -89,6 +90,7 @@
         "@workspace/backend": "workspace:*",
         "@workspace/branding": "workspace:*",
         "@workspace/layout": "workspace:*",
+        "@workspace/meetings": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/tiptap": "workspace:*",
         "@workspace/trigger": "workspace:*",
@@ -311,6 +313,26 @@
         "react": "catalog:",
         "react-dom": "catalog:",
         "zustand": "catalog:",
+      },
+      "devDependencies": {
+        "@types/react": "catalog:",
+        "@workspace/eslint": "workspace:*",
+        "@workspace/typescript": "workspace:*",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/meetings": {
+      "name": "@workspace/meetings",
+      "version": "0.1.0",
+      "dependencies": {
+        "@workspace/ui": "workspace:*",
+        "convex": "catalog:",
+        "date-fns": "catalog:",
+        "lucide-react": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "sonner": "catalog:",
       },
       "devDependencies": {
         "@types/react": "catalog:",
@@ -1904,6 +1926,8 @@
     "@workspace/eslint": ["@workspace/eslint@workspace:packages/eslint"],
 
     "@workspace/layout": ["@workspace/layout@workspace:packages/layout"],
+
+    "@workspace/meetings": ["@workspace/meetings@workspace:packages/meetings"],
 
     "@workspace/pdf": ["@workspace/pdf@workspace:packages/pdf"],
 

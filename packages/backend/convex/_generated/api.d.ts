@@ -10,6 +10,7 @@
 
 import type * as admins from "../admins.js";
 import type * as auth from "../auth.js";
+import type * as calcom from "../calcom.js";
 import type * as clients from "../clients.js";
 import type * as documents from "../documents.js";
 import type * as env from "../env.js";
@@ -25,6 +26,7 @@ import type * as notifications from "../notifications.js";
 import type * as organizations from "../organizations.js";
 import type * as prosemirror from "../prosemirror.js";
 import type * as resources from "../resources.js";
+import type * as signer from "../signer.js";
 import type * as throttler from "../throttler.js";
 import type * as uploads from "../uploads.js";
 
@@ -37,6 +39,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   admins: typeof admins;
   auth: typeof auth;
+  calcom: typeof calcom;
   clients: typeof clients;
   documents: typeof documents;
   env: typeof env;
@@ -52,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   organizations: typeof organizations;
   prosemirror: typeof prosemirror;
   resources: typeof resources;
+  signer: typeof signer;
   throttler: typeof throttler;
   uploads: typeof uploads;
 }>;

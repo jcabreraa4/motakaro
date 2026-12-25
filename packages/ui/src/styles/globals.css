@@ -10,6 +10,7 @@
 @source '../../../auth/src/**/*.{ts,tsx}'; /* packages/auth */
 @source '../../../branding/src/**/*.{ts,tsx}'; /* packages/branding */
 @source '../../../layout/src/**/*.{ts,tsx}'; /* packages/layout */
+@source '../../../meetings/src/**/*.{ts,tsx}'; /* packages/meetings */
 @source '../../../render/src/**/*.{ts,tsx}'; /* packages/render */
 @source '../../../tiptap/src/**/*.{ts,tsx}'; /* packages/tiptap */
 @source '../**/*.{ts,tsx}'; /* packages/ui */

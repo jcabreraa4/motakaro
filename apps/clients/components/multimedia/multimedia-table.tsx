@@ -56,6 +56,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
         name={file.name}
         size={file.size}
         type={file.type}
+        isPublic={file.bucket === 'public'}
       />
       <div className="flex gap-3">
         <ItemButton

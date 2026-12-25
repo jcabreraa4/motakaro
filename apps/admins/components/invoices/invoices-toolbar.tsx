@@ -1,12 +1,10 @@
-import { FastLink } from '@fast-link/next';
-import { BuildingIcon, DownloadIcon, PenIcon } from 'lucide-react';
+import { DownloadIcon, PenIcon } from 'lucide-react';
 
 import type { Invoice, Organization } from '@workspace/backend/schema';
-import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
-import { Button } from '@workspace/ui/components/button';
 import { ToolbarButton } from '@workspace/ui/components/custom/toolbar';
 
 import { InvoicesUpdate } from '@/components/invoices/invoices-update';
+import { OrganizationsLink } from '@/components/organizations/organizations-link';
 
 interface InvoicesToolbarProps {
   invoice: Invoice;
@@ -37,26 +35,10 @@ export function InvoicesToolbar({ invoice, organization, url }: InvoicesToolbarP
         onClick={handleDownload}
       />
       {organization && (
-        <FastLink
-          href={`/motakaro/organizations/${organization._id}`}
-          className="ml-auto min-w-0"
-        >
-          <Button
-            variant="ghost"
-            className="max-w-full"
-          >
-            <Avatar size="sm">
-              <AvatarImage
-                src={organization.logo}
-                alt={organization.name}
-              />
-              <AvatarFallback>
-                <BuildingIcon />
-              </AvatarFallback>
-            </Avatar>
-            <span className="truncate">{organization.name}</span>
-          </Button>
-        </FastLink>
+        <OrganizationsLink
+          organization={organization}
+          className="ml-auto"
+        />
       )}
     </section>
   );

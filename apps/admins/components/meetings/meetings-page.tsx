@@ -14,7 +14,12 @@ import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
+import { Separator } from '@workspace/ui/components/separator';
 
+import { MeetingsAttendees } from '@/components/meetings/meetings-attendees';
+import { MeetingsDetails } from '@/components/meetings/meetings-details';
+import { MeetingsNote } from '@/components/meetings/meetings-note';
+import { MeetingsToolbar } from '@/components/meetings/meetings-toolbar';
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
 
@@ -30,13 +35,14 @@ export function MeetingsPage({ preloaded }: MeetingsPageProps) {
 
 function MeetingsLoaded({ preloaded }: MeetingsPageProps) {
   const { base, isInternal } = useLocation();
-  const { organizationId } = useOrganizations();
+  const { organizations, organizationId } = useOrganizations();
   const { setBreadcrumbs } = useHeader();
 
   const record = usePreloadedQuery(preloaded);
 
   // Hide Records From Other Organizations
   const meeting = isInternal || record?.organizationId === organizationId ? record : null;
+  const organization = organizations?.find((organization) => organization._id === meeting?.organizationId);
 
   useEffect(() => {
     if (meeting) setBreadcrumbs([{ text: meeting.name || 'Untitled Meeting' }]);
@@ -64,15 +70,34 @@ function MeetingsLoaded({ preloaded }: MeetingsPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col">
-      <h1 className="text-2xl font-semibold">{meeting.name}</h1>
-      <p>{meeting.note}</p>
-      <p>{meeting.link}</p>
-      <p>{meeting.start}</p>
-      <p>{meeting.end}</p>
-      <p>{meeting.organizer}</p>
-      <p>{meeting.website}</p>
-      <p>{meeting.attribution}</p>
+    <InsetSection className="flex flex-col gap-3 md:gap-5">
+      <MeetingsToolbar
+        meeting={meeting}
+        organization={organization}
+      />
+      {/* Adapts to the Section Width, the Chatbot Can Be Open */}
+      <div className="@container min-h-0 flex-1 overflow-y-auto">
+        <div className="flex flex-col gap-8 @3xl:flex-row">
+          <aside className="flex flex-col gap-6 px-2 @3xl:w-96 @3xl:shrink-0">
+            <h1 className="text-2xl font-semibold">{meeting.name || 'Untitled Meeting'}</h1>
+            <MeetingsDetails meeting={meeting} />
+          </aside>
+          <Separator className="@3xl:hidden" />
+          <div className="flex flex-col gap-8 @3xl:flex-1">
+            <MeetingsAttendees meeting={meeting} />
+            {meeting.message && (
+              <section className="flex flex-col gap-2 px-2">
+                <h2 className="font-medium select-none">Message</h2>
+                <p className="text-sm whitespace-pre-wrap text-muted-foreground">{meeting.message}</p>
+              </section>
+            )}
+            <section className="flex flex-col gap-2">
+              <h2 className="pl-2 font-medium select-none">Note</h2>
+              <MeetingsNote meeting={meeting} />
+            </section>
+          </div>
+        </div>
+      </div>
     </InsetSection>
   );
 }
