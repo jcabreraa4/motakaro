@@ -56,7 +56,7 @@ export function OrganizationsCreate({ children }: { children: React.ReactNode })
           <SheetDescription className="md:hidden">Specify organization information.</SheetDescription>
           <SheetDescription className="hidden md:block">Specify new organization&apos;s information.</SheetDescription>
         </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 px-4 lg:gap-5">
+        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Name</Label>
             <Input

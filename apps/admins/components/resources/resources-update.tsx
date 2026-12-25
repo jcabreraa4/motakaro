@@ -38,8 +38,15 @@ interface ResourcesUpdateProps {
 export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpdateProps) {
   const updateResource = useMutation(api.resources.update);
 
+  const original = { name: resource.name, note: resource.note, starred: resource.starred.toString(), link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published.toString() };
+
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ name: resource.name, note: resource.note, starred: resource.starred.toString(), link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published.toString() });
+  const [info, setInfo] = useState(original);
+
+  function handleOpen(value: boolean) {
+    setOpen(value);
+    setInfo(original);
+  }
 
   function handleUpdate() {
     updateResource({ id: resource._id, name: info.name, note: info.note, starred: info.starred === 'true', link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published === 'true' })
@@ -48,32 +55,13 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
         toast.success('Resource updated successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has ocurred.'));
-  }
-
-  function handleReset() {
-    setInfo({ name: resource.name, note: resource.note, starred: resource.starred.toString(), link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published.toString() });
-  }
-
-  function disableReset() {
-    return (
-      JSON.stringify(info) ===
-      JSON.stringify({
-        name: resource.name,
-        note: resource.note,
-        starred: resource.starred.toString(),
-        link: resource.link,
-        embed: resource.embed,
-        thumbnail: resource.thumbnail,
-        published: resource.published.toString()
-      })
-    );
+      .catch(() => toast.error('An internal error has occurred.'));
   }
 
   return (
     <Sheet
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpen}
     >
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
@@ -82,7 +70,7 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
           <SheetDescription className="md:hidden">Update resource information.</SheetDescription>
           <SheetDescription className="hidden md:block">Update selected resource&apos;s information.</SheetDescription>
         </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 px-4 lg:gap-5">
+        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Name</Label>
             <Input
@@ -197,10 +185,10 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
         </div>
         <SheetFooter>
           <Button
-            disabled={disableReset()}
+            disabled={JSON.stringify(info) === JSON.stringify(original)}
             variant="outline"
             className="hidden xl:flex"
-            onClick={handleReset}
+            onClick={() => setInfo(original)}
           >
             <RotateCcwIcon />
             Clear Changes

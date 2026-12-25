@@ -6,7 +6,7 @@ import type { Organization } from '@workspace/backend/schema';
 
 import { OrganizationsField } from '@/components/organizations/organizations-field';
 
-export function OrganizationsAbout({ organization }: { organization: Organization }) {
+export function OrganizationsNote({ organization }: { organization: Organization }) {
   const updateOrganization = useMutation(api.organizations.update);
 
   function handleNote(note: string) {
@@ -16,7 +16,7 @@ export function OrganizationsAbout({ organization }: { organization: Organizatio
   return (
     <OrganizationsField
       multiline
-      label="About"
+      label="Note"
       value={organization.note}
       placeholder="Who are they and what do they do?"
       onSave={handleNote}

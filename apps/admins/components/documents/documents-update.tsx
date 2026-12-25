@@ -24,8 +24,15 @@ interface DocumentsUpdateProps {
 export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpdateProps) {
   const updateDocument = useMutation(api.documents.update);
 
+  const original = { name: document.name, note: document.note, starred: document.starred.toString(), clientVisible: document.clientVisible.toString(), clientStarred: document.clientStarred.toString() };
+
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ name: document.name, note: document.note, starred: document.starred.toString(), clientVisible: document.clientVisible.toString(), clientStarred: document.clientStarred.toString() });
+  const [info, setInfo] = useState(original);
+
+  function handleOpen(value: boolean) {
+    setOpen(value);
+    setInfo(original);
+  }
 
   function handleUpdate() {
     updateDocument({ id: document._id, name: info.name, note: info.note, starred: info.starred === 'true', clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' })
@@ -34,30 +41,13 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
         toast.success('Document updated successfully.');
         onSuccess?.();
       })
-      .catch(() => toast.error('An internal error has ocurred.'));
-  }
-
-  function handleReset() {
-    setInfo({ name: document.name, note: document.note, starred: document.starred.toString(), clientVisible: document.clientVisible.toString(), clientStarred: document.clientStarred.toString() });
-  }
-
-  function disableReset() {
-    return (
-      JSON.stringify(info) ===
-      JSON.stringify({
-        name: document.name,
-        note: document.note,
-        starred: document.starred.toString(),
-        clientVisible: document.clientVisible.toString(),
-        clientStarred: document.clientStarred.toString()
-      })
-    );
+      .catch(() => toast.error('An internal error has occurred.'));
   }
 
   return (
     <Sheet
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpen}
     >
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
@@ -66,7 +56,7 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
           <SheetDescription className="md:hidden">Update document information.</SheetDescription>
           <SheetDescription className="hidden md:block">Update selected document&apos;s information.</SheetDescription>
         </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 px-4 lg:gap-5">
+        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
           <div className="flex flex-col gap-2">
             <Label htmlFor="name">Name</Label>
             <Input
@@ -145,10 +135,10 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
         </div>
         <SheetFooter>
           <Button
-            disabled={disableReset()}
+            disabled={JSON.stringify(info) === JSON.stringify(original)}
             variant="outline"
             className="hidden xl:flex"
-            onClick={handleReset}
+            onClick={() => setInfo(original)}
           >
             <RotateCcwIcon />
             Clear Changes

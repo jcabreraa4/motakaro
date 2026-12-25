@@ -18,9 +18,9 @@ import { Separator } from '@workspace/ui/components/separator';
 import { InvitationsList } from '@/components/invitations/invitations-list';
 import { InvoicesList } from '@/components/invoices/invoices-list';
 import { MembershipsList } from '@/components/memberships/memberships-list';
-import { OrganizationsAbout } from '@/components/organizations/organizations-about';
 import { OrganizationsDetails } from '@/components/organizations/organizations-details';
 import { OrganizationsHeader } from '@/components/organizations/organizations-header';
+import { OrganizationsNote } from '@/components/organizations/organizations-note';
 
 interface OrganizationsPageProps {
   preloaded: Preloaded<typeof api.organizations.get>;
@@ -70,7 +70,7 @@ function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
           <OrganizationsHeader organization={organization} />
           <OrganizationsDetails organization={organization} />
           <Separator className="@3xl:hidden" />
-          <OrganizationsAbout organization={organization} />
+          <OrganizationsNote organization={organization} />
         </aside>
         <Separator className="@3xl:hidden" />
         <div className="flex flex-col gap-8 @3xl:flex-1 @3xl:overflow-y-auto @3xl:p-8">

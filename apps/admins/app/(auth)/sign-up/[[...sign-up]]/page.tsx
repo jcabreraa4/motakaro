@@ -158,7 +158,7 @@ export default function SignUp() {
         <FieldGroup>
           <AuthHeader
             title="Verify your Email"
-            description="Introduce the code sent to your email address"
+            description="Enter the code sent to your email address"
           />
           <AuthEmail
             value={emailCode}
@@ -196,7 +196,7 @@ export default function SignUp() {
       <FieldGroup>
         <AuthHeader
           title="Create an Account"
-          description="Introduce your credentials to sign up"
+          description="Enter your credentials to sign up"
         />
         <div className="flex gap-3">
           <Controller

@@ -20,13 +20,36 @@ export const list = query({
       .withIndex('by_organizationId', (q) => q.eq('organizationId', args.organizationId))
       .collect();
 
+    // Obtain Clients
+    const clients = await Promise.all(
+      memberships.map(async (membership) => {
+        const client = await ctx.db.get(membership.clientId);
+        return client && { ...client, role: membership.role };
+      })
+    );
+
     // Return Clients
-    const clients = await Promise.all(memberships.map((membership) => ctx.db.get(membership.clientId)));
     return clients.filter((client) => client !== null);
   }
 });
 
 // Clerk Sends the Changes Back Through the Webhook
+export const update = action({
+  args: {
+    role: membershipsRole,
+    clientClerkId: v.string(),
+    organizationClerkId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Update Membership
+    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
+    await clerk.organizations.updateOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId, role: args.role });
+  }
+});
+
 export const remove = action({
   args: {
     clientClerkId: v.string(),

@@ -71,7 +71,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
   function handleSignOut() {
     signOut()
       .then(() => toast.success('You signed out successfully.'))
-      .catch(() => toast.error('An internal error has ocurred.'));
+      .catch(() => toast.error('An internal error has occurred.'));
   }
 
   return (

@@ -1,10 +1,12 @@
 import { FastLink } from '@fast-link/next';
-import { BuildingIcon, DownloadIcon } from 'lucide-react';
+import { BuildingIcon, DownloadIcon, PenIcon } from 'lucide-react';
 
 import type { Invoice, Organization } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Button } from '@workspace/ui/components/button';
 import { ToolbarButton } from '@workspace/ui/components/custom/toolbar';
+
+import { InvoicesUpdate } from '@/components/invoices/invoices-update';
 
 interface InvoicesToolbarProps {
   invoice: Invoice;
@@ -22,6 +24,12 @@ export function InvoicesToolbar({ invoice, organization, url }: InvoicesToolbarP
 
   return (
     <section className="flex items-center gap-1">
+      <InvoicesUpdate invoice={invoice}>
+        <ToolbarButton
+          icon={PenIcon}
+          label="Update"
+        />
+      </InvoicesUpdate>
       <ToolbarButton
         icon={DownloadIcon}
         label="Download"

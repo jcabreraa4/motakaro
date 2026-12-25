@@ -109,7 +109,7 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
               }}
             >
               {organization.starred ? <StarOffIcon /> : <StarIcon />}
-              {organization.starred ? 'Quit from Favorites' : 'Add to Favorites'}
+              {organization.starred ? 'Remove from Favorites' : 'Add to Favorites'}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={openExternally}

@@ -1,12 +1,14 @@
 import type { Membership } from '@workspace/backend/schema';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
+import { cn } from '@workspace/ui/lib/utils';
 
 interface MembershipsRoleProps {
   value: Membership['role'];
   onValueChange: (value: Membership['role']) => void;
+  className?: string;
 }
 
-export function MembershipsRole({ value, onValueChange }: MembershipsRoleProps) {
+export function MembershipsRole({ value, onValueChange, className }: MembershipsRoleProps) {
   return (
     <Select
       value={value}
@@ -14,7 +16,7 @@ export function MembershipsRole({ value, onValueChange }: MembershipsRoleProps) 
     >
       <SelectTrigger
         aria-label="Role"
-        className="w-full cursor-pointer"
+        className={cn('w-full cursor-pointer', className)}
       >
         <SelectValue />
       </SelectTrigger>

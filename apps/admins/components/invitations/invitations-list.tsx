@@ -1,6 +1,6 @@
 import { useQuery } from 'convex/react';
 import { format } from 'date-fns';
-import { MailIcon, MoreHorizontalIcon, TrashIcon } from 'lucide-react';
+import { CrownIcon, MailIcon, MoreHorizontalIcon, TrashIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
@@ -31,12 +31,16 @@ export function InvitationsList({ organization }: { organization: Organization }
                 <AvatarFallback>
                   <MailIcon className="size-4" />
                 </AvatarFallback>
+                {invitation.role === 'org:admin' && (
+                  <CrownIcon
+                    aria-label="Admin"
+                    className="absolute -right-1.5 -bottom-1.5 z-10 size-4.5 fill-yellow-500 text-background"
+                  />
+                )}
               </Avatar>
               <div className="grid min-w-0 text-sm">
                 <span className="truncate font-medium">{invitation.email}</span>
-                <span className="truncate text-muted-foreground">
-                  {invitation.role === 'org:admin' ? 'Admin' : 'Member'} · Expires {format(new Date(invitation.expires), 'MMM dd, yyyy')}
-                </span>
+                <span className="truncate text-muted-foreground">Expires {format(new Date(invitation.expires), 'MMM dd, yyyy')}</span>
               </div>
             </div>
             <DropdownMenu>

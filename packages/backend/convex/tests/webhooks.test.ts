@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { api, internal } from '../_generated/api';
-import { asAdmin, createTestBackend, testEnv } from './test.setup';
+import { asAdmin, asClient, createTestBackend, testEnv } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // Webhook Helpers
@@ -169,5 +169,11 @@ describe('Convex webhooks', () => {
     const invoices = await asAdmin(t).query(api.invoices.list, {});
     expect(invoices).toHaveLength(1);
     expect(invoices[0]).toMatchObject({ name: 'Rollout Plan', amount: 950, clerkId: 'payment_123' });
+
+    // Update Invoice
+    const { _id: id } = invoices[0]!;
+    await expect(asClient(t).mutation(api.invoices.update, { id, starred: true })).rejects.toThrow('Unauthorized');
+    await asAdmin(t).mutation(api.invoices.update, { id, starred: true });
+    await expect(asAdmin(t).query(api.invoices.get, { id })).resolves.toMatchObject({ starred: true, note: '', amount: 950 });
   });
 });

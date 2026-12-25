@@ -9,6 +9,8 @@ import type { Organization } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
+import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
@@ -19,6 +21,7 @@ function getInfo(organization: Organization) {
   return {
     name: organization.name,
     note: organization.note ?? '',
+    starred: organization.starred.toString(),
     website: organization.website ?? '',
     language: organization.language ?? '',
     phone: organization.phone ?? '',
@@ -47,10 +50,10 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
   }
 
   async function handleUpdate() {
-    const { name, ...data } = info;
+    const { name, starred, ...data } = info;
     try {
       if (name !== original.name) await renameOrganization({ clerkId: organization.clerkId, name });
-      await updateOrganization({ id: organization._id, ...data });
+      await updateOrganization({ id: organization._id, starred: starred === 'true', ...data });
       setOpen(false);
       toast.success('Organization updated successfully.');
     } catch {
@@ -81,8 +84,8 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
               className={cn(info.name !== original.name && 'border-red-500')}
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="note">About</Label>
+          <div className="hidden flex-col gap-2 xl:flex">
+            <Label htmlFor="note">Note</Label>
             <Textarea
               id="note"
               value={info.note}
@@ -90,6 +93,24 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
               className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
+          <div className="hidden flex-col gap-2 xl:flex">
+            <Label>Starred</Label>
+            <Select
+              value={info.starred}
+              onValueChange={(value) => setInfo({ ...info, starred: value })}
+            >
+              <SelectTrigger className={cn('w-full', info.starred !== original.starred && 'border-red-500')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="true">True</SelectItem>
+                  <SelectItem value="false">False</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <Separator className="hidden xl:flex" />
           {organizationFields.map(({ key, label, placeholder }) => (
             <div
               key={key}

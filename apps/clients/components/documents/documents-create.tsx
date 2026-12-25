@@ -20,7 +20,7 @@ export function DocumentsCreate({ onSuccess, children }: DocumentsCreateProps) {
         toast.success('Document created successfully.');
         onSuccess?.(id);
       })
-      .catch(() => toast.error('An internal error has ocurred.'));
+      .catch(() => toast.error('An internal error has occurred.'));
   }
 
   return cloneElement(children as React.ReactElement<{ onClick: () => void }>, {

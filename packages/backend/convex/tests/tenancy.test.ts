@@ -281,7 +281,7 @@ describe('Convex tenant isolation', () => {
 
     // Verify Clients
     const clients = await asAdmin(t).query(api.memberships.list, { organizationId: organizationId! });
-    expect(clients.map((client) => client.clerkId)).toEqual(['client_a']);
+    expect(clients).toMatchObject([{ clerkId: 'client_a', role: 'org:member' }]);
 
     // Verify Note
     const { _id: id } = clients[0]!;
@@ -298,6 +298,7 @@ describe('Convex tenant isolation', () => {
     await expect(client.action(api.invitations.remove, { organizationClerkId: 'org_b', clerkId: 'inv_b' })).rejects.toThrow('Unauthorized');
     await expect(client.action(api.invitations.create, { organizationClerkId: 'org_b', email: 'a@example.com', role: 'org:member' })).rejects.toThrow('Unauthorized');
     await expect(client.action(api.memberships.remove, { organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.memberships.update, { role: 'org:admin', organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
     await expect(client.action(api.clients.rename, { clerkId: 'client_b', name: 'Hacked', surname: '' })).rejects.toThrow('Unauthorized');
   });
 });
