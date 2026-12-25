@@ -15,9 +15,12 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { Separator } from '@workspace/ui/components/separator';
 
+import { InvitationsList } from '@/components/invitations/invitations-list';
+import { InvoicesList } from '@/components/invoices/invoices-list';
 import { MembershipsList } from '@/components/memberships/memberships-list';
 import { OrganizationsAbout } from '@/components/organizations/organizations-about';
 import { OrganizationsDetails } from '@/components/organizations/organizations-details';
+import { OrganizationsHeader } from '@/components/organizations/organizations-header';
 
 interface OrganizationsPageProps {
   preloaded: Preloaded<typeof api.organizations.get>;
@@ -60,15 +63,23 @@ function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
   }
 
   return (
-    <InsetSection className="flex flex-col gap-8 overflow-y-auto lg:flex-row lg:gap-0 lg:p-0">
-      <div className="flex flex-col gap-8 lg:flex-1 lg:overflow-y-auto lg:p-8">
-        <OrganizationsAbout organization={organization} />
-        <Separator />
-        <MembershipsList organization={organization} />
+    <InsetSection className="@container p-0 md:p-0">
+      {/* Adapts to the Section Width, the Chatbot Can Be Open */}
+      <div className="flex h-full flex-col gap-8 overflow-y-auto p-3 md:p-5 @3xl:flex-row @3xl:gap-0 @3xl:p-0">
+        <aside className="flex flex-col gap-8 @3xl:w-96 @3xl:shrink-0 @3xl:gap-6 @3xl:overflow-y-auto @3xl:border-r @3xl:p-6">
+          <OrganizationsHeader organization={organization} />
+          <OrganizationsDetails organization={organization} />
+          <Separator className="@3xl:hidden" />
+          <OrganizationsAbout organization={organization} />
+        </aside>
+        <Separator className="@3xl:hidden" />
+        <div className="flex flex-col gap-8 @3xl:flex-1 @3xl:overflow-y-auto @3xl:p-8">
+          <MembershipsList organization={organization} />
+          <InvitationsList organization={organization} />
+          <Separator />
+          <InvoicesList organization={organization} />
+        </div>
       </div>
-      <aside className="lg:w-96 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:p-6">
-        <OrganizationsDetails organization={organization} />
-      </aside>
     </InsetSection>
   );
 }

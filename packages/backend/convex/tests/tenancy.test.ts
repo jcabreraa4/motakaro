@@ -294,7 +294,9 @@ describe('Convex tenant isolation', () => {
     const client = asClient(t, 'client_a');
     await expect(client.mutation(api.clients.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
     await expect(client.query(api.memberships.list, { organizationId: organizationId! })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.memberships.create, { organizationClerkId: 'org_b', email: 'a@example.com' })).rejects.toThrow('Unauthorized');
+    await expect(client.query(api.invitations.list, { organizationId: organizationId! })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.invitations.remove, { organizationClerkId: 'org_b', clerkId: 'inv_b' })).rejects.toThrow('Unauthorized');
+    await expect(client.action(api.invitations.create, { organizationClerkId: 'org_b', email: 'a@example.com', role: 'org:member' })).rejects.toThrow('Unauthorized');
     await expect(client.action(api.memberships.remove, { organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
     await expect(client.action(api.clients.rename, { clerkId: 'client_b', name: 'Hacked', surname: '' })).rejects.toThrow('Unauthorized');
   });

@@ -101,6 +101,23 @@ export const clerkClients = httpAction(async (ctx, request) => {
     });
   }
 
+  // Invitation Events
+  if (event.type === 'organizationInvitation.created') {
+    // Upsert Invitation
+    await ctx.runMutation(internal.invitations.internalUpsert, {
+      clerkId: event.data.id,
+      email: event.data.email_address,
+      role: event.data.role as MembershipsRole,
+      expires: event.data.expires_at,
+      organizationClerkId: event.data.organization_id
+    });
+  } else if (event.type === 'organizationInvitation.accepted' || event.type === 'organizationInvitation.revoked') {
+    // Remove Invitation
+    await ctx.runMutation(internal.invitations.internalRemove, {
+      clerkId: event.data.id
+    });
+  }
+
   // Billing Events
   if (event.type === 'subscriptionItem.active') {
     // Obtain ID

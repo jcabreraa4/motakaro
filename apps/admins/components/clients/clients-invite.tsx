@@ -5,27 +5,31 @@ import { SendIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { Membership } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 
+import { MembershipsRole } from '@/components/memberships/memberships-role';
 import { OrganizationsSelect } from '@/components/organizations/organizations-select';
 
+const emptyInfo = { organizationClerkId: '', email: '', role: 'org:member' as Membership['role'] };
+
 export function ClientsInvite({ children }: { children: React.ReactNode }) {
-  const createMembership = useAction(api.memberships.create);
+  const createInvitation = useAction(api.invitations.create);
 
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ organizationClerkId: '', email: '' });
+  const [info, setInfo] = useState(emptyInfo);
   const [loading, setLoading] = useState(false);
 
   async function handleInvite() {
     setLoading(true);
-    await createMembership(info)
+    await createInvitation(info)
       .then(() => {
         setOpen(false);
         toast.success('Invitation sent successfully.');
-        setInfo({ organizationClerkId: '', email: '' });
+        setInfo(emptyInfo);
       })
       .catch(() => toast.error('The invitation could not be sent.'));
     setLoading(false);
@@ -60,6 +64,13 @@ export function ClientsInvite({ children }: { children: React.ReactNode }) {
               placeholder="m@example.com"
               value={info.email}
               onChange={(e) => setInfo({ ...info, email: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label>Role</Label>
+            <MembershipsRole
+              value={info.role}
+              onValueChange={(value) => setInfo({ ...info, role: value })}
             />
           </div>
         </div>

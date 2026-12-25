@@ -122,11 +122,6 @@ const organizationSections: Section[] = [
         title: 'Meetings',
         url: '/meetings',
         icon: HeadsetIcon
-      },
-      {
-        title: 'Invoices',
-        url: '/invoices',
-        icon: WalletIcon
       }
     ]
   },

@@ -3,11 +3,9 @@ import { useMutation } from 'convex/react';
 import { DownloadIcon, ExpandIcon, LucideIcon, PenIcon, StarIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
-import { cn } from '@workspace/ui/lib/utils';
 
 import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
 import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
@@ -84,15 +82,13 @@ function MultimediaItem({ file }: { file: MediaFile }) {
 }
 
 export function MultimediaTable({ multimedia }: { multimedia: MediaFile[] }) {
-  const { open } = useAgents();
-
   const starredFiles = multimedia.filter((file) => file.clientStarred);
   const nonStarredFiles = multimedia!.filter((file) => !file.clientStarred);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
+    <section className="@container flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
       {starredFiles.length != 0 && (
-        <div className={cn('grid grid-flow-row grid-cols-1 gap-8 lg:grid-cols-2 xl:grid-cols-3', open ? '2xl:grid-cols-3' : '2xl:grid-cols-4')}>
+        <div className="grid grid-flow-row grid-cols-1 gap-8 @lg:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
           {starredFiles.map((file) => (
             <MultimediaItem
               key={file._id}
@@ -102,7 +98,7 @@ export function MultimediaTable({ multimedia }: { multimedia: MediaFile[] }) {
         </div>
       )}
       {nonStarredFiles.length != 0 && (
-        <div className={cn('grid grid-flow-row grid-cols-1 gap-8 lg:grid-cols-2 xl:grid-cols-3', open ? '2xl:grid-cols-3' : '2xl:grid-cols-4')}>
+        <div className="grid grid-flow-row grid-cols-1 gap-8 @lg:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
           {nonStarredFiles.map((file) => (
             <MultimediaItem
               key={file._id}

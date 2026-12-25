@@ -16,6 +16,7 @@ import type * as env from "../env.js";
 import type * as http from "../http.js";
 import type * as http_calcom from "../http/calcom.js";
 import type * as http_clerk from "../http/clerk.js";
+import type * as invitations from "../invitations.js";
 import type * as invoices from "../invoices.js";
 import type * as meetings from "../meetings.js";
 import type * as memberships from "../memberships.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "http/calcom": typeof http_calcom;
   "http/clerk": typeof http_clerk;
+  invitations: typeof invitations;
   invoices: typeof invoices;
   meetings: typeof meetings;
   memberships: typeof memberships;

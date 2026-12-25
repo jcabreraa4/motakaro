@@ -34,7 +34,7 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
   }
 
   return (
-    <TableRow className="h-12 cursor-pointer">
+    <TableRow className="h-14 cursor-pointer">
       <TableCell
         onClick={openInternally}
         className="w-12.5"
@@ -47,6 +47,7 @@ function OrganizationsRow({ organization }: { organization: Organization }) {
           <AvatarFallback className="rounded-lg">
             <BuildingIcon />
           </AvatarFallback>
+          {organization.starred && <StarIcon className="absolute -right-1.5 -bottom-1.5 z-10 size-4.5 fill-yellow-500 text-background" />}
         </Avatar>
       </TableCell>
       <TableCell

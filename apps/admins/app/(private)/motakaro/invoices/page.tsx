@@ -12,21 +12,14 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
 
 import { InvoicesTable } from '@/components/invoices/invoices-table';
-import { useLocation } from '@/hooks/use-location';
-import { useOrganizations } from '@/hooks/use-organizations';
 import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();
-  const { isInternal } = useLocation();
-  const { organizationId } = useOrganizations();
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const allInvoices = useQuery(api.invoices.list, isLoaded ? {} : 'skip');
-
-  // Motakaro Shows All Invoices
-  const invoices = isInternal ? allInvoices : allInvoices?.filter((invoice) => invoice.organizationId === organizationId);
+  const invoices = useQuery(api.invoices.list, isLoaded ? {} : 'skip');
 
   const filtered = invoices?.filter((invoice) => searchFilter === '' || invoice.name.toLowerCase().includes(searchFilter.toLowerCase()) || invoice._id.toLowerCase().includes(searchFilter.toLowerCase()));
 

@@ -33,12 +33,15 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
   }
 
   return (
-    <TableRow className="h-12 cursor-pointer p-20">
+    <TableRow className="h-14 cursor-pointer">
       <TableCell
         onClick={openInternally}
-        className="w-12.5 p-4"
+        className="w-12.5 px-4"
       >
-        {document.clientStarred ? <StarIcon className="text-yellow-500" /> : <FileTextIcon />}
+        <div className="relative w-fit">
+          <FileTextIcon />
+          {document.clientStarred && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
+        </div>
       </TableCell>
       <TableCell
         onClick={openInternally}

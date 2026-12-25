@@ -1,6 +1,3 @@
-import type { Route } from 'next';
-
-import { FastLink } from '@fast-link/next';
 import { useMutation, useQuery } from 'convex/react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
@@ -44,12 +41,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
         <span className="px-2 capitalize">{organization.plan}</span>
       </DetailRow>
       <DetailRow label="Total paid">
-        <FastLink
-          href={`/${organization.slug}/invoices` as Route}
-          className="px-2 underline-offset-4 hover:underline"
-        >
-          {paid !== undefined && formatCurrency(paid)}
-        </FastLink>
+        <span className="px-2">{paid !== undefined && formatCurrency(paid)}</span>
       </DetailRow>
       <DetailRow label="Client since">
         <span className="px-2">{format(new Date(organization._creationTime), 'MMM dd, yyyy')}</span>
