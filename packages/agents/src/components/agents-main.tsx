@@ -156,8 +156,8 @@ function AgentsMobile(props: AgentsProps) {
         showCloseButton={false}
         className="w-full min-w-full"
       >
-        <div className="flex flex-1 bg-sidebar md:p-2">
-          <div className="flex flex-1 flex-col rounded-xl bg-background shadow-sm">
+        <div className="flex min-h-0 flex-1 bg-sidebar md:p-2">
+          <div className="flex min-w-0 flex-1 flex-col rounded-xl bg-background shadow-sm">
             <AgentsHeader />
             <AgentsSection {...props} />
           </div>
