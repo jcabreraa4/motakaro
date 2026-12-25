@@ -5,10 +5,12 @@ import { SendIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Organization } from '@workspace/backend/schema';
+import type { Membership, Organization } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Input } from '@workspace/ui/components/input';
+
+import { MembershipsRole } from '@/components/memberships/memberships-role';
 
 interface MembershipsInviteProps {
   organization: Organization;
@@ -16,19 +18,21 @@ interface MembershipsInviteProps {
 }
 
 export function MembershipsInvite({ organization, children }: MembershipsInviteProps) {
-  const createMembership = useAction(api.memberships.create);
+  const createInvitation = useAction(api.invitations.create);
 
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState('');
+  const [role, setRole] = useState<Membership['role']>('org:member');
   const [loading, setLoading] = useState(false);
 
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
-    await createMembership({ organizationClerkId: organization.clerkId, email })
+    await createInvitation({ organizationClerkId: organization.clerkId, email, role })
       .then(() => {
         setOpen(false);
         setEmail('');
+        setRole('org:member');
         toast.success('Invitation sent successfully.');
       })
       .catch(() => toast.error('The invitation could not be sent.'));
@@ -48,7 +52,7 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
         </DialogHeader>
         <form
           onSubmit={handleInvite}
-          className="flex flex-col gap-6"
+          className="flex flex-col gap-4"
         >
           <Input
             required
@@ -57,6 +61,10 @@ export function MembershipsInvite({ organization, children }: MembershipsInviteP
             placeholder="m@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+          />
+          <MembershipsRole
+            value={role}
+            onValueChange={setRole}
           />
           <DialogFooter>
             <Button

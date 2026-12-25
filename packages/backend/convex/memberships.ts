@@ -27,21 +27,6 @@ export const list = query({
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const create = action({
-  args: {
-    organizationClerkId: v.string(),
-    email: v.string()
-  },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Invite Client
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
-    await clerk.organizations.createOrganizationInvitation({ organizationId: args.organizationClerkId, emailAddress: args.email, role: 'org:member' });
-  }
-});
-
 export const remove = action({
   args: {
     clientClerkId: v.string(),

@@ -101,6 +101,20 @@ export default defineSchema({
     .index('by_organizationId', ['organizationId'])
     .index('by_clientId_organizationId', ['clientId', 'organizationId']),
 
+  // Client Invitations
+  invitations: defineTable({
+    // Primary Columns
+    clerkId: v.string(),
+    email: v.string(),
+    role: membershipsRole,
+    expires: v.number(),
+    organizationId: v.id('organizations'),
+
+    updated: v.number()
+  })
+    .index('by_clerkId', ['clerkId'])
+    .index('by_organizationId_expires', ['organizationId', 'expires']),
+
   // Organization Meetings
   meetings: defineTable({
     // Primary Columns
@@ -237,6 +251,7 @@ export type Admin = Doc<'admins'>;
 export type Client = Doc<'clients'>;
 export type Organization = Doc<'organizations'>;
 export type Membership = Doc<'memberships'>;
+export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };

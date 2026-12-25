@@ -209,6 +209,13 @@ export const internalRemove = internalMutation({
       .collect();
     await Promise.all(memberships.map((membership) => ctx.db.delete(membership._id)));
 
+    // Remove Invitations
+    const invitations = await ctx.db
+      .query('invitations')
+      .withIndex('by_organizationId_expires', (q) => q.eq('organizationId', organization._id))
+      .collect();
+    await Promise.all(invitations.map((invitation) => ctx.db.delete(invitation._id)));
+
     // Remove Organization
     await ctx.db.delete(organization._id);
   }

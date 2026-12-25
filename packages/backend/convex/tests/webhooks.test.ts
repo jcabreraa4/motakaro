@@ -115,6 +115,37 @@ describe('Convex webhooks', () => {
     expect(response.status).toBe(400);
   });
 
+  test('keeps only the pending Clerk invitations', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create Organization
+    await t.mutation(internal.organizations.internalUpsert, { clerkId: 'org_a', name: 'Org A', slug: 'org-a', logo: '' });
+    const organizationId = await t.run(async (ctx) => (await ctx.db.query('organizations').first())!._id);
+    const list = () => asAdmin(t).query(api.invitations.list, { organizationId });
+
+    // Send Webhooks
+    const data = { email_address: 'client@example.com', role: 'org:admin', organization_id: 'org_a' };
+    const expires = Date.now() + 60_000;
+    await sendClerkEvent(t, { type: 'organizationInvitation.created', data: { ...data, id: 'inv_accepted', expires_at: expires } });
+    await sendClerkEvent(t, { type: 'organizationInvitation.created', data: { ...data, id: 'inv_revoked', expires_at: expires } });
+    await sendClerkEvent(t, { type: 'organizationInvitation.created', data: { ...data, id: 'inv_expired', expires_at: 1 } });
+
+    // Verify Pending
+    const invitations = await list();
+    expect(invitations.map((invitation) => invitation.clerkId).sort()).toEqual(['inv_accepted', 'inv_revoked']);
+    expect(invitations[0]).toMatchObject({ email: 'client@example.com', role: 'org:admin', expires });
+
+    // Verify Removed
+    await sendClerkEvent(t, { type: 'organizationInvitation.accepted', data: { ...data, id: 'inv_accepted' } });
+    await sendClerkEvent(t, { type: 'organizationInvitation.revoked', data: { ...data, id: 'inv_revoked' } });
+    await expect(list()).resolves.toEqual([]);
+
+    // Remove Organization
+    await t.mutation(internal.organizations.internalRemove, { clerkId: 'org_a' });
+    await expect(t.run((ctx) => ctx.db.query('invitations').collect())).resolves.toEqual([]);
+  });
+
   test('creates one invoice per paid Clerk payment', async () => {
     // Create Backend
     const t = createTestBackend();

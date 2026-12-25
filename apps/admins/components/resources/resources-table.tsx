@@ -3,11 +3,9 @@ import { useMutation } from 'convex/react';
 import { ExpandIcon, ExternalLinkIcon, LucideIcon, PenIcon, StarIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { api } from '@workspace/backend/_generated/api';
 import type { Resource } from '@workspace/backend/schema';
 import { Button } from '@workspace/ui/components/button';
-import { cn } from '@workspace/ui/lib/utils';
 
 import { ResourcesInfo } from '@/components/resources/resources-info';
 import { ResourcesPreview } from '@/components/resources/resources-preview';
@@ -82,15 +80,13 @@ function ResourcesItem({ resource }: { resource: Resource }) {
 }
 
 export function ResourcesTable({ resources }: { resources: Resource[] }) {
-  const { open } = useAgents();
-
   const starredResources = resources.filter((file) => file.starred);
   const nonStarredResources = resources.filter((file) => !file.starred);
 
   return (
-    <section className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
+    <section className="@container flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
       {starredResources.length != 0 && (
-        <div className={cn('grid grid-flow-row grid-cols-1 gap-8 lg:grid-cols-2 xl:grid-cols-3', open ? '2xl:grid-cols-3' : '2xl:grid-cols-4')}>
+        <div className="grid grid-flow-row grid-cols-1 gap-8 @lg:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
           {starredResources.map((resource) => (
             <ResourcesItem
               key={resource._id}
@@ -100,7 +96,7 @@ export function ResourcesTable({ resources }: { resources: Resource[] }) {
         </div>
       )}
       {nonStarredResources.length != 0 && (
-        <div className={cn('grid grid-flow-row grid-cols-1 gap-8 lg:grid-cols-2 xl:grid-cols-3', open ? '2xl:grid-cols-3' : '2xl:grid-cols-4')}>
+        <div className="grid grid-flow-row grid-cols-1 gap-8 @lg:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
           {nonStarredResources.map((resource) => (
             <ResourcesItem
               key={resource._id}
