@@ -287,10 +287,6 @@ export default function SignUp() {
           </FieldDescription>
         </Field>
       </FieldGroup>
-      <div
-        id="clerk-captcha"
-        className="hidden"
-      />
     </form>
   );
 }

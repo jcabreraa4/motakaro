@@ -12,6 +12,9 @@ export const env = z
     CLERK_SECRET_KEY: z.string().min(1),
     CLERK_PUBLISHABLE_KEY: z.string().min(1),
 
+    // Convex
+    CONVEX_URL: z.url(),
+
     // OpenRouter
     OPENROUTER_API_KEY: z.string().min(1),
     OPENROUTER_MODEL: z.string().min(1).default('z-ai/glm-5.3-flash'),

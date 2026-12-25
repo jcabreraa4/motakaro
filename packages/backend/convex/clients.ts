@@ -102,6 +102,35 @@ export const rename = action({
 
 // Client Functions
 
+export const clientList = query({
+  args: {},
+  handler: async (ctx) => {
+    // Obtain Identity
+    const identity = await getClientAuth(ctx);
+    if (!identity) return null;
+
+    // Obtain Organization
+    const clerkId = identity.org_id as string;
+    if (!clerkId) throw new ConvexError('Organization not found');
+
+    const organization = await ctx.db
+      .query('organizations')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+      .first();
+    if (!organization) throw new ConvexError('Organization not found');
+
+    // Obtain Memberships
+    const memberships = await ctx.db
+      .query('memberships')
+      .withIndex('by_organizationId', (q) => q.eq('organizationId', organization._id))
+      .collect();
+
+    // Return Clients
+    const clients = await Promise.all(memberships.map((membership) => ctx.db.get(membership.clientId)));
+    return clients.filter((client) => client !== null).map(({ clerkId, name, surname }) => ({ clerkId, name, surname })); // Only Public Fields
+  }
+});
+
 export const clientGet = query({
   args: {},
   handler: async (ctx) => {

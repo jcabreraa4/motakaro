@@ -3,13 +3,20 @@ import { GhostIcon } from 'lucide-react';
 
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsMessage } from '@workspace/agents/components/agents-message';
+import { type Member, messageAuthor } from '@workspace/agents/utils/message-author';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { Message, MessageContent } from '@workspace/ui/components/message';
 import { MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport } from '@workspace/ui/components/message-scroller';
 import { Trace } from '@workspace/ui/components/trace';
 
-export function AgentsChat({ agent }: { agent: UseEveAgentReturn }) {
+interface AgentsChatProps {
+  agent: UseEveAgentReturn;
+  userId?: string | null;
+  members?: Member[] | null;
+}
+
+export function AgentsChat({ agent, userId, members }: AgentsChatProps) {
   const busy = agent.status === 'busy';
   const last = agent.messages.at(-1);
 
@@ -42,6 +49,7 @@ export function AgentsChat({ agent }: { agent: UseEveAgentReturn }) {
                 <AgentsMessage
                   agent={agent}
                   message={message}
+                  author={messageAuthor(agent, message, userId, members)}
                 />
               </MessageScrollerItem>
             ))}
