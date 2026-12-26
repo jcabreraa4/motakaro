@@ -1,4 +1,4 @@
-import { FileTextIcon, GlobeIcon, HeadphonesIcon, ImageIcon, VideoIcon } from 'lucide-react';
+import { FileTextIcon, GlobeIcon, HeadphonesIcon, ImageIcon, StarIcon, VideoIcon } from 'lucide-react';
 
 import { extractType } from '@workspace/render/utils/extract-type';
 import { stringifySize } from '@workspace/render/utils/stringify-size';
@@ -10,16 +10,17 @@ interface MultimediaInfoProps {
   size: number;
   type: string;
   isPublic?: boolean;
+  isStarred?: boolean;
   className?: string;
   showIcon?: boolean;
 }
 
-export function MultimediaInfo({ name, size, type, isPublic, className, showIcon = true }: MultimediaInfoProps) {
+export function MultimediaInfo({ name, size, type, isPublic, isStarred, className, showIcon = true }: MultimediaInfoProps) {
   const fileType = extractType(type);
   const Icon = fileType === 'image' ? ImageIcon : fileType === 'video' ? VideoIcon : fileType === 'audio' ? HeadphonesIcon : FileTextIcon;
 
   return (
-    <div className={cn('flex h-13 flex-col gap-1 overflow-hidden', className)}>
+    <div className={cn('flex h-13 min-w-0 flex-col gap-1', className)}>
       <div className="flex items-center">
         {showIcon && (
           <div className="min-w-9">
@@ -29,7 +30,13 @@ export function MultimediaInfo({ name, size, type, isPublic, className, showIcon
                 <CornerIcon
                   icon={GlobeIcon}
                   label="Public"
-                  className="fill-motakaro"
+                  className="-top-1.5 bottom-auto fill-motakaro"
+                />
+              )}
+              {isStarred && (
+                <CornerIcon
+                  icon={StarIcon}
+                  label="Starred"
                 />
               )}
             </div>

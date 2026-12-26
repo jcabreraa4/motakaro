@@ -1,21 +1,33 @@
-import { GlobeIcon, GlobeOffIcon } from 'lucide-react';
+import { GlobeIcon, GlobeOffIcon, StarIcon } from 'lucide-react';
 
+import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface ResourceInfoProps {
   name: string;
   published: boolean;
+  isStarred?: boolean;
   className?: string;
 }
 
-export function ResourcesInfo({ name, published, className }: ResourceInfoProps) {
+export function ResourcesInfo({ name, published, isStarred, className }: ResourceInfoProps) {
   return (
-    <div className={cn('flex h-13 flex-col gap-1 overflow-hidden', className)}>
+    <div className={cn('flex h-13 min-w-0 flex-col gap-1', className)}>
       <div className="flex items-center">
-        <div className="min-w-8">{published ? <GlobeIcon /> : <GlobeOffIcon />}</div>
+        <div className="min-w-9">
+          <div className="relative w-fit">
+            {published ? <GlobeIcon /> : <GlobeOffIcon />}
+            {isStarred && (
+              <CornerIcon
+                icon={StarIcon}
+                label="Starred"
+              />
+            )}
+          </div>
+        </div>
         <p className="truncate text-lg font-semibold">{name || 'Untitled Resource'}</p>
       </div>
-      <p className="truncate text-sm text-muted-foreground">{!published && 'Not'} Published</p>
+      <p className="truncate text-sm text-muted-foreground">{published ? 'Published' : 'Not Published'}</p>
     </div>
   );
 }

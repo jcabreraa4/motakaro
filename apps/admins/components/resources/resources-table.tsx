@@ -1,34 +1,18 @@
 import { FastLink } from '@fast-link/next';
 import { useMutation } from 'convex/react';
-import { ExpandIcon, ExternalLinkIcon, LucideIcon, PenIcon, StarIcon, TrashIcon } from 'lucide-react';
+import { ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon, VideoIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Resource } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
+import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 
 import { ResourcesInfo } from '@/components/resources/resources-info';
 import { ResourcesPreview } from '@/components/resources/resources-preview';
 import { ResourcesRemove } from '@/components/resources/resources-remove';
 import { ResourcesUpdate } from '@/components/resources/resources-update';
-
-interface ItemButtonProps {
-  icon: LucideIcon;
-  onClick?: () => void;
-  isActive?: boolean;
-}
-
-function ItemButton({ icon: Icon, onClick, isActive }: ItemButtonProps) {
-  return (
-    <Button
-      onClick={onClick}
-      variant={isActive ? 'default' : 'outline'}
-    >
-      <Icon />
-    </Button>
-  );
-}
 
 function ResourcesItem({ resource }: { resource: Resource }) {
   const updateResource = useMutation(api.resources.update);
@@ -39,42 +23,75 @@ function ResourcesItem({ resource }: { resource: Resource }) {
       .catch(showError);
   }
 
+  function openExternally() {
+    window.open(`/motakaro/resources/${resource._id}`, '_blank');
+  }
+
   function openLink() {
     if (resource.link) window.open(resource.link, '_blank');
     else toast.error('No video attached.');
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <FastLink href={`/motakaro/resources/${resource._id}`}>
         <ResourcesPreview
           src={resource.thumbnail}
           className="cursor-pointer"
         />
       </FastLink>
-      <ResourcesInfo
-        name={resource.name}
-        published={resource.published}
-      />
-      <div className="flex gap-3">
-        <ItemButton
-          icon={StarIcon}
-          onClick={handleUpdate}
-          isActive={resource.starred}
+      <div className="flex items-start gap-3">
+        <ResourcesInfo
+          name={resource.name}
+          published={resource.published}
+          isStarred={resource.starred}
+          className="flex-1"
         />
-        <ItemButton
-          icon={ExternalLinkIcon}
-          onClick={openLink}
-        />
-        <ResourcesUpdate resource={resource}>
-          <ItemButton icon={PenIcon} />
-        </ResourcesUpdate>
-        <ResourcesRemove id={resource._id}>
-          <ItemButton icon={TrashIcon} />
-        </ResourcesRemove>
-        <FastLink href={`/motakaro/resources/${resource._id}`}>
-          <ItemButton icon={ExpandIcon} />
-        </FastLink>
+        <ActionsMenu>
+          <ResourcesUpdate resource={resource}>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => e.preventDefault()}
+            >
+              <PenIcon />
+              Update Resource
+            </DropdownMenuItem>
+          </ResourcesUpdate>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onSelect={(e) => {
+              e.preventDefault();
+              handleUpdate();
+            }}
+          >
+            {resource.starred ? <StarOffIcon /> : <StarIcon />}
+            {resource.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={openLink}
+            className="cursor-pointer"
+          >
+            <VideoIcon />
+            Open Video
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={openExternally}
+            className="cursor-pointer"
+          >
+            <ExternalLinkIcon />
+            Open in a new Tab
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <ResourcesRemove id={resource._id}>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => e.preventDefault()}
+            >
+              <TrashIcon />
+              Delete Resource
+            </DropdownMenuItem>
+          </ResourcesRemove>
+        </ActionsMenu>
       </div>
     </div>
   );

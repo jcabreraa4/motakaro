@@ -1,12 +1,13 @@
 import { FastLink } from '@fast-link/next';
 import { useMutation } from 'convex/react';
-import { DownloadIcon, ExpandIcon, LucideIcon, PenIcon, StarIcon, TrashIcon } from 'lucide-react';
+import { DownloadIcon, ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
+import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 
 import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
 import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
@@ -14,27 +15,13 @@ import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
 import { useDownload } from '@/hooks/use-download';
 
-interface ItemButtonProps {
-  icon: LucideIcon;
-  onClick?: () => void;
-  isActive?: boolean;
-}
-
-function ItemButton({ icon: Icon, onClick, isActive }: ItemButtonProps) {
-  return (
-    <Button
-      onClick={onClick}
-      variant={isActive ? 'default' : 'outline'}
-      className="cursor-pointer"
-    >
-      <Icon />
-    </Button>
-  );
-}
-
 function MultimediaItem({ file }: { file: MediaFile }) {
   const updateFile = useMutation(api.multimedia.clientUpdate);
   const downloadFile = useDownload();
+
+  function openExternally() {
+    window.open(`/multimedia/${file._id}`, '_blank');
+  }
 
   function handleUpdate() {
     updateFile({ id: file._id, clientStarred: !file.clientStarred })
@@ -43,41 +30,67 @@ function MultimediaItem({ file }: { file: MediaFile }) {
   }
 
   return (
-    <div
-      key={file._id}
-      className="flex flex-col gap-5"
-    >
+    <div className="flex flex-col gap-4">
       <FastLink href={`/multimedia/${file._id}`}>
         <MultimediaPreview
           src={file.url!}
           type={file.type}
         />
       </FastLink>
-      <MultimediaInfo
-        name={file.name}
-        size={file.size}
-        type={file.type}
-        isPublic={file.bucket === 'public'}
-      />
-      <div className="flex gap-3">
-        <ItemButton
-          icon={StarIcon}
-          onClick={handleUpdate}
-          isActive={file.clientStarred}
+      <div className="flex items-start gap-3">
+        <MultimediaInfo
+          name={file.name}
+          size={file.size}
+          type={file.type}
+          isPublic={file.bucket === 'public'}
+          isStarred={file.clientStarred}
+          className="flex-1"
         />
-        <ItemButton
-          icon={DownloadIcon}
-          onClick={() => downloadFile(file._id)}
-        />
-        <MultimediaUpdate file={file}>
-          <ItemButton icon={PenIcon} />
-        </MultimediaUpdate>
-        <MultimediaRemove id={file._id}>
-          <ItemButton icon={TrashIcon} />
-        </MultimediaRemove>
-        <FastLink href={`/multimedia/${file._id}`}>
-          <ItemButton icon={ExpandIcon} />
-        </FastLink>
+        <ActionsMenu>
+          <MultimediaUpdate file={file}>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => e.preventDefault()}
+            >
+              <PenIcon />
+              Update File
+            </DropdownMenuItem>
+          </MultimediaUpdate>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onSelect={(e) => {
+              e.preventDefault();
+              handleUpdate();
+            }}
+          >
+            {file.clientStarred ? <StarOffIcon /> : <StarIcon />}
+            {file.clientStarred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => downloadFile(file._id)}
+            className="cursor-pointer"
+          >
+            <DownloadIcon />
+            Download File
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={openExternally}
+            className="cursor-pointer"
+          >
+            <ExternalLinkIcon />
+            Open in a new Tab
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <MultimediaRemove id={file._id}>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => e.preventDefault()}
+            >
+              <TrashIcon />
+              Delete File
+            </DropdownMenuItem>
+          </MultimediaRemove>
+        </ActionsMenu>
       </div>
     </div>
   );
@@ -85,7 +98,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
 
 export function MultimediaTable({ multimedia }: { multimedia: MediaFile[] }) {
   const starredFiles = multimedia.filter((file) => file.clientStarred);
-  const nonStarredFiles = multimedia!.filter((file) => !file.clientStarred);
+  const nonStarredFiles = multimedia.filter((file) => !file.clientStarred);
 
   return (
     <section className="@container flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
