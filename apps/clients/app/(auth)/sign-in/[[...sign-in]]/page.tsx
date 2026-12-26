@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { useAuth, useSession, useSignIn } from '@clerk/nextjs';
+import { FastLink } from '@fast-link/next';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 
@@ -158,7 +159,7 @@ export default function SignInPage() {
         title="Access Disabled"
         description="Sign ins are not available at the moment"
       >
-        Please try again later.
+        Don&apos;t have an account? <FastLink href={'/sign-up' as Route}>Sign up</FastLink>
       </AuthDisabled>
     );
   }
@@ -262,6 +263,11 @@ export default function SignInPage() {
           >
             {isLoading ? 'Signing In...' : 'Sign In'}
           </Button>
+        </Field>
+        <Field>
+          <FieldDescription className="text-center select-none">
+            Don&apos;t have an account? <FastLink href={'/sign-up' as Route}>Sign up</FastLink>
+          </FieldDescription>
         </Field>
       </FieldGroup>
     </form>
