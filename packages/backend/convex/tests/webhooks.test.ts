@@ -314,16 +314,21 @@ describe('Convex webhooks', () => {
     const sendPlan = (type: string, slug: string) => sendClerkEvent(t, { type: `subscriptionItem.${type}`, data: { plan: { slug }, payer: { organization_id: 'org_a' } } });
     const sendFailure = (charge_type: string) => sendClerkEvent(t, { type: 'paymentAttempt.updated', data: { id: 'payment', status: 'failed', charge_type, payer: { organization_id: 'org_a' }, subscription_items: [{ plan: { name: 'Scaling' } }] } });
 
+    const sendCancel = async (next: string) => {
+      const items = [next].map((slug) => ({ object: 'commerce_subscription_item', status: 'upcoming', plan: { object: 'commerce_plan', slug } }));
+      vi.stubGlobal('fetch', async () => Response.json({ object: 'commerce_subscription', subscription_items: items }));
+      await sendPlan('canceled', 'scaling');
+    };
+
     // Send Webhooks, Only Some Are Worth a Notification
-    await sendPlan('upcoming', 'inactive');
     await sendPlan('active', 'inactive');
     await sendPlan('active', 'rollout');
     await sendPlan('active', 'rollout');
     await sendPlan('active', 'scaling');
-    await sendPlan('upcoming', 'rollout');
+    await sendCancel('rollout');
     await sendFailure('checkout');
     await sendFailure('recurring');
-    await sendPlan('upcoming', 'inactive');
+    await sendCancel('inactive');
     await sendPlan('active', 'inactive');
 
     // Verify Notifications
