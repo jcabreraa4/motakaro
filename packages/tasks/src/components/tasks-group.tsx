@@ -2,18 +2,21 @@ import { TasksDate } from '@workspace/tasks/components/tasks-date';
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
+import { cn } from '@workspace/ui/lib/utils';
 
 interface TasksGroupProps<T extends TaskData> {
   title: string;
   tasks: T[];
   isStarred: (task: T) => boolean;
-  onOpen: (task: T) => void;
-  renderDescription: (task: T) => React.ReactNode;
+  onOpen?: (task: T) => void; // Only in Admins
+  renderDescription?: (task: T) => React.ReactNode;
   renderMenu: (task: T) => React.ReactNode;
 }
 
 export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
   if (tasks.length === 0) return null;
+
+  const Content = onOpen ? 'button' : 'div';
 
   return (
     <section className="flex flex-col gap-3">
@@ -27,10 +30,9 @@ export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, onOpen
             size="sm"
             className="flex-nowrap hover:bg-muted/50"
           >
-            <button
-              type="button"
-              onClick={() => onOpen(task)}
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left"
+            <Content
+              {...(onOpen && { type: 'button', onClick: () => onOpen(task) })}
+              className={cn('flex min-w-0 flex-1 items-center gap-3.5 text-left', onOpen && 'cursor-pointer')}
             >
               <TasksDate
                 task={task}
@@ -38,9 +40,9 @@ export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, onOpen
               />
               <ItemContent className="min-w-0">
                 <ItemTitle>{task.name || 'Untitled Task'}</ItemTitle>
-                <ItemDescription className="line-clamp-1">{renderDescription(task)}</ItemDescription>
+                {renderDescription && <ItemDescription className="line-clamp-1">{renderDescription(task)}</ItemDescription>}
               </ItemContent>
-            </button>
+            </Content>
             <ItemActions>
               <div className="hidden sm:block">
                 <TasksStatus status={task.status} />

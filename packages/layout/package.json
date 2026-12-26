@@ -10,7 +10,11 @@
   },
   "dependencies": {
     "@workspace/assets": "workspace:*",
+    "@workspace/meetings": "workspace:*",
+    "@workspace/tasks": "workspace:*",
     "@workspace/ui": "workspace:*",
+    "date-fns": "catalog:",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zustand": "catalog:"

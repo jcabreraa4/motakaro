@@ -1,12 +1,48 @@
-import { SettingsIcon } from 'lucide-react';
+'use client';
 
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { useRouter } from 'next/navigation';
+
+import { useAuth } from '@clerk/nextjs';
+import { useQuery } from 'convex/react';
+
+import { api } from '@workspace/backend/_generated/api';
+import { OverviewAgenda } from '@workspace/layout/components/overview-agenda';
+import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
+import { TasksGroup } from '@workspace/tasks/components/tasks-group';
+import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
+
+import { MeetingsMenu } from '@/components/meetings/meetings-menu';
+import { TasksMenu } from '@/components/tasks/tasks-menu';
 
 export default function Page() {
+  const { push } = useRouter();
+  const { isLoaded } = useAuth();
+
+  const meetings = useQuery(api.meetings.clientList, isLoaded ? {} : 'skip');
+  const tasks = useQuery(api.tasks.clientList, isLoaded ? {} : 'skip');
+
+  if (!meetings || !tasks) return <GenericLoader />;
+
   return (
-    <InsetSection className="flex flex-col items-center justify-center gap-3">
-      <SettingsIcon className="size-14" />
-      <p className="text-2xl font-semibold">Under Construction</p>
-    </InsetSection>
+    <OverviewAgenda
+      meetings={meetings}
+      tasks={tasks}
+      renderMeetings={(shownMeetings) => (
+        <MeetingsGroup
+          title="Meetings"
+          meetings={shownMeetings}
+          onOpen={(meeting) => push(`/meetings/${meeting._id}`)}
+          renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
+        />
+      )}
+      renderTasks={(shownTasks) => (
+        <TasksGroup
+          title="Todolist"
+          tasks={shownTasks}
+          isStarred={(task) => task.clientStarred}
+          renderMenu={(task) => <TasksMenu task={task} />}
+        />
+      )}
+    />
   );
 }
