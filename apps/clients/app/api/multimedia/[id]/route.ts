@@ -10,9 +10,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   // Obtain File
   const { convex } = await runConvex();
-  const file = await convex.query(api.multimedia.clientGet, { id });
-  if (!file) return new Response('Not Found', { status: 404 });
+  const url = await convex.query(api.multimedia.clientOpen, { id });
+  if (!url) return new Response('Not Found', { status: 404 });
 
   // Redirect to File
-  return NextResponse.redirect(file.url);
+  return NextResponse.redirect(url);
 }

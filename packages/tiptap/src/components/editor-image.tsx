@@ -12,7 +12,7 @@ interface EditorImageFile {
   name: string;
   src: string; // Saved in the Document
   preview: string;
-  hidden?: boolean; // Clients Can Not See It
+  hidden?: boolean; // Not in the Library of the Clients
 }
 
 interface EditorImageProps {
@@ -70,7 +70,7 @@ export function EditorImage({ images = [], onOpen }: EditorImageProps) {
               <Button
                 key={image.id}
                 variant="outline"
-                title={image.hidden ? `${image.name} (Hidden From Clients)` : image.name}
+                title={image.hidden ? `${image.name} (Clients Will See It Here)` : image.name}
                 onClick={() => handleInsert(image.src)}
                 className="relative aspect-square h-auto overflow-hidden p-0"
               >

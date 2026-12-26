@@ -25,6 +25,9 @@ export const messagesRole = v.union(v.literal('user'), v.literal('assistant'));
 // Multimedia
 export const multimediaBucket = v.union(v.literal('public'), v.literal('private'));
 
+// Attachments
+export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'));
+
 // Database Schema
 export default defineSchema({
   // Motakaro Admins
@@ -240,6 +243,17 @@ export default defineSchema({
     .index('by_organizationId_updated', ['organizationId', 'updated'])
     .index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
 
+  // Multimedia Attachments
+  attachments: defineTable({
+    // Primary Columns
+    target: attachmentsTarget, // Place Where the File Is Used
+    multimediaId: v.id('multimedia'),
+
+    updated: v.number()
+  })
+    .index('by_target', ['target'])
+    .index('by_multimediaId_target', ['multimediaId', 'target']),
+
   // Organization Documents
   documents: defineTable({
     // Primary Columns
@@ -354,6 +368,7 @@ export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred'>;
 export type Assignment = Doc<'assignments'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
+export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
 export type DocumentMetadata = Omit<Document, 'content'>;
 export type Invoice = Doc<'invoices'>;

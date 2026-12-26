@@ -1,29 +1,17 @@
 import { CopyObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { R2 } from '@convex-dev/r2';
+import type { R2 } from '@convex-dev/r2';
 import { ConvexError, v } from 'convex/values';
 
-import { api, components, internal } from './_generated/api';
-import type { DataModel, Doc } from './_generated/dataModel';
-import { type MutationCtx, type QueryCtx, action, internalMutation, mutation, query } from './_generated/server';
+import { api, internal } from './_generated/api';
+import type { DataModel, Doc, Id } from './_generated/dataModel';
+import { type ActionCtx, type MutationCtx, type QueryCtx, action, internalAction, internalMutation, mutation, query } from './_generated/server';
+import { attachFile, canOpenFile, detachFile, getAttachment } from './attachments';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization, verifyIdentity } from './auth';
+import { buckets } from './buckets';
 import { env } from './env';
 import { multimediaBucket } from './schema';
 import { getUploadError } from './uploads';
-
-const publicBucket = new R2(components.r2, {
-  accessKeyId: env.R2_ACCESS_KEY_ID!,
-  secretAccessKey: env.R2_SECRET_ACCESS_KEY!,
-  endpoint: env.R2_ENDPOINT!,
-  bucket: env.R2_PUBLIC_BUCKET!
-});
-
-const privateBucket = new R2(components.r2, {
-  accessKeyId: env.R2_ACCESS_KEY_ID!,
-  secretAccessKey: env.R2_SECRET_ACCESS_KEY!,
-  endpoint: env.R2_ENDPOINT!,
-  bucket: env.R2_PRIVATE_BUCKET!
-});
 
 // Upload Keys
 
@@ -94,20 +82,20 @@ async function obtainFileUrl(file: Doc<'multimedia'>) {
 
   // Return Private Url
   const signingDate = new Date(Math.floor(Date.now() / (urlWindow * 1000)) * urlWindow * 1000);
-  const command = new GetObjectCommand({ Bucket: privateBucket.config.bucket, Key: file.key });
-  return await getSignedUrl(privateBucket.client, command, { signingDate, expiresIn: urlWindow * 2 });
+  const command = new GetObjectCommand({ Bucket: buckets.private.config.bucket, Key: file.key });
+  return await getSignedUrl(buckets.private.client, command, { signingDate, expiresIn: urlWindow * 2 });
 }
 
 // Signed for both buckets, since browsers only download files from other origins when the response asks for it
 async function obtainDownloadUrl(file: Doc<'multimedia'>) {
-  const bucket = file.bucket === 'private' ? privateBucket : publicBucket;
+  const bucket = buckets[file.bucket];
   const name = encodeURIComponent(file.name || 'Untitled File').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
   const command = new GetObjectCommand({ Bucket: bucket.config.bucket, Key: file.key, ResponseContentDisposition: `attachment; filename*=UTF-8''${name}` });
   return await getSignedUrl(bucket.client, command, { expiresIn: 60 * 60 });
 }
 
 // Signed and Fetched, Since the S3 Client Can Not Read Xml Responses in Convex
-async function copyFile(source: R2, target: R2, key: string) {
+async function copyObject(source: R2, target: R2, key: string) {
   const copySource = `${source.config.bucket}/${key}`;
   const command = new CopyObjectCommand({ Bucket: target.config.bucket, Key: key, CopySource: copySource });
   const url = await getSignedUrl(target.client, command, { unhoistableHeaders: new Set(['x-amz-copy-source']) });
@@ -116,6 +104,29 @@ async function copyFile(source: R2, target: R2, key: string) {
   // Copies Can Also Fail With a Successful Status
   const body = await response.text();
   if (!response.ok || !body.includes('<CopyObjectResult')) throw new ConvexError('File not copied');
+}
+
+// Copies the File to the Other Bucket Before Removing It From the Current One
+async function moveFile(ctx: ActionCtx, id: Id<'multimedia'>, key: string, bucket: Doc<'multimedia'>['bucket']) {
+  const source = bucket === 'private' ? buckets.public : buckets.private;
+  await copyObject(source, buckets[bucket], key);
+  await buckets[bucket].syncMetadata(ctx, key);
+  await ctx.runMutation(internal.multimedia.internalMove, { id, bucket });
+}
+
+// Library Files
+
+async function removeFromLibrary(ctx: MutationCtx, id: Id<'multimedia'>) {
+  // Detach File
+  await detachFile(ctx, id, 'library');
+
+  // Check Other Attachments
+  const file = await ctx.db.get(id);
+  if (!file) return;
+
+  // Close Public and Client Access
+  await ctx.db.patch(id, { clientVisible: false });
+  if (file.bucket === 'public') await ctx.scheduler.runAfter(0, internal.multimedia.internalHide, { id, key: file.key });
 }
 
 export const list = query({
@@ -133,16 +144,12 @@ export const list = query({
       .order('desc')
       .collect();
 
-    // Return Multimedia
-    return await Promise.all(
-      multimedia.map(async (file) => {
-        // Obtain Url
-        const url = await obtainFileUrl(file);
+    // Obtain Library
+    const attachments = await Promise.all(multimedia.map((file) => getAttachment(ctx, file._id, 'library')));
+    const library = multimedia.filter((_, index) => attachments[index]);
 
-        // Return File
-        return { ...file, url };
-      })
-    );
+    // Return Library
+    return await Promise.all(library.map(async (file) => ({ ...file, url: await obtainFileUrl(file) })));
   }
 });
 
@@ -188,7 +195,7 @@ export const create = mutation({
     await verifyKeyUnused(ctx, args.key);
 
     // Create File
-    return await ctx.db.insert('multimedia', {
+    const id = await ctx.db.insert('multimedia', {
       name: args.name ?? 'Untitled File',
       note: '',
       key: args.key,
@@ -201,6 +208,8 @@ export const create = mutation({
       clientStarred: false,
       organizationId: args.organizationId
     });
+    await attachFile(ctx, id, 'library');
+    return id;
   }
 });
 
@@ -217,12 +226,7 @@ export const remove = mutation({
     if (!file) throw new ConvexError('File not found');
 
     // Remove File
-    await ctx.db.delete(args.id);
-    if (file.bucket === 'private') {
-      await privateBucket.deleteObject(ctx, file.key);
-    } else {
-      await publicBucket.deleteObject(ctx, file.key);
-    }
+    await removeFromLibrary(ctx, args.id);
   }
 });
 
@@ -255,7 +259,6 @@ export const update = mutation({
   }
 });
 
-// Copies the File to the Other Bucket Before Removing It From the Current One
 export const move = action({
   args: {
     id: v.id('multimedia'),
@@ -270,14 +273,8 @@ export const move = action({
     if (!file) throw new ConvexError('File not found');
     if (file.bucket === args.bucket) return;
 
-    // Copy File
-    const source = file.bucket === 'private' ? privateBucket : publicBucket;
-    const target = args.bucket === 'private' ? privateBucket : publicBucket;
-    await copyFile(source, target, file.key);
-    await target.syncMetadata(ctx, file.key);
-
-    // Update File
-    await ctx.runMutation(internal.multimedia.internalMove, args);
+    // Move File
+    await moveFile(ctx, file._id, file.key, args.bucket);
   }
 });
 
@@ -354,6 +351,22 @@ export const clientGet = query({
   }
 });
 
+// Url of a File in the Library or in a Document
+export const clientOpen = query({
+  args: {
+    id: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Obtain File
+    const id = ctx.db.normalizeId('multimedia', args.id);
+    const file = id && (await ctx.db.get(id));
+    if (!file) return null;
+
+    // Return Url
+    return (await canOpenFile(ctx, file)) ? await obtainFileUrl(file) : null;
+  }
+});
+
 export const clientCreate = mutation({
   args: {
     name: v.string(),
@@ -374,7 +387,7 @@ export const clientCreate = mutation({
     await verifyKeyUnused(ctx, args.key);
 
     // Create File
-    return await ctx.db.insert('multimedia', {
+    const id = await ctx.db.insert('multimedia', {
       name: args.name ?? 'Untitled File',
       note: '',
       key: args.key,
@@ -387,6 +400,8 @@ export const clientCreate = mutation({
       clientStarred: false,
       organizationId: organization._id
     });
+    await attachFile(ctx, id, 'library');
+    return id;
   }
 });
 
@@ -408,12 +423,7 @@ export const clientRemove = mutation({
     }
 
     // Remove File
-    await ctx.db.delete(args.id);
-    if (file.bucket === 'private') {
-      await privateBucket.deleteObject(ctx, file.key);
-    } else {
-      await publicBucket.deleteObject(ctx, file.key);
-    }
+    await removeFromLibrary(ctx, args.id);
   }
 });
 
@@ -487,24 +497,35 @@ export const internalMove = internalMutation({
     await ctx.db.patch(args.id, { bucket: args.bucket, updated: Date.now() });
 
     // Remove Original
-    const source = file.bucket === 'private' ? privateBucket : publicBucket;
-    await source.deleteObject(ctx, file.key);
+    await buckets[file.bucket].deleteObject(ctx, file.key);
+  }
+});
+
+// Internal Actions
+
+export const internalHide = internalAction({
+  args: {
+    id: v.id('multimedia'),
+    key: v.string()
+  },
+  handler: async (ctx, args) => {
+    await moveFile(ctx, args.id, args.key, 'private');
   }
 });
 
 // Shared Functions
 
-export const sharedPublicUpload = createUploadUrl(publicBucket);
+export const sharedPublicUpload = createUploadUrl(buckets.public);
 
-export const { syncMetadata: sharedPublicSync } = publicBucket.clientApi<DataModel>({
+export const { syncMetadata: sharedPublicSync } = buckets.public.clientApi<DataModel>({
   onUpload: async (ctx, _bucket, key) => {
     await verifyKeyAccess(ctx, key);
   }
 });
 
-export const sharedPrivateUpload = createUploadUrl(privateBucket);
+export const sharedPrivateUpload = createUploadUrl(buckets.private);
 
-export const { syncMetadata: sharedPrivateSync } = privateBucket.clientApi<DataModel>({
+export const { syncMetadata: sharedPrivateSync } = buckets.private.clientApi<DataModel>({
   onUpload: async (ctx, _bucket, key) => {
     await verifyKeyAccess(ctx, key);
   }

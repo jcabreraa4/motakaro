@@ -9,7 +9,9 @@
  */
 
 import type * as admins from "../admins.js";
+import type * as attachments from "../attachments.js";
 import type * as auth from "../auth.js";
+import type * as buckets from "../buckets.js";
 import type * as calcom from "../calcom.js";
 import type * as clients from "../clients.js";
 import type * as conversations from "../conversations.js";
@@ -43,7 +45,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   admins: typeof admins;
+  attachments: typeof attachments;
   auth: typeof auth;
+  buckets: typeof buckets;
   calcom: typeof calcom;
   clients: typeof clients;
   conversations: typeof conversations;

@@ -40,8 +40,8 @@ export function MultimediaRemove({ id, onSuccess, children }: MultimediaRemovePr
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete File</DialogTitle>
-          <DialogDescription className="md:hidden">This action cannot be undone.</DialogDescription>
-          <DialogDescription className="hidden md:block">Are you sure? This action cannot be undone.</DialogDescription>
+          <DialogDescription className="md:hidden">Documents that use it will keep it.</DialogDescription>
+          <DialogDescription className="hidden md:block">Are you sure? Documents that use it will keep it.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button
