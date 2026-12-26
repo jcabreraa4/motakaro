@@ -17,6 +17,7 @@ import { Separator } from '@workspace/ui/components/separator';
 
 import { InvitationsList } from '@/components/invitations/invitations-list';
 import { InvoicesList } from '@/components/invoices/invoices-list';
+import { MeetingsList } from '@/components/meetings/meetings-list';
 import { MembershipsList } from '@/components/memberships/memberships-list';
 import { OrganizationsDetails } from '@/components/organizations/organizations-details';
 import { OrganizationsHeader } from '@/components/organizations/organizations-header';
@@ -76,6 +77,8 @@ function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
         </aside>
         <Separator className="@3xl:hidden" />
         <div className="flex flex-col gap-8 @3xl:flex-1 @3xl:overflow-y-auto @3xl:p-8">
+          <MeetingsList organization={organization} />
+          <Separator />
           <MembershipsList organization={organization} />
           <InvitationsList organization={organization} />
           <Separator />
