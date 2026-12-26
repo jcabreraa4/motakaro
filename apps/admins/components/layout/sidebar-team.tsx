@@ -98,7 +98,8 @@ export function SidebarTeam() {
         >
           <Command>
             <CommandInput placeholder="Search..." />
-            <CommandList>
+            {/* Fits Six Whole Organizations */}
+            <CommandList className="max-h-74">
               <CommandEmpty>No Organizations Found</CommandEmpty>
               {organizations && organizations.length > 0 && (
                 <CommandGroup heading="Organizations">
@@ -109,7 +110,7 @@ export function SidebarTeam() {
                       keywords={[organization.name]}
                       data-checked={organization.slug === slug}
                       onSelect={() => handleSelect(`/${organization.slug}/overview` as Route)}
-                      className="cursor-pointer"
+                      className="h-11 cursor-pointer"
                     >
                       <TeamData
                         name={organization.name}
