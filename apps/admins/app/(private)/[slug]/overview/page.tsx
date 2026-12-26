@@ -88,9 +88,15 @@ export default function Page() {
             <EmptySection
               icon={CalendarIcon}
               title={day ? 'Nothing This Day' : 'Nothing Upcoming'}
-              description={day ? 'Days with a dot have tasks or meetings.' : 'There are currently no open tasks or upcoming meetings.'}
+              description={day ? 'Days with a dot have meetings or tasks.' : 'There are currently no upcoming meetings or open tasks.'}
             />
           )}
+          <MeetingsGroup
+            title="Meetings"
+            meetings={shownMeetings}
+            onOpen={(meeting) => push(`${base}/meetings/${meeting._id}` as Route)}
+            renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
+          />
           <TasksOpener tasks={openTasks}>
             {(onOpen) => (
               <TasksGroup
@@ -108,12 +114,6 @@ export default function Page() {
               />
             )}
           </TasksOpener>
-          <MeetingsGroup
-            title="Meetings"
-            meetings={shownMeetings}
-            onOpen={(meeting) => push(`${base}/meetings/${meeting._id}` as Route)}
-            renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
-          />
         </div>
       </div>
     </InsetSection>
