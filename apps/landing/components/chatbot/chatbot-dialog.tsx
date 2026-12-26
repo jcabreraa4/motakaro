@@ -3,7 +3,6 @@
 import { useState } from 'react';
 
 import { useChat } from '@ai-sdk/react';
-import { FastLink } from '@fast-link/next';
 import { APICallError, DefaultChatTransport } from 'ai';
 import type { UIMessage } from 'ai';
 import { BotIcon, XIcon } from 'lucide-react';
@@ -12,7 +11,7 @@ import { toast } from 'sonner';
 import { Motakaro } from '@workspace/branding/components/motakaro';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger } from '@workspace/ui/components/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Separator } from '@workspace/ui/components/separator';
 
 import { ChatbotInput } from '@/components/chatbot/chatbot-input';
@@ -87,20 +86,11 @@ export function ChatbotDialog() {
           status={status}
           messages={messages}
         />
-        <DialogFooter className="flex-col px-6 sm:flex-col">
+        <DialogFooter className="px-6">
           <ChatbotInput
             status={status}
             sendMessage={sendMessage}
           />
-          <DialogDescription className="text-center text-xs">
-            Conversations may be reviewed.{' '}
-            <FastLink
-              href="/privacy"
-              target="_blank"
-            >
-              Privacy Policy
-            </FastLink>
-          </DialogDescription>
         </DialogFooter>
       </DialogContent>
     </Dialog>
