@@ -1,10 +1,12 @@
 import { useState } from 'react';
 
 import { useAction } from 'convex/react';
+import { ConvexError } from 'convex/values';
 import { PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
@@ -40,7 +42,11 @@ export function OrganizationsCreate({ children }: { children: React.ReactNode })
         toast.success('Organization created successfully.');
         setInfo({ name: '', slug: '' });
       })
-      .catch(() => toast.error('The organization could not be created. Try another slug.'));
+      .catch((error) => {
+        // Expected Errors Explain What Happened
+        if (error instanceof ConvexError && typeof error.data === 'string') toast.error(error.data);
+        else showError(error);
+      });
     setLoading(false);
   }
 

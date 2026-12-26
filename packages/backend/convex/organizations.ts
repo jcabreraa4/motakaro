@@ -1,4 +1,5 @@
 import { createClerkClient } from '@clerk/backend';
+import { isClerkAPIResponseError } from '@clerk/backend/errors';
 import { ConvexError, v } from 'convex/values';
 
 import { action, internalAction, internalMutation, mutation, query } from './_generated/server';
@@ -50,11 +51,16 @@ export const create = action({
     await verifyAdminAuth(ctx);
 
     // Verify Slug
-    if (args.slug === 'motakaro') throw new ConvexError('Slug reserved'); // Internal Routes
+    if (args.slug === 'motakaro') throw new ConvexError('Slug not available.'); // Internal Routes
 
     // Create Organization
     const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
-    await clerk.organizations.createOrganization({ name: args.name, slug: args.slug });
+    await clerk.organizations.createOrganization({ name: args.name, slug: args.slug }).catch((error) => {
+      const code = isClerkAPIResponseError(error) && error.errors[0]?.code;
+      if (code === 'form_identifier_exists') throw new ConvexError('Slug not available.');
+      if (code === 'form_param_format_invalid') throw new ConvexError('Slug not valid.');
+      throw error;
+    });
   }
 });
 
