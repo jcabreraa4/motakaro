@@ -35,6 +35,7 @@ export function TasksList({ tasks }: { tasks: Task[] }) {
         <TasksTable
           tasks={tasks}
           isStarred={(task) => task.starred}
+          showLate
           onOpen={onOpen}
           renderAssignees={renderAssignees}
           renderMenu={(task) => (

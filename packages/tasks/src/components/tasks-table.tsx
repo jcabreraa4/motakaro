@@ -11,12 +11,13 @@ import { cn } from '@workspace/ui/lib/utils';
 interface TasksTableProps<T extends TaskData> {
   tasks: T[];
   isStarred: (task: T) => boolean;
+  showLate?: boolean; // Only in Admins
   onOpen?: (task: T) => void;
   renderAssignees?: (task: T) => React.ReactNode; // Only in Admins
   renderMenu: (task: T) => React.ReactNode;
 }
 
-function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignees, renderMenu }: Omit<TasksTableProps<T>, 'tasks'> & { task: T }) {
+function TasksRow<T extends TaskData>({ task, isStarred, showLate, onOpen, renderAssignees, renderMenu }: Omit<TasksTableProps<T>, 'tasks'> & { task: T }) {
   const due = task.due && parseISO(task.due);
 
   const handleOpen = onOpen && (() => onOpen(task));
@@ -51,7 +52,7 @@ function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignees
       </TableCell>
       <TableCell
         onClick={handleOpen}
-        className={cn('hidden text-muted-foreground md:table-cell', isLate(task) && 'text-destructive')}
+        className={cn('hidden text-muted-foreground md:table-cell', showLate && isLate(task) && 'text-destructive')}
       >
         {due ? format(due, 'MMM dd, yyyy') : 'None'}
       </TableCell>

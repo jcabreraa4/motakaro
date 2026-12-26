@@ -58,6 +58,7 @@ export default function Page() {
               title="Todolist"
               tasks={shownTasks}
               isStarred={(task) => task.starred}
+              showLate
               onOpen={onOpen}
               renderDescription={getDescription}
               renderMenu={(task) => (

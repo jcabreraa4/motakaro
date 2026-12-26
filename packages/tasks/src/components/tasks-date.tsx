@@ -1,7 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { ListTodoIcon, StarIcon } from 'lucide-react';
 
-import { isLate } from '@workspace/tasks/utils/is-late';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
 import { ItemMedia } from '@workspace/ui/components/item';
 import { cn } from '@workspace/ui/lib/utils';
@@ -9,16 +8,17 @@ import { cn } from '@workspace/ui/lib/utils';
 interface TasksDateProps {
   task: TaskData;
   isStarred: boolean;
+  isRed?: boolean;
 }
 
-export function TasksDate({ task, isStarred }: TasksDateProps) {
+export function TasksDate({ task, isStarred, isRed }: TasksDateProps) {
   const due = task.due && parseISO(task.due);
 
   return (
-    <ItemMedia className={cn('relative size-12 flex-col gap-0 rounded-md bg-muted select-none', isLate(task) && 'text-destructive')}>
+    <ItemMedia className={cn('relative size-12 flex-col gap-0 rounded-md bg-muted select-none', isRed && 'text-destructive')}>
       {due ? (
         <>
-          <span className={cn('text-xs uppercase', !isLate(task) && 'text-muted-foreground')}>{format(due, 'MMM')}</span>
+          <span className={cn('text-xs uppercase', !isRed && 'text-muted-foreground')}>{format(due, 'MMM')}</span>
           <span className="text-base leading-tight font-semibold">{format(due, 'd')}</span>
         </>
       ) : (

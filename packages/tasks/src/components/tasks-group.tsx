@@ -1,5 +1,6 @@
 import { TasksDate } from '@workspace/tasks/components/tasks-date';
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
+import { isLate } from '@workspace/tasks/utils/is-late';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
 import { cn } from '@workspace/ui/lib/utils';
@@ -8,12 +9,13 @@ interface TasksGroupProps<T extends TaskData> {
   title: string;
   tasks: T[];
   isStarred: (task: T) => boolean;
+  showLate?: boolean; // Only in Admins
   onOpen?: (task: T) => void; // Only in Admins
   renderDescription?: (task: T) => React.ReactNode;
   renderMenu: (task: T) => React.ReactNode;
 }
 
-export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
+export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, showLate, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
   if (tasks.length === 0) return null;
 
   const Content = onOpen ? 'button' : 'div';
@@ -37,6 +39,7 @@ export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, onOpen
               <TasksDate
                 task={task}
                 isStarred={isStarred(task)}
+                isRed={showLate && isLate(task)}
               />
               <ItemContent className="min-w-0">
                 <ItemTitle>{task.name || 'Untitled Task'}</ItemTitle>
