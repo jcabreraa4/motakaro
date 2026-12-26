@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { useChat } from '@ai-sdk/react';
+import { FastLink } from '@fast-link/next';
 import { APICallError, DefaultChatTransport } from 'ai';
 import type { UIMessage } from 'ai';
 import { BotIcon, XIcon } from 'lucide-react';
@@ -11,7 +12,7 @@ import { toast } from 'sonner';
 import { Motakaro } from '@workspace/branding/components/motakaro';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from '@workspace/ui/components/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Separator } from '@workspace/ui/components/separator';
 
 import { ChatbotInput } from '@/components/chatbot/chatbot-input';
@@ -33,7 +34,7 @@ export function ChatbotDialog() {
     messages: initialMessages,
     transport: new DefaultChatTransport({
       api: '/api/chatbot',
-      prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: fitChatbotHistory(messages) } })
+      prepareSendMessagesRequest: ({ id, messages }) => ({ body: { id, messages: fitChatbotHistory(messages) } })
     }),
     onError: (error) => {
       // Obtain Status
@@ -86,11 +87,20 @@ export function ChatbotDialog() {
           status={status}
           messages={messages}
         />
-        <DialogFooter className="px-6">
+        <DialogFooter className="flex-col px-6 sm:flex-col">
           <ChatbotInput
             status={status}
             sendMessage={sendMessage}
           />
+          <DialogDescription className="text-center text-xs">
+            Conversations may be reviewed.{' '}
+            <FastLink
+              href="/privacy"
+              target="_blank"
+            >
+              Privacy Policy
+            </FastLink>
+          </DialogDescription>
         </DialogFooter>
       </DialogContent>
     </Dialog>

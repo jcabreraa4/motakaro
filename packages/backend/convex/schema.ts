@@ -19,6 +19,9 @@ export const meetingsActor = v.union(v.literal('admins'), v.literal('clients'));
 // Tasks
 export const tasksStatus = v.union(v.literal('pending'), v.literal('ongoing'), v.literal('finished'));
 
+// Messages
+export const messagesRole = v.union(v.literal('user'), v.literal('assistant'));
+
 // Multimedia
 export const multimediaBucket = v.union(v.literal('public'), v.literal('private'));
 
@@ -296,6 +299,30 @@ export default defineSchema({
     .index('by_orgId_shared_updated', ['orgId', 'shared', 'updated'])
     .index('by_userId_orgId_updated', ['userId', 'orgId', 'updated']),
 
+  // Landing Conversations
+  conversations: defineTable({
+    // Primary Columns
+    chatId: v.string(), // Created by the Browser
+    name: v.string(), // First Question
+    note: v.string(),
+
+    messages: v.number(),
+
+    starred: v.boolean(),
+    updated: v.number() // Last Message
+  })
+    .index('by_chatId', ['chatId'])
+    .index('by_updated', ['updated'])
+    .index('by_starred_updated', ['starred', 'updated']),
+
+  // Conversation Messages
+  messages: defineTable({
+    // Primary Columns
+    role: messagesRole,
+    text: v.string(),
+    conversationId: v.id('conversations')
+  }).index('by_conversationId', ['conversationId']),
+
   // Motakaro Resources
   resources: defineTable({
     // Primary Columns
@@ -331,4 +358,6 @@ export type Document = Doc<'documents'>;
 export type DocumentMetadata = Omit<Document, 'content'>;
 export type Invoice = Doc<'invoices'>;
 export type Thread = Doc<'threads'>;
+export type Conversation = Doc<'conversations'>;
+export type Message = Doc<'messages'>;
 export type Resource = Doc<'resources'>;

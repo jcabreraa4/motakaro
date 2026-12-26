@@ -11,7 +11,7 @@ interface Section {
 const sections: Section[] = [
   {
     title: 'Data Collection',
-    description: "We collect different types of personal data, including:\n\n- Identity data: User's first and last name.\n- Contact data: Email address and phone number.\n- Technical data: IP address, browser type, and operating system.\n- Usage data: Information on how you interact with our website and services."
+    description: "We collect different types of personal data, including:\n\n- Identity data: User's first and last name.\n- Contact data: Email address and phone number.\n- Technical data: IP address, browser type, and operating system.\n- Usage data: Information on how you interact with our website and services.\n- Conversations: What you write to our website assistant, which is answered by an external AI provider. We may review these conversations and delete them after 90 days, unless we need to keep one to follow up with you."
   },
   {
     title: 'Use of Information',

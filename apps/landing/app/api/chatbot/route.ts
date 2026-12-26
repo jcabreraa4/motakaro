@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server';
+import { type NextRequest, after } from 'next/server';
 
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { convertToModelMessages, createUIMessageStreamResponse, streamText, toUIMessageStream } from 'ai';
@@ -7,6 +7,7 @@ import instructions from '@/app/api/chatbot/instructions.md' with { type: 'text'
 import { env } from '@/env';
 import { parseChatbotMessages } from '@/server/chatbot-messages';
 import { rateLimiter } from '@/server/rate-limiter';
+import { saveConversation } from '@/server/save-conversation';
 import { chatbotLimits } from '@/utils/chatbot-limits';
 
 const model = env.OPENROUTER_MODEL;
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (limited) return new Response('Too Many Requests', { status: 429 });
 
   // Obtain Messages
-  const { messages, status } = await parseChatbotMessages(request);
+  const { id, messages, status } = await parseChatbotMessages(request);
   if (!messages) return new Response(status === 413 ? 'Content Too Large' : 'Bad Request', { status });
 
   // Generate Response
@@ -31,6 +32,9 @@ export async function POST(request: NextRequest) {
     instructions: instructions,
     maxOutputTokens: chatbotLimits.outputTokens
   });
+
+  // Save Conversation, Even When the Visitor Leaves
+  after(async () => saveConversation({ id, messages, answer: await result.text }));
 
   // Return Response
   return createUIMessageStreamResponse({

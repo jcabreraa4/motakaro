@@ -44,6 +44,7 @@ const assistantMessage = z.object({
 });
 
 const chatbotBody = z.object({
+  id: z.string().min(1).max(64),
   messages: z
     .array(z.discriminatedUnion('role', [userMessage, assistantMessage]))
     .min(1)
@@ -52,7 +53,7 @@ const chatbotBody = z.object({
     .refine((messages) => messages.reduce((total, message) => total + textLength(message.parts), 0) <= chatbotLimits.totalText)
 });
 
-type ChatbotMessages = { messages: Omit<UIMessage, 'id'>[]; status?: never } | { messages?: never; status: 400 | 413 };
+type ChatbotMessages = { id: string; messages: Omit<UIMessage, 'id'>[]; status?: never } | { id?: never; messages?: never; status: 400 | 413 };
 
 export async function parseChatbotMessages(request: Request): Promise<ChatbotMessages> {
   // Check Size
@@ -62,10 +63,10 @@ export async function parseChatbotMessages(request: Request): Promise<ChatbotMes
 
   try {
     // Validate Messages
-    const { messages } = chatbotBody.parse(JSON.parse(new TextDecoder().decode(body)));
+    const { id, messages } = chatbotBody.parse(JSON.parse(new TextDecoder().decode(body)));
 
     // Return Messages
-    return { messages: messages.filter((message) => message.parts.length > 0) };
+    return { id, messages: messages.filter((message) => message.parts.length > 0) };
   } catch {
     return { status: 400 };
   }

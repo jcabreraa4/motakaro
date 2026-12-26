@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import prosemirrorSync from '@convex-dev/prosemirror-sync/test';
 import r2 from '@convex-dev/r2/test';
+import rateLimiter from '@convex-dev/rate-limiter/test';
 import { convexTest } from 'convex-test';
 import { vi } from 'vitest';
 
@@ -48,6 +49,7 @@ export function createTestBackend() {
 
   // Register Components
   prosemirrorSync.register(t);
+  rateLimiter.register(t);
   r2.register({
     ...t,
     // Nest the retrier under R2, where the component looks it up
