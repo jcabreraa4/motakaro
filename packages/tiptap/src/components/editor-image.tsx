@@ -15,11 +15,21 @@ interface EditorImageFile {
   hidden?: boolean; // Clients Can Not See It
 }
 
-export function EditorImage({ images = [] }: { images?: EditorImageFile[] }) {
+interface EditorImageProps {
+  images?: EditorImageFile[];
+  onOpen?: () => void;
+}
+
+export function EditorImage({ images = [], onOpen }: EditorImageProps) {
   const { insertImage } = useTiptap();
 
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
+
+  function handleOpen(value: boolean) {
+    setOpen(value);
+    if (value) onOpen?.();
+  }
 
   function handleInsert(src: string) {
     if (!src.trim()) return;
@@ -31,7 +41,7 @@ export function EditorImage({ images = [] }: { images?: EditorImageFile[] }) {
   return (
     <Popover
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpen}
     >
       <PopoverTrigger asChild>
         <Button

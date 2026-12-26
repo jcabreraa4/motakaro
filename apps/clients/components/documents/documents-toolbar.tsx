@@ -1,4 +1,5 @@
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { useQuery } from 'convex/react';
 import { BoldIcon, ItalicIcon, PenIcon, PrinterIcon, Redo2Icon, RemoveFormattingIcon, SpellCheckIcon, TrashIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
@@ -25,7 +26,9 @@ export function DocumentsToolbar({ document }: { document: Document }) {
   const { push } = useRouter();
   const { actions, format } = useTiptap();
 
-  const multimedia = useQuery(api.multimedia.clientList);
+  const [picking, setPicking] = useState(false); // Loads the Images on the First Opening
+
+  const multimedia = useQuery(api.multimedia.clientList, picking ? {} : 'skip');
   const images = multimedia?.filter((file) => extractType(file.type) === 'image').map((file) => ({ id: file._id, name: file.name || 'Untitled File', src: `/api/multimedia/${file._id}`, preview: file.url }));
 
   return (
@@ -100,7 +103,10 @@ export function DocumentsToolbar({ document }: { document: Document }) {
       <ToolbarSeparator />
       <div className="flex items-center gap-1">
         <EditorLink />
-        <EditorImage images={images} />
+        <EditorImage
+          images={images}
+          onOpen={() => setPicking(true)}
+        />
         <EditorTable />
         <EditorAlign />
         <EditorSpacing />
