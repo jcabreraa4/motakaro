@@ -27,11 +27,12 @@ export default function Page() {
 
   // Motakaro Shows All Meetings and the Tasks of the Admin
   const isReady = isLoaded && (isInternal || organizationId);
+  const admin = useQuery(api.admins.get, isLoaded ? {} : 'skip');
   const admins = useQuery(api.admins.list, isReady && !isInternal ? {} : 'skip');
   const meetings = useQuery(api.meetings.list, isReady ? { organizationId } : 'skip');
   const tasks = useQuery(api.tasks.list, isReady ? { organizationId, mine: isInternal } : 'skip');
 
-  if (!meetings || !tasks) return <GenericLoader />;
+  if (!admin || !meetings || !tasks) return <GenericLoader />;
 
   function getDescription(task: Task) {
     if (isInternal) return task.organizationId ? organizations?.find((organization) => organization._id === task.organizationId)?.name : 'Motakaro';
@@ -41,6 +42,7 @@ export default function Page() {
 
   return (
     <OverviewAgenda
+      name={admin.name}
       meetings={meetings}
       tasks={tasks}
       renderMeetings={(shownMeetings) => (

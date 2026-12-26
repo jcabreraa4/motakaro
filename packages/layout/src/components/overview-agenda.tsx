@@ -13,13 +13,14 @@ import { DatesCalendar } from '@workspace/ui/components/custom/dates-calendar';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 
 interface OverviewAgendaProps<M extends MeetingData, T extends TaskData> {
+  name: string;
   meetings: M[];
   tasks: T[];
   renderMeetings: (meetings: M[]) => React.ReactNode;
   renderTasks: (tasks: T[]) => React.ReactNode;
 }
 
-export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ meetings, tasks, renderMeetings, renderTasks }: OverviewAgendaProps<M, T>) {
+export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name, meetings, tasks, renderMeetings, renderTasks }: OverviewAgendaProps<M, T>) {
   const [day, setDay] = useState<Date>();
 
   const { openTasks } = sortTasks(tasks);
@@ -34,19 +35,23 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ meet
   return (
     // Adapts to the Section Width, the Chatbot Can Be Open
     <InsetSection className="@container p-0 md:p-0">
-      <div className="flex h-full">
-        <aside className="hidden w-96 shrink-0 overflow-y-auto border-r p-6 @3xl:block">
+      <div className="flex h-full flex-col @3xl:flex-row">
+        <aside className="shrink-0 space-y-6 overflow-y-auto p-3 pb-0 md:p-4 md:pb-0 @3xl:w-96 @3xl:border-r @3xl:p-6">
+          <div className="space-y-1">
+            <h1 className="truncate text-xl font-semibold">Welcome Back, {name}</h1>
+            <p className="text-sm text-muted-foreground">{format(new Date(), 'EEEE, MMMM d')}</p>
+          </div>
           <DatesCalendar
             dates={dates}
             selected={day}
             onSelect={setDay}
-            className="w-full"
+            className="hidden w-full @3xl:block"
           />
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col gap-8 overflow-y-auto p-3 md:p-4 @3xl:p-8">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-8 overflow-y-auto p-3 md:p-4 @3xl:p-8">
           {day && (
             <div className="flex items-center justify-between gap-3">
-              <h1 className="truncate text-xl font-semibold">{format(day, 'EEEE, MMMM d')}</h1>
+              <h2 className="truncate text-xl font-semibold">{format(day, 'EEEE, MMMM d')}</h2>
               <Button
                 variant="ghost"
                 size="sm"

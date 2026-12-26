@@ -18,13 +18,15 @@ export default function Page() {
   const { push } = useRouter();
   const { isLoaded } = useAuth();
 
+  const client = useQuery(api.clients.clientGet, isLoaded ? {} : 'skip');
   const meetings = useQuery(api.meetings.clientList, isLoaded ? {} : 'skip');
   const tasks = useQuery(api.tasks.clientList, isLoaded ? {} : 'skip');
 
-  if (!meetings || !tasks) return <GenericLoader />;
+  if (!client || !meetings || !tasks) return <GenericLoader />;
 
   return (
     <OverviewAgenda
+      name={client.name}
       meetings={meetings}
       tasks={tasks}
       renderMeetings={(shownMeetings) => (
