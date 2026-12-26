@@ -1,8 +1,11 @@
 import { useRouter } from 'next/navigation';
 
+import { useQuery } from 'convex/react';
 import { BoldIcon, ItalicIcon, PenIcon, PrinterIcon, Redo2Icon, RemoveFormattingIcon, SpellCheckIcon, TrashIcon, UnderlineIcon, Undo2Icon } from 'lucide-react';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Document } from '@workspace/backend/schema';
+import { extractType } from '@workspace/render/utils/extract-type';
 import { EditorAlign } from '@workspace/tiptap/components/editor-align';
 import { EditorColor } from '@workspace/tiptap/components/editor-color';
 import { EditorHighlight } from '@workspace/tiptap/components/editor-highlight';
@@ -21,6 +24,9 @@ import { DocumentsUpdate } from '@/components/documents/documents-update';
 export function DocumentsToolbar({ document }: { document: Document }) {
   const { push } = useRouter();
   const { actions, format } = useTiptap();
+
+  const multimedia = useQuery(api.multimedia.clientList);
+  const images = multimedia?.filter((file) => extractType(file.type) === 'image').map((file) => ({ id: file._id, name: file.name || 'Untitled File', src: `/api/multimedia/${file._id}`, preview: file.url }));
 
   return (
     <section className="flex w-full items-center overflow-x-auto overflow-y-hidden print:hidden">
@@ -94,7 +100,7 @@ export function DocumentsToolbar({ document }: { document: Document }) {
       <ToolbarSeparator />
       <div className="flex items-center gap-1">
         <EditorLink />
-        <EditorImage />
+        <EditorImage images={images} />
         <EditorTable />
         <EditorAlign />
         <EditorSpacing />

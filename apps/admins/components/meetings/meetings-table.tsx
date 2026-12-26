@@ -45,7 +45,7 @@ function MeetingsRow({ meeting }: { meeting: Meeting }) {
         onClick={openInternally}
         className="hidden text-muted-foreground md:table-cell"
       >
-        {organization?.name}
+        {meeting.organizationId ? organization?.name : 'None'}
       </TableCell>
       <TableCell onClick={openInternally}>
         <MeetingsStatus status={meeting.status} />

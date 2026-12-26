@@ -43,6 +43,28 @@ Motakaro turns market research into content and sales: it detects buying signals
 - **Trigger.dev**: Durable background jobs and long-running workflows.
 - **Sentry**: Error tracking and performance monitoring for every app.
 
+## Architecture
+
+```
+apps/
+  landing        # public site, with its chatbot and bookings
+  clients        # clients area, one Clerk organization per company
+  admins         # internal area, to manage every organization
+  eve-clients    # agent of the clients app
+  eve-admins     # agent of the admins app
+packages/
+  backend        # Convex: schema, functions, webhooks and tests
+  ui             # shadcn components and global styles
+  ...            # features shared between apps: agents, meetings, render, tiptap, pdf...
+```
+
+- **Data**: apps read and write only through Convex. Admins use the plain functions (`list`, `update`), clients the ones prefixed with `client`, limited to their organization.
+- **Identity**: admins and clients sign in to separate Clerk applications. Clerk owns users, organizations and billing, and its webhooks copy them to Convex.
+- **Agents**: each app talks to its own Eve instance with the Clerk token of the user. Models run through OpenRouter.
+- **Files**: stored in R2, in a public and a private bucket. Private files are served with links that expire.
+- **Meetings**: booked in Cal.com, which sends every change to Convex through a webhook.
+- **Deploys**: every push to `main` runs the tests in GitHub Actions and then deploys Convex, Trigger.dev and the five apps to Vercel.
+
 ## Getting Started
 
 ```bash
