@@ -195,7 +195,7 @@ export default defineSchema({
     due: v.optional(v.string()), // Day Like 2026-12-31, the Same in Every Time Zone
 
     // Relationship Columns
-    adminId: v.optional(v.id('admins')), // Person in Charge
+    adminIds: v.array(v.id('admins')), // People in Charge
     organizationId: v.optional(v.id('organizations'))
   }).index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
 
@@ -309,7 +309,7 @@ export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
 export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution'>;
 export type Task = Doc<'tasks'>;
-export type ClientTask = Omit<Task, 'note' | 'starred' | 'adminId'>;
+export type ClientTask = Omit<Task, 'note' | 'starred' | 'adminIds'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Document = Doc<'documents'>;

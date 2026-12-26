@@ -6,7 +6,7 @@ import { type ClientTask, type Task, tasksStatus } from './schema';
 
 // Undefined Fields Are Not Sent by Convex
 function toClient(task: Task): ClientTask {
-  const visible = { ...task, note: undefined, starred: undefined, adminId: undefined }; // Internal Fields
+  const visible = { ...task, note: undefined, starred: undefined, adminIds: undefined }; // Internal Fields
   return visible;
 }
 
@@ -35,7 +35,7 @@ export const create = mutation({
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
     due: v.optional(v.string()),
-    adminId: v.optional(v.id('admins')),
+    adminIds: v.array(v.id('admins')),
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
@@ -74,7 +74,7 @@ export const update = mutation({
     clientVisible: v.optional(v.boolean()),
     clientStarred: v.optional(v.boolean()),
     due: v.optional(v.union(v.string(), v.null())), // Null Removes It
-    adminId: v.optional(v.union(v.id('admins'), v.null())) // Null Removes It
+    adminIds: v.optional(v.array(v.id('admins')))
   },
   handler: async (ctx, args) => {
     // Verify Identity
@@ -93,7 +93,7 @@ export const update = mutation({
       ...(args.clientVisible !== undefined ? { clientVisible: args.clientVisible } : {}),
       ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
       ...(args.due !== undefined ? { due: args.due ?? undefined } : {}),
-      ...(args.adminId !== undefined ? { adminId: args.adminId ?? undefined } : {}),
+      ...(args.adminIds !== undefined ? { adminIds: args.adminIds } : {}),
       updated: Date.now()
     });
   }

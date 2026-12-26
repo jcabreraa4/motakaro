@@ -11,11 +11,11 @@ interface TasksTableProps<T extends TaskData> {
   tasks: T[];
   isStarred: (task: T) => boolean;
   onOpen?: (task: T) => void;
-  renderAssignee?: (task: T) => React.ReactNode; // Only in Admins
+  renderAssignees?: (task: T) => React.ReactNode; // Only in Admins
   renderMenu: (task: T) => React.ReactNode;
 }
 
-function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignee, renderMenu }: Omit<TasksTableProps<T>, 'tasks'> & { task: T }) {
+function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignees, renderMenu }: Omit<TasksTableProps<T>, 'tasks'> & { task: T }) {
   const due = task.due && parseISO(task.due);
   const isLate = due && task.status !== 'finished' && isBefore(due, startOfToday());
 
@@ -38,12 +38,12 @@ function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignee,
       >
         <div className="w-35 max-w-120 truncate md:w-fit">{task.name || 'Untitled Task'}</div>
       </TableCell>
-      {renderAssignee && (
+      {renderAssignees && (
         <TableCell
           onClick={handleOpen}
           className="hidden text-muted-foreground lg:table-cell"
         >
-          {renderAssignee(task)}
+          {renderAssignees(task)}
         </TableCell>
       )}
       <TableCell onClick={handleOpen}>
@@ -74,7 +74,7 @@ export function TasksTable<T extends TaskData>({ tasks, ...props }: TasksTablePr
           <TableRow className="border-none hover:bg-transparent">
             <TableHead>Name</TableHead>
             <TableHead>&nbsp;</TableHead>
-            {props.renderAssignee && <TableHead className="hidden lg:table-cell">Assignee</TableHead>}
+            {props.renderAssignees && <TableHead className="hidden lg:table-cell">Assignees</TableHead>}
             <TableHead>Status</TableHead>
             <TableHead className="hidden md:table-cell">Due</TableHead>
             <TableHead className="text-right">Actions</TableHead>

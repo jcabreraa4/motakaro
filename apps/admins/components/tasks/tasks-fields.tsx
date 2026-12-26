@@ -1,3 +1,4 @@
+import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Task } from '@workspace/backend/schema';
 import { taskStatuses } from '@workspace/tasks/utils/task-data';
 import { DateSelect } from '@workspace/ui/components/custom/date-select';
@@ -10,7 +11,7 @@ import { cn } from '@workspace/ui/lib/utils';
 
 import { AdminsSelect } from '@/components/admins/admins-select';
 
-export const emptyTask = { name: '', note: '', starred: 'false', status: 'pending' as Task['status'], due: '', adminId: '', clientVisible: 'false', clientStarred: 'false' };
+export const emptyTask = { name: '', note: '', starred: 'false', status: 'pending' as Task['status'], due: '', adminIds: [] as Id<'admins'>[], clientVisible: 'false', clientStarred: 'false' };
 
 export type TaskInfo = typeof emptyTask;
 
@@ -49,7 +50,7 @@ interface TasksFieldsProps {
 // Shared by Create and Update
 export function TasksFields({ info, setInfo, original = info, hasClients }: TasksFieldsProps) {
   function getBorder(key: keyof TaskInfo) {
-    return info[key] !== original[key] && 'border-red-500';
+    return info[key].toString() !== original[key].toString() && 'border-red-500';
   }
 
   return (
@@ -115,12 +116,12 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
         />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="assignee">Assignee</Label>
+        <Label htmlFor="assignees">Assignees</Label>
         <AdminsSelect
-          id="assignee"
-          value={info.adminId}
-          onValueChange={(value) => setInfo({ ...info, adminId: value })}
-          className={cn(getBorder('adminId'))}
+          id="assignees"
+          value={info.adminIds}
+          onValueChange={(value) => setInfo({ ...info, adminIds: value })}
+          className={cn(getBorder('adminIds'))}
         />
       </div>
       {hasClients && (

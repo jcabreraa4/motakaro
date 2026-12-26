@@ -6,19 +6,19 @@ import type { TestBackend } from './test.setup';
 
 // Tasks Fixtures
 
-const task = { name: 'Landing Copy', note: 'Internal summary', status: 'pending' as const, starred: true, clientVisible: true, clientStarred: false, due: '2026-12-31' };
+const task = { name: 'Landing Copy', note: 'Internal summary', status: 'pending' as const, starred: true, clientVisible: true, clientStarred: false, due: '2026-12-31', adminIds: [] };
 
 async function seedTasks(t: TestBackend) {
   // Create Records
-  const { organizationA, organizationB, adminId } = await t.run(async (ctx) => {
+  const { organizationA, organizationB, adminIds } = await t.run(async (ctx) => {
     const [organizationA, organizationB] = await Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 })));
-    const adminId = await ctx.db.insert('admins', { clerkId: 'admin_123', email: 'admin@example.com', name: 'Ada', surname: 'Lovelace', avatar: '', onboarded: true, starred: false, updated: 1 });
-    return { organizationA: organizationA!, organizationB: organizationB!, adminId };
+    const adminIds = await Promise.all(['Ada', 'Grace'].map((name) => ctx.db.insert('admins', { clerkId: name, email: `${name}@example.com`, name, surname: 'Example', avatar: '', onboarded: true, starred: false, updated: 1 })));
+    return { organizationA: organizationA!, organizationB: organizationB!, adminIds };
   });
 
   // Create Tasks
   const withAdmin = asAdmin(t);
-  const visible = await withAdmin.mutation(api.tasks.create, { ...task, adminId, organizationId: organizationA });
+  const visible = await withAdmin.mutation(api.tasks.create, { ...task, adminIds, organizationId: organizationA });
   const hidden = await withAdmin.mutation(api.tasks.create, { ...task, clientVisible: false, organizationId: organizationA });
   const foreign = await withAdmin.mutation(api.tasks.create, { ...task, organizationId: organizationB });
   const internal = await withAdmin.mutation(api.tasks.create, task);
@@ -52,7 +52,7 @@ describe('Convex tasks', () => {
     expect(tasks[0]).toMatchObject({ name: 'Landing Copy', status: 'pending', due: '2026-12-31' });
     expect(tasks[0]).not.toHaveProperty('note');
     expect(tasks[0]).not.toHaveProperty('starred');
-    expect(tasks[0]).not.toHaveProperty('adminId');
+    expect(tasks[0]).not.toHaveProperty('adminIds');
   });
 
   test('lets clients star only the tasks they can see', async () => {
@@ -74,7 +74,7 @@ describe('Convex tasks', () => {
     await expect(asClient(t).mutation(api.tasks.remove, { id: visible })).rejects.toThrow('Unauthorized');
   });
 
-  test('removes the date and the assignee only when they are cleared', async () => {
+  test('removes the date and the assignees only when they are cleared', async () => {
     // Create Backend
     const t = createTestBackend();
     const { visible: id } = await seedTasks(t);
@@ -82,9 +82,9 @@ describe('Convex tasks', () => {
 
     // Verify Update
     await asAdmin(t).mutation(api.tasks.update, { id, status: 'finished' });
-    expect(await read()).toMatchObject({ status: 'finished', due: '2026-12-31', adminId: expect.any(String) });
-    await asAdmin(t).mutation(api.tasks.update, { id, due: null, adminId: null });
+    expect(await read()).toMatchObject({ status: 'finished', due: '2026-12-31', adminIds: [expect.any(String), expect.any(String)] });
+    await asAdmin(t).mutation(api.tasks.update, { id, due: null, adminIds: [] });
     expect(await read()).not.toHaveProperty('due');
-    expect(await read()).not.toHaveProperty('adminId');
+    expect(await read()).toMatchObject({ adminIds: [] });
   });
 });

@@ -5,7 +5,6 @@ import { RotateCcwIcon, SaveIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Task } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
@@ -23,12 +22,12 @@ interface TasksUpdateProps {
 export function TasksUpdate({ task, open, onOpenChange }: TasksUpdateProps) {
   const updateTask = useMutation(api.tasks.update);
 
-  const original = { name: task.name, note: task.note, starred: task.starred.toString(), status: task.status, due: task.due ?? '', adminId: task.adminId ?? '', clientVisible: task.clientVisible.toString(), clientStarred: task.clientStarred.toString() };
+  const original = { name: task.name, note: task.note, starred: task.starred.toString(), status: task.status, due: task.due ?? '', adminIds: task.adminIds, clientVisible: task.clientVisible.toString(), clientStarred: task.clientStarred.toString() };
 
   const [info, setInfo] = useState(original);
 
   function handleUpdate() {
-    updateTask({ id: task._id, name: info.name, note: info.note, starred: info.starred === 'true', status: info.status, due: info.due || null, adminId: (info.adminId as Id<'admins'>) || null, clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' })
+    updateTask({ id: task._id, name: info.name, note: info.note, starred: info.starred === 'true', status: info.status, due: info.due || null, adminIds: info.adminIds, clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' })
       .then(() => {
         onOpenChange(false);
         toast.success('Task updated successfully.');

@@ -1,14 +1,11 @@
 import { useQuery } from 'convex/react';
-import { UserRoundIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
-import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage } from '@workspace/ui/components/avatar';
+import { AvatarStack } from '@workspace/ui/components/custom/avatar-stack';
 import { WorldGlobe } from '@workspace/ui/components/custom/world-globe';
 import { MapMarker, MarkerContent, MarkerTooltip } from '@workspace/ui/components/map';
 import { Separator } from '@workspace/ui/components/separator';
-
-const maxAvatars = 3;
 
 const countries = new Intl.DisplayNames('en', { type: 'region' });
 
@@ -35,23 +32,7 @@ export function OrganizationsMap({ organization }: { organization: Organization 
             opacityWhenCovered="0"
           >
             <MarkerContent>
-              <AvatarGroup>
-                {clients.slice(0, maxAvatars).map((client) => (
-                  <Avatar
-                    key={client._id}
-                    size="sm"
-                  >
-                    <AvatarImage
-                      src={client.avatar}
-                      alt={client.name}
-                    />
-                    <AvatarFallback>
-                      <UserRoundIcon className="size-4" />
-                    </AvatarFallback>
-                  </Avatar>
-                ))}
-                {clients.length > maxAvatars && <AvatarGroupCount className="text-xs">+{clients.length - maxAvatars}</AvatarGroupCount>}
-              </AvatarGroup>
+              <AvatarStack people={clients} />
             </MarkerContent>
             <MarkerTooltip>
               <p className="font-medium">{clients[0]!.place}</p>
