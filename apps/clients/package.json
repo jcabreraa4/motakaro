@@ -30,6 +30,7 @@
     "@workspace/branding": "workspace:*",
     "@workspace/layout": "workspace:*",
     "@workspace/meetings": "workspace:*",
+    "@workspace/notifications": "workspace:*",
     "@workspace/render": "workspace:*",
     "@workspace/sentry": "workspace:*",
     "@workspace/tasks": "workspace:*",

@@ -9,6 +9,7 @@
       "@workspace/branding/*": ["../../packages/branding/src/*"],
       "@workspace/layout/*": ["../../packages/layout/src/*"],
       "@workspace/meetings/*": ["../../packages/meetings/src/*"],
+      "@workspace/notifications/*": ["../../packages/notifications/src/*"],
       "@workspace/render/*": ["../../packages/render/src/*"],
       "@workspace/tasks/*": ["../../packages/tasks/src/*"],
       "@workspace/tiptap/*": ["../../packages/tiptap/src/*"],

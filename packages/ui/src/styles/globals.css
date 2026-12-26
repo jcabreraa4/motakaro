@@ -11,6 +11,7 @@
 @source '../../../branding/src/**/*.{ts,tsx}'; /* packages/branding */
 @source '../../../layout/src/**/*.{ts,tsx}'; /* packages/layout */
 @source '../../../meetings/src/**/*.{ts,tsx}'; /* packages/meetings */
+@source '../../../notifications/src/**/*.{ts,tsx}'; /* packages/notifications */
 @source '../../../render/src/**/*.{ts,tsx}'; /* packages/render */
 @source '../../../tasks/src/**/*.{ts,tsx}'; /* packages/tasks */
 @source '../../../tiptap/src/**/*.{ts,tsx}'; /* packages/tiptap */
