@@ -74,7 +74,7 @@ function ClientsLoaded({ preloaded }: ClientsPageProps) {
       }
     >
       <OrganizationsList client={client} />
-      <MeetingsList clientId={client._id} />
+      <MeetingsList client={client} />
     </RecordSection>
   );
 }

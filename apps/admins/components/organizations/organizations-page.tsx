@@ -18,7 +18,6 @@ import { Separator } from '@workspace/ui/components/separator';
 
 import { InvitationsList } from '@/components/invitations/invitations-list';
 import { InvoicesList } from '@/components/invoices/invoices-list';
-import { MeetingsList } from '@/components/meetings/meetings-list';
 import { MembershipsList } from '@/components/memberships/memberships-list';
 import { OrganizationsDetails } from '@/components/organizations/organizations-details';
 import { OrganizationsHeader } from '@/components/organizations/organizations-header';
@@ -77,7 +76,6 @@ function OrganizationsLoaded({ preloaded }: OrganizationsPageProps) {
         </>
       }
     >
-      <MeetingsList organizationId={organization._id} />
       <MembershipsList organization={organization} />
       <InvitationsList organization={organization} />
       <InvoicesList organization={organization} />
