@@ -1,7 +1,7 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v } from 'convex/values';
 
-import { Doc } from './_generated/dataModel';
+import { Doc, Id } from './_generated/dataModel';
 
 // People
 export const peopleLocation = v.object({ city: v.string(), country: v.string(), latitude: v.number(), longitude: v.number() });
@@ -195,9 +195,19 @@ export default defineSchema({
     due: v.optional(v.string()), // Day Like 2026-12-31, the Same in Every Time Zone
 
     // Relationship Columns
-    adminIds: v.array(v.id('admins')), // People in Charge
     organizationId: v.optional(v.id('organizations'))
   }).index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
+
+  // Task Assignments
+  assignments: defineTable({
+    // Primary Columns
+    taskId: v.id('tasks'),
+    adminId: v.id('admins'),
+
+    updated: v.number()
+  })
+    .index('by_taskId', ['taskId'])
+    .index('by_adminId', ['adminId']),
 
   // Organization Multimedia
   multimedia: defineTable({
@@ -308,8 +318,9 @@ export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
 export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution'>;
-export type Task = Doc<'tasks'>;
-export type ClientTask = Omit<Task, 'note' | 'starred' | 'adminIds'>;
+export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[] };
+export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred'>;
+export type Assignment = Doc<'assignments'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Document = Doc<'documents'>;

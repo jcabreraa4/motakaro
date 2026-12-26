@@ -144,6 +144,13 @@ export const internalRemove = internalMutation({
       .first();
     if (!admin) throw new ConvexError('Admin not found');
 
+    // Remove Assignments
+    const assignments = await ctx.db
+      .query('assignments')
+      .withIndex('by_adminId', (q) => q.eq('adminId', admin._id))
+      .collect();
+    await Promise.all(assignments.map((assignment) => ctx.db.delete(assignment._id)));
+
     // Remove Admin
     await ctx.db.delete(admin._id);
   }

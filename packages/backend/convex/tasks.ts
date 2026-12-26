@@ -1,28 +1,73 @@
 import { ConvexError, v } from 'convex/values';
 
-import { mutation, query } from './_generated/server';
+import type { Doc, Id } from './_generated/dataModel';
+import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
 import { type ClientTask, type Task, tasksStatus } from './schema';
 
+function getAssignments(ctx: QueryCtx | MutationCtx, taskId: Id<'tasks'>) {
+  return ctx.db
+    .query('assignments')
+    .withIndex('by_taskId', (q) => q.eq('taskId', taskId))
+    .collect();
+}
+
+async function toAdmin(ctx: QueryCtx, task: Doc<'tasks'>): Promise<Task> {
+  const assignments = await getAssignments(ctx, task._id);
+  return { ...task, adminIds: assignments.map((assignment) => assignment.adminId) };
+}
+
+async function setAssignments(ctx: MutationCtx, taskId: Id<'tasks'>, adminIds: Id<'admins'>[]) {
+  // Obtain Changes
+  const assignments = await getAssignments(ctx, taskId);
+  const removed = assignments.filter((assignment) => !adminIds.includes(assignment.adminId));
+  const added = [...new Set(adminIds)].filter((adminId) => !assignments.some((assignment) => assignment.adminId === adminId));
+
+  // Update Assignments
+  await Promise.all(removed.map((assignment) => ctx.db.delete(assignment._id)));
+  await Promise.all(added.map((adminId) => ctx.db.insert('assignments', { taskId, adminId, updated: Date.now() })));
+}
+
 // Undefined Fields Are Not Sent by Convex
-function toClient(task: Task): ClientTask {
-  const visible = { ...task, note: undefined, starred: undefined, adminIds: undefined }; // Internal Fields
+function toClient(task: Doc<'tasks'>): ClientTask {
+  const visible = { ...task, note: undefined, starred: undefined }; // Internal Fields
   return visible;
 }
 
 export const list = query({
   args: {
+    mine: v.optional(v.boolean()), // Open Tasks of Every Organization
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
     // Verify Identity
-    await verifyAdminAuth(ctx);
+    const identity = await verifyAdminAuth(ctx);
 
-    // Return Tasks
-    return await ctx.db
+    // Return Own Tasks
+    if (args.mine) {
+      const admin = await ctx.db
+        .query('admins')
+        .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
+        .first();
+      if (!admin) return [];
+
+      const assignments = await ctx.db
+        .query('assignments')
+        .withIndex('by_adminId', (q) => q.eq('adminId', admin._id))
+        .collect();
+      const tasks = await Promise.all(assignments.map((assignment) => ctx.db.get(assignment.taskId)));
+      const openTasks = tasks.filter((task) => task !== null).filter((task) => task.status !== 'finished');
+      return await Promise.all(openTasks.map((task) => toAdmin(ctx, task)));
+    }
+
+    // Obtain Tasks
+    const tasks = await ctx.db
       .query('tasks')
       .withIndex('by_organizationId_clientVisible', (q) => q.eq('organizationId', args.organizationId))
       .collect();
+
+    // Return Tasks
+    return await Promise.all(tasks.map((task) => toAdmin(ctx, task)));
   }
 });
 
@@ -38,12 +83,14 @@ export const create = mutation({
     adminIds: v.array(v.id('admins')),
     organizationId: v.optional(v.id('organizations'))
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { adminIds, ...args }) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
     // Create Task
-    return await ctx.db.insert('tasks', { ...args, updated: Date.now() });
+    const id = await ctx.db.insert('tasks', { ...args, updated: Date.now() });
+    await setAssignments(ctx, id, adminIds);
+    return id;
   }
 });
 
@@ -60,6 +107,7 @@ export const remove = mutation({
     if (!task) throw new ConvexError('Task not found');
 
     // Remove Task
+    await setAssignments(ctx, args.id, []);
     await ctx.db.delete(args.id);
   }
 });
@@ -93,9 +141,9 @@ export const update = mutation({
       ...(args.clientVisible !== undefined ? { clientVisible: args.clientVisible } : {}),
       ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
       ...(args.due !== undefined ? { due: args.due ?? undefined } : {}),
-      ...(args.adminIds !== undefined ? { adminIds: args.adminIds } : {}),
       updated: Date.now()
     });
+    if (args.adminIds) await setAssignments(ctx, args.id, args.adminIds);
   }
 });
 

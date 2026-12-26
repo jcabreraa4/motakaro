@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useQuery } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -9,20 +7,10 @@ import { AvatarStack } from '@workspace/ui/components/custom/avatar-stack';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/components/tooltip';
 
 import { TasksMenu } from '@/components/tasks/tasks-menu';
-import { TasksUpdate } from '@/components/tasks/tasks-update';
+import { TasksOpener } from '@/components/tasks/tasks-opener';
 
 export function TasksList({ tasks }: { tasks: Task[] }) {
   const admins = useQuery(api.admins.list, {});
-
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState({ id: '', opening: 0 });
-
-  const task = tasks.find((task) => task._id === selected.id);
-
-  function handleOpen(task: Task) {
-    setSelected({ id: task._id, opening: selected.opening + 1 });
-    setOpen(true);
-  }
 
   function renderAssignees(task: Task) {
     if (!admins) return null; // Still Loading
@@ -42,27 +30,21 @@ export function TasksList({ tasks }: { tasks: Task[] }) {
   }
 
   return (
-    <>
-      <TasksTable
-        tasks={tasks}
-        isStarred={(task) => task.starred}
-        onOpen={handleOpen}
-        renderAssignees={renderAssignees}
-        renderMenu={(task) => (
-          <TasksMenu
-            task={task}
-            onUpdate={() => handleOpen(task)}
-          />
-        )}
-      />
-      {task && (
-        <TasksUpdate
-          key={selected.opening} // Starts Again Without Unsaved Changes
-          task={task}
-          open={open}
-          onOpenChange={setOpen}
+    <TasksOpener tasks={tasks}>
+      {(onOpen) => (
+        <TasksTable
+          tasks={tasks}
+          isStarred={(task) => task.starred}
+          onOpen={onOpen}
+          renderAssignees={renderAssignees}
+          renderMenu={(task) => (
+            <TasksMenu
+              task={task}
+              onUpdate={() => onOpen(task)}
+            />
+          )}
         />
       )}
-    </>
+    </TasksOpener>
   );
 }

@@ -1,7 +1,8 @@
-import { format, isBefore, parseISO, startOfToday } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ListTodoIcon, StarIcon } from 'lucide-react';
 
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
+import { isLate } from '@workspace/tasks/utils/is-late';
 import { sortTasks } from '@workspace/tasks/utils/sort-tasks';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
@@ -17,7 +18,6 @@ interface TasksTableProps<T extends TaskData> {
 
 function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignees, renderMenu }: Omit<TasksTableProps<T>, 'tasks'> & { task: T }) {
   const due = task.due && parseISO(task.due);
-  const isLate = due && task.status !== 'finished' && isBefore(due, startOfToday());
 
   const handleOpen = onOpen && (() => onOpen(task));
 
@@ -51,7 +51,7 @@ function TasksRow<T extends TaskData>({ task, isStarred, onOpen, renderAssignees
       </TableCell>
       <TableCell
         onClick={handleOpen}
-        className={cn('hidden text-muted-foreground md:table-cell', isLate && 'text-destructive')}
+        className={cn('hidden text-muted-foreground md:table-cell', isLate(task) && 'text-destructive')}
       >
         {due ? format(due, 'MMM dd, yyyy') : 'None'}
       </TableCell>

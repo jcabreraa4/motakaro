@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { api } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import { asAdmin, asClient, createTestBackend } from './test.setup';
 import type { TestBackend } from './test.setup';
 
@@ -24,7 +24,7 @@ async function seedTasks(t: TestBackend) {
   const internal = await withAdmin.mutation(api.tasks.create, task);
 
   // Return Tasks
-  return { visible, hidden, foreign, internal, organizationA };
+  return { visible, hidden, foreign, internal, organizationA, adminIds };
 }
 
 // Tasks Tests
@@ -39,6 +39,23 @@ describe('Convex tasks', () => {
     const own = await asAdmin(t).query(api.tasks.list, { organizationId: organizationA });
     expect(own.map((task) => task._id).sort()).toEqual([visible, hidden].sort());
     expect((await asAdmin(t).query(api.tasks.list, {})).map((task) => task._id)).toEqual([internal]);
+  });
+
+  test('gathers the open tasks of an admin from every organization', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visible, internal, adminIds } = await seedTasks(t);
+    await asAdmin(t).mutation(api.tasks.update, { id: internal, status: 'ongoing', adminIds: [adminIds[0]!] });
+    const read = async (clerkId: string) => (await asAdmin(t, clerkId).query(api.tasks.list, { mine: true })).map((task) => task._id);
+
+    // Verify Tasks
+    expect(await read('Ada')).toEqual([visible, internal]);
+    expect(await read('Grace')).toEqual([visible]);
+    expect(await read('admin_123')).toEqual([]);
+
+    // Verify Finished Tasks
+    await asAdmin(t).mutation(api.tasks.update, { id: visible, status: 'finished' });
+    expect(await read('Ada')).toEqual([internal]);
   });
 
   test('shows clients only the visible tasks of their organization, without the internal fields', async () => {
@@ -77,14 +94,36 @@ describe('Convex tasks', () => {
   test('removes the date and the assignees only when they are cleared', async () => {
     // Create Backend
     const t = createTestBackend();
-    const { visible: id } = await seedTasks(t);
-    const read = () => t.run((ctx) => ctx.db.get(id));
+    const { visible: id, organizationA, adminIds } = await seedTasks(t);
+    const read = async () => (await asAdmin(t).query(api.tasks.list, { organizationId: organizationA })).find((task) => task._id === id);
 
     // Verify Update
     await asAdmin(t).mutation(api.tasks.update, { id, status: 'finished' });
-    expect(await read()).toMatchObject({ status: 'finished', due: '2026-12-31', adminIds: [expect.any(String), expect.any(String)] });
+    expect(await read()).toMatchObject({ status: 'finished', due: '2026-12-31', adminIds });
     await asAdmin(t).mutation(api.tasks.update, { id, due: null, adminIds: [] });
     expect(await read()).not.toHaveProperty('due');
     expect(await read()).toMatchObject({ adminIds: [] });
+  });
+
+  test('changes only the needed assignments and removes them with the task or the admin', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visible: id, adminIds } = await seedTasks(t);
+    const [ada, grace] = adminIds;
+    const read = () => t.run((ctx) => ctx.db.query('assignments').collect());
+    const before = await read();
+
+    // Verify Update
+    await asAdmin(t).mutation(api.tasks.update, { id, adminIds: [grace!, grace!] });
+    expect(await read()).toEqual(before.filter((assignment) => assignment.adminId === grace));
+
+    // Verify Removed Admin
+    await asAdmin(t).mutation(api.tasks.update, { id, adminIds: [ada!, grace!] });
+    await t.mutation(internal.admins.internalRemove, { clerkId: 'Ada' });
+    expect((await read()).map((assignment) => assignment.adminId)).toEqual([grace]);
+
+    // Verify Removed Task
+    await asAdmin(t).mutation(api.tasks.remove, { id });
+    expect(await read()).toEqual([]);
   });
 });
