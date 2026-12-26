@@ -41,6 +41,7 @@
         "@workspace/pdf": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/sentry": "workspace:*",
+        "@workspace/tasks": "workspace:*",
         "@workspace/tiptap": "workspace:*",
         "@workspace/trigger": "workspace:*",
         "@workspace/ui": "workspace:*",
@@ -94,6 +95,7 @@
         "@workspace/meetings": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/sentry": "workspace:*",
+        "@workspace/tasks": "workspace:*",
         "@workspace/tiptap": "workspace:*",
         "@workspace/trigger": "workspace:*",
         "@workspace/ui": "workspace:*",
@@ -401,6 +403,24 @@
         "sonner": "catalog:",
       },
       "devDependencies": {
+        "@workspace/eslint": "workspace:*",
+        "@workspace/typescript": "workspace:*",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/tasks": {
+      "name": "@workspace/tasks",
+      "version": "0.1.0",
+      "dependencies": {
+        "@workspace/ui": "workspace:*",
+        "date-fns": "catalog:",
+        "lucide-react": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+      },
+      "devDependencies": {
+        "@types/react": "catalog:",
         "@workspace/eslint": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
@@ -1991,6 +2011,8 @@
     "@workspace/render": ["@workspace/render@workspace:packages/render"],
 
     "@workspace/sentry": ["@workspace/sentry@workspace:packages/sentry"],
+
+    "@workspace/tasks": ["@workspace/tasks@workspace:packages/tasks"],
 
     "@workspace/tiptap": ["@workspace/tiptap@workspace:packages/tiptap"],
 

@@ -12,6 +12,7 @@
 @source '../../../layout/src/**/*.{ts,tsx}'; /* packages/layout */
 @source '../../../meetings/src/**/*.{ts,tsx}'; /* packages/meetings */
 @source '../../../render/src/**/*.{ts,tsx}'; /* packages/render */
+@source '../../../tasks/src/**/*.{ts,tsx}'; /* packages/tasks */
 @source '../../../tiptap/src/**/*.{ts,tsx}'; /* packages/tiptap */
 @source '../**/*.{ts,tsx}'; /* packages/ui */
 

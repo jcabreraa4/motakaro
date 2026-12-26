@@ -34,6 +34,7 @@
     "@workspace/pdf": "workspace:*",
     "@workspace/render": "workspace:*",
     "@workspace/sentry": "workspace:*",
+    "@workspace/tasks": "workspace:*",
     "@workspace/tiptap": "workspace:*",
     "@workspace/trigger": "workspace:*",
     "@workspace/ui": "workspace:*",

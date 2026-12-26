@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListVideoIcon, type LucideIcon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
+import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, ListVideoIcon, type LucideIcon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -39,6 +39,11 @@ const internalSections: Section[] = [
   {
     title: 'Workspace',
     items: [
+      {
+        title: 'Todolist',
+        url: '/todolist',
+        icon: ListTodoIcon
+      },
       {
         title: 'Meetings',
         url: '/meetings',
@@ -113,6 +118,11 @@ const organizationSections: Section[] = [
   {
     title: 'Workspace',
     items: [
+      {
+        title: 'Todolist',
+        url: '/todolist',
+        icon: ListTodoIcon
+      },
       {
         title: 'Meetings',
         url: '/meetings',

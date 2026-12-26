@@ -27,6 +27,7 @@ import type * as organizations from "../organizations.js";
 import type * as prosemirror from "../prosemirror.js";
 import type * as resources from "../resources.js";
 import type * as signer from "../signer.js";
+import type * as tasks from "../tasks.js";
 import type * as threads from "../threads.js";
 import type * as throttler from "../throttler.js";
 import type * as uploads from "../uploads.js";
@@ -57,6 +58,7 @@ declare const fullApi: ApiFromModules<{
   prosemirror: typeof prosemirror;
   resources: typeof resources;
   signer: typeof signer;
+  tasks: typeof tasks;
   threads: typeof threads;
   throttler: typeof throttler;
   uploads: typeof uploads;

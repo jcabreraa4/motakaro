@@ -12,6 +12,7 @@
       "@workspace/meetings/*": ["../../packages/meetings/src/*"],
       "@workspace/pdf/*": ["../../packages/pdf/src/*"],
       "@workspace/render/*": ["../../packages/render/src/*"],
+      "@workspace/tasks/*": ["../../packages/tasks/src/*"],
       "@workspace/tiptap/*": ["../../packages/tiptap/src/*"],
       "@workspace/trigger/*": ["../../packages/trigger/src/*"],
       "@workspace/sentry/*": ["../../packages/sentry/src/*"],

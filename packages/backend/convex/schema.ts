@@ -15,6 +15,9 @@ export const membershipsRole = v.union(v.literal('org:member'), v.literal('org:a
 // Meetings
 export const meetingsStatus = v.union(v.literal('scheduled'), v.literal('cancelled'), v.literal('rejected'), v.literal('ongoing'), v.literal('finished'));
 
+// Tasks
+export const tasksStatus = v.union(v.literal('pending'), v.literal('ongoing'), v.literal('finished'));
+
 // Multimedia
 export const multimediaBucket = v.union(v.literal('public'), v.literal('private'));
 
@@ -174,6 +177,28 @@ export default defineSchema({
     organizationId: v.optional(v.id('organizations'))
   }).index('by_organizationId', ['organizationId']),
 
+  // Organization Tasks
+  tasks: defineTable({
+    // Primary Columns
+    name: v.string(),
+    note: v.string(),
+
+    status: tasksStatus,
+
+    starred: v.boolean(),
+    updated: v.number(),
+
+    clientVisible: v.boolean(),
+    clientStarred: v.boolean(),
+
+    // Additional Columns
+    due: v.optional(v.string()), // Day Like 2026-12-31, the Same in Every Time Zone
+
+    // Relationship Columns
+    adminId: v.optional(v.id('admins')), // Person in Charge
+    organizationId: v.optional(v.id('organizations'))
+  }).index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
+
   // Organization Multimedia
   multimedia: defineTable({
     // Primary Columns
@@ -283,6 +308,8 @@ export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
 export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution'>;
+export type Task = Doc<'tasks'>;
+export type ClientTask = Omit<Task, 'note' | 'starred' | 'adminId'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Document = Doc<'documents'>;
