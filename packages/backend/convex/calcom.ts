@@ -1,6 +1,9 @@
-import { ConvexError } from 'convex/values';
+import { ConvexError, type Infer } from 'convex/values';
 
 import { env } from './env';
+import type { meetingsActor } from './schema';
+
+type MeetingsActor = Infer<typeof meetingsActor>;
 
 // Event Type for Clients, the Landing Uses Its Own
 const event = { username: 'jcabreraa4', eventTypeSlug: 'clients' };
@@ -46,15 +49,16 @@ interface BookingParams {
   guests: string[];
   message: string;
   token: string;
+  actor: MeetingsActor;
 }
 
-export async function createBooking({ start, name, email, timeZone, guests, message, token }: BookingParams) {
+export async function createBooking({ start, name, email, timeZone, guests, message, token, actor }: BookingParams) {
   await callApi('bookings', '2024-08-13', {
     ...event,
     start: new Date(start).toISOString(),
     attendee: { name, email, timeZone },
     guests,
-    metadata: { organization: token },
+    metadata: { organization: token, actor },
     ...(message ? { bookingFieldsResponses: { notes: message } } : {})
   });
 }

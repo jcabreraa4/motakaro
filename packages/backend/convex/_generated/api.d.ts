@@ -23,6 +23,7 @@ import type * as meetings from "../meetings.js";
 import type * as memberships from "../memberships.js";
 import type * as multimedia from "../multimedia.js";
 import type * as notifications from "../notifications.js";
+import type * as notifier from "../notifier.js";
 import type * as organizations from "../organizations.js";
 import type * as prosemirror from "../prosemirror.js";
 import type * as resources from "../resources.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   memberships: typeof memberships;
   multimedia: typeof multimedia;
   notifications: typeof notifications;
+  notifier: typeof notifier;
   organizations: typeof organizations;
   prosemirror: typeof prosemirror;
   resources: typeof resources;

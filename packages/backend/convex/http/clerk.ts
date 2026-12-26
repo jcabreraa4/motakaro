@@ -137,6 +137,23 @@ export const clerkClients = httpAction(async (ctx, request) => {
       plan: plan,
       clerkId: clerkId
     });
+  } else if (event.type === 'subscriptionItem.upcoming' && event.data.plan?.slug === 'inactive') {
+    // The Free Plan Comes Next Only After a Cancellation
+    const clerkId = event.data.payer?.organization_id;
+    if (!clerkId) return new Response(null, { status: 200 });
+
+    // Notify Cancellation
+    await ctx.runMutation(internal.organizations.internalCancel, { clerkId });
+  } else if (event.type === 'paymentAttempt.updated' && event.data.status === 'failed' && event.data.charge_type === 'recurring') {
+    // The Checkout Already Shows Its Own Failures
+    const organizationClerkId = event.data.payer.organization_id;
+    if (!organizationClerkId) return new Response(null, { status: 200 });
+
+    // Notify Failure
+    await ctx.runMutation(internal.invoices.internalFail, {
+      name: `${event.data.subscription_items[0]?.plan?.name ?? 'Subscription'} Plan`,
+      organizationClerkId
+    });
   } else if ((event.type === 'paymentAttempt.created' || event.type === 'paymentAttempt.updated') && event.data.status === 'paid') {
     // Obtain ID
     const organizationClerkId = event.data.payer.organization_id;

@@ -2,6 +2,7 @@ import { ConvexError, v } from 'convex/values';
 
 import { internalMutation, mutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
+import { createNotification } from './notifier';
 
 export const list = query({
   args: {},
@@ -83,6 +84,37 @@ export const internalCreate = internalMutation({
       amount: args.amount,
       starred: false,
       updated: Date.now(),
+      organizationId: organization._id
+    });
+  }
+});
+
+export const internalFail = internalMutation({
+  args: {
+    name: v.string(),
+    organizationClerkId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Obtain Organization
+    const organization = await ctx.db
+      .query('organizations')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.organizationClerkId))
+      .first();
+    if (!organization) throw new ConvexError('Organization not found');
+
+    // Notify Motakaro
+    await createNotification(ctx, {
+      name: 'Payment Failed',
+      content: `The ${args.name} payment of ${organization.name} failed.`,
+      starred: true,
+      link: `/motakaro/organizations/${organization._id}`
+    });
+
+    // Notify Organization
+    await createNotification(ctx, {
+      name: 'Payment Failed',
+      content: `Your ${args.name} payment failed. Check your card in Organization, Billing.`,
+      starred: true,
       organizationId: organization._id
     });
   }

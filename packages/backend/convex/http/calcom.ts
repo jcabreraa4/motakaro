@@ -35,7 +35,8 @@ export const calcomSync = httpAction(async (ctx, request) => {
       status: 'scheduled',
       website: payload.responses?.website?.value,
       attribution: payload.responses?.attribution?.value,
-      organizationId: await verifyToken(payload.metadata?.organization)
+      organizationId: await verifyToken(payload.metadata?.organization),
+      actor: payload.metadata?.actor === 'admins' ? 'admins' : 'clients'
     });
   } else if (trigger === 'BOOKING_RESCHEDULED') {
     await ctx.runMutation(internal.meetings.internalUpdate, {

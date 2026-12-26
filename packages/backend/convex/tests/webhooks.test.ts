@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
 import { createToken } from '../signer';
@@ -38,6 +38,21 @@ async function sendClerkEvent(t: TestBackend, event: object) {
     body
   });
 }
+
+async function sendCalcomEvent(t: TestBackend, triggerEvent: string, payload: object) {
+  const body = JSON.stringify({ triggerEvent, payload });
+  return await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(body) }, body });
+}
+
+// Newest Last, With the Clerk ID of the Organization
+async function listNotifications(t: TestBackend) {
+  return await t.run(async (ctx) => {
+    const notifications = await ctx.db.query('notifications').collect();
+    return await Promise.all(notifications.map(async ({ name, content, starred, link, organizationId }) => ({ name, content, starred, link, to: organizationId ? (await ctx.db.get(organizationId))!.clerkId : 'motakaro' })));
+  });
+}
+
+afterEach(() => vi.unstubAllGlobals());
 
 // Webhook Tests
 
@@ -252,5 +267,73 @@ describe('Convex webhooks', () => {
     await expect(asClient(t).mutation(api.invoices.update, { id, starred: true })).rejects.toThrow('Unauthorized');
     await asAdmin(t).mutation(api.invoices.update, { id, starred: true });
     await expect(asAdmin(t).query(api.invoices.get, { id })).resolves.toMatchObject({ starred: true, note: '', amount: 950 });
+  });
+
+  test('notifies the other side of a meeting', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    vi.stubGlobal('fetch', async () => Response.json({ data: {} }));
+    const organizationId = await t.run((ctx) => ctx.db.insert('organizations', { clerkId: 'org_a', name: 'Veta', slug: 'veta', logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 }));
+    const organization = await createToken(organizationId);
+    const booking = (uid: string, day: string, metadata = {}) => ({ uid, title: 'Call', startTime: `2026-12-${day}T10:00:00.000Z`, endTime: `2026-12-${day}T10:30:00.000Z`, organizer: { email: 'admin@example.com' }, attendees: [{ email: 'lead@example.com' }], metadata });
+    const obtainId = async (calcomId: string) => (await asAdmin(t).query(api.meetings.get, { calcomId }))!._id;
+
+    // Verify Bookings, a Website Booking Cannot Pass as One of Motakaro
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking('landing', '20', { actor: 'admins' }));
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking('client', '21', { organization, actor: 'clients' }));
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking('admin', '22', { organization, actor: 'admins' }));
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking('admin', '22', { organization, actor: 'admins' }));
+    const [landing, client, admin] = await Promise.all(['landing', 'client', 'admin'].map(obtainId));
+    expect(await listNotifications(t)).toEqual([
+      { name: 'New Website Booking', content: 'lead@example.com booked a meeting for Dec 20.', starred: true, link: `/motakaro/meetings/${landing}`, to: 'motakaro' },
+      { name: 'Meeting Booked', content: 'Veta booked a meeting for Dec 21.', starred: false, link: `/motakaro/meetings/${client}`, to: 'motakaro' },
+      { name: 'Meeting Booked', content: 'Motakaro booked a meeting for Dec 22.', starred: false, link: `/meetings/${admin}`, to: 'org_a' }
+    ]);
+
+    // Verify Moves, Only the Last One Stays
+    await asAdmin(t).action(api.meetings.reschedule, { id: client!, start: 1, reason: '' });
+    await sendCalcomEvent(t, 'BOOKING_RESCHEDULED', { ...booking('client_2', '23'), rescheduleUid: 'client' });
+    await asAdmin(t).action(api.meetings.reschedule, { id: client!, start: 1, reason: '' });
+    await sendCalcomEvent(t, 'BOOKING_RESCHEDULED', { ...booking('client_3', '24'), rescheduleUid: 'client_2' });
+    expect((await listNotifications(t)).slice(3)).toEqual([{ name: 'Meeting Moved', content: 'Motakaro moved a meeting to Dec 24.', starred: false, link: `/meetings/${client}`, to: 'org_a' }]);
+
+    // Forget Motakaro When Cal.com Fails, Then the Client Cancels From the Email
+    vi.stubGlobal('fetch', async () => Response.json({}, { status: 500 }));
+    await expect(asAdmin(t).action(api.meetings.cancel, { id: client!, reason: '' })).rejects.toThrow();
+    vi.unstubAllGlobals();
+    await sendCalcomEvent(t, 'BOOKING_CANCELLED', { uid: 'client_3' });
+    await sendCalcomEvent(t, 'BOOKING_CANCELLED', { uid: 'client_3' });
+    expect((await listNotifications(t)).slice(4)).toEqual([{ name: 'Meeting Cancelled', content: 'Veta cancelled the meeting of Dec 24.', starred: true, link: `/motakaro/meetings/${client}`, to: 'motakaro' }]);
+  });
+
+  test('notifies the changes of plan and the failed renewals', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    await t.mutation(internal.organizations.internalUpsert, { clerkId: 'org_a', name: 'Veta', slug: 'veta', logo: '' });
+    const id = await t.run(async (ctx) => (await ctx.db.query('organizations').first())!._id);
+    const sendPlan = (type: string, slug: string) => sendClerkEvent(t, { type: `subscriptionItem.${type}`, data: { plan: { slug }, payer: { organization_id: 'org_a' } } });
+    const sendFailure = (charge_type: string) => sendClerkEvent(t, { type: 'paymentAttempt.updated', data: { id: 'payment', status: 'failed', charge_type, payer: { organization_id: 'org_a' }, subscription_items: [{ plan: { name: 'Scaling' } }] } });
+
+    // Send Webhooks, Only Some Are Worth a Notification
+    await sendPlan('upcoming', 'inactive');
+    await sendPlan('active', 'inactive');
+    await sendPlan('active', 'rollout');
+    await sendPlan('active', 'rollout');
+    await sendPlan('active', 'scaling');
+    await sendPlan('upcoming', 'rollout');
+    await sendFailure('checkout');
+    await sendFailure('recurring');
+    await sendPlan('upcoming', 'inactive');
+    await sendPlan('active', 'inactive');
+
+    // Verify Notifications
+    const motakaro = { starred: true, link: `/motakaro/organizations/${id}`, to: 'motakaro' };
+    expect(await listNotifications(t)).toEqual([
+      { ...motakaro, name: 'Plan Activated', content: 'Veta activated the Rollout plan.' },
+      { ...motakaro, name: 'Plan Changed', content: 'Veta changed to the Scaling plan.' },
+      { ...motakaro, name: 'Payment Failed', content: 'The Scaling Plan payment of Veta failed.' },
+      { name: 'Payment Failed', content: 'Your Scaling Plan payment failed. Check your card in Organization, Billing.', starred: true, link: undefined, to: 'org_a' },
+      { ...motakaro, name: 'Plan Cancelled', content: 'Veta cancelled the Scaling plan.' }
+    ]);
   });
 });

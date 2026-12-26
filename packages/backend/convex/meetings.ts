@@ -1,10 +1,12 @@
-import { ConvexError, v } from 'convex/values';
+import { ConvexError, type Infer, v } from 'convex/values';
 
-import { api } from './_generated/api';
-import { action, internalMutation, mutation, query } from './_generated/server';
+import { api, internal } from './_generated/api';
+import type { Doc, Id } from './_generated/dataModel';
+import { type ActionCtx, type MutationCtx, action, internalMutation, mutation, query } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './calcom';
-import { type Client, type ClientMeeting, type Meeting, meetingsStatus } from './schema';
+import { createNotification } from './notifier';
+import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { createToken } from './signer';
 
 // Booking Arguments
@@ -35,8 +37,44 @@ const cancelArgs = {
 
 // Undefined Fields Are Not Sent by Convex
 function toClient(meeting: Meeting): ClientMeeting {
-  const visible = { ...meeting, note: undefined, starred: undefined, attribution: undefined }; // Internal Fields
+  const visible = { ...meeting, note: undefined, starred: undefined, attribution: undefined, actor: undefined }; // Internal Fields
   return visible;
+}
+
+// Cal.com Does Not Say Who Makes a Change
+async function changeMeeting(ctx: ActionCtx, id: Id<'meetings'>, actor: Infer<typeof meetingsActor>, change: () => Promise<void>) {
+  await ctx.runMutation(internal.meetings.internalMark, { id, actor });
+  try {
+    await change();
+  } catch (error) {
+    await ctx.runMutation(internal.meetings.internalMark, { id });
+    throw error;
+  }
+}
+
+// Notifies the Other Side
+async function notifyMeeting(ctx: MutationCtx, meeting: Doc<'meetings'>, change: 'booked' | 'moved' | 'cancelled', actor: Infer<typeof meetingsActor>) {
+  // Obtain Organization
+  const organization = meeting.organizationId && (await ctx.db.get(meeting.organizationId));
+  if (actor === 'admins' && !organization) return;
+
+  // Obtain Texts
+  const isWebsite = change === 'booked' && !organization;
+  const author = actor === 'admins' ? 'Motakaro' : (organization?.name ?? meeting.attendees[0]);
+  const date = new Date(meeting.start).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Europe/Madrid' });
+  const texts = {
+    booked: { name: isWebsite ? 'New Website Booking' : 'Meeting Booked', content: `${author} booked a meeting for ${date}.` },
+    moved: { name: 'Meeting Moved', content: `${author} moved a meeting to ${date}.` },
+    cancelled: { name: 'Meeting Cancelled', content: `${author} cancelled the meeting of ${date}.` }
+  };
+
+  // Create Notification
+  await createNotification(ctx, {
+    ...texts[change],
+    starred: isWebsite || change === 'cancelled',
+    link: actor === 'admins' ? `/meetings/${meeting._id}` : `/motakaro/meetings/${meeting._id}`,
+    organizationId: actor === 'admins' ? meeting.organizationId : undefined
+  });
 }
 
 export const list = query({
@@ -139,7 +177,7 @@ export const create = action({
     if (!client) throw new ConvexError('Client not found');
 
     // Create Booking
-    await createBooking({ ...args, name: `${client.name} ${client.surname}`.trim(), email: client.email, token: await createToken(organizationId) });
+    await createBooking({ ...args, name: `${client.name} ${client.surname}`.trim(), email: client.email, token: await createToken(organizationId), actor: 'admins' });
   }
 });
 
@@ -154,7 +192,7 @@ export const reschedule = action({
     if (!meeting) throw new ConvexError('Meeting not found');
 
     // Reschedule Booking
-    await rescheduleBooking(meeting.calcomId, args.start, args.reason);
+    await changeMeeting(ctx, args.id, 'admins', () => rescheduleBooking(meeting.calcomId, args.start, args.reason));
   }
 });
 
@@ -169,7 +207,7 @@ export const cancel = action({
     if (!meeting) throw new ConvexError('Meeting not found');
 
     // Cancel Booking
-    await cancelBooking(meeting.calcomId, args.reason);
+    await changeMeeting(ctx, args.id, 'admins', () => cancelBooking(meeting.calcomId, args.reason));
   }
 });
 
@@ -248,7 +286,7 @@ export const clientCreate = action({
     if (!organization) throw new ConvexError('Organization not found');
 
     // Create Booking
-    await createBooking({ ...args, name: `${client.name} ${client.surname}`.trim(), email: client.email, token: await createToken(organization._id) });
+    await createBooking({ ...args, name: `${client.name} ${client.surname}`.trim(), email: client.email, token: await createToken(organization._id), actor: 'clients' });
   }
 });
 
@@ -263,7 +301,7 @@ export const clientReschedule = action({
     if (!meeting) throw new ConvexError('Meeting not found');
 
     // Reschedule Booking
-    await rescheduleBooking(meeting.calcomId, args.start, args.reason);
+    await changeMeeting(ctx, args.id, 'clients', () => rescheduleBooking(meeting.calcomId, args.start, args.reason));
   }
 });
 
@@ -278,11 +316,22 @@ export const clientCancel = action({
     if (!meeting) throw new ConvexError('Meeting not found');
 
     // Cancel Booking
-    await cancelBooking(meeting.calcomId, args.reason);
+    await changeMeeting(ctx, args.id, 'clients', () => cancelBooking(meeting.calcomId, args.reason));
   }
 });
 
 // Internal Mutations
+
+export const internalMark = internalMutation({
+  args: {
+    id: v.id('meetings'),
+    actor: v.optional(meetingsActor)
+  },
+  handler: async (ctx, args) => {
+    // Update Meeting
+    await ctx.db.patch(args.id, { actor: args.actor });
+  }
+});
 
 export const internalUpsert = internalMutation({
   args: {
@@ -297,9 +346,10 @@ export const internalUpsert = internalMutation({
     message: v.optional(v.string()),
     website: v.optional(v.string()),
     attribution: v.optional(v.string()),
-    organizationId: v.optional(v.string())
+    organizationId: v.optional(v.string()),
+    actor: meetingsActor
   },
-  handler: async (ctx, { organizationId, ...args }) => {
+  handler: async (ctx, { organizationId, actor, ...args }) => {
     // Obtain Meeting
     const meeting = await ctx.db
       .query('meetings')
@@ -315,13 +365,16 @@ export const internalUpsert = internalMutation({
       const organization = id && (await ctx.db.get(id));
 
       // Create Meeting
-      await ctx.db.insert('meetings', {
+      const meetingId = await ctx.db.insert('meetings', {
         ...args,
         note: '',
         starred: false,
         updated: Date.now(),
         organizationId: organization?._id
       });
+
+      // Notify Meeting
+      await notifyMeeting(ctx, (await ctx.db.get(meetingId))!, 'booked', organization ? actor : 'clients');
     }
   }
 });
@@ -358,5 +411,13 @@ export const internalUpdate = internalMutation({
       ...(args.newCalcomId !== undefined ? { calcomId: args.newCalcomId } : {}),
       updated: Date.now()
     });
+
+    // Obtain Change
+    const change = args.newStart !== undefined ? 'moved' : args.status === 'cancelled' && meeting.status !== 'cancelled' ? 'cancelled' : null;
+    if (!change) return;
+
+    // Notify Meeting
+    await ctx.db.patch(meeting._id, { actor: undefined });
+    await notifyMeeting(ctx, (await ctx.db.get(meeting._id))!, change, meeting.actor ?? 'clients'); // Clients Can Also Use the Links of Their Emails
   }
 });

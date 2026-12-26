@@ -1,11 +1,16 @@
 import { createClerkClient } from '@clerk/backend';
 import { isClerkAPIResponseError } from '@clerk/backend/errors';
-import { ConvexError, v } from 'convex/values';
+import { ConvexError, type Infer, v } from 'convex/values';
 
 import { action, internalAction, internalMutation, mutation, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth } from './auth';
 import { env } from './env';
+import { createNotification } from './notifier';
 import { organizationsPlan } from './schema';
+
+function toName(plan: Infer<typeof organizationsPlan>) {
+  return plan.charAt(0).toUpperCase() + plan.slice(1);
+}
 
 export const list = query({
   args: {},
@@ -238,6 +243,39 @@ export const internalUpdate = internalMutation({
 
     // Update Organization
     await ctx.db.patch(organization._id, { ...args, updated: Date.now() });
+
+    // Notify Plan
+    if (args.plan === organization.plan || args.plan === 'inactive') return;
+    const isNew = organization.plan === 'inactive';
+    await createNotification(ctx, {
+      name: isNew ? 'Plan Activated' : 'Plan Changed',
+      content: `${organization.name} ${isNew ? 'activated' : 'changed to'} the ${toName(args.plan)} plan.`,
+      starred: true,
+      link: `/motakaro/organizations/${organization._id}`
+    });
+  }
+});
+
+export const internalCancel = internalMutation({
+  args: {
+    clerkId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Obtain Organization
+    const organization = await ctx.db
+      .query('organizations')
+      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
+      .first();
+    if (!organization) throw new ConvexError('Organization not found');
+    if (organization.plan === 'inactive') return;
+
+    // Notify Cancellation
+    await createNotification(ctx, {
+      name: 'Plan Cancelled',
+      content: `${organization.name} cancelled the ${toName(organization.plan)} plan.`,
+      starred: true,
+      link: `/motakaro/organizations/${organization._id}`
+    });
   }
 });
 

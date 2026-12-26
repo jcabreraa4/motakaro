@@ -14,6 +14,7 @@ export const membershipsRole = v.union(v.literal('org:member'), v.literal('org:a
 
 // Meetings
 export const meetingsStatus = v.union(v.literal('scheduled'), v.literal('cancelled'), v.literal('rejected'), v.literal('ongoing'), v.literal('finished'));
+export const meetingsActor = v.union(v.literal('admins'), v.literal('clients'));
 
 // Tasks
 export const tasksStatus = v.union(v.literal('pending'), v.literal('ongoing'), v.literal('finished'));
@@ -145,6 +146,7 @@ export default defineSchema({
     website: v.optional(v.string()),
     attribution: v.optional(v.string()),
 
+    actor: v.optional(meetingsActor), // Who Asked Cal.com for the Next Change
     rescheduling: v.optional(v.string()),
     cancellation: v.optional(v.string()),
     rejection: v.optional(v.string()),
@@ -175,7 +177,9 @@ export default defineSchema({
 
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
-  }).index('by_organizationId', ['organizationId']),
+  })
+    .index('by_organizationId', ['organizationId'])
+    .index('by_organizationId_link', ['organizationId', 'link']),
 
   // Organization Tasks
   tasks: defineTable({
@@ -317,7 +321,7 @@ export type Organization = Doc<'organizations'>;
 export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
-export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution'>;
+export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution' | 'actor'>;
 export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[] };
 export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred'>;
 export type Assignment = Doc<'assignments'>;
