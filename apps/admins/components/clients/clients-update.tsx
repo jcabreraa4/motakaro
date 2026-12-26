@@ -8,25 +8,20 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Client, Membership, Organization } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
+import { clientFields } from '@/components/clients/clients-details';
 import { MembershipsRole } from '@/components/memberships/memberships-role';
 
 const nameFields = [
   { key: 'name', label: 'Name', placeholder: 'John' },
   { key: 'surname', label: 'Surname', placeholder: 'Doe' }
-] as const;
-
-const fields = [
-  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
-  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
 ] as const;
 
 // The Role Only Exists Inside an Organization
@@ -40,7 +35,7 @@ function getInfo(client: ClientWithRole) {
     twitter: client.twitter ?? '',
     linkedin: client.linkedin ?? '',
     note: client.note ?? '',
-    starred: client.starred.toString(),
+    starred: client.starred,
     role: client.role
   };
 }
@@ -67,11 +62,11 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
   }
 
   async function handleUpdate() {
-    const { name, surname, starred, role, ...data } = info;
+    const { name, surname, role, ...data } = info;
     try {
       if (name !== original.name || surname !== original.surname) await renameClient({ clerkId: client.clerkId, name, surname });
       if (organization && role && role !== original.role) await updateMembership({ role, clientClerkId: client.clerkId, organizationClerkId: organization.clerkId });
-      await updateClient({ id: client._id, starred: starred === 'true', ...data });
+      await updateClient({ id: client._id, ...data });
       setOpen(false);
       toast.success('Client updated successfully.');
     } catch (error) {
@@ -116,23 +111,13 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
               className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== original.starred && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== original.starred}
+            className="hidden xl:flex"
+          />
           <Separator className="hidden xl:flex" />
           {organization && info.role && (
             <div className="flex flex-col gap-2">
@@ -144,7 +129,7 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
               />
             </div>
           )}
-          {fields.map(({ key, label, placeholder }) => (
+          {clientFields.map(({ key, label, placeholder }) => (
             <div
               key={key}
               className="flex flex-col gap-2"

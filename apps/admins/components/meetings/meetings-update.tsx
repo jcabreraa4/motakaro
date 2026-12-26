@@ -8,8 +8,8 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Meeting } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
@@ -30,7 +30,7 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
   const { organizations } = useOrganizations();
 
   const organization = organizations?.find((organization) => organization._id === meeting.organizationId);
-  const original = { note: meeting.note, starred: meeting.starred.toString(), organizationClerkId: organization?.clerkId ?? '' };
+  const original = { note: meeting.note, starred: meeting.starred, organizationClerkId: organization?.clerkId ?? '' };
 
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(original);
@@ -42,7 +42,7 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
 
   function handleUpdate() {
     const selected = organizations?.find((organization) => organization.clerkId === info.organizationClerkId);
-    updateMeeting({ id: meeting._id, note: info.note, starred: info.starred === 'true', ...(info.organizationClerkId !== original.organizationClerkId ? { organizationId: selected?._id ?? null } : {}) })
+    updateMeeting({ id: meeting._id, note: info.note, starred: info.starred, ...(info.organizationClerkId !== original.organizationClerkId ? { organizationId: selected?._id ?? null } : {}) })
       .then(() => {
         setOpen(false);
         toast.success('Meeting updated successfully.');
@@ -72,23 +72,13 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
               className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== original.starred && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== original.starred}
+            className="hidden xl:flex"
+          />
           <Separator />
           <div className="flex flex-col gap-2">
             <Label htmlFor="organization">Organization</Label>

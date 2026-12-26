@@ -8,9 +8,9 @@ import { api } from '@workspace/backend/_generated/api';
 import type { DocumentMetadata } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
@@ -25,7 +25,7 @@ interface DocumentsUpdateProps {
 export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpdateProps) {
   const updateDocument = useMutation(api.documents.update);
 
-  const original = { name: document.name, note: document.note, starred: document.starred.toString(), clientVisible: document.clientVisible.toString(), clientStarred: document.clientStarred.toString() };
+  const original = { name: document.name, note: document.note, starred: document.starred, clientVisible: document.clientVisible, clientStarred: document.clientStarred };
 
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(original);
@@ -36,7 +36,7 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
   }
 
   function handleUpdate() {
-    updateDocument({ id: document._id, name: info.name, note: info.note, starred: info.starred === 'true', clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' })
+    updateDocument({ id: document._id, name: info.name, note: info.note, starred: info.starred, clientVisible: info.clientVisible, clientStarred: info.clientStarred })
       .then(() => {
         setOpen(false);
         toast.success('Document updated successfully.');
@@ -77,60 +77,28 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
               className={cn('h-20', info.note !== document.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== document.starred.toString() && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== document.starred}
+            className="hidden xl:flex"
+          />
           {document.organizationId && (
             <>
               <Separator />
-              <div className="flex flex-col gap-2">
-                <Label>Clients Visible</Label>
-                <Select
-                  value={info.clientVisible}
-                  onValueChange={(value) => setInfo({ ...info, clientVisible: value })}
-                >
-                  <SelectTrigger className={cn('w-full', info.clientVisible !== document.clientVisible.toString() && 'border-red-500')}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="true">True</SelectItem>
-                      <SelectItem value="false">False</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label>Clients Starred</Label>
-                <Select
-                  value={info.clientStarred}
-                  onValueChange={(value) => setInfo({ ...info, clientStarred: value })}
-                >
-                  <SelectTrigger className={cn('w-full', info.clientStarred !== document.clientStarred.toString() && 'border-red-500')}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="true">True</SelectItem>
-                      <SelectItem value="false">False</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
+              <SwitchField
+                label="Clients Visible"
+                checked={info.clientVisible}
+                onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
+                isChanged={info.clientVisible !== document.clientVisible}
+              />
+              <SwitchField
+                label="Clients Starred"
+                checked={info.clientStarred}
+                onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
+                isChanged={info.clientStarred !== document.clientStarred}
+              />
             </>
           )}
         </div>

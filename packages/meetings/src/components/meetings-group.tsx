@@ -4,8 +4,9 @@ import { MeetingsDate } from '@workspace/meetings/components/meetings-date';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
 import { isNext } from '@workspace/meetings/utils/is-next';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
-import { cn } from '@workspace/ui/lib/utils';
+import { ListItem } from '@workspace/ui/components/custom/list-item';
+import { TitledSection } from '@workspace/ui/components/custom/titled-section';
+import { ItemGroup } from '@workspace/ui/components/item';
 
 interface MeetingsGroupProps<T extends MeetingData> {
   title: string;
@@ -18,40 +19,37 @@ export function MeetingsGroup<T extends MeetingData>({ title, meetings, onOpen, 
   if (meetings.length === 0) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium text-muted-foreground select-none">{title}</h2>
-      <ItemGroup className="gap-2">
+    <TitledSection title={title}>
+      <ItemGroup>
         {meetings.map((meeting) => (
-          <Item
+          <ListItem
             key={meeting._id}
-            role="listitem"
-            variant="outline"
-            size="sm"
-            className={cn('flex-nowrap hover:bg-muted/50', !isNext(meeting) && 'opacity-70')}
-          >
-            <button
-              type="button"
-              onClick={() => onOpen(meeting)}
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left"
-            >
-              <MeetingsDate meeting={meeting} />
-              <ItemContent className="min-w-0">
-                <ItemTitle>{meeting.name || 'Untitled Meeting'}</ItemTitle>
-                <ItemDescription className="line-clamp-1">
-                  {format(new Date(meeting.start), 'EEE, HH:mm')} - {format(new Date(meeting.end), 'HH:mm')}
-                  <span className="hidden sm:inline"> · {meeting.attendees.join(', ')}</span>
-                </ItemDescription>
-              </ItemContent>
-            </button>
-            <ItemActions>
-              <div className="hidden sm:block">
-                <MeetingsStatus status={meeting.status} />
-              </div>
-              {renderMenu(meeting)}
-            </ItemActions>
-          </Item>
+            media={<MeetingsDate meeting={meeting} />}
+            title={meeting.name || 'Untitled Meeting'}
+            description={
+              <>
+                {format(new Date(meeting.start), 'EEE, HH:mm')} - {format(new Date(meeting.end), 'HH:mm')}
+                <span className="hidden sm:inline"> · {meeting.attendees.join(', ')}</span>
+              </>
+            }
+            actions={
+              <>
+                <div className="hidden sm:block">
+                  <MeetingsStatus status={meeting.status} />
+                </div>
+                {renderMenu(meeting)}
+              </>
+            }
+            trigger={
+              <button
+                type="button"
+                onClick={() => onOpen(meeting)}
+              />
+            }
+            className={isNext(meeting) ? undefined : 'opacity-70'}
+          />
         ))}
       </ItemGroup>
-    </section>
+    </TitledSection>
   );
 }

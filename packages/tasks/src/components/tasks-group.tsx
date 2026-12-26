@@ -2,8 +2,9 @@ import { TasksDate } from '@workspace/tasks/components/tasks-date';
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
 import { isLate } from '@workspace/tasks/utils/is-late';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@workspace/ui/components/item';
-import { cn } from '@workspace/ui/lib/utils';
+import { ListItem } from '@workspace/ui/components/custom/list-item';
+import { TitledSection } from '@workspace/ui/components/custom/titled-section';
+import { ItemGroup } from '@workspace/ui/components/item';
 
 interface TasksGroupProps<T extends TaskData> {
   title: string;
@@ -18,43 +19,40 @@ interface TasksGroupProps<T extends TaskData> {
 export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, showLate, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
   if (tasks.length === 0) return null;
 
-  const Content = onOpen ? 'button' : 'div';
-
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-sm font-medium text-muted-foreground select-none">{title}</h2>
-      <ItemGroup className="gap-2">
+    <TitledSection title={title}>
+      <ItemGroup>
         {tasks.map((task) => (
-          <Item
+          <ListItem
             key={task._id}
-            role="listitem"
-            variant="outline"
-            size="sm"
-            className="flex-nowrap hover:bg-muted/50"
-          >
-            <Content
-              {...(onOpen && { type: 'button', onClick: () => onOpen(task) })}
-              className={cn('flex min-w-0 flex-1 items-center gap-3.5 text-left', onOpen && 'cursor-pointer')}
-            >
+            media={
               <TasksDate
                 task={task}
                 isStarred={isStarred(task)}
                 isRed={showLate && isLate(task)}
               />
-              <ItemContent className="min-w-0">
-                <ItemTitle>{task.name || 'Untitled Task'}</ItemTitle>
-                {renderDescription && <ItemDescription className="line-clamp-1">{renderDescription(task)}</ItemDescription>}
-              </ItemContent>
-            </Content>
-            <ItemActions>
-              <div className="hidden sm:block">
-                <TasksStatus status={task.status} />
-              </div>
-              {renderMenu(task)}
-            </ItemActions>
-          </Item>
+            }
+            title={task.name || 'Untitled Task'}
+            description={renderDescription?.(task)}
+            actions={
+              <>
+                <div className="hidden sm:block">
+                  <TasksStatus status={task.status} />
+                </div>
+                {renderMenu(task)}
+              </>
+            }
+            trigger={
+              onOpen && (
+                <button
+                  type="button"
+                  onClick={() => onOpen(task)}
+                />
+              )
+            }
+          />
         ))}
       </ItemGroup>
-    </section>
+    </TitledSection>
   );
 }

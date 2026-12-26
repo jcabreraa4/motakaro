@@ -8,8 +8,8 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Invoice } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
@@ -23,7 +23,7 @@ interface InvoicesUpdateProps {
 export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
   const updateInvoice = useMutation(api.invoices.update);
 
-  const original = { note: invoice.note, starred: invoice.starred.toString() };
+  const original = { note: invoice.note, starred: invoice.starred };
 
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(original);
@@ -34,7 +34,7 @@ export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
   }
 
   function handleUpdate() {
-    updateInvoice({ id: invoice._id, note: info.note, starred: info.starred === 'true' })
+    updateInvoice({ id: invoice._id, note: info.note, starred: info.starred })
       .then(() => {
         setOpen(false);
         toast.success('Invoice updated successfully.');
@@ -64,23 +64,13 @@ export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
               className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== original.starred && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== original.starred}
+            className="hidden xl:flex"
+          />
         </div>
         <SheetFooter>
           <Button

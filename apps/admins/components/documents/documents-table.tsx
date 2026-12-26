@@ -3,14 +3,15 @@ import { useRouter } from 'next/navigation';
 
 import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { ExternalLinkIcon, FileTextIcon, MoreHorizontalIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
+import { ExternalLinkIcon, FileTextIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { DocumentMetadata } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
+import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
+import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 
 import { DocumentsRemove } from '@/components/documents/documents-remove';
@@ -44,7 +45,12 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
       >
         <div className="relative w-fit">
           <FileTextIcon />
-          {document.starred && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
+          {document.starred && (
+            <CornerIcon
+              icon={StarIcon}
+              label="Starred"
+            />
+          )}
         </div>
       </TableCell>
       <TableCell
@@ -66,59 +72,44 @@ function DocumentsRow({ document }: { document: DocumentMetadata }) {
         {format(new Date(document.updated), 'MMM dd, yyyy')}
       </TableCell>
       <TableCell className="text-right">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="size-8 cursor-pointer"
+        <ActionsMenu>
+          <DocumentsUpdate document={document}>
+            <DropdownMenuItem
+              className="cursor-pointer"
+              onSelect={(e) => e.preventDefault()}
             >
-              <MoreHorizontalIcon />
-              <span className="sr-only">Open menu</span>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="w-fit"
+              <PenIcon />
+              Update Document
+            </DropdownMenuItem>
+          </DocumentsUpdate>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onSelect={(e) => {
+              e.preventDefault();
+              handleUpdate();
+            }}
           >
-            <DocumentsUpdate document={document}>
-              <DropdownMenuItem
-                className="cursor-pointer"
-                onSelect={(e) => e.preventDefault()}
-              >
-                <PenIcon />
-                Update Document
-              </DropdownMenuItem>
-            </DocumentsUpdate>
+            {document.starred ? <StarOffIcon /> : <StarIcon />}
+            {document.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={openExternally}
+            className="cursor-pointer"
+          >
+            <ExternalLinkIcon />
+            Open in a new Tab
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DocumentsRemove id={document._id}>
             <DropdownMenuItem
               className="cursor-pointer"
-              onSelect={(e) => {
-                e.preventDefault();
-                handleUpdate();
-              }}
+              onSelect={(e) => e.preventDefault()}
             >
-              {document.starred ? <StarOffIcon /> : <StarIcon />}
-              {document.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+              <TrashIcon />
+              Delete Document
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={openExternally}
-              className="cursor-pointer"
-            >
-              <ExternalLinkIcon />
-              Open in a new Tab
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DocumentsRemove id={document._id}>
-              <DropdownMenuItem
-                className="cursor-pointer"
-                onSelect={(e) => e.preventDefault()}
-              >
-                <TrashIcon />
-                Delete Document
-              </DropdownMenuItem>
-            </DocumentsRemove>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          </DocumentsRemove>
+        </ActionsMenu>
       </TableCell>
     </TableRow>
   );

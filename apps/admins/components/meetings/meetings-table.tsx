@@ -7,6 +7,7 @@ import { HeadsetIcon, StarIcon } from 'lucide-react';
 import type { Meeting } from '@workspace/backend/schema';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
+import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
@@ -32,7 +33,12 @@ function MeetingsRow({ meeting }: { meeting: Meeting }) {
       >
         <div className="relative w-fit">
           <HeadsetIcon />
-          {meeting.starred && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
+          {meeting.starred && (
+            <CornerIcon
+              icon={StarIcon}
+              label="Starred"
+            />
+          )}
         </div>
       </TableCell>
       <TableCell

@@ -2,6 +2,7 @@ import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Task } from '@workspace/backend/schema';
 import { taskStatuses } from '@workspace/tasks/utils/task-data';
 import { DateSelect } from '@workspace/ui/components/custom/date-select';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
@@ -11,34 +12,9 @@ import { cn } from '@workspace/ui/lib/utils';
 
 import { AdminsSelect } from '@/components/admins/admins-select';
 
-export const emptyTask = { name: '', note: '', starred: 'false', status: 'pending' as Task['status'], due: '', adminIds: [] as Id<'admins'>[], clientVisible: 'false', clientStarred: 'false' };
+export const emptyTask = { name: '', note: '', starred: false, status: 'pending' as Task['status'], due: '', adminIds: [] as Id<'admins'>[], clientVisible: false, clientStarred: false };
 
 export type TaskInfo = typeof emptyTask;
-
-interface BooleanSelectProps {
-  value: string;
-  onValueChange: (value: string) => void;
-  className?: string;
-}
-
-function BooleanSelect({ value, onValueChange, className }: BooleanSelectProps) {
-  return (
-    <Select
-      value={value}
-      onValueChange={onValueChange}
-    >
-      <SelectTrigger className={cn('w-full', className)}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          <SelectItem value="true">True</SelectItem>
-          <SelectItem value="false">False</SelectItem>
-        </SelectGroup>
-      </SelectContent>
-    </Select>
-  );
-}
 
 interface TasksFieldsProps {
   info: TaskInfo;
@@ -74,14 +50,13 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
           className={cn('h-20', getBorder('note'))}
         />
       </div>
-      <div className="hidden flex-col gap-2 xl:flex">
-        <Label>Starred</Label>
-        <BooleanSelect
-          value={info.starred}
-          onValueChange={(value) => setInfo({ ...info, starred: value })}
-          className={cn(getBorder('starred'))}
-        />
-      </div>
+      <SwitchField
+        label="Starred"
+        checked={info.starred}
+        onCheckedChange={(starred) => setInfo({ ...info, starred })}
+        isChanged={info.starred !== original.starred}
+        className="hidden xl:flex"
+      />
       <Separator />
       <div className="flex flex-col gap-2">
         <Label>Status</Label>
@@ -126,22 +101,18 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
       </div>
       {hasClients && (
         <>
-          <div className="flex flex-col gap-2">
-            <Label>Clients Visible</Label>
-            <BooleanSelect
-              value={info.clientVisible}
-              onValueChange={(value) => setInfo({ ...info, clientVisible: value })}
-              className={cn(getBorder('clientVisible'))}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label>Clients Starred</Label>
-            <BooleanSelect
-              value={info.clientStarred}
-              onValueChange={(value) => setInfo({ ...info, clientStarred: value })}
-              className={cn(getBorder('clientStarred'))}
-            />
-          </div>
+          <SwitchField
+            label="Clients Visible"
+            checked={info.clientVisible}
+            onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
+            isChanged={info.clientVisible !== original.clientVisible}
+          />
+          <SwitchField
+            label="Clients Starred"
+            checked={info.clientStarred}
+            onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
+            isChanged={info.clientStarred !== original.clientStarred}
+          />
         </>
       )}
     </div>

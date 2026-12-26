@@ -8,10 +8,10 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Resource } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
@@ -39,7 +39,7 @@ interface ResourcesUpdateProps {
 export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpdateProps) {
   const updateResource = useMutation(api.resources.update);
 
-  const original = { name: resource.name, note: resource.note, starred: resource.starred.toString(), link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published.toString() };
+  const original = { name: resource.name, note: resource.note, starred: resource.starred, link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published };
 
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(original);
@@ -50,7 +50,7 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
   }
 
   function handleUpdate() {
-    updateResource({ id: resource._id, name: info.name, note: info.note, starred: info.starred === 'true', link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published === 'true' })
+    updateResource({ id: resource._id, name: info.name, note: info.note, starred: info.starred, link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published })
       .then(() => {
         setOpen(false);
         toast.success('Resource updated successfully.');
@@ -91,23 +91,13 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
               className={cn('h-20', info.note !== resource.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== resource.starred.toString() && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== resource.starred}
+            className="hidden xl:flex"
+          />
           <Separator className="hidden xl:flex" />
           <div className="flex flex-col gap-2">
             <Label htmlFor="link">Video</Label>
@@ -166,23 +156,12 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
               )}
             </InputGroup>
           </div>
-          <div className="flex flex-col gap-2">
-            <Label>Published</Label>
-            <Select
-              value={info.published}
-              onValueChange={(value) => setInfo({ ...info, published: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.published !== resource.published.toString() && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Published"
+            checked={info.published}
+            onCheckedChange={(published) => setInfo({ ...info, published })}
+            isChanged={info.published !== resource.published}
+          />
         </div>
         <SheetFooter>
           <Button

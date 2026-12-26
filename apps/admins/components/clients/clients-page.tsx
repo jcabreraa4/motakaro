@@ -9,10 +9,18 @@ import { UsersIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
+import { RecordSection } from '@workspace/layout/components/record-section';
 import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
+import { Separator } from '@workspace/ui/components/separator';
+
+import { ClientsDetails } from '@/components/clients/clients-details';
+import { ClientsHeader } from '@/components/clients/clients-header';
+import { ClientsNote } from '@/components/clients/clients-note';
+import { MeetingsList } from '@/components/meetings/meetings-list';
+import { OrganizationsList } from '@/components/organizations/organizations-list';
 
 interface ClientsPageProps {
   preloaded: Preloaded<typeof api.clients.get>;
@@ -55,8 +63,18 @@ function ClientsLoaded({ preloaded }: ClientsPageProps) {
   }
 
   return (
-    <InsetSection>
-      <h1 className="text-2xl font-semibold">{`${client.name} ${client.surname}`}</h1>
-    </InsetSection>
+    <RecordSection
+      aside={
+        <>
+          <ClientsHeader client={client} />
+          <ClientsDetails client={client} />
+          <Separator />
+          <ClientsNote client={client} />
+        </>
+      }
+    >
+      <OrganizationsList client={client} />
+      <MeetingsList clientId={client._id} />
+    </RecordSection>
   );
 }

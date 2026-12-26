@@ -8,9 +8,9 @@ import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Spinner } from '@workspace/ui/components/spinner';
@@ -29,7 +29,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
   const updateFile = useMutation(api.multimedia.update);
   const moveFile = useAction(api.multimedia.move);
 
-  const original = { name: file.name, note: file.note, starred: file.starred.toString(), isPublic: (file.bucket === 'public').toString(), clientVisible: file.clientVisible.toString(), clientStarred: file.clientStarred.toString() };
+  const original = { name: file.name, note: file.note, starred: file.starred, isPublic: file.bucket === 'public', clientVisible: file.clientVisible, clientStarred: file.clientStarred };
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -40,12 +40,12 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
     setInfo(original);
   }
 
-  const bucket = info.isPublic === 'true' ? 'public' : 'private';
+  const bucket = info.isPublic ? 'public' : 'private';
 
   async function handleUpdate() {
     setLoading(true);
     try {
-      await updateFile({ id: file._id, name: info.name, note: info.note, starred: info.starred === 'true', clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true' });
+      await updateFile({ id: file._id, name: info.name, note: info.note, starred: info.starred, clientVisible: info.clientVisible, clientStarred: info.clientStarred });
       if (bucket !== file.bucket) await moveFile({ id: file._id, bucket });
       setOpen(false);
       toast.success('File updated successfully.');
@@ -107,78 +107,35 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
               className={cn('h-20', info.note !== file.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== file.starred.toString() && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== file.starred}
+            className="hidden xl:flex"
+          />
           <Separator />
-          <div className="flex flex-col gap-2">
-            <Label>Public</Label>
-            <Select
-              value={info.isPublic}
-              onValueChange={(value) => setInfo({ ...info, isPublic: value })}
-            >
-              <SelectTrigger className={cn('w-full', bucket !== file.bucket && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            {bucket !== file.bucket && <p className="text-sm text-muted-foreground">{bucket === 'public' ? 'Anyone with the link will be able to open it without signing in.' : 'The current public link will stop working.'}</p>}
-          </div>
+          <SwitchField
+            label="Public"
+            checked={info.isPublic}
+            onCheckedChange={(isPublic) => setInfo({ ...info, isPublic })}
+            isChanged={bucket !== file.bucket}
+            description={bucket === file.bucket ? undefined : bucket === 'public' ? 'Anyone with the link will be able to open it without signing in.' : 'The current public link will stop working.'}
+          />
           {file.organizationId && (
             <>
-              <div className="flex flex-col gap-2">
-                <Label>Clients Visible</Label>
-                <Select
-                  value={info.clientVisible}
-                  onValueChange={(value) => setInfo({ ...info, clientVisible: value })}
-                >
-                  <SelectTrigger className={cn('w-full', info.clientVisible !== file.clientVisible.toString() && 'border-red-500')}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="true">True</SelectItem>
-                      <SelectItem value="false">False</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label>Clients Starred</Label>
-                <Select
-                  value={info.clientStarred}
-                  onValueChange={(value) => setInfo({ ...info, clientStarred: value })}
-                >
-                  <SelectTrigger className={cn('w-full', info.clientStarred !== file.clientStarred.toString() && 'border-red-500')}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="true">True</SelectItem>
-                      <SelectItem value="false">False</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </div>
+              <SwitchField
+                label="Clients Visible"
+                checked={info.clientVisible}
+                onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
+                isChanged={info.clientVisible !== file.clientVisible}
+              />
+              <SwitchField
+                label="Clients Starred"
+                checked={info.clientStarred}
+                onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
+                isChanged={info.clientStarred !== file.clientStarred}
+              />
             </>
           )}
         </div>

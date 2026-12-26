@@ -8,9 +8,9 @@ import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
@@ -26,7 +26,7 @@ interface MultimediaUpdateProps {
 export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdateProps) {
   const updateFile = useMutation(api.multimedia.clientUpdate);
 
-  const original = { name: file.name, note: file.note, clientStarred: file.clientStarred.toString() };
+  const original = { name: file.name, note: file.note, clientStarred: file.clientStarred };
 
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(original);
@@ -37,7 +37,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
   }
 
   function handleUpdate() {
-    updateFile({ id: file._id, name: info.name, note: info.note, clientStarred: info.clientStarred === 'true' })
+    updateFile({ id: file._id, name: info.name, note: info.note, clientStarred: info.clientStarred })
       .then(() => {
         setOpen(false);
         toast.success('File updated successfully.');
@@ -96,23 +96,13 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
               className={cn('h-20', info.note !== file.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.clientStarred}
-              onValueChange={(value) => setInfo({ ...info, clientStarred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.clientStarred !== file.clientStarred.toString() && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.clientStarred}
+            onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
+            isChanged={info.clientStarred !== file.clientStarred}
+            className="hidden xl:flex"
+          />
         </div>
         <SheetFooter className="gap-3">
           <Button

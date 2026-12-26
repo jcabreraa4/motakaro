@@ -8,9 +8,9 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { Input } from '@workspace/ui/components/input';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Textarea } from '@workspace/ui/components/textarea';
@@ -22,7 +22,7 @@ function getInfo(organization: Organization) {
   return {
     name: organization.name,
     note: organization.note ?? '',
-    starred: organization.starred.toString(),
+    starred: organization.starred,
     website: organization.website ?? '',
     language: organization.language ?? '',
     phone: organization.phone ?? '',
@@ -51,10 +51,10 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
   }
 
   async function handleUpdate() {
-    const { name, starred, ...data } = info;
+    const { name, ...data } = info;
     try {
       if (name !== original.name) await renameOrganization({ clerkId: organization.clerkId, name });
-      await updateOrganization({ id: organization._id, starred: starred === 'true', ...data });
+      await updateOrganization({ id: organization._id, ...data });
       setOpen(false);
       toast.success('Organization updated successfully.');
     } catch (error) {
@@ -94,23 +94,13 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
               className={cn('h-20', info.note !== original.note && 'border-red-500')}
             />
           </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label>Starred</Label>
-            <Select
-              value={info.starred}
-              onValueChange={(value) => setInfo({ ...info, starred: value })}
-            >
-              <SelectTrigger className={cn('w-full', info.starred !== original.starred && 'border-red-500')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="true">True</SelectItem>
-                  <SelectItem value="false">False</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SwitchField
+            label="Starred"
+            checked={info.starred}
+            onCheckedChange={(starred) => setInfo({ ...info, starred })}
+            isChanged={info.starred !== original.starred}
+            className="hidden xl:flex"
+          />
           <Separator className="hidden xl:flex" />
           {organizationFields.map(({ key, label, placeholder }) => (
             <div

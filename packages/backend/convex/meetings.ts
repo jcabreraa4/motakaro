@@ -79,11 +79,20 @@ async function notifyMeeting(ctx: MutationCtx, meeting: Doc<'meetings'>, change:
 
 export const list = query({
   args: {
+    clientId: v.optional(v.id('clients')),
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
+
+    // Return Client Meetings
+    if (args.clientId) {
+      const client = await ctx.db.get(args.clientId);
+      if (!client) return [];
+      const meetings = await ctx.db.query('meetings').order('desc').collect();
+      return meetings.filter((meeting) => meeting.attendees.some((email) => email.toLowerCase() === client.email.toLowerCase()));
+    }
 
     // Return Organization Meetings
     if (args.organizationId) {

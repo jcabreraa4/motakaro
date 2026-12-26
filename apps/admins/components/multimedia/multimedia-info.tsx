@@ -2,6 +2,7 @@ import { FileTextIcon, GlobeIcon, HeadphonesIcon, ImageIcon, VideoIcon } from 'l
 
 import { extractType } from '@workspace/render/utils/extract-type';
 import { stringifySize } from '@workspace/render/utils/stringify-size';
+import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface MultimediaInfoProps {
@@ -24,13 +25,19 @@ export function MultimediaInfo({ name, size, type, isPublic, className, showIcon
           <div className="min-w-9">
             <div className="relative w-fit">
               <Icon />
-              {isPublic && <GlobeIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-motakaro text-background" />}
+              {isPublic && (
+                <CornerIcon
+                  icon={GlobeIcon}
+                  label="Public"
+                  className="fill-motakaro"
+                />
+              )}
             </div>
           </div>
         )}
         <p className="truncate text-lg font-semibold">{name || 'Untitled File'}</p>
       </div>
-      <p className="text-sm text-gray-500">File size: {stringifySize(size)}</p>
+      <p className="text-sm text-muted-foreground">File size: {stringifySize(size)}</p>
     </div>
   );
 }

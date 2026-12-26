@@ -1,14 +1,15 @@
 import { format } from 'date-fns';
-import { GhostIcon, MoreHorizontalIcon, PenIcon, PlusIcon, StarIcon, StarOffIcon, TrashIcon, UserIcon, UsersIcon } from 'lucide-react';
+import { GhostIcon, PenIcon, PlusIcon, StarIcon, StarOffIcon, TrashIcon, UserIcon, UsersIcon } from 'lucide-react';
 
 import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsRemove } from '@workspace/agents/components/agents-remove';
 import { AgentsRename } from '@workspace/agents/components/agents-rename';
 import { type Member, findAuthor } from '@workspace/agents/utils/message-author';
 import { Button } from '@workspace/ui/components/button';
+import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
+import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '@workspace/ui/components/item';
 
 export interface Thread {
@@ -31,65 +32,50 @@ interface ThreadActions {
 
 function ThreadsMenu({ thread, onRename, onStar, onShare, onRemove }: { thread: Thread } & Omit<ThreadActions, 'onOpen'>) {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="size-8 cursor-pointer"
-        >
-          <MoreHorizontalIcon />
-          <span className="sr-only">Open menu</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-fit"
+    <ActionsMenu>
+      <AgentsRename
+        thread={thread}
+        onRename={(name) => onRename(thread, name)}
       >
-        <AgentsRename
-          thread={thread}
-          onRename={(name) => onRename(thread, name)}
-        >
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={(e) => e.preventDefault()}
-          >
-            <PenIcon />
-            Rename Thread
-          </DropdownMenuItem>
-        </AgentsRename>
         <DropdownMenuItem
           className="cursor-pointer"
-          onSelect={(e) => {
-            e.preventDefault();
-            onStar(thread);
-          }}
+          onSelect={(e) => e.preventDefault()}
         >
-          {thread.starred ? <StarOffIcon /> : <StarIcon />}
-          {thread.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+          <PenIcon />
+          Rename Thread
         </DropdownMenuItem>
+      </AgentsRename>
+      <DropdownMenuItem
+        className="cursor-pointer"
+        onSelect={(e) => {
+          e.preventDefault();
+          onStar(thread);
+        }}
+      >
+        {thread.starred ? <StarOffIcon /> : <StarIcon />}
+        {thread.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+      </DropdownMenuItem>
+      <DropdownMenuItem
+        className="cursor-pointer"
+        onSelect={(e) => {
+          e.preventDefault();
+          onShare(thread);
+        }}
+      >
+        {thread.shared ? <UserIcon /> : <UsersIcon />}
+        {thread.shared ? 'Unshare Thread' : 'Share Thread'}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <AgentsRemove onRemove={() => onRemove(thread)}>
         <DropdownMenuItem
           className="cursor-pointer"
-          onSelect={(e) => {
-            e.preventDefault();
-            onShare(thread);
-          }}
+          onSelect={(e) => e.preventDefault()}
         >
-          {thread.shared ? <UserIcon /> : <UsersIcon />}
-          {thread.shared ? 'Unshare Thread' : 'Share Thread'}
+          <TrashIcon />
+          Delete Thread
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <AgentsRemove onRemove={() => onRemove(thread)}>
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={(e) => e.preventDefault()}
-          >
-            <TrashIcon />
-            Delete Thread
-          </DropdownMenuItem>
-        </AgentsRemove>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      </AgentsRemove>
+    </ActionsMenu>
   );
 }
 

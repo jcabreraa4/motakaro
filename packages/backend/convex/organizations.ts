@@ -13,10 +13,22 @@ function toName(plan: Infer<typeof organizationsPlan>) {
 }
 
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    clientId: v.optional(v.id('clients'))
+  },
+  handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
+
+    // Return Client Organizations
+    if (args.clientId) {
+      const memberships = await ctx.db
+        .query('memberships')
+        .withIndex('by_clientId', (q) => q.eq('clientId', args.clientId!))
+        .collect();
+      const organizations = await Promise.all(memberships.map((membership) => ctx.db.get(membership.organizationId)));
+      return organizations.filter((organization) => organization !== null);
+    }
 
     // Return Organizations
     return await ctx.db.query('organizations').order('desc').collect();

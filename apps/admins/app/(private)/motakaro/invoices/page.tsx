@@ -2,14 +2,13 @@
 
 import { useAuth } from '@clerk/nextjs';
 import { useQuery } from 'convex/react';
-import { SearchIcon, WalletIcon, XIcon } from 'lucide-react';
+import { WalletIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
-import { Kbd, KbdGroup } from '@workspace/ui/components/kbd';
+import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { InvoicesTable } from '@/components/invoices/invoices-table';
 import { useParams } from '@/hooks/use-params';
@@ -25,37 +24,11 @@ export default function Page() {
 
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <InputGroup>
-        <InputGroupInput
-          disabled={!invoices || invoices.length === 0}
-          placeholder="Search..."
-          value={searchFilter}
-          onChange={(e) => setSearchFilter(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              setSearchFilter('');
-            }
-          }}
-        />
-        <InputGroupAddon>
-          <SearchIcon />
-        </InputGroupAddon>
-        {searchFilter && (
-          <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              className="hover:bg-transparent"
-              onClick={() => setSearchFilter('')}
-            >
-              <KbdGroup>
-                <Kbd>
-                  <XIcon />
-                  ESC
-                </Kbd>
-              </KbdGroup>
-            </InputGroupButton>
-          </InputGroupAddon>
-        )}
-      </InputGroup>
+      <SearchInput
+        disabled={!invoices || invoices.length === 0}
+        value={searchFilter}
+        onValueChange={setSearchFilter}
+      />
       {!invoices ? (
         <GenericLoader />
       ) : invoices.length === 0 ? (

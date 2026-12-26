@@ -3,12 +3,12 @@ import { useState } from 'react';
 import { format, isSameDay } from 'date-fns';
 import { CalendarIcon, XIcon } from 'lucide-react';
 
-import { MeetingsCalendar } from '@workspace/meetings/components/meetings-calendar';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
 import { MeetingsNext } from '@workspace/meetings/components/meetings-next';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
 import { Button } from '@workspace/ui/components/button';
+import { DatesCalendar } from '@workspace/ui/components/custom/dates-calendar';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 
 interface MeetingsAgendaProps<T extends MeetingData> {
@@ -29,19 +29,20 @@ export function MeetingsAgenda<T extends MeetingData>({ meetings, onOpen, render
   return (
     // Adapts to the Section Width, the Chatbot Can Be Open
     <section className="@container min-h-0 flex-1">
-      <div className="flex h-full gap-4">
-        <aside className="hidden shrink-0 overflow-y-auto p-px @3xl:block">
-          <MeetingsCalendar
+      <div className="flex h-full">
+        <aside className="hidden w-92 shrink-0 overflow-y-auto border-r pr-6 @3xl:block">
+          <DatesCalendar
             dates={bookedDates}
             selected={day}
             onSelect={setDay}
+            className="w-full"
           />
         </aside>
-        <div className="flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto p-px">
+        <div className="flex min-w-0 flex-1 flex-col gap-8 overflow-y-auto p-px @3xl:pl-8">
           {day && dayMeetings ? (
             <>
               <div className="flex items-center justify-between gap-3">
-                <h1 className="truncate text-xl font-semibold">{format(day, 'EEEE, MMMM d')}</h1>
+                <h2 className="truncate text-xl font-semibold">{format(day, 'EEEE, MMMM d')}</h2>
                 <Button
                   variant="ghost"
                   size="sm"

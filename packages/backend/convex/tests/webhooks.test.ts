@@ -178,6 +178,37 @@ describe('Convex webhooks', () => {
     await expect(list({ organizationId })).resolves.toEqual(['landing']);
   });
 
+  test('returns the organizations and meetings of a client', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Create Client
+    const person = { email: 'Client@example.com', name: 'Grace', surname: 'Hopper', avatar: '' };
+    await t.mutation(internal.clients.internalUpsert, { clerkId: 'client_123', ...person });
+    await t.run((ctx) => Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 }))));
+    await t.mutation(internal.memberships.internalUpsert, { role: 'org:member', clientClerkId: 'client_123', organizationClerkId: 'org_a' });
+
+    // Send Webhooks
+    for (const [uid, email] of [
+      ['own', 'client@example.com'],
+      ['foreign', 'other@example.com']
+    ]) {
+      const body = JSON.stringify({
+        triggerEvent: 'BOOKING_CREATED',
+        payload: { uid, title: uid, startTime: '2026-09-15T10:00:00.000Z', endTime: '2026-09-15T10:30:00.000Z', organizer: { email: 'admin@example.com' }, attendees: [{ email }], metadata: {} }
+      });
+      await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(body) }, body });
+    }
+
+    // Verify Lists
+    const client = await asAdmin(t).query(api.clients.get, { clerkId: 'client_123' });
+    const organizations = await asAdmin(t).query(api.organizations.list, { clientId: client!._id });
+    const meetings = await asAdmin(t).query(api.meetings.list, { clientId: client!._id });
+    expect(organizations.map((organization) => organization.name)).toEqual(['org_a']);
+    expect(meetings.map((meeting) => meeting.name)).toEqual(['own']);
+    await expect(asClient(t).query(api.organizations.list, { clientId: client!._id })).rejects.toThrow('Unauthorized');
+  });
+
   test.each(['/clerk-admins', '/clerk-clients'])('rejects %s requests without Svix headers', async (path) => {
     // Create Backend
     const t = createTestBackend();

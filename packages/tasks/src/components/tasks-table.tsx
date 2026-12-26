@@ -5,6 +5,7 @@ import { TasksStatus } from '@workspace/tasks/components/tasks-status';
 import { isLate } from '@workspace/tasks/utils/is-late';
 import { sortTasks } from '@workspace/tasks/utils/sort-tasks';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
+import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -30,7 +31,12 @@ function TasksRow<T extends TaskData>({ task, isStarred, showLate, onOpen, rende
       >
         <div className="relative w-fit">
           <ListTodoIcon />
-          {isStarred(task) && <StarIcon className="absolute -right-1.5 -bottom-1.5 size-4.5 fill-yellow-500 text-background" />}
+          {isStarred(task) && (
+            <CornerIcon
+              icon={StarIcon}
+              label="Starred"
+            />
+          )}
         </div>
       </TableCell>
       <TableCell

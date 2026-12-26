@@ -24,7 +24,7 @@ export function TasksCreate({ organizationId, children }: TasksCreateProps) {
   const [info, setInfo] = useState(emptyTask);
 
   function handleCreate() {
-    createTask({ name: info.name, note: info.note, starred: info.starred === 'true', status: info.status, due: info.due || undefined, adminIds: info.adminIds, clientVisible: info.clientVisible === 'true', clientStarred: info.clientStarred === 'true', organizationId })
+    createTask({ name: info.name, note: info.note, starred: info.starred, status: info.status, due: info.due || undefined, adminIds: info.adminIds, clientVisible: info.clientVisible, clientStarred: info.clientStarred, organizationId })
       .then(() => {
         setOpen(false);
         toast.success('Task created successfully.');
