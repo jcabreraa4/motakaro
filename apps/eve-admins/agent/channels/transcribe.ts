@@ -11,6 +11,9 @@ const formats: Record<string, string> = {
   'audio/mp4': 'm4a'
 };
 
+// Skip Noises and Filler Words
+const provider = { options: { elevenlabs: { tag_audio_events: false, no_verbatim: true } } };
+
 export default defineChannel({
   cors,
   routes: [
@@ -28,7 +31,7 @@ export default defineChannel({
       const response = await fetch('https://openrouter.ai/api/v1/audio/transcriptions', {
         method: 'POST',
         headers: { authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ model: env.OPENROUTER_TRANSCRIPTION, input_audio: { data, format } })
+        body: JSON.stringify({ model: env.OPENROUTER_TRANSCRIPTION, input_audio: { data, format }, provider })
       });
       if (!response.ok) {
         console.error('Transcription failed', response.status, await response.text());
