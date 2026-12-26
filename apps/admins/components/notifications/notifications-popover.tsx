@@ -43,10 +43,10 @@ export function NotificationsPopover({ className }: { className?: string }) {
         <Button
           size="icon-sm"
           variant="ghost"
-          className={className}
+          className={cn('relative', className)}
         >
           <BellIcon className="size-5" />
-          {hasUnread && <span className="absolute top-0 right-0 size-2 rounded-full bg-primary" />}
+          {hasUnread && <span className="absolute top-1 right-1 size-2 rounded-full bg-primary" />}
         </Button>
       </PopoverTrigger>
       <PopoverContent
