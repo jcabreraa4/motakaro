@@ -1,4 +1,4 @@
-import { GlobeIcon, GlobeOffIcon, StarIcon } from 'lucide-react';
+import { GlobeIcon, NewspaperIcon, StarIcon } from 'lucide-react';
 
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { cn } from '@workspace/ui/lib/utils';
@@ -16,7 +16,14 @@ export function ResourcesInfo({ name, published, isStarred, className }: Resourc
       <div className="flex items-center">
         <div className="min-w-9">
           <div className="relative w-fit">
-            {published ? <GlobeIcon /> : <GlobeOffIcon />}
+            <NewspaperIcon />
+            {published && (
+              <CornerIcon
+                icon={GlobeIcon}
+                label="Published"
+                className="-top-1.5 bottom-auto fill-motakaro"
+              />
+            )}
             {isStarred && (
               <CornerIcon
                 icon={StarIcon}

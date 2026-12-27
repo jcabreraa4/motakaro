@@ -1,6 +1,6 @@
 import { FastLink } from '@fast-link/next';
 import { useMutation } from 'convex/react';
-import { ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon, VideoIcon } from 'lucide-react';
+import { ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -25,11 +25,6 @@ function ResourcesItem({ resource }: { resource: Resource }) {
 
   function openExternally() {
     window.open(`/motakaro/resources/${resource._id}`, '_blank');
-  }
-
-  function openLink() {
-    if (resource.link) window.open(resource.link, '_blank');
-    else toast.error('No video attached.');
   }
 
   return (
@@ -66,13 +61,6 @@ function ResourcesItem({ resource }: { resource: Resource }) {
           >
             {resource.starred ? <StarOffIcon /> : <StarIcon />}
             {resource.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={openLink}
-            className="cursor-pointer"
-          >
-            <VideoIcon />
-            Open Video
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={openExternally}

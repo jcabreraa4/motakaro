@@ -9,11 +9,10 @@ import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 
 interface DocumentsEditorProps {
   id: string;
-  children?: React.ReactNode;
 }
 
 // Also Writes the Text of the Resources
-export function DocumentsEditor({ id, children }: DocumentsEditorProps) {
+export function DocumentsEditor({ id }: DocumentsEditorProps) {
   const { setTiptap } = useTiptap();
 
   const realtime = useTiptapSync(api.prosemirror, id);
@@ -64,7 +63,6 @@ export function DocumentsEditor({ id, children }: DocumentsEditorProps) {
 
   return (
     <section className="h-full overflow-y-auto">
-      {children}
       <div className="mx-auto min-h-263.5 w-full rounded-md p-2 xl:max-w-204 xl:border xl:p-0">{!realtime.isLoading && <EditorContent editor={editor} />}</div>
     </section>
   );

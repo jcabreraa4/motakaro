@@ -3,21 +3,16 @@ import { BoldIcon, ItalicIcon, Redo2Icon, RemoveFormattingIcon, SpellCheckIcon, 
 import { EditorAlign } from '@workspace/tiptap/components/editor-align';
 import { EditorColor } from '@workspace/tiptap/components/editor-color';
 import { EditorHighlight } from '@workspace/tiptap/components/editor-highlight';
-import { EditorImage, type EditorImageFile } from '@workspace/tiptap/components/editor-image';
 import { EditorLink } from '@workspace/tiptap/components/editor-link';
 import { EditorLists } from '@workspace/tiptap/components/editor-lists';
+import { EditorMedia, type EditorMediaProps } from '@workspace/tiptap/components/editor-media';
 import { EditorSize } from '@workspace/tiptap/components/editor-size';
 import { EditorSpacing } from '@workspace/tiptap/components/editor-spacing';
 import { EditorTable } from '@workspace/tiptap/components/editor-table';
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 import { ToolbarButton, ToolbarSeparator } from '@workspace/ui/components/custom/toolbar';
 
-interface EditorToolbarProps {
-  images?: EditorImageFile[];
-  onImages: () => void; // Loads the Images on the First Opening
-}
-
-export function EditorToolbar({ images, onImages }: EditorToolbarProps) {
+export function EditorToolbar({ media }: { media: EditorMediaProps }) {
   const { actions, format } = useTiptap();
 
   return (
@@ -69,10 +64,7 @@ export function EditorToolbar({ images, onImages }: EditorToolbarProps) {
       <ToolbarSeparator />
       <div className="flex items-center gap-1">
         <EditorLink />
-        <EditorImage
-          images={images}
-          onOpen={onImages}
-        />
+        <EditorMedia {...media} />
         <EditorTable />
         <EditorAlign />
         <EditorSpacing />

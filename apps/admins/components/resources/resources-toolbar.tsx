@@ -2,29 +2,30 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { useQuery } from 'convex/react';
-import { format } from 'date-fns';
-import { ExternalLinkIcon, PenIcon, TrashIcon } from 'lucide-react';
+import { PenIcon, PrinterIcon, TrashIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Resource } from '@workspace/backend/schema';
-import { extractType } from '@workspace/render/utils/extract-type';
+import { showError } from '@workspace/sentry/utils/show-error';
 import { EditorToolbar } from '@workspace/tiptap/components/editor-toolbar';
 import { ToolbarButton, ToolbarSeparator } from '@workspace/ui/components/custom/toolbar';
 
 import { ResourcesRemove } from '@/components/resources/resources-remove';
 import { ResourcesUpdate } from '@/components/resources/resources-update';
+import { useUpload } from '@/hooks/use-upload';
 
 export function ResourcesToolbar({ resource }: { resource: Resource }) {
   const { push } = useRouter();
 
-  const [picking, setPicking] = useState(false);
+  const uploadFile = useUpload();
 
-  const multimedia = useQuery(api.multimedia.list, picking ? {} : 'skip');
-  const images = multimedia?.filter((file) => extractType(file.type) === 'image').map((file) => ({ id: file._id, name: file.name || 'Untitled File', src: `/api/multimedia/${file._id}`, preview: file.url }));
+  const [picking, setPicking] = useState(false); // Loads the Files on the First Opening
+
+  const files = useQuery(api.multimedia.list, picking ? {} : 'skip');
 
   return (
-    <section className="flex w-full items-center overflow-x-auto overflow-y-hidden">
-      <div className="flex items-center gap-1">
+    <section className="flex w-full items-center overflow-x-auto overflow-y-hidden print:hidden">
+      <div className="hidden items-center gap-1 lg:flex">
         <ResourcesUpdate resource={resource}>
           <ToolbarButton
             icon={PenIcon}
@@ -40,22 +41,14 @@ export function ResourcesToolbar({ resource }: { resource: Resource }) {
             label="Delete"
           />
         </ResourcesRemove>
-        {resource.link && (
-          <ToolbarButton
-            icon={ExternalLinkIcon}
-            label="Open Video"
-            onClick={() => window.open(resource.link, '_blank')}
-          />
-        )}
+        <ToolbarButton
+          icon={PrinterIcon}
+          label="Print"
+          onClick={() => window.print()}
+        />
       </div>
-      <ToolbarSeparator />
-      <EditorToolbar
-        images={images}
-        onImages={() => setPicking(true)}
-      />
-      <p className="ml-auto hidden truncate pl-4 text-sm text-muted-foreground xl:block">
-        {resource.published ? 'Published' : 'Not Published'} · {format(new Date(resource._creationTime), 'MMM dd, yyyy')}
-      </p>
+      <ToolbarSeparator className="hidden lg:flex" />
+      <EditorToolbar media={{ files, onOpen: () => setPicking(true), onUpload: uploadFile, onError: showError }} />
     </section>
   );
 }

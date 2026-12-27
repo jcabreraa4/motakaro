@@ -344,12 +344,9 @@ export default defineSchema({
     name: v.string(),
     note: v.string(),
 
-    slug: v.optional(v.string()), // Older Ones Open by Id
-    description: v.optional(v.string()),
+    slug: v.string(),
     content: v.optional(v.string()),
 
-    link: v.string(),
-    embed: v.string(),
     thumbnail: v.string(),
     published: v.boolean(),
 

@@ -145,7 +145,7 @@ export function AppNavbar() {
   }
 
   return (
-    <SectionWrapper>
+    <SectionWrapper className="sticky top-0 z-40 bg-sidebar">
       <SectionInner className="lg:py-5">
         <SectionContent className="flex items-center justify-between">
           <FastLink href="/">

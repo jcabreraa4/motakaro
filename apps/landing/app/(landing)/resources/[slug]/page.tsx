@@ -3,13 +3,13 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { FastLink } from '@fast-link/next';
-import { ArrowLeftIcon, ExternalLinkIcon } from 'lucide-react';
+import { ArrowLeftIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { TiptapContent } from '@workspace/tiptap/components/tiptap-content';
 import { Button } from '@workspace/ui/components/button';
 
-import { Heading1, Paragraph } from '@/components/layout/app-heading';
+import { Heading2 } from '@/components/layout/app-heading';
 import { SectionContent, SectionInner, SectionWrapper } from '@/components/layout/app-section';
 import { runConvex } from '@/server/run-convex';
 
@@ -28,8 +28,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const resource = await readResource(slug);
   if (!resource) return {};
 
-  const { name, description, thumbnail } = resource;
-  return { title: `${name} | Motakaro`, description, openGraph: { title: name, description, images: thumbnail.startsWith('http') ? thumbnail : undefined } };
+  const { name, thumbnail } = resource;
+  return { title: `${name} | Motakaro`, openGraph: { title: name, images: thumbnail.startsWith('http') ? thumbnail : undefined } };
 }
 
 export default async function Page({ params }: PageProps) {
@@ -37,49 +37,23 @@ export default async function Page({ params }: PageProps) {
   const resource = await readResource(slug);
   if (!resource) notFound();
 
-  const { name, description, link, embed, content } = resource;
+  const { name, content } = resource;
 
   return (
     <SectionWrapper className="flex flex-1">
       <SectionInner>
         <SectionContent className="mx-auto flex w-full max-w-4xl flex-col gap-6 lg:gap-8">
-          <div className="flex justify-between">
-            <Button
-              variant="outline"
-              asChild
-            >
-              <FastLink href="/resources">
-                <ArrowLeftIcon />
-                Resources
-              </FastLink>
-            </Button>
-            {link && (
-              <Button
-                variant="outline"
-                asChild
-              >
-                <a
-                  href={link}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <ExternalLinkIcon />
-                  Open Video
-                </a>
-              </Button>
-            )}
-          </div>
-          <Heading1>{name}</Heading1>
-          {description && <Paragraph>{description}</Paragraph>}
-          {embed.startsWith('http') && (
-            <iframe
-              src={embed}
-              allowFullScreen
-              title={name}
-              className="aspect-video w-full rounded-md border"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            />
-          )}
+          <Button
+            variant="outline"
+            className="self-start"
+            asChild
+          >
+            <FastLink href="/resources">
+              <ArrowLeftIcon />
+              Resources
+            </FastLink>
+          </Button>
+          <Heading2>{name}</Heading2>
           {content && <TiptapContent content={content} />}
         </SectionContent>
       </SectionInner>

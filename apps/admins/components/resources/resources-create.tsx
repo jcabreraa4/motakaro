@@ -37,14 +37,14 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
   const createResource = useMutation(api.resources.create);
 
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ name: '', note: '', starred: false, slug: '', description: '', link: '', embed: '', thumbnail: '', published: false });
+  const [info, setInfo] = useState({ name: '', note: '', starred: false, slug: '', thumbnail: '', published: false });
 
   function handleCreate() {
-    createResource({ name: info.name, note: info.note, starred: info.starred, slug: info.slug, description: info.description, link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published })
+    createResource({ name: info.name, note: info.note, starred: info.starred, slug: info.slug, thumbnail: info.thumbnail, published: info.published })
       .then(() => {
         setOpen(false);
         toast.success('Resource created successfully.');
-        setInfo({ name: '', note: '', starred: false, slug: '', description: '', link: '', embed: '', thumbnail: '', published: false });
+        setInfo({ name: '', note: '', starred: false, slug: '', thumbnail: '', published: false });
         onSuccess?.();
       })
       .catch(showError);
@@ -89,15 +89,6 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
           />
           <Separator className="hidden xl:flex" />
           <div className="flex flex-col gap-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              className="h-20"
-              value={info.description}
-              onChange={(e) => setInfo({ ...info, description: e.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
             <Label htmlFor="slug">Slug</Label>
             <InputGroup>
               <InputGroupInput
@@ -107,44 +98,6 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
                 onChange={(e) => setInfo({ ...info, slug: e.target.value })}
               />
               <InputGroupAddon>/resources/</InputGroupAddon>
-            </InputGroup>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="link">Video</Label>
-            <InputGroup>
-              <InputGroupInput
-                id="link"
-                placeholder="https://www.video.com"
-                value={info.link}
-                onChange={(e) => setInfo({ ...info, link: e.target.value })}
-              />
-              <InputGroupAddon>
-                <LinkIcon />
-              </InputGroupAddon>
-              {info.link && (
-                <InputGroupAddon align="inline-end">
-                  <CopyLinkButton link={info.link} />
-                </InputGroupAddon>
-              )}
-            </InputGroup>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="embed">Embed</Label>
-            <InputGroup>
-              <InputGroupInput
-                id="embed"
-                placeholder="https://www.embed.com"
-                value={info.embed}
-                onChange={(e) => setInfo({ ...info, embed: e.target.value })}
-              />
-              <InputGroupAddon>
-                <LinkIcon />
-              </InputGroupAddon>
-              {info.embed && (
-                <InputGroupAddon align="inline-end">
-                  <CopyLinkButton link={info.embed} />
-                </InputGroupAddon>
-              )}
             </InputGroup>
           </div>
           <div className="flex flex-col gap-2">

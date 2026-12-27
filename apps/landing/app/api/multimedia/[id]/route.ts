@@ -4,7 +4,7 @@ import { api } from '@workspace/backend/_generated/api';
 
 import { runConvex } from '@/server/run-convex';
 
-// Images of the Published Resources
+// Files of the Published Resources
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 

@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { FastLink } from '@fast-link/next';
 import { Preloaded, usePreloadedQuery } from 'convex/react';
-import { ListVideoIcon } from 'lucide-react';
+import { NewspaperIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
@@ -15,7 +15,6 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
 import { DocumentsEditor } from '@/components/documents/documents-editor';
-import { ResourcesRender } from '@/components/resources/resources-render';
 import { ResourcesToolbar } from '@/components/resources/resources-toolbar';
 
 interface ResourcesPageProps {
@@ -43,13 +42,13 @@ function ResourcesLoaded({ preloaded }: ResourcesPageProps) {
     return (
       <InsetSection>
         <EmptySection
-          icon={ListVideoIcon}
+          icon={NewspaperIcon}
           title="404 Not Found"
           description="The resource record could not be found."
         >
           <FastLink href="/motakaro/resources">
             <Button>
-              <ListVideoIcon />
+              <NewspaperIcon />
               Check Resources
             </Button>
           </FastLink>
@@ -61,7 +60,7 @@ function ResourcesLoaded({ preloaded }: ResourcesPageProps) {
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
       <ResourcesToolbar resource={resource} />
-      <DocumentsEditor id={resource._id}>{resource.embed && <ResourcesRender embed={resource.embed} />}</DocumentsEditor>
+      <DocumentsEditor id={resource._id} />
     </InsetSection>
   );
 }

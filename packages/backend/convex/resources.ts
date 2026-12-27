@@ -32,8 +32,8 @@ async function createSlug(ctx: MutationCtx, text: string, id?: Id<'resources'>) 
 }
 
 // The Landing Is Public, so It Never Gets the Note
-function obtainPublic({ _id, _creationTime, name, slug, description, link, embed, thumbnail }: Doc<'resources'>) {
-  return { _id, _creationTime, name, slug: slug ?? _id, description, link, embed, thumbnail };
+function obtainPublic({ _id, _creationTime, name, slug, thumbnail }: Doc<'resources'>) {
+  return { _id, _creationTime, name, slug, thumbnail };
 }
 
 export const list = query({
@@ -70,9 +70,6 @@ export const create = mutation({
     name: v.string(),
     note: v.string(),
     slug: v.string(),
-    description: v.string(),
-    link: v.string(),
-    embed: v.string(),
     thumbnail: v.string(),
     published: v.boolean(),
     starred: v.boolean()
@@ -86,9 +83,6 @@ export const create = mutation({
       name: args.name || 'Untitled Resource',
       note: args.note,
       slug: await createSlug(ctx, args.slug || args.name),
-      description: args.description,
-      link: args.link,
-      embed: args.embed,
       thumbnail: args.thumbnail,
       published: args.published,
       starred: args.starred,
@@ -121,9 +115,6 @@ export const update = mutation({
     name: v.optional(v.string()),
     note: v.optional(v.string()),
     slug: v.optional(v.string()),
-    description: v.optional(v.string()),
-    link: v.optional(v.string()),
-    embed: v.optional(v.string()),
     thumbnail: v.optional(v.string()),
     published: v.optional(v.boolean()),
     starred: v.optional(v.boolean())
@@ -141,9 +132,6 @@ export const update = mutation({
       ...(args.name !== undefined ? { name: args.name } : {}),
       ...(args.note !== undefined ? { note: args.note } : {}),
       ...(args.slug !== undefined ? { slug: await createSlug(ctx, args.slug || args.name || resource.name, args.id) } : {}),
-      ...(args.description !== undefined ? { description: args.description } : {}),
-      ...(args.link !== undefined ? { link: args.link } : {}),
-      ...(args.embed !== undefined ? { embed: args.embed } : {}),
       ...(args.thumbnail !== undefined ? { thumbnail: args.thumbnail } : {}),
       ...(args.published !== undefined ? { published: args.published } : {}),
       ...(args.starred !== undefined ? { starred: args.starred } : {}),
@@ -175,8 +163,7 @@ export const read = query({
   },
   handler: async (ctx, args) => {
     // Obtain Resource
-    const id = ctx.db.normalizeId('resources', args.slug);
-    const resource = (await findSlug(ctx, args.slug)) ?? (id && (await ctx.db.get(id)));
+    const resource = await findSlug(ctx, args.slug);
     if (!resource?.published) return null;
 
     // Return Resource

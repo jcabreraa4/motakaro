@@ -27,6 +27,60 @@
     }
   }
 
+  /* Videos Styling */
+  video {
+    display: block;
+    height: auto;
+    margin: 1.5rem 0;
+    max-width: 100%;
+
+    &[style*='center'] {
+      margin-inline: auto;
+    }
+
+    &[style*='right'] {
+      margin-left: auto;
+    }
+  }
+
+  [data-resize-container] {
+    margin: 1.5rem 0;
+
+    video {
+      margin: 0;
+    }
+
+    &[style*='center'] {
+      justify-content: center;
+    }
+
+    &[style*='right'] {
+      justify-content: flex-end;
+    }
+
+    &.ProseMirror-selectednode video {
+      outline: 3px solid var(--primary);
+    }
+  }
+
+  [data-resize-handle] {
+    background-color: var(--primary);
+    border-radius: 50%;
+    cursor: nwse-resize;
+    height: 0.75rem;
+    opacity: 0;
+    width: 0.75rem;
+
+    &[data-resize-handle='top-right'],
+    &[data-resize-handle='bottom-left'] {
+      cursor: nesw-resize;
+    }
+  }
+
+  [data-resize-container]:hover [data-resize-handle] {
+    opacity: 1;
+  }
+
   /* Tables Styling */
   table {
     border-collapse: collapse;
@@ -222,18 +276,43 @@
   }
 }
 
-/* Remove Website Information and Scrollbar from Print */
+/* Print Only the Text, in as Many Pages as Needed */
 @media print {
+  /* Without Margin, Browsers Do Not Add the Website Information */
   @page {
     margin: 0;
   }
 
   * {
-    overflow: hidden !important;
     scrollbar-width: none !important;
   }
 
-  body {
-    margin: 1cm;
+  [data-slot^='sidebar']:not(:has(.tiptap)) {
+    display: none;
+  }
+
+  :has(.tiptap) {
+    background: none;
+    border: none;
+    box-shadow: none;
+    display: block;
+    height: auto;
+    margin: 0;
+    max-width: none;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .tiptap {
+    box-decoration-break: clone; /* Margins in Every Page */
+    color: #000000;
+    min-height: 0;
+    padding: 1.5cm;
+
+    img,
+    video {
+      break-inside: avoid;
+    }
   }
 }

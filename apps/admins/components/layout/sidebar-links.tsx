@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, ListVideoIcon, type LucideIcon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
+import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -92,7 +92,7 @@ const internalSections: Section[] = [
       {
         title: 'Resources',
         url: '/resources',
-        icon: ListVideoIcon
+        icon: NewspaperIcon
       }
     ]
   }

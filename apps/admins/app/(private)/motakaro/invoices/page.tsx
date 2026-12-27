@@ -24,11 +24,13 @@ export default function Page() {
 
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <SearchInput
-        disabled={!invoices || invoices.length === 0}
-        value={searchFilter}
-        onValueChange={setSearchFilter}
-      />
+      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
+        <SearchInput
+          disabled={!invoices || invoices.length === 0}
+          value={searchFilter}
+          onValueChange={setSearchFilter}
+        />
+      </section>
       {!invoices ? (
         <GenericLoader />
       ) : invoices.length === 0 ? (

@@ -2,7 +2,7 @@
 
 import { useAuth } from '@clerk/nextjs';
 import { useQuery } from 'convex/react';
-import { ListVideoIcon, PlusIcon } from 'lucide-react';
+import { NewspaperIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
@@ -30,7 +30,7 @@ export default function Page() {
   const resources = useQuery(api.resources.list, isLoaded ? {} : 'skip');
 
   const filtered = resources?.filter((resource) => {
-    const matchesSearch = searchFilter === '' || resource.name.toLowerCase().includes(searchFilter.toLowerCase()) || resource._id.toLowerCase().includes(searchFilter.toLowerCase()) || resource.link.toLowerCase().includes(searchFilter.toLowerCase());
+    const matchesSearch = searchFilter === '' || resource.name.toLowerCase().includes(searchFilter.toLowerCase()) || resource._id.toLowerCase().includes(searchFilter.toLowerCase());
     const matchesStatus = statusFilter === '' || resource.published === (statusFilter === 'true');
     return matchesSearch && matchesStatus;
   });
@@ -63,7 +63,7 @@ export default function Page() {
         <GenericLoader />
       ) : resources.length === 0 ? (
         <EmptySection
-          icon={ListVideoIcon}
+          icon={NewspaperIcon}
           title="No Resources Available"
           description="There are currently no resources available."
         >
@@ -76,7 +76,7 @@ export default function Page() {
         </EmptySection>
       ) : filtered?.length === 0 ? (
         <EmptySection
-          icon={ListVideoIcon}
+          icon={NewspaperIcon}
           title="No Resources Found"
           description="No resources match your search criteria."
         />

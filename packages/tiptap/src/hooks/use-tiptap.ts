@@ -1,7 +1,8 @@
 import { useTiptapStore } from '@workspace/tiptap/store/tiptap-store';
 
-interface InsertImageProps {
-  src: string;
+interface InsertMediaProps {
+  id: string;
+  type: string;
 }
 
 interface InsertTableProps {
@@ -85,13 +86,19 @@ export function useTiptap() {
     set: (href: string) => tiptap?.chain().focus().extendMarkRange('link').setLink({ href }).run()
   };
 
-  function insertImage({ src }: InsertImageProps) {
-    tiptap?.chain().focus().setImage({ src }).run();
+  // Leaves the Cursor Below, so Typing Does Not Replace the File
+  function insertMedia({ id, type }: InsertMediaProps) {
+    const media = { type: type.startsWith('image') ? 'imageResize' : 'video', attrs: { src: `/api/multimedia/${id}` } };
+    tiptap
+      ?.chain()
+      .focus()
+      .insertContent([media, { type: 'paragraph' }])
+      .run();
   }
 
   function insertTable({ rows, cols }: InsertTableProps) {
     tiptap?.chain().focus().insertTable({ rows, cols, withHeaderRow: false }).run();
   }
 
-  return { tiptap, setTiptap, actions, format, structure, color, highlight, lineHeight, align, link, insertImage, insertTable };
+  return { tiptap, setTiptap, actions, format, structure, color, highlight, lineHeight, align, link, insertMedia, insertTable };
 }

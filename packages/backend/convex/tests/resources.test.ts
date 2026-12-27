@@ -6,7 +6,7 @@ import type { TestBackend } from './test.setup';
 
 // Resource Fixtures
 
-const resource = { name: 'Cómo Generar Demanda', note: 'internal', slug: '', description: '', link: '', embed: '', thumbnail: '', published: true, starred: false };
+const resource = { name: 'Cómo Generar Demanda', note: 'internal', slug: '', thumbnail: '', published: true, starred: false };
 
 async function writeImage(t: TestBackend, id: string) {
   const file = await asAdmin(t).mutation(api.multimedia.create, { name: 'photo.png', key: crypto.randomUUID(), bucket: 'private', type: 'image/png', size: 100 });
@@ -38,7 +38,7 @@ describe('Convex landing resources', () => {
     const { file, content } = await writeImage(t, id);
 
     // Read Published
-    const published = await t.query(api.resources.read, { slug: id });
+    const published = await t.query(api.resources.read, { slug: 'como-generar-demanda' });
     expect(published).toMatchObject({ content });
     expect(published).not.toHaveProperty('note');
     await expect(t.query(api.resources.open, { id: file })).resolves.toContain('https://');
@@ -46,7 +46,7 @@ describe('Convex landing resources', () => {
     // Hide Unpublished
     await asAdmin(t).mutation(api.resources.update, { id, published: false });
     await expect(t.query(api.resources.browse)).resolves.toEqual([]);
-    await expect(t.query(api.resources.read, { slug: id })).resolves.toBeNull();
+    await expect(t.query(api.resources.read, { slug: 'como-generar-demanda' })).resolves.toBeNull();
     await expect(t.query(api.resources.open, { id: file })).resolves.toBeNull();
   });
 
