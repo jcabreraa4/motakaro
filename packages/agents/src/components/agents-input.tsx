@@ -1,4 +1,4 @@
-import { type ChangeEvent, useRef } from 'react';
+import { type ChangeEvent, type ClipboardEvent, useRef } from 'react';
 
 import type { UseEveAgentReturn } from 'eve/react';
 import { PlusIcon, SendHorizontalIcon, SquareIcon } from 'lucide-react';
@@ -36,17 +36,29 @@ export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInput
   const busy = agent.status === 'busy' || agent.status === 'resuming';
   const disabled = busy || status === 'loading' || (!recording && !input.trim() && files.length === 0);
 
-  function handleFiles(e: ChangeEvent<HTMLInputElement>) {
+  function addFiles(selected: File[]) {
     // Check Types
-    const selected = Array.from(e.target.files ?? []);
     const allowed = selected.filter((file) => fileLimits.types.includes(file.type));
     if (allowed.length < selected.length) toast.error('Only images and PDFs.');
 
     // Insert Files
     setFiles([...files, ...allowed]);
+  }
+
+  function handleFiles(e: ChangeEvent<HTMLInputElement>) {
+    addFiles(Array.from(e.target.files ?? []));
 
     // Reset Input
     e.target.value = '';
+  }
+
+  // Office Apps Copy Text With a Picture of It, so Text Goes First
+  function handlePaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const pasted = Array.from(e.clipboardData.files);
+    if (pasted.length === 0 || e.clipboardData.getData('text/plain')) return;
+
+    e.preventDefault();
+    addFiles(pasted);
   }
 
   async function sendMessage(input: string, files: File[]) {
@@ -122,6 +134,7 @@ export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInput
         className="min-h-12"
         placeholder="Write a message..."
         onChange={(e) => setInput(e.target.value)}
+        onPaste={handlePaste}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
