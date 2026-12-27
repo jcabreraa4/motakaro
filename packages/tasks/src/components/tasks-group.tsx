@@ -1,8 +1,6 @@
-import { TasksDate } from '@workspace/tasks/components/tasks-date';
+import { TasksItem } from '@workspace/tasks/components/tasks-item';
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
-import { isLate } from '@workspace/tasks/utils/is-late';
 import type { TaskData } from '@workspace/tasks/utils/task-data';
-import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
 
@@ -23,16 +21,11 @@ export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, showLa
     <TitledSection title={title}>
       <ItemGroup>
         {tasks.map((task) => (
-          <ListItem
+          <TasksItem
             key={task._id}
-            media={
-              <TasksDate
-                task={task}
-                isStarred={isStarred(task)}
-                isRed={showLate && isLate(task)}
-              />
-            }
-            title={task.name || 'Untitled Task'}
+            task={task}
+            isStarred={isStarred(task)}
+            showLate={showLate}
             description={renderDescription?.(task)}
             actions={
               <>
@@ -42,14 +35,7 @@ export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, showLa
                 {renderMenu(task)}
               </>
             }
-            trigger={
-              onOpen && (
-                <button
-                  type="button"
-                  onClick={() => onOpen(task)}
-                />
-              )
-            }
+            onOpen={onOpen && (() => onOpen(task))}
           />
         ))}
       </ItemGroup>

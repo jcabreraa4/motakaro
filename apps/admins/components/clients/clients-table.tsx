@@ -1,37 +1,20 @@
 import { useRouter } from 'next/navigation';
 
-import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, UserRoundIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { StarIcon, UserRoundIcon } from 'lucide-react';
 
-import { api } from '@workspace/backend/_generated/api';
 import type { Client } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
-import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
-import { DropdownMenuItem } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 
-import { ClientsUpdate } from '@/components/clients/clients-update';
+import { ClientsMenu } from '@/components/clients/clients-menu';
 
 function ClientsRow({ client }: { client: Client }) {
   const router = useRouter();
-  const updateClient = useMutation(api.clients.update);
 
   function openInternally() {
     router.push(`/motakaro/clients/${client._id}`);
-  }
-
-  function openExternally() {
-    window.open(`/motakaro/clients/${client._id}`, '_blank');
-  }
-
-  function handleUpdate() {
-    updateClient({ id: client._id, starred: !client.starred })
-      .then(() => toast.success(client.starred ? 'Client unstarred successfully.' : 'Client starred successfully.'))
-      .catch(showError);
   }
 
   return (
@@ -81,34 +64,7 @@ function ClientsRow({ client }: { client: Client }) {
         {format(new Date(client.updated), 'MMM dd, yyyy')}
       </TableCell>
       <TableCell className="text-right">
-        <ActionsMenu>
-          <ClientsUpdate client={client}>
-            <DropdownMenuItem
-              className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
-            >
-              <PenIcon />
-              Update Client
-            </DropdownMenuItem>
-          </ClientsUpdate>
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={(e) => {
-              e.preventDefault();
-              handleUpdate();
-            }}
-          >
-            {client.starred ? <StarOffIcon /> : <StarIcon />}
-            {client.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={openExternally}
-            className="cursor-pointer"
-          >
-            <ExternalLinkIcon />
-            Open in a new Tab
-          </DropdownMenuItem>
-        </ActionsMenu>
+        <ClientsMenu client={client} />
       </TableCell>
     </TableRow>
   );

@@ -1,10 +1,6 @@
-import { format } from 'date-fns';
-
-import { MeetingsDate } from '@workspace/meetings/components/meetings-date';
+import { MeetingsItem } from '@workspace/meetings/components/meetings-item';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
-import { isNext } from '@workspace/meetings/utils/is-next';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
-import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
 
@@ -22,16 +18,9 @@ export function MeetingsGroup<T extends MeetingData>({ title, meetings, onOpen, 
     <TitledSection title={title}>
       <ItemGroup>
         {meetings.map((meeting) => (
-          <ListItem
+          <MeetingsItem
             key={meeting._id}
-            media={<MeetingsDate meeting={meeting} />}
-            title={meeting.name || 'Untitled Meeting'}
-            description={
-              <>
-                {format(new Date(meeting.start), 'EEE, HH:mm')} - {format(new Date(meeting.end), 'HH:mm')}
-                <span className="hidden sm:inline"> · {meeting.attendees.join(', ')}</span>
-              </>
-            }
+            meeting={meeting}
             actions={
               <>
                 <div className="hidden sm:block">
@@ -40,13 +29,7 @@ export function MeetingsGroup<T extends MeetingData>({ title, meetings, onOpen, 
                 {renderMenu(meeting)}
               </>
             }
-            trigger={
-              <button
-                type="button"
-                onClick={() => onOpen(meeting)}
-              />
-            }
-            className={isNext(meeting) ? undefined : 'opacity-70'}
+            onOpen={() => onOpen(meeting)}
           />
         ))}
       </ItemGroup>

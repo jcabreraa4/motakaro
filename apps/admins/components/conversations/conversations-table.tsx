@@ -1,36 +1,19 @@
 import { useRouter } from 'next/navigation';
 
-import { useMutation } from 'convex/react';
 import { format } from 'date-fns';
-import { ExternalLinkIcon, MessagesSquareIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { MessagesSquareIcon, StarIcon } from 'lucide-react';
 
-import { api } from '@workspace/backend/_generated/api';
 import type { Conversation } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
-import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 
-import { ConversationsRemove } from '@/components/conversations/conversations-remove';
+import { ConversationsMenu } from '@/components/conversations/conversations-menu';
 
 function ConversationsRow({ conversation }: { conversation: Conversation }) {
   const router = useRouter();
-  const updateConversation = useMutation(api.conversations.update);
 
   function openInternally() {
     router.push(`/motakaro/chatbot/${conversation._id}`);
-  }
-
-  function openExternally() {
-    window.open(`/motakaro/chatbot/${conversation._id}`, '_blank');
-  }
-
-  function handleUpdate() {
-    updateConversation({ id: conversation._id, starred: !conversation.starred })
-      .then(() => toast.success(conversation.starred ? 'Conversation unstarred successfully.' : 'Conversation starred successfully.'))
-      .catch(showError);
   }
 
   return (
@@ -74,36 +57,7 @@ function ConversationsRow({ conversation }: { conversation: Conversation }) {
         {format(new Date(conversation.updated), 'MMM dd, yyyy')}
       </TableCell>
       <TableCell className="text-right">
-        <ActionsMenu>
-          <DropdownMenuItem
-            className="cursor-pointer"
-            onSelect={(e) => {
-              e.preventDefault();
-              handleUpdate();
-            }}
-          >
-            {conversation.starred ? <StarOffIcon /> : <StarIcon />}
-            {conversation.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={openExternally}
-            className="cursor-pointer"
-          >
-            <ExternalLinkIcon />
-            Open in a new Tab
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <ConversationsRemove id={conversation._id}>
-            <DropdownMenuItem
-              variant="destructive"
-              className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
-            >
-              <TrashIcon />
-              Delete Conversation
-            </DropdownMenuItem>
-          </ConversationsRemove>
-        </ActionsMenu>
+        <ConversationsMenu conversation={conversation} />
       </TableCell>
     </TableRow>
   );
