@@ -1,17 +1,10 @@
-import { useRouter } from 'next/navigation';
-
-import { useAgents } from '@workspace/agents/hooks/use-agents';
-
+import { useOpenPath } from '@/hooks/use-open-path';
 import { useRecordPath } from '@/hooks/use-record-path';
 
-// Opens a Record From the Chat, Which Covers the Page in Mobile
+// Opens a Record From the Chat
 export function useOpenRecord() {
-  const { push } = useRouter();
-  const { isMobile, setOpen } = useAgents();
+  const openPath = useOpenPath();
   const getPath = useRecordPath();
 
-  return (...record: Parameters<typeof getPath>) => {
-    if (isMobile) setOpen(false);
-    push(getPath(...record));
-  };
+  return (...record: Parameters<typeof getPath>) => openPath(getPath(...record));
 }

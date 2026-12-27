@@ -10,6 +10,7 @@ import { describeTurn } from '@workspace/records/utils/describe-turn';
 import { clerkAuth, cors, requestToken } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
 import { copyHistory, threadFile } from '@/agent/lib/history';
+import { getPermission } from '@/agent/lib/permission';
 
 // Shared Threads Are Open to the Whole Team
 async function canOpenThread(request: Request, sessionId: string) {
@@ -38,7 +39,9 @@ export default eveChannel({
   async onMessage(ctx) {
     const auth = defaultEveAuth(ctx);
     const { page, branch } = messageContext.safeParse(ctx.eve.clientContext).data ?? {};
-    const clientContext = describeTurn(readTimeZone(auth?.attributes.timeZone), page);
+    const token = await requestToken(ctx.eve.request);
+    const permission = token ? await getPermission(createConvex(token)) : 'ask';
+    const clientContext = describeTurn(readTimeZone(auth?.attributes.timeZone), permission, page);
     if (!branch) return { auth, clientContext };
 
     // Continue a Copy of the Thread

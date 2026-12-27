@@ -2,6 +2,7 @@ import { readTimeZone } from '@workspace/records/utils/dates';
 import type { Workspace } from '@workspace/records/workspace';
 
 import { runConvex } from '@/agent/lib/convex';
+import { getPermission } from '@/agent/lib/permission';
 import { documents } from '@/agent/lib/records/documents';
 import { meetings } from '@/agent/lib/records/meetings';
 import { multimedia } from '@/agent/lib/records/multimedia';
@@ -12,5 +13,6 @@ import { tasks } from '@/agent/lib/records/tasks';
 export const workspace: Workspace = {
   sections: { meetings, tasks, documents, multimedia, notifications },
   open: async (ctx) => ({ convex: await runConvex(ctx), timeZone: readTimeZone(ctx.session.auth.current?.attributes.timeZone), names: {} }),
+  getPermission: async (ctx) => getPermission(await runConvex(ctx)),
   isShared: () => false // Everything Is Already Shared With Motakaro
 };

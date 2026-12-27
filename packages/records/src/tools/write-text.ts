@@ -2,6 +2,7 @@ import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import { withPermission } from '@workspace/records/utils/permission';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
 const markdown = z.string().min(1).describe('Only the new blocks. Images go alone in a paragraph, like ![](/api/multimedia/ID), and videos like :::video {src="/api/multimedia/ID"} :::');
@@ -25,12 +26,12 @@ export function writeText(workspace: Workspace, sections: string[]) {
       start: ({ section }) => `Writing ${getSection(workspace, section).name}`
     },
     approval: {
-      request: async ({ session, toolInput }) => {
+      request: withPermission(workspace, async ({ session, toolInput }) => {
         if (toolInput?.change.action !== 'add') return 'user-approval';
         const access = await workspace.open({ session });
         const record = await getRecord(getSection(workspace, toolInput.section), access, toolInput.id);
         return workspace.isShared(record) ? 'user-approval' : 'not-applicable';
-      },
+      }),
       prompt: ({ input }) => prompts[input.change.action]
     },
     async execute({ section, id, change }, ctx) {

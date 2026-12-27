@@ -2,7 +2,10 @@ import type { ToolContext } from 'eve/tools';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
+import type { Permission } from '@workspace/backend/schema';
+
 import { listRecords } from '../tools/list-records';
+import { openPage } from '../tools/open-page';
 import { removeRecord } from '../tools/remove-record';
 import { updateRecord } from '../tools/update-record';
 import { writeText } from '../tools/write-text';
@@ -29,9 +32,12 @@ const tasks = defineSection({
 
 const invoices = defineSection({ name: 'invoice', list: async () => [], get: async () => null, toRow: ({ _id }) => ({ id: _id }) });
 
+let permission: Permission = 'ask';
+
 const workspace: Workspace = {
   sections: { tasks, invoices },
   open: async () => ({ convex: {} as never, timeZone: 'Europe/Madrid', names: {} }),
+  getPermission: async () => permission,
   isShared: ({ clientVisible }) => !!clientVisible
 };
 
@@ -87,5 +93,32 @@ describe('approvals', () => {
     expect(await askText('b', { action: 'add', markdown: 'Hi' })).toBe('user-approval');
     expect(await askText('a', { action: 'replace', from: '1', markdown: 'Hi' })).toBe('user-approval');
     expect(await askText('a', { action: 'delete', from: '1' })).toBe('user-approval');
+  });
+
+  it('follows the permission of the user', async () => {
+    permission = 'full';
+    expect(await askUpdate('b', { name: 'New' })).toBe('approved');
+    expect(await askText('a', { action: 'delete', from: '1' })).toBe('approved');
+    permission = 'read';
+    expect(await askUpdate('a', { starred: true })).toMatchObject({ type: 'denied' });
+    permission = 'ask';
+    expect(await askUpdate('b', { name: 'New' })).toBe('user-approval');
+  });
+});
+
+describe('open page', () => {
+  const emitData = vi.fn();
+  const open = (input: object) => openPage(workspace, { sections: { documents: 'tasks', overview: null } }).execute(input as never, { session: { auth: { current: { attributes: { userId: 'me' } } } }, emitData } as never);
+
+  it('moves only the person who asks, and only to what exists', async () => {
+    await open({ page: 'documents' });
+    await open({ page: 'documents', id: 'a' });
+    expect(emitData.mock.calls.map(([, value]) => value)).toEqual([
+      { path: '/documents', userId: 'me' },
+      { path: '/documents/a', userId: 'me' }
+    ]);
+    await expect(open({ page: 'documents', id: 'z' })).rejects.toThrow();
+    await expect(open({ page: 'overview', id: 'a' })).rejects.toThrow();
+    expect(emitData).toHaveBeenCalledTimes(2);
   });
 });

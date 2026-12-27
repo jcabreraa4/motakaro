@@ -1,0 +1,25 @@
+import { z } from 'zod';
+
+import { api } from '@workspace/backend/_generated/api';
+import { openPage } from '@workspace/records/tools/open-page';
+
+import { workspace } from '@/agent/lib/records';
+
+// Only in Motakaro
+const internal = { clients: 'clients', organizations: 'organizations', invoices: 'invoices', resources: 'resources', chatbot: 'conversations', notifications: 'notifications' };
+
+export default openPage(workspace, {
+  sections: { ...internal, overview: null, analytics: null, todolist: null, meetings: 'meetings', multimedia: 'multimedia', documents: 'documents', people: null, companies: null },
+  input: {
+    organization: z.string().describe('Slug of the organization, or motakaro. It is the first part of the open page, so stay in the same one unless they name another')
+  },
+  async getBase({ convex }, { page, organization, record }) {
+    if (page in internal) return '/motakaro';
+
+    // Records Open in Their Organization
+    const organizations = await convex.query(api.organizations.list, {});
+    const found = organizations.find(({ _id, slug }) => (record ? _id === record.organizationId : slug === organization));
+    if (!found && !record && organization !== 'motakaro') throw new Error('Organization not found, look for its slug with list_records');
+    return `/${found?.slug ?? 'motakaro'}`;
+  }
+});

@@ -1,9 +1,13 @@
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { generateImage } from 'ai';
 import { defineTool } from 'eve/tools';
+import { never } from 'eve/tools/approval';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
+
 import { readImage, saveFile } from '@/agent/lib/multimedia';
+import { workspace } from '@/agent/lib/records';
 import { env } from '@/env';
 
 const openrouter = createOpenRouter();
@@ -19,6 +23,7 @@ export default defineTool({
   label: {
     start: ({ name }) => `Creating ${name}`
   },
+  approval: withPermission(workspace, never()),
   async execute({ name, prompt, ratio, source }, ctx) {
     // Obtain Source
     const original = source && (await readImage(source, ctx));

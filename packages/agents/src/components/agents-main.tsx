@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { AgentsChat } from '@workspace/agents/components/agents-chat';
 import { AgentsInput } from '@workspace/agents/components/agents-input';
+import type { Permission } from '@workspace/agents/components/agents-permission';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
@@ -25,6 +26,8 @@ interface AgentsProps {
   userId?: string | null;
   members?: Member[] | null;
   records: AgentsRecords;
+  permission?: Permission;
+  onPermission: (permission: Permission) => Promise<unknown>;
   onSend: (thread: Pick<Thread, 'sessionId' | 'name'> & { source?: string }) => Promise<unknown>;
   onUpdate: (thread: { sessionId: string; name?: string; starred?: boolean; shared?: boolean }) => Promise<unknown>;
   onRemove: (thread: { sessionId: string }) => Promise<unknown>;
@@ -49,7 +52,7 @@ function AgentsHeader() {
   );
 }
 
-function AgentsSection({ agent, threads, userId, members, records, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
+function AgentsSection({ agent, threads, userId, members, records, permission, onPermission, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
   const [listed, setListed] = useState(false);
   const [knownId, setKnownId] = useState<string>();
   const [branched, setBranched] = useState<Branch>();
@@ -163,6 +166,8 @@ function AgentsSection({ agent, threads, userId, members, records, onSend, onUpd
             <AgentsInput
               agent={agent}
               branch={branch}
+              permission={permission}
+              onPermission={onPermission}
               onSend={onSend}
               onTranscribe={onTranscribe}
             />

@@ -1,6 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
 import { recordSchema } from '@workspace/records/utils/record-schema';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
@@ -12,11 +13,11 @@ export function createRecord(workspace: Workspace) {
       start: ({ record }) => `Creating ${getSection(workspace, record.section).name}`
     },
     approval: {
-      request: ({ toolInput }) => {
+      request: withPermission(workspace, ({ toolInput }) => {
         if (!toolInput) return 'user-approval';
         const { section, ...data } = toolInput.record;
         return getSection(workspace, section).create?.isSensitive?.(data) || workspace.isShared(data) ? 'user-approval' : 'not-applicable';
-      },
+      }),
       prompt: ({ input }) => `Create this ${getSection(workspace, input.record.section).name}?`
     },
     async execute({ record: { section: name, ...data } }, toolCtx) {

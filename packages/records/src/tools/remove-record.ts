@@ -2,6 +2,7 @@ import { defineTool } from 'eve/tools';
 import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
 export function removeRecord(workspace: Workspace) {
@@ -18,7 +19,7 @@ export function removeRecord(workspace: Workspace) {
       start: ({ section }) => `Deleting ${getSection(workspace, section).name}`
     },
     approval: {
-      request: always(),
+      request: withPermission(workspace, always()),
       prompt: ({ input }) => `${input.section === 'meetings' ? 'Cancel' : 'Delete'} this ${getSection(workspace, input.section).name}?`
     },
     async execute({ section: name, id, reason }, toolCtx) {

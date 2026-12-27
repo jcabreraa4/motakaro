@@ -2,6 +2,8 @@ import type { ConvexHttpClient } from 'convex/browser';
 import type { ToolContext } from 'eve/tools';
 import type { z } from 'zod';
 
+import type { Permission } from '@workspace/backend/schema';
+
 // Works as the Person Who Writes, in Their Time Zone
 interface Access {
   convex: ConvexHttpClient;
@@ -13,6 +15,7 @@ export type RecordsContext = Access & Pick<ToolContext, 'session' | 'getSandbox'
 
 export interface RecordData {
   _id: string;
+  organizationId?: string;
   clientVisible?: boolean;
   published?: boolean;
 }
@@ -53,6 +56,7 @@ export interface Workspace {
   sections: Record<string, Section>;
   filters?: z.ZodRawShape; // Only in Admins
   open(ctx: Pick<ToolContext, 'session'>): Promise<Access>;
+  getPermission(ctx: Pick<ToolContext, 'session'>): Promise<Permission>; // The Current One, Also in Running Tasks
   isShared(record: Partial<RecordData>): boolean; // Its Changes Reach Someone Else
 }
 

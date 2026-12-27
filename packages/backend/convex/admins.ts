@@ -2,7 +2,7 @@ import { ConvexError, v } from 'convex/values';
 
 import { internalMutation, mutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
-import { peopleLocation } from './schema';
+import { peopleLocation, peoplePermission } from './schema';
 
 export const list = query({
   args: {
@@ -48,6 +48,7 @@ export const get = query({
 export const update = mutation({
   args: {
     onboarded: v.optional(v.boolean()),
+    permission: v.optional(peoplePermission),
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
     linkedin: v.optional(v.string())
@@ -66,6 +67,7 @@ export const update = mutation({
     // Update Admin
     await ctx.db.patch(admin._id, {
       ...(args.onboarded !== undefined ? { onboarded: args.onboarded } : {}),
+      ...(args.permission !== undefined ? { permission: args.permission } : {}),
       ...(args.phone !== undefined ? { phone: args.phone } : {}),
       ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
       ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),

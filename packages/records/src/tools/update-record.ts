@@ -1,6 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
 import { recordSchema } from '@workspace/records/utils/record-schema';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
@@ -15,7 +16,7 @@ export function updateRecord(workspace: Workspace) {
       start: ({ record }) => `Updating ${getSection(workspace, record.section).name}`
     },
     approval: {
-      request: async ({ session, toolInput }) => {
+      request: withPermission(workspace, async ({ session, toolInput }) => {
         if (!toolInput) return 'user-approval';
         const { section: name, ...data } = toolInput.record;
         const section = getSection(workspace, name);
@@ -26,7 +27,7 @@ export function updateRecord(workspace: Workspace) {
         const access = await workspace.open({ session });
         const record = await getRecord(section, access, toolInput.id);
         return workspace.isShared(record) || workspace.isShared(data) ? 'user-approval' : 'not-applicable';
-      },
+      }),
       prompt: ({ input }) => `Update this ${getSection(workspace, input.record.section).name}?`
     },
     async execute({ id, record: { section: name, ...data } }, toolCtx) {

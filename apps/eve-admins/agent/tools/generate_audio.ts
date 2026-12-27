@@ -1,7 +1,11 @@
 import { defineTool } from 'eve/tools';
+import { never } from 'eve/tools/approval';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
+
 import { saveFile } from '@/agent/lib/multimedia';
+import { workspace } from '@/agent/lib/records';
 import { generateSpeech } from '@/agent/lib/speech';
 
 export default defineTool({
@@ -14,6 +18,7 @@ export default defineTool({
   label: {
     start: ({ name }) => `Creating ${name}`
   },
+  approval: withPermission(workspace, never()),
   async execute({ name, text, voice }, ctx) {
     // Generate Audio
     const response = await generateSpeech(text, voice, ctx.abortSignal);

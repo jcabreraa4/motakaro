@@ -3,7 +3,10 @@ import { always } from 'eve/tools/approval';
 import { FatalError, sleep } from 'eve/workflow';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
+
 import { readImageUrl, saveFile } from '@/agent/lib/multimedia';
+import { workspace } from '@/agent/lib/records';
 import { createJob, downloadVideo, getJob } from '@/agent/lib/videos';
 
 const inputSchema = z.object({
@@ -44,7 +47,7 @@ export default defineWorkflowTool({
     start: ({ name }) => `Creating ${name}`
   },
   approval: {
-    request: always(),
+    request: withPermission(workspace, always()),
     prompt: ({ input }) => `Create the video ${input.name}? It lasts ${input.seconds} seconds, in ${input.ratio}.`
   },
   async execute(input, ctx) {

@@ -2,7 +2,10 @@ import { defineTool } from 'eve/tools';
 import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
+import { withPermission } from '@workspace/records/utils/permission';
+
 import { readFile } from '@/agent/lib/multimedia';
+import { workspace } from '@/agent/lib/records';
 import { env } from '@/env';
 
 const from = 'Tokito from Motakaro <tokito@mail.motakaro.com>';
@@ -19,7 +22,7 @@ export default defineTool({
     start: ({ subject }) => `Send ${subject}`
   },
   approval: {
-    request: always(),
+    request: withPermission(workspace, always()),
     prompt: ({ input }) => `To: ${input.to.join(', ')}\nSubject: ${input.subject}\n${input.files.length ? `Files: ${input.files.map((file) => file.name).join(', ')}\n` : ''}\n${input.text}`
   },
   async execute({ to, subject, text, files }, ctx) {

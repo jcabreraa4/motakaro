@@ -4,6 +4,7 @@ import type { UseEveAgentReturn } from 'eve/react';
 import { PlusIcon, SendHorizontalIcon, SquareIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AgentsPermission, type Permission } from '@workspace/agents/components/agents-permission';
 import type { Thread } from '@workspace/agents/components/agents-threads';
 import { AgentsUpload } from '@workspace/agents/components/agents-upload';
 import { AgentsVoice } from '@workspace/agents/components/agents-voice';
@@ -21,11 +22,13 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } fro
 interface AgentsInputProps {
   agent: UseEveAgentReturn;
   branch?: Branch;
+  permission?: Permission;
+  onPermission: (permission: Permission) => Promise<unknown>;
   onSend: (thread: Pick<Thread, 'sessionId' | 'name'> & { source?: string }) => Promise<unknown>;
   onTranscribe: (audio: Blob) => Promise<string>;
 }
 
-export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInputProps) {
+export function AgentsInput({ agent, branch, permission, onPermission, onSend, onTranscribe }: AgentsInputProps) {
   const { input, setInput, files, setFiles } = useAgents();
   const fileRef = useRef<HTMLInputElement>(null);
   const writtenRef = useRef('');
@@ -147,14 +150,20 @@ export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInput
         align="block-end"
         className="flex justify-between"
       >
-        <InputGroupButton
-          size="icon-sm"
-          variant="outline"
-          aria-label="Attach Files"
-          onClick={() => fileRef.current?.click()}
-        >
-          <PlusIcon />
-        </InputGroupButton>
+        <div className="flex gap-2">
+          <InputGroupButton
+            size="icon-sm"
+            variant="outline"
+            aria-label="Attach Files"
+            onClick={() => fileRef.current?.click()}
+          >
+            <PlusIcon />
+          </InputGroupButton>
+          <AgentsPermission
+            permission={permission}
+            onPermission={onPermission}
+          />
+        </div>
         {recording && <AgentsWave levels={levels} />}
         <div className="flex gap-2">
           <AgentsVoice

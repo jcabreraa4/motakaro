@@ -6,6 +6,7 @@ import { recordId } from '@workspace/records/utils/fields';
 import type { Workspace } from '@workspace/records/workspace';
 
 import { runConvex } from '@/agent/lib/convex';
+import { getPermission } from '@/agent/lib/permission';
 import { admins } from '@/agent/lib/records/admins';
 import { clients } from '@/agent/lib/records/clients';
 import { conversations } from '@/agent/lib/records/conversations';
@@ -35,5 +36,6 @@ export const workspace: Workspace = {
     // Return Context
     return { convex, timeZone: readTimeZone(ctx.session.auth.current?.attributes.timeZone), names: Object.fromEntries(names) };
   },
+  getPermission: async (ctx) => getPermission(await runConvex(ctx)),
   isShared: ({ clientVisible, published }) => !!clientVisible || !!published
 };
