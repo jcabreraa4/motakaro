@@ -76,7 +76,7 @@ jobs:
       # Domains are not assigned until the promote job
       - name: Deploy to Vercel
         run: |
-          url="$(bunx vercel deploy --prebuilt --prod --skip-domain --token=$VERCEL_TOKEN)"
+          url="$(bunx vercel deploy --prebuilt --prod --skip-domain --archive=tgz --token=$VERCEL_TOKEN)"
           [[ "$url" == https://* ]] || { echo "::error::Expected a deployment URL, got '$url'"; exit 1; }
           echo "$url" > deployment-url.txt
 
