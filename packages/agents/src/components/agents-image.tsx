@@ -1,11 +1,24 @@
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 
 import type { EveToolPart } from 'eve/react';
-import { CheckIcon, DownloadIcon, ImagePlusIcon } from 'lucide-react';
+import { CheckIcon, DownloadIcon, ImagePlusIcon, PaperclipIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+
+function ImageButton({ label, ...props }: ComponentProps<typeof Button> & { label: string }) {
+  return (
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      title={label}
+      aria-label={label}
+      {...props}
+    />
+  );
+}
 
 interface GeneratedImage {
   input: { name: string; ratio: string };
@@ -22,6 +35,17 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
 
   const { input, output } = part as unknown as GeneratedImage;
   const url = `/api/multimedia/${output.id}`;
+
+  // Without Cache, Since the Copy of the Page Can Not Be Read
+  async function handleAttach() {
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Image not loaded with ${response.status}`);
+    const image = await response.blob();
+
+    // Attach Image
+    const { files, setFiles } = useAgentsStore.getState();
+    setFiles([...files, new File([image], input.name, { type: image.type })]);
+  }
 
   function handleSave() {
     onSave?.(output.id)
@@ -47,31 +71,29 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
         />
       </a>
       <div className="-ml-2 flex gap-1">
-        <Button
+        <ImageButton
           asChild
-          size="icon-sm"
-          variant="ghost"
+          label="Download"
         >
-          <a
-            href={`${url}/download`}
-            title="Download"
-            aria-label="Download"
-          >
+          <a href={`${url}/download`}>
             <DownloadIcon />
           </a>
-        </Button>
+        </ImageButton>
         {onSave && (
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            title="Save to Multimedia"
-            aria-label="Save to Multimedia"
+          <ImageButton
+            label="Save to Multimedia"
             disabled={saved}
             onClick={handleSave}
           >
             {saved ? <CheckIcon /> : <ImagePlusIcon />}
-          </Button>
+          </ImageButton>
         )}
+        <ImageButton
+          label="Attach to Message"
+          onClick={() => handleAttach().catch(showError)}
+        >
+          <PaperclipIcon />
+        </ImageButton>
       </div>
     </div>
   );
