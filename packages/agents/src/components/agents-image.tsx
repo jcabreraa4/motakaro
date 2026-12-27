@@ -1,6 +1,10 @@
-import type { EveToolPart } from 'eve/react';
-import { DownloadIcon } from 'lucide-react';
+import { useState } from 'react';
 
+import type { EveToolPart } from 'eve/react';
+import { CheckIcon, DownloadIcon, ImagePlusIcon } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 
 interface GeneratedImage {
@@ -8,12 +12,28 @@ interface GeneratedImage {
   output: { id: string };
 }
 
-export function AgentsImage({ part }: { part: EveToolPart }) {
+interface AgentsImageProps {
+  part: EveToolPart;
+  onSave?: (id: string) => Promise<boolean>;
+}
+
+export function AgentsImage({ part, onSave }: AgentsImageProps) {
+  const [saved, setSaved] = useState(false);
+
   const { input, output } = part as unknown as GeneratedImage;
   const url = `/api/multimedia/${output.id}`;
 
+  function handleSave() {
+    onSave?.(output.id)
+      .then((added) => {
+        setSaved(true);
+        toast.success(added ? 'Image saved successfully.' : 'Image already saved.');
+      })
+      .catch(showError);
+  }
+
   return (
-    <div className="relative">
+    <div className="flex flex-col gap-2">
       <a
         href={url}
         target="_blank"
@@ -26,20 +46,33 @@ export function AgentsImage({ part }: { part: EveToolPart }) {
           className="w-full rounded-xl border bg-muted object-cover"
         />
       </a>
-      <Button
-        asChild
-        size="icon-sm"
-        variant="secondary"
-        className="absolute top-2 right-2"
-      >
-        <a
-          href={`${url}/download`}
-          title="Download"
-          aria-label="Download"
+      <div className="-ml-2 flex gap-1">
+        <Button
+          asChild
+          size="icon-sm"
+          variant="ghost"
         >
-          <DownloadIcon />
-        </a>
-      </Button>
+          <a
+            href={`${url}/download`}
+            title="Download"
+            aria-label="Download"
+          >
+            <DownloadIcon />
+          </a>
+        </Button>
+        {onSave && (
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            title="Save to Multimedia"
+            aria-label="Save to Multimedia"
+            disabled={saved}
+            onClick={handleSave}
+          >
+            {saved ? <CheckIcon /> : <ImagePlusIcon />}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

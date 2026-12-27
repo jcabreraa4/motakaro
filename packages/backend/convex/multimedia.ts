@@ -265,6 +265,30 @@ export const update = mutation({
   }
 });
 
+// Returns If the File Was Not in a Library Yet
+export const save = mutation({
+  args: {
+    id: v.id('multimedia'),
+    organizationId: v.optional(v.id('organizations'))
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain File
+    const file = await ctx.db.get(args.id);
+    if (!file || !(await canOpenFile(ctx, file))) throw new ConvexError('File not found');
+
+    // Check Library
+    if (await getAttachment(ctx, args.id, 'library')) return false;
+
+    // Save File
+    await ctx.db.patch(args.id, { organizationId: args.organizationId, updated: Date.now() });
+    await attachFile(ctx, args.id, 'library');
+    return true;
+  }
+});
+
 export const move = action({
   args: {
     id: v.id('multimedia'),

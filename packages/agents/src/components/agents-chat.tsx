@@ -30,9 +30,10 @@ interface AgentsChatProps {
   agent: UseEveAgentReturn;
   userId?: string | null;
   members?: Member[] | null;
+  onSave?: (id: string) => Promise<boolean>;
 }
 
-export function AgentsChat({ agent, userId, members }: AgentsChatProps) {
+export function AgentsChat({ agent, userId, members, onSave }: AgentsChatProps) {
   const busy = agent.status === 'busy';
   const last = agent.messages.at(-1);
   const several = severalAuthors(agent);
@@ -74,6 +75,7 @@ export function AgentsChat({ agent, userId, members }: AgentsChatProps) {
                     agent={agent}
                     message={message}
                     author={message.role === 'user' || several ? messageAuthor(agent, message, userId, members) : undefined}
+                    onSave={onSave}
                   />
                   {message.role === 'user' && compacted.has(message.metadata?.turnId ?? '') && <AgentsMarker>Conversation compacted</AgentsMarker>}
                   {message.role === 'assistant' && next?.role === 'user' && <AgentsMarker>{messageTime(agent, next)}</AgentsMarker>}

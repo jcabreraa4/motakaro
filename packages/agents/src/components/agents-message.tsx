@@ -18,9 +18,10 @@ interface AgentsPartProps {
   agent: UseEveAgentReturn;
   part: EveMessagePart;
   streaming: boolean;
+  onSave?: (id: string) => Promise<boolean>;
 }
 
-function AgentsPart({ agent, part, streaming }: AgentsPartProps) {
+function AgentsPart({ agent, part, streaming, onSave }: AgentsPartProps) {
   const request = openRequest(part);
   if (request) {
     return (
@@ -48,7 +49,10 @@ function AgentsPart({ agent, part, streaming }: AgentsPartProps) {
       );
     case 'tool':
       return isImage(part) ? (
-        <AgentsImage part={part} />
+        <AgentsImage
+          part={part}
+          onSave={onSave}
+        />
       ) : (
         <AgentsTool
           part={part}
@@ -75,7 +79,7 @@ function AgentsPart({ agent, part, streaming }: AgentsPartProps) {
   }
 }
 
-function UserMessage({ message, author }: Omit<AgentsMessageProps, 'agent'>) {
+function UserMessage({ message, author }: Pick<AgentsMessageProps, 'message' | 'author'>) {
   return (
     <Message
       align="end"
@@ -114,7 +118,7 @@ function UserMessage({ message, author }: Omit<AgentsMessageProps, 'agent'>) {
   );
 }
 
-function AgentMessage({ agent, message, author }: AgentsMessageProps) {
+function AgentMessage({ agent, message, author, onSave }: AgentsMessageProps) {
   const streaming = message.metadata?.status === 'streaming';
 
   return (
@@ -128,6 +132,7 @@ function AgentMessage({ agent, message, author }: AgentsMessageProps) {
               agent={agent}
               part={part}
               streaming={streaming}
+              onSave={onSave}
             />
           ));
           return group.steps ? <Trace key={index}>{parts}</Trace> : <div key={index}>{parts}</div>;
@@ -141,9 +146,10 @@ interface AgentsMessageProps {
   agent: UseEveAgentReturn;
   message: EveMessage;
   author?: Author;
+  onSave?: (id: string) => Promise<boolean>;
 }
 
-export function AgentsMessage({ agent, message, author }: AgentsMessageProps) {
+export function AgentsMessage({ agent, message, author, onSave }: AgentsMessageProps) {
   if (message.role === 'user') {
     return (
       <UserMessage
@@ -158,6 +164,7 @@ export function AgentsMessage({ agent, message, author }: AgentsMessageProps) {
       agent={agent}
       message={message}
       author={author}
+      onSave={onSave}
     />
   );
 }

@@ -24,6 +24,7 @@ interface AgentsProps {
   onUpdate: (thread: { sessionId: string; name?: string; starred?: boolean; shared?: boolean }) => Promise<unknown>;
   onRemove: (thread: { sessionId: string }) => Promise<unknown>;
   onTranscribe: (audio: Blob) => Promise<string>;
+  onSave?: (id: string) => Promise<boolean>; // Images to Multimedia
 }
 
 function AgentsHeader() {
@@ -45,7 +46,7 @@ function AgentsHeader() {
   );
 }
 
-function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRemove, onTranscribe }: AgentsProps) {
+function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRemove, onTranscribe, onSave }: AgentsProps) {
   const [listed, setListed] = useState(false);
   const [knownId, setKnownId] = useState<string>();
 
@@ -131,6 +132,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
             agent={agent}
             userId={userId}
             members={members}
+            onSave={onSave}
           />
           <div className="px-3 md:px-4">
             <AgentsInput
