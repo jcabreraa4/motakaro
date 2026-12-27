@@ -1,12 +1,13 @@
 import { type ComponentProps, useState } from 'react';
 
 import type { EveToolPart } from 'eve/react';
-import { CheckIcon, DownloadIcon, ImagePlusIcon, PaperclipIcon } from 'lucide-react';
+import { CheckIcon, DownloadIcon, ExternalLinkIcon, ImagePlusIcon, PaperclipIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 
 function ImageButton({ label, ...props }: ComponentProps<typeof Button> & { label: string }) {
   return (
@@ -58,18 +59,26 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <a
-        href={url}
-        target="_blank"
-        rel="noreferrer"
-      >
-        <img
-          src={url}
-          alt={input.name}
-          style={{ aspectRatio: input.ratio.replace(':', '/') }}
-          className="w-full rounded-xl border bg-muted object-cover"
-        />
-      </a>
+      <Dialog>
+        <DialogTrigger className="cursor-zoom-in">
+          <img
+            src={url}
+            alt={input.name}
+            style={{ aspectRatio: input.ratio.replace(':', '/') }}
+            className="w-full rounded-xl border bg-muted object-cover"
+          />
+        </DialogTrigger>
+        <DialogContent className="w-max sm:max-w-[90vw]">
+          <DialogHeader>
+            <DialogTitle>{input.name}</DialogTitle>
+          </DialogHeader>
+          <img
+            src={url}
+            alt={input.name}
+            className="max-h-[80vh] rounded-md"
+          />
+        </DialogContent>
+      </Dialog>
       <div className="-ml-2 flex gap-1">
         <ImageButton
           asChild
@@ -93,6 +102,18 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
           onClick={() => handleAttach().catch(showError)}
         >
           <PaperclipIcon />
+        </ImageButton>
+        <ImageButton
+          asChild
+          label="Open in a new Tab"
+        >
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ExternalLinkIcon />
+          </a>
         </ImageButton>
       </div>
     </div>
