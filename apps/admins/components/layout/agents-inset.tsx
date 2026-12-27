@@ -18,7 +18,8 @@ export function AgentsInset() {
   const { isLoaded, userId, getToken } = useAuth();
   const agent = useEveAgent({
     baseUrl,
-    auth: { bearer: async () => (await getToken()) ?? '' }
+    auth: { bearer: async () => (await getToken()) ?? '' },
+    followAgents: true // Steps of the Subagents
   });
 
   const threads = useQuery(api.threads.list, isLoaded ? {} : 'skip');

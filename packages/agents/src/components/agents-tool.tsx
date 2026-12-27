@@ -43,19 +43,28 @@ interface AgentsToolProps {
   streaming: boolean;
 }
 
-export function AgentsTool({ part, streaming }: AgentsToolProps) {
+export function ToolLine({ part, streaming }: AgentsToolProps) {
   const ended = part.state in descriptions;
   const running = !ended && streaming;
 
-  const line = (
+  return (
     <AgentsLine
       title={part.label}
       description={ended || running ? descriptions[part.state] : 'Stopped'}
       status={running ? 'running' : part.state === 'failed' ? 'error' : undefined}
     />
   );
+}
 
-  if (!ended) return line;
+export function AgentsTool({ part, streaming }: AgentsToolProps) {
+  const line = (
+    <ToolLine
+      part={part}
+      streaming={streaming}
+    />
+  );
+
+  if (!(part.state in descriptions)) return line;
 
   return (
     <TraceCollapsible>

@@ -7,6 +7,7 @@ import { AgentsImage } from '@workspace/agents/components/agents-image';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
 import { AgentsRequest } from '@workspace/agents/components/agents-request';
+import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
 import { groupParts, isImage, openRequest } from '@workspace/agents/utils/group-parts';
@@ -49,9 +50,19 @@ function AgentsPart({ agent, part, streaming, onSave }: AgentsPartProps) {
         />
       );
     case 'tool':
-      return isImage(part) ? (
-        <AgentsImage
+      if (isImage(part)) {
+        return (
+          <AgentsImage
+            part={part}
+            onSave={onSave}
+          />
+        );
+      }
+      return part.kind === 'agent' ? (
+        <AgentsSubagent
+          agent={agent}
           part={part}
+          streaming={streaming}
           onSave={onSave}
         />
       ) : (

@@ -26,7 +26,8 @@ async function readImage(source: string, ctx: ToolContext) {
 // Images Belong to the Thread, so They Are Removed With It
 async function saveImage(image: GeneratedFile, name: string, ctx: ToolContext) {
   const convex = await runConvex(ctx);
-  const thread = await convex.query(api.threads.get, { sessionId: ctx.session.id });
+  const sessionId = ctx.session.parent?.rootSessionId ?? ctx.session.id; // Subagents Have Their Own Session
+  const thread = await convex.query(api.threads.get, { sessionId });
   if (!thread) throw new Error('Thread not found');
 
   // Upload Image
