@@ -77,7 +77,7 @@ const urlWindow = 12 * 60 * 60;
 
 // Signed from the start of the current window, so queries that run again return the same url
 // and do not reload a playing video. Every url is valid for at least one more window
-async function obtainFileUrl(file: Doc<'multimedia'>) {
+export async function obtainFileUrl(file: Doc<'multimedia'>) {
   // Return Public Url
   if (file.bucket === 'public') return `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
 

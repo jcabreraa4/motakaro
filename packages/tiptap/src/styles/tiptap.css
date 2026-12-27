@@ -10,6 +10,11 @@
     }
   }
 
+  /* Blank Lines Outside the Editor */
+  p:empty {
+    min-height: 1lh;
+  }
+
   /* Images Styling */
   img {
     display: block;

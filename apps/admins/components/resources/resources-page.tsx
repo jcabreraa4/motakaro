@@ -14,6 +14,7 @@ import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
+import { DocumentsEditor } from '@/components/documents/documents-editor';
 import { ResourcesRender } from '@/components/resources/resources-render';
 import { ResourcesToolbar } from '@/components/resources/resources-toolbar';
 
@@ -60,7 +61,7 @@ function ResourcesLoaded({ preloaded }: ResourcesPageProps) {
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
       <ResourcesToolbar resource={resource} />
-      <ResourcesRender resource={resource} />
+      <DocumentsEditor id={resource._id}>{resource.embed && <ResourcesRender embed={resource.embed} />}</DocumentsEditor>
     </InsetSection>
   );
 }

@@ -26,7 +26,7 @@ export const messagesRole = v.union(v.literal('user'), v.literal('assistant'));
 export const multimediaBucket = v.union(v.literal('public'), v.literal('private'));
 
 // Attachments
-export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('threads'));
+export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('resources'), v.id('threads'));
 
 // Database Schema
 export default defineSchema({
@@ -344,6 +344,10 @@ export default defineSchema({
     name: v.string(),
     note: v.string(),
 
+    slug: v.optional(v.string()), // Older Ones Open by Id
+    description: v.optional(v.string()),
+    content: v.optional(v.string()),
+
     link: v.string(),
     embed: v.string(),
     thumbnail: v.string(),
@@ -352,6 +356,7 @@ export default defineSchema({
     starred: v.boolean(),
     updated: v.number()
   })
+    .index('by_slug', ['slug'])
     .index('by_updated', ['updated'])
     .index('by_published', ['published'])
 });

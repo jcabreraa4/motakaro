@@ -25,6 +25,7 @@
     "@workspace/backend": "workspace:*",
     "@workspace/branding": "workspace:*",
     "@workspace/sentry": "workspace:*",
+    "@workspace/tiptap": "workspace:*",
     "@workspace/ui": "workspace:*",
     "ai": "catalog:",
     "convex": "catalog:",

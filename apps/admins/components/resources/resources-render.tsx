@@ -1,38 +1,25 @@
-import { TriangleAlertIcon, VideoOffIcon } from 'lucide-react';
+import { TriangleAlertIcon } from 'lucide-react';
 
-import type { Resource } from '@workspace/backend/schema';
 import { RenderPoster } from '@workspace/render/components/render-poster';
 
-export function ResourcesRender({ resource }: { resource: Resource }) {
-  const invalidEmbed = resource.embed && !resource.embed.startsWith('http');
-
+export function ResourcesRender({ embed }: { embed: string }) {
   return (
-    <section className="flex h-full w-full items-center justify-center">
-      <div className="w-full max-w-5xl">
-        {!resource.embed ? (
-          <RenderPoster
-            icon={VideoOffIcon}
-            text="No Video Attached"
-            className="aspect-video border"
-          />
-        ) : invalidEmbed ? (
-          <RenderPoster
-            icon={TriangleAlertIcon}
-            text="Invalid Video Embed"
-            className="aspect-video border"
-          />
-        ) : (
-          <div className="relative">
-            <iframe
-              src={resource.embed}
-              allowFullScreen
-              title="Media Player"
-              className="aspect-video h-full w-full object-cover"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            />
-          </div>
-        )}
-      </div>
-    </section>
+    <div className="mx-auto mb-4 w-full xl:max-w-204">
+      {embed.startsWith('http') ? (
+        <iframe
+          src={embed}
+          allowFullScreen
+          title="Media Player"
+          className="aspect-video w-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        />
+      ) : (
+        <RenderPoster
+          icon={TriangleAlertIcon}
+          text="Invalid Video Embed"
+          className="aspect-video border"
+        />
+      )}
+    </div>
   );
 }

@@ -37,14 +37,14 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
   const createResource = useMutation(api.resources.create);
 
   const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState({ name: '', note: '', starred: false, link: '', embed: '', thumbnail: '', published: false });
+  const [info, setInfo] = useState({ name: '', note: '', starred: false, slug: '', description: '', link: '', embed: '', thumbnail: '', published: false });
 
   function handleCreate() {
-    createResource({ name: info.name, note: info.note, starred: info.starred, link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published })
+    createResource({ name: info.name, note: info.note, starred: info.starred, slug: info.slug, description: info.description, link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published })
       .then(() => {
         setOpen(false);
         toast.success('Resource created successfully.');
-        setInfo({ name: '', note: '', starred: false, link: '', embed: '', thumbnail: '', published: false });
+        setInfo({ name: '', note: '', starred: false, slug: '', description: '', link: '', embed: '', thumbnail: '', published: false });
         onSuccess?.();
       })
       .catch(showError);
@@ -88,6 +88,27 @@ export function ResourcesCreate({ onSuccess, children }: ResourcesCreateProps) {
             className="hidden xl:flex"
           />
           <Separator className="hidden xl:flex" />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              className="h-20"
+              value={info.description}
+              onChange={(e) => setInfo({ ...info, description: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="slug">Slug</Label>
+            <InputGroup>
+              <InputGroupInput
+                id="slug"
+                placeholder="From the Name"
+                value={info.slug}
+                onChange={(e) => setInfo({ ...info, slug: e.target.value })}
+              />
+              <InputGroupAddon>/resources/</InputGroupAddon>
+            </InputGroup>
+          </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="link">Video</Label>
             <InputGroup>

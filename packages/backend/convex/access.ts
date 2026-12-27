@@ -19,18 +19,19 @@ export async function canOpenThread(ctx: QueryCtx | MutationCtx, thread: Doc<'th
 }
 
 // Clients Only Open What Is Visible to Them
-async function canOpenRecord(ctx: QueryCtx | MutationCtx, record: Doc<'documents'> | Doc<'multimedia'> | null) {
+async function canOpenRecord(ctx: QueryCtx | MutationCtx, record: Doc<'documents'> | Doc<'multimedia'> | Doc<'resources'> | null) {
   const { issuer } = await verifyIdentity(ctx);
   if (issuer === 'admins') return true;
+  if (!record || !('clientVisible' in record)) return false;
   const organization = await verifyClientOrganization(ctx);
-  return record?.organizationId === organization._id && record.clientVisible;
+  return record.organizationId === organization._id && record.clientVisible;
 }
 
 export async function canOpenTarget(ctx: QueryCtx | MutationCtx, target: Doc<'attachments'>['target'], file: Doc<'multimedia'> | null) {
   // Check Library
   if (target === 'library') return await canOpenRecord(ctx, file);
 
-  // Check Thread or Document
+  // Check Thread, Document or Resource
   const record = await ctx.db.get(target);
   if (!record) return false;
   return 'sessionId' in record ? await canOpenThread(ctx, record) : await canOpenRecord(ctx, record);

@@ -7,7 +7,7 @@ import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/components/popover';
 
-interface EditorImageFile {
+export interface EditorImageFile {
   id: string;
   name: string;
   src: string; // Saved in the Document

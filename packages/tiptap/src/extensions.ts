@@ -7,12 +7,18 @@ import { TextStyleKit } from '@tiptap/extension-text-style';
 import { StarterKit } from '@tiptap/starter-kit';
 import ImageResize from 'tiptap-extension-resize-image';
 
+type Style = Record<string, string | null>;
+
 // Images Copied From the Page Bring Its Domain
 const Image = ImageResize.extend({
   addAttributes() {
+    const attributes = this.parent?.() ?? {};
     return {
-      ...this.parent?.(),
-      src: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute('src')?.replace(/^https?:\/\/[^/]+(?=\/api\/multimedia\/)/, '') }
+      ...attributes,
+      src: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute('src')?.replace(/^https?:\/\/[^/]+(?=\/api\/multimedia\/)/, '') },
+      // Styles Also Apply Without the Editor, as in the Landing
+      containerStyle: { ...attributes.containerStyle, renderHTML: ({ containerStyle: style }: Style) => ({ containerstyle: style, style }) },
+      wrapperStyle: { ...attributes.wrapperStyle, renderHTML: ({ wrapperStyle }: Style) => ({ wrapperstyle: wrapperStyle }) }
     };
   }
 });

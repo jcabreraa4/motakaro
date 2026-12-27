@@ -18,6 +18,7 @@
     "@tiptap/extension-text-style": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
+    "@tiptap/static-renderer": "catalog:",
     "@workspace/assets": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "catalog:",

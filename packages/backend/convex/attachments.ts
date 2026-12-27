@@ -8,7 +8,7 @@ import { buckets } from './buckets';
 
 type Target = Doc<'attachments'>['target'];
 
-// Edits Can Be Undone, so Files Wait Before Leaving a Document
+// Edits Can Be Undone, so Files Wait Before Leaving a Text
 const undoDuration = 24 * 60 * 60 * 1000;
 
 // File Attachments
@@ -65,27 +65,27 @@ export async function detachFiles(ctx: MutationCtx, target: Target) {
   await Promise.all(attachments.map(({ multimediaId }) => detachFile(ctx, multimediaId, target)));
 }
 
-// Document Attachments
+// Files Inside Documents and Resources
 
-function findFiles(ctx: MutationCtx, content: string) {
+function findFiles(ctx: MutationCtx, content = '') {
   const links = content.matchAll(/\/api\/multimedia\/(\w+)/g);
   const ids = [...links].map(([, id]) => ctx.db.normalizeId('multimedia', id!));
   return [...new Set(ids)].filter((id) => id !== null);
 }
 
-export async function updateDocumentFiles(ctx: MutationCtx, document: Doc<'documents'>, content: string) {
+export async function updateFiles(ctx: MutationCtx, record: Doc<'documents'> | Doc<'resources'>, content: string) {
   const files = findFiles(ctx, content);
 
   // Attach Files
   for (const id of files) {
     const file = await ctx.db.get(id);
-    if (file && (await canOpenFile(ctx, file))) await attachFile(ctx, id, document._id);
+    if (file && (await canOpenFile(ctx, file))) await attachFile(ctx, id, record._id);
   }
 
   // Detach Files Later
-  const removed = findFiles(ctx, document.content).filter((id) => !files.includes(id));
+  const removed = findFiles(ctx, record.content).filter((id) => !files.includes(id));
   for (const id of removed) {
-    await ctx.scheduler.runAfter(undoDuration, internal.attachments.internalDetach, { multimediaId: id, documentId: document._id });
+    await ctx.scheduler.runAfter(undoDuration, internal.attachments.internalDetach, { multimediaId: id, target: record._id });
   }
 }
 
@@ -94,14 +94,14 @@ export async function updateDocumentFiles(ctx: MutationCtx, document: Doc<'docum
 export const internalDetach = internalMutation({
   args: {
     multimediaId: v.id('multimedia'),
-    documentId: v.id('documents')
+    target: v.union(v.id('documents'), v.id('resources'))
   },
   handler: async (ctx, args) => {
-    // Check Document
-    const document = await ctx.db.get(args.documentId);
-    if (document && findFiles(ctx, document.content).includes(args.multimediaId)) return;
+    // Check Content
+    const record = await ctx.db.get(args.target);
+    if (record && findFiles(ctx, record.content).includes(args.multimediaId)) return;
 
     // Detach File
-    await detachFile(ctx, args.multimediaId, args.documentId);
+    await detachFile(ctx, args.multimediaId, args.target);
   }
 });

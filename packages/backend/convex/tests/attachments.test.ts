@@ -85,7 +85,7 @@ describe('Convex multimedia attachments', () => {
     const { organizationId, visibleDocument } = await seedOrganization(t, 'org_a');
     const id = await createFile(t, organizationId);
     const edit = createEditor(asAdmin(t), visibleDocument);
-    const args = { multimediaId: id, documentId: visibleDocument };
+    const args = { multimediaId: id, target: visibleDocument };
 
     // Undo Change
     await edit(id);

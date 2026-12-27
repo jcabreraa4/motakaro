@@ -39,7 +39,7 @@ interface ResourcesUpdateProps {
 export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpdateProps) {
   const updateResource = useMutation(api.resources.update);
 
-  const original = { name: resource.name, note: resource.note, starred: resource.starred, link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published };
+  const original = { name: resource.name, note: resource.note, starred: resource.starred, slug: resource.slug ?? '', description: resource.description ?? '', link: resource.link, embed: resource.embed, thumbnail: resource.thumbnail, published: resource.published };
 
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(original);
@@ -50,7 +50,7 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
   }
 
   function handleUpdate() {
-    updateResource({ id: resource._id, name: info.name, note: info.note, starred: info.starred, link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published })
+    updateResource({ id: resource._id, name: info.name, note: info.note, starred: info.starred, slug: info.slug, description: info.description, link: info.link, embed: info.embed, thumbnail: info.thumbnail, published: info.published })
       .then(() => {
         setOpen(false);
         toast.success('Resource updated successfully.');
@@ -99,6 +99,27 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
             className="hidden xl:flex"
           />
           <Separator className="hidden xl:flex" />
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              className={cn('h-20', info.description !== original.description && 'border-red-500')}
+              value={info.description}
+              onChange={(e) => setInfo({ ...info, description: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="slug">Slug</Label>
+            <InputGroup className={cn(info.slug !== original.slug && 'border-red-500')}>
+              <InputGroupInput
+                id="slug"
+                placeholder="From the Name"
+                value={info.slug}
+                onChange={(e) => setInfo({ ...info, slug: e.target.value })}
+              />
+              <InputGroupAddon>/resources/</InputGroupAddon>
+            </InputGroup>
+          </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="link">Video</Label>
             <InputGroup className={cn(info.link !== resource.link && 'border-red-500')}>
