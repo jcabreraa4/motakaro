@@ -2,6 +2,7 @@ import type { EveToolPart } from 'eve/react';
 
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsTerminal } from '@workspace/agents/components/agents-terminal';
+import { toolText } from '@workspace/agents/utils/tool-text';
 import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '@workspace/ui/components/code-block';
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger } from '@workspace/ui/components/trace';
 
@@ -33,7 +34,7 @@ function ToolDetail({ title, value, variant }: ToolDetailProps) {
         wrap
         className="max-h-64"
       >
-        {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
+        {toolText(value)}
       </CodeBlockContent>
     </CodeBlock>
   );

@@ -19,6 +19,7 @@ export function AgentsFile({ name, type, url, onRemove }: AgentsFileProps) {
           <img
             src={url}
             alt={name ?? 'Image'}
+            onLoad={() => URL.revokeObjectURL(url)} // Free Its Memory
           />
         ) : isImage ? (
           <ImageIcon />

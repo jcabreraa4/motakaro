@@ -4,8 +4,8 @@ import type { UseEveAgentReturn } from 'eve/react';
 import { PlusIcon, SendHorizontalIcon, SquareIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { AgentsFile } from '@workspace/agents/components/agents-file';
 import type { Thread } from '@workspace/agents/components/agents-threads';
+import { AgentsUpload } from '@workspace/agents/components/agents-upload';
 import { AgentsVoice } from '@workspace/agents/components/agents-voice';
 import { AgentsWave } from '@workspace/agents/components/agents-wave';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
@@ -118,10 +118,9 @@ export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInput
         <InputGroupAddon align="block-start">
           <AttachmentGroup>
             {files.map((file, index) => (
-              <AgentsFile
+              <AgentsUpload
                 key={index}
-                name={file.name}
-                type={file.type}
+                file={file}
                 onRemove={() => setFiles(files.filter((item) => item !== file))}
               />
             ))}
