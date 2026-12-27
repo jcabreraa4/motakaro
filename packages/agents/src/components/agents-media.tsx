@@ -10,7 +10,7 @@ import { showError } from '@workspace/sentry/utils/show-error';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 
 interface GeneratedMedia {
-  input: { name: string; ratio: string };
+  input: { name: string; ratio?: string };
   output: { id: string };
 }
 
@@ -25,16 +25,18 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
   const { input, output } = part as unknown as GeneratedMedia;
   const isVideo = part.name === 'generate_video';
   const url = `/api/multimedia/${output.id}`;
+  const style = { aspectRatio: input.ratio?.replace(':', '/') };
 
   // Without Cache, Since the Copy of the Page Can Not Be Read
   async function handleAttach() {
     const response = await fetch(url, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Image not loaded with ${response.status}`);
-    const image = await response.blob();
+    if (!response.ok) throw new Error(`File not loaded with ${response.status}`);
+    const file = await response.blob();
+    const extension = file.type.split('/')[1]!.replace('mpeg', 'mp3');
 
-    // Attach Image
+    // Attach File
     const { files, setFiles } = useAgentsStore.getState();
-    setFiles([...files, new File([image], input.name, { type: image.type })]);
+    setFiles([...files, new File([file], `${input.name}.${extension}`, { type: file.type })]);
   }
 
   function handleSave() {
@@ -48,22 +50,32 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {isVideo ? (
+      {part.name === 'generate_audio' && (
+        <audio
+          controls
+          src={url}
+          preload="metadata"
+          aria-label={input.name}
+          className="w-full"
+        />
+      )}
+      {isVideo && (
         <video
           controls
           src={url}
           preload="metadata"
           aria-label={input.name}
-          style={{ aspectRatio: input.ratio.replace(':', '/') }}
+          style={style}
           className="w-full rounded-xl border bg-muted"
         />
-      ) : (
+      )}
+      {part.name === 'generate_image' && (
         <Dialog>
           <DialogTrigger className="cursor-zoom-in">
             <img
               src={url}
               alt={input.name}
-              style={{ aspectRatio: input.ratio.replace(':', '/') }}
+              style={style}
               className="w-full rounded-xl border bg-muted object-cover"
             />
           </DialogTrigger>
@@ -91,7 +103,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
         </AgentsButton>
         {onSave && (
           <AgentsButton
-            label="Save to Multimedia"
+            label="Save"
             disabled={saved}
             onClick={handleSave}
           >
@@ -100,7 +112,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
         )}
         {!isVideo && (
           <AgentsButton
-            label="Attach to Message"
+            label="Attach"
             onClick={() => handleAttach().catch(showError)}
           >
             <PaperclipIcon />
@@ -108,7 +120,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
         )}
         <AgentsButton
           asChild
-          label="Open in a new Tab"
+          label="Open"
         >
           <a
             href={url}

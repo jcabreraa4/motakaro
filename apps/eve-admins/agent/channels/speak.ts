@@ -2,6 +2,7 @@ import { captureException, flush } from '@sentry/node-core/light';
 import { POST, defineChannel } from 'eve/channels';
 
 import { clerkAuth, cors } from '@/agent/lib/clerk';
+import { generateSpeech } from '@/agent/lib/speech';
 import { env } from '@/env';
 
 export default defineChannel({
@@ -14,11 +15,7 @@ export default defineChannel({
 
       // Read Text Aloud
       const { text } = (await request.json()) as { text: string };
-      const response = await fetch('https://openrouter.ai/api/v1/audio/speech', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ model: env.OPENROUTER_SPEECH, voice: env.OPENROUTER_VOICE, input: text, response_format: 'mp3' })
-      });
+      const response = await generateSpeech(text, env.OPENROUTER_VOICE);
       if (!response.ok) {
         console.error('Speech failed', response.status, await response.text());
         captureException(new Error(`Speech failed with ${response.status}`));

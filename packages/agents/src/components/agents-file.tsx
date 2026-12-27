@@ -1,4 +1,4 @@
-import { FileTextIcon, ImageIcon, XIcon } from 'lucide-react';
+import { FileTextIcon, HeadphonesIcon, ImageIcon, XIcon } from 'lucide-react';
 
 import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@workspace/ui/components/attachment';
 
@@ -23,6 +23,8 @@ export function AgentsFile({ name, type, url, onRemove }: AgentsFileProps) {
           />
         ) : isImage ? (
           <ImageIcon />
+        ) : type.startsWith('audio') ? (
+          <HeadphonesIcon />
         ) : (
           <FileTextIcon />
         )}

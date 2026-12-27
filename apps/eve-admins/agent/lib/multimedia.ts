@@ -43,7 +43,7 @@ export async function saveFile(file: { name: string; type: string; data: Uint8Ar
 
   // Create File
   return await convex.mutation(api.multimedia.create, {
-    name: `${name}.${type.split('/')[1]}`,
+    name: `${name}.${type.split('/')[1]!.replace('mpeg', 'mp3')}`,
     key,
     bucket: 'private',
     type,

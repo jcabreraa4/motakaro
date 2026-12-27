@@ -2,7 +2,7 @@ import { captureException, flush } from '@sentry/node-core/light';
 import { POST, defineChannel } from 'eve/channels';
 
 import { clerkAuth, cors } from '@/agent/lib/clerk';
-import { env } from '@/env';
+import { transcribeAudio } from '@/agent/lib/transcription';
 
 // Formats Recorded by Browsers
 const formats: Record<string, string> = {
@@ -10,9 +10,6 @@ const formats: Record<string, string> = {
   'audio/ogg': 'ogg',
   'audio/mp4': 'm4a'
 };
-
-// Skip Noises and Filler Words
-const provider = { options: { elevenlabs: { tag_audio_events: false, no_verbatim: true } } };
 
 export default defineChannel({
   cors,
@@ -27,12 +24,7 @@ export default defineChannel({
       if (!format) return Response.json({ error: 'Unsupported format' }, { status: 415 });
 
       // Transcribe Audio
-      const data = Buffer.from(await request.arrayBuffer()).toString('base64');
-      const response = await fetch('https://openrouter.ai/api/v1/audio/transcriptions', {
-        method: 'POST',
-        headers: { authorization: `Bearer ${env.OPENROUTER_API_KEY}`, 'content-type': 'application/json' },
-        body: JSON.stringify({ model: env.OPENROUTER_TRANSCRIPTION, input_audio: { data, format }, provider })
-      });
+      const response = await transcribeAudio(new Uint8Array(await request.arrayBuffer()), format);
       if (!response.ok) {
         console.error('Transcription failed', response.status, await response.text());
         captureException(new Error(`Transcription failed with ${response.status}`));

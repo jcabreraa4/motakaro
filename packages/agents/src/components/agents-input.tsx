@@ -39,7 +39,7 @@ export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInput
   function addFiles(selected: File[]) {
     // Check Types
     const allowed = selected.filter((file) => fileLimits.types.includes(file.type));
-    if (allowed.length < selected.length) toast.error('Only images and PDFs.');
+    if (allowed.length < selected.length) toast.error('Only images, PDFs and audios.');
 
     // Insert Files
     setFiles([...files, ...allowed]);

@@ -11,9 +11,9 @@ export function openRequest(part: EveMessagePart) {
   return interaction?.status === 'open' ? interaction : undefined;
 }
 
-// Generated Images and Videos Are Part of the Answer
+// Generated Images, Videos and Audios Are Part of the Answer
 export function isMedia(part: EveMessagePart) {
-  if (part.type !== 'tool' || !['generate_image', 'generate_video'].includes(part.name)) return false;
+  if (part.type !== 'tool' || !['generate_image', 'generate_video', 'generate_audio'].includes(part.name)) return false;
   return part.state === 'completed' && 'id' in (part.output as object); // Without It When Interrupted
 }
 
