@@ -14,7 +14,7 @@ type Style = Record<string, string | null>;
 
 const Image = ImageResize.extend({
   addAttributes() {
-    const attributes = this.parent?.() ?? {};
+    const attributes: Record<string, object> = this.parent?.() ?? {};
     return {
       ...attributes,
       src: sourceAttribute,
