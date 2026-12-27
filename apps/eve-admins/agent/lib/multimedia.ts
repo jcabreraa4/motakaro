@@ -4,22 +4,39 @@ import { api } from '@workspace/backend/_generated/api';
 
 import { runConvex } from '@/agent/lib/convex';
 
-type ImageContext = Pick<ToolContext, 'session' | 'getSandbox'>;
+type FileContext = Pick<ToolContext, 'session' | 'getSandbox'>;
 
-// Attached Images Are in the Sandbox, Generated Ones in the App
-export async function readImage(source: string, ctx: ImageContext) {
+// Attached Files Are in the Sandbox, Generated Ones in the App
+async function findFile(source: string, ctx: FileContext) {
   if (source.startsWith('/')) {
     const sandbox = await ctx.getSandbox();
-    return await sandbox.readBinaryFile({ path: source });
+    return { name: source.split('/').pop()!, data: await sandbox.readBinaryFile({ path: source }) };
   }
 
   const convex = await runConvex(ctx);
   const file = await convex.query(api.multimedia.get, { id: source });
-  return file?.url;
+  return { name: file?.name, data: file?.url };
+}
+
+export async function readImage(source: string, ctx: FileContext) {
+  const { data } = await findFile(source, ctx);
+  return data;
+}
+
+// Emails Carry the Whole File, Since Links Expire
+export async function readAttachment(source: string, ctx: FileContext) {
+  const { name, data } = await findFile(source, ctx);
+  if (!data) throw new Error('File not found');
+  if (typeof data !== 'string') return { filename: name, content: Buffer.from(data).toString('base64') };
+
+  // Download File
+  const response = await fetch(data);
+  if (!response.ok) throw new Error(`File not downloaded with ${response.status}`);
+  return { filename: name, content: Buffer.from(await response.arrayBuffer()).toString('base64') };
 }
 
 // Attached Images Have No Link, so They Are Sent Whole
-export async function readImageUrl(source: string, ctx: ImageContext) {
+export async function readImageUrl(source: string, ctx: FileContext) {
   const image = await readImage(source, ctx);
   if (!(image instanceof Uint8Array)) return image;
 
