@@ -76,7 +76,7 @@ function RequestConfirm({ request, disabled, onAnswer }: RequestProps) {
     <Item variant="outline">
       <ItemContent>
         {request.title && <ItemTitle>{request.title}</ItemTitle>}
-        <ItemDescription className="line-clamp-none">{request.signIn?.instructions ?? request.prompt}</ItemDescription>
+        <ItemDescription className="line-clamp-none whitespace-pre-line">{request.signIn?.instructions ?? request.prompt}</ItemDescription>
         {request.signIn?.userCode && <ItemTitle className="font-mono">{request.signIn.userCode}</ItemTitle>}
       </ItemContent>
       <ItemActions className="basis-full">

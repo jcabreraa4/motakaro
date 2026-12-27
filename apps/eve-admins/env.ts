@@ -26,6 +26,9 @@ export const env = z
     OPENROUTER_CONTEXT: z.coerce.number().int().positive().default(1048576),
     OPENROUTER_REASONING: z.enum(reasonings).default('provider-default'),
 
+    // Resend
+    RESEND_API_KEY: z.string().min(1),
+
     // Sentry
     SENTRY_DSN: z.url().optional() // Production Only
   })

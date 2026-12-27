@@ -28,6 +28,9 @@
     "OPENROUTER_CONTEXT",
     "OPENROUTER_REASONING",
 
+    // Resend
+    "RESEND_API_KEY",
+
     // Sentry
     "SENTRY_DSN"
   ],
