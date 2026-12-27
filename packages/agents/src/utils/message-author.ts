@@ -25,6 +25,7 @@ export function messageDelivery(agent: UseEveAgentReturn, message: EveMessage) {
 
 // Messages Without a Turn Are Still Being Sent by You
 function messageSender(agent: UseEveAgentReturn, message: EveMessage, userId?: string | null) {
+  if (message.metadata?.imported) return;
   if (!message.metadata?.turnId) return userId;
   return messageDelivery(agent, message)?.principal?.id.split(':').at(-1); // Clients Carry Their Organization
 }

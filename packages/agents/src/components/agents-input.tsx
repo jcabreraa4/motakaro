@@ -13,17 +13,19 @@ import { useRecorder } from '@workspace/agents/hooks/use-recorder';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { fileLimits } from '@workspace/agents/utils/file-limits';
 import { readFile } from '@workspace/agents/utils/read-file';
+import type { Branch } from '@workspace/agents/utils/thread-branch';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { AttachmentGroup } from '@workspace/ui/components/attachment';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
 
 interface AgentsInputProps {
   agent: UseEveAgentReturn;
-  onSend: (thread: Pick<Thread, 'sessionId' | 'name'>) => Promise<unknown>;
+  branch?: Branch;
+  onSend: (thread: Pick<Thread, 'sessionId' | 'name'> & { source?: string }) => Promise<unknown>;
   onTranscribe: (audio: Blob) => Promise<string>;
 }
 
-export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
+export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInputProps) {
   const { input, setInput, files, setFiles } = useAgents();
   const fileRef = useRef<HTMLInputElement>(null);
   const writtenRef = useRef('');
@@ -49,8 +51,8 @@ export function AgentsInput({ agent, onSend, onTranscribe }: AgentsInputProps) {
 
   async function sendMessage(input: string, files: File[]) {
     const parts = await Promise.all(files.map(async (file) => ({ type: 'file' as const, mediaType: file.type, filename: file.name, data: await readFile(file) })));
-    const { sessionId } = await agent.send(input.trim() ? [{ type: 'text', text: input }, ...parts] : parts);
-    await onSend({ sessionId, name: input || files[0]!.name });
+    const { sessionId } = await agent.send(input.trim() ? [{ type: 'text', text: input }, ...parts] : parts, branch && { clientContext: { branch: { sessionId: branch.sessionId, messageId: branch.messageId } } });
+    await onSend({ sessionId, name: branch?.name || input || files[0]!.name, source: branch?.sessionId });
   }
 
   async function handleSubmit() {

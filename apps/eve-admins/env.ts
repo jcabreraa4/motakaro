@@ -19,6 +19,8 @@ export const env = z
     OPENROUTER_API_KEY: z.string().min(1),
     OPENROUTER_MODEL: z.string().min(1).default('z-ai/glm-5.3-flash'),
     OPENROUTER_TRANSCRIPTION: z.string().min(1).default('elevenlabs/scribe-v3'),
+    OPENROUTER_SPEECH: z.string().min(1).default('elevenlabs/eleven-flash-v2.5'),
+    OPENROUTER_VOICE: z.string().min(1).default('sarah'),
     OPENROUTER_IMAGE: z.string().min(1).default('google/gemini-nano-banana-3'),
     OPENROUTER_CONTEXT: z.coerce.number().int().positive().default(1048576),
     OPENROUTER_REASONING: z.enum(reasonings).default('provider-default'),

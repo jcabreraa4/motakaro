@@ -1,5 +1,6 @@
 import type { EveMessage, EveMessagePart, UseEveAgentReturn } from 'eve/react';
 
+import { AgentsActions } from '@workspace/agents/components/agents-actions';
 import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
 import { AgentsImage } from '@workspace/agents/components/agents-image';
@@ -118,8 +119,12 @@ function UserMessage({ message, author }: Pick<AgentsMessageProps, 'message' | '
   );
 }
 
-function AgentMessage({ agent, message, author, onSave }: AgentsMessageProps) {
+function AgentMessage({ agent, message, author, onSave, onSpeak, onBranch }: AgentsMessageProps) {
   const streaming = message.metadata?.status === 'streaming';
+  const text = message.parts
+    .flatMap((part) => (part.type === 'text' ? part.text : []))
+    .join('\n\n')
+    .trim();
 
   return (
     <Message className="px-3 md:px-4">
@@ -137,6 +142,13 @@ function AgentMessage({ agent, message, author, onSave }: AgentsMessageProps) {
           ));
           return group.steps ? <Trace key={index}>{parts}</Trace> : <div key={index}>{parts}</div>;
         })}
+        {!streaming && text && (
+          <AgentsActions
+            text={text}
+            onSpeak={onSpeak}
+            onBranch={onBranch}
+          />
+        )}
       </MessageContent>
     </Message>
   );
@@ -147,24 +159,19 @@ interface AgentsMessageProps {
   message: EveMessage;
   author?: Author;
   onSave?: (id: string) => Promise<boolean>;
+  onSpeak: (text: string) => Promise<Blob>;
+  onBranch?: () => void;
 }
 
-export function AgentsMessage({ agent, message, author, onSave }: AgentsMessageProps) {
-  if (message.role === 'user') {
+export function AgentsMessage(props: AgentsMessageProps) {
+  if (props.message.role === 'user') {
     return (
       <UserMessage
-        message={message}
-        author={author}
+        message={props.message}
+        author={props.author}
       />
     );
   }
 
-  return (
-    <AgentMessage
-      agent={agent}
-      message={message}
-      author={author}
-      onSave={onSave}
-    />
-  );
+  return <AgentMessage {...props} />;
 }

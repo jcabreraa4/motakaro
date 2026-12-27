@@ -1,25 +1,13 @@
-import { type ComponentProps, useState } from 'react';
+import { useState } from 'react';
 
 import type { EveToolPart } from 'eve/react';
 import { CheckIcon, DownloadIcon, ExternalLinkIcon, ImagePlusIcon, PaperclipIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
-
-function ImageButton({ label, ...props }: ComponentProps<typeof Button> & { label: string }) {
-  return (
-    <Button
-      size="icon-sm"
-      variant="ghost"
-      title={label}
-      aria-label={label}
-      {...props}
-    />
-  );
-}
 
 interface GeneratedImage {
   input: { name: string; ratio: string };
@@ -81,30 +69,30 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
         </DialogContent>
       </Dialog>
       <div className="-ml-2 flex gap-1">
-        <ImageButton
+        <AgentsButton
           asChild
           label="Download"
         >
           <a href={`${url}/download`}>
             <DownloadIcon />
           </a>
-        </ImageButton>
+        </AgentsButton>
         {onSave && (
-          <ImageButton
+          <AgentsButton
             label="Save to Multimedia"
             disabled={saved}
             onClick={handleSave}
           >
             {saved ? <CheckIcon /> : <ImagePlusIcon />}
-          </ImageButton>
+          </AgentsButton>
         )}
-        <ImageButton
+        <AgentsButton
           label="Attach to Message"
           onClick={() => handleAttach().catch(showError)}
         >
           <PaperclipIcon />
-        </ImageButton>
-        <ImageButton
+        </AgentsButton>
+        <AgentsButton
           asChild
           label="Open in a new Tab"
         >
@@ -115,7 +103,7 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
           >
             <ExternalLinkIcon />
           </a>
-        </ImageButton>
+        </AgentsButton>
       </div>
     </div>
   );

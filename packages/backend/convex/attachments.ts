@@ -49,6 +49,14 @@ export async function detachFile(ctx: MutationCtx, multimediaId: Id<'multimedia'
   await buckets[file.bucket].deleteObject(ctx, file.key);
 }
 
+export async function copyFiles(ctx: MutationCtx, source: Target, target: Target) {
+  const attachments = await ctx.db
+    .query('attachments')
+    .withIndex('by_target', (q) => q.eq('target', source))
+    .collect();
+  await Promise.all(attachments.map(({ multimediaId }) => attachFile(ctx, multimediaId, target)));
+}
+
 export async function detachFiles(ctx: MutationCtx, target: Target) {
   const attachments = await ctx.db
     .query('attachments')

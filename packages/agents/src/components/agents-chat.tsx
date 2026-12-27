@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { UseEveAgentReturn } from 'eve/react';
+import type { EveMessage, UseEveAgentReturn } from 'eve/react';
 import { GhostIcon } from 'lucide-react';
 
 import { AgentsLine } from '@workspace/agents/components/agents-line';
@@ -8,6 +8,7 @@ import { AgentsMessage } from '@workspace/agents/components/agents-message';
 import { type Member, messageAuthor, severalAuthors } from '@workspace/agents/utils/message-author';
 import { compactedTurns } from '@workspace/agents/utils/message-compaction';
 import { messageTime } from '@workspace/agents/utils/message-time';
+import { messageKey } from '@workspace/agents/utils/thread-branch';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { Marker, MarkerContent } from '@workspace/ui/components/marker';
@@ -28,14 +29,17 @@ function AgentsMarker({ children }: { children: ReactNode }) {
 
 interface AgentsChatProps {
   agent: UseEveAgentReturn;
+  messages: readonly EveMessage[];
   userId?: string | null;
   members?: Member[] | null;
   onSave?: (id: string) => Promise<boolean>;
+  onSpeak: (text: string) => Promise<Blob>;
+  onBranch?: (messageId: string) => void;
 }
 
-export function AgentsChat({ agent, userId, members, onSave }: AgentsChatProps) {
+export function AgentsChat({ agent, messages, userId, members, onSave, onSpeak, onBranch }: AgentsChatProps) {
   const busy = agent.status === 'busy';
-  const last = agent.messages.at(-1);
+  const last = messages.at(-1);
   const several = severalAuthors(agent);
   const compacted = compactedTurns(agent);
 
@@ -62,12 +66,12 @@ export function AgentsChat({ agent, userId, members, onSave }: AgentsChatProps) 
             aria-busy={busy}
             className="pt-3"
           >
-            {agent.messages.map((message, index) => {
-              const next = agent.messages[index + 1];
+            {messages.map((message, index) => {
+              const next = messages[index + 1];
 
               return (
                 <MessageScrollerItem
-                  key={message.id}
+                  key={messageKey(message)}
                   messageId={message.id}
                   scrollAnchor={message.role === 'user'}
                 >
@@ -76,9 +80,11 @@ export function AgentsChat({ agent, userId, members, onSave }: AgentsChatProps) 
                     message={message}
                     author={message.role === 'user' || several ? messageAuthor(agent, message, userId, members) : undefined}
                     onSave={onSave}
+                    onSpeak={onSpeak}
+                    onBranch={onBranch && (() => onBranch(message.id))}
                   />
                   {message.role === 'user' && compacted.has(message.metadata?.turnId ?? '') && <AgentsMarker>Conversation compacted</AgentsMarker>}
-                  {message.role === 'assistant' && next?.role === 'user' && <AgentsMarker>{messageTime(agent, next)}</AgentsMarker>}
+                  {message.role === 'assistant' && next?.role === 'user' && !next.metadata?.imported && <AgentsMarker>{messageTime(agent, next)}</AgentsMarker>}
                 </MessageScrollerItem>
               );
             })}

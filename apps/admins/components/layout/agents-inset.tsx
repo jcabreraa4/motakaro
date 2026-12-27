@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'convex/react';
 import { useEveAgent } from 'eve/react';
 
 import { AgentsMain } from '@workspace/agents/components/agents-main';
+import { speakText } from '@workspace/agents/utils/speak-text';
 import { transcribeAudio } from '@workspace/agents/utils/transcribe-audio';
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
@@ -37,6 +38,7 @@ export function AgentsInset() {
       onUpdate={updateThread}
       onRemove={removeThread}
       onTranscribe={async (audio) => transcribeAudio(baseUrl, (await getToken()) ?? '', audio)}
+      onSpeak={async (text) => speakText(baseUrl, (await getToken()) ?? '', text)}
       onSave={(id) => saveFile({ id: id as Id<'multimedia'> })}
     />
   );

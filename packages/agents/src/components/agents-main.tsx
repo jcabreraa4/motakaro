@@ -9,6 +9,7 @@ import { AgentsInput } from '@workspace/agents/components/agents-input';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import type { Member } from '@workspace/agents/utils/message-author';
+import { type Branch, createBranch } from '@workspace/agents/utils/thread-branch';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetContent } from '@workspace/ui/components/sheet';
@@ -20,10 +21,11 @@ interface AgentsProps {
   threads?: Thread[];
   userId?: string | null;
   members?: Member[] | null;
-  onSend: (thread: Pick<Thread, 'sessionId' | 'name'>) => Promise<unknown>;
+  onSend: (thread: Pick<Thread, 'sessionId' | 'name'> & { source?: string }) => Promise<unknown>;
   onUpdate: (thread: { sessionId: string; name?: string; starred?: boolean; shared?: boolean }) => Promise<unknown>;
   onRemove: (thread: { sessionId: string }) => Promise<unknown>;
   onTranscribe: (audio: Blob) => Promise<string>;
+  onSpeak: (text: string) => Promise<Blob>;
   onSave?: (id: string) => Promise<boolean>; // Images to Multimedia
 }
 
@@ -46,12 +48,18 @@ function AgentsHeader() {
   );
 }
 
-function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRemove, onTranscribe, onSave }: AgentsProps) {
+function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
   const [listed, setListed] = useState(false);
   const [knownId, setKnownId] = useState<string>();
+  const [branched, setBranched] = useState<Branch>();
 
   const sessionId = agent.session?.sessionId;
   const active = threads?.find((thread) => thread.sessionId === sessionId);
+
+  // Branches Are Created With Their First Message
+  const branch = agent.messages.some((message) => message.metadata?.imported) ? undefined : branched;
+  if (branched && !branch) setBranched(undefined);
+  const messages = branch ? [...branch.messages, ...agent.messages] : agent.messages;
 
   // Leave Threads Their Owner Deletes or Stops Sharing
   if (active && knownId !== sessionId) setKnownId(sessionId);
@@ -66,12 +74,20 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
   function handleOpen(thread: Thread) {
     setListed(false);
     if (thread.sessionId === sessionId) return;
+    setBranched(undefined);
     agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(showError);
   }
 
   function handleCreate() {
     setListed(false);
+    setBranched(undefined);
     agent.newSession();
+  }
+
+  function handleBranch(thread: Thread, messageId: string) {
+    agent.newSession();
+    setBranched(createBranch(thread, messages, messageId));
+    toast.success('Thread branched successfully.');
   }
 
   function handleShare({ sessionId, shared }: Thread) {
@@ -118,7 +134,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
               onClick={() => setListed(true)}
             >
               <Undo2Icon />
-              <span className="truncate">{active ? active.name || 'Untitled Thread' : 'New Thread'}</span>
+              <span className="truncate">{active ? active.name || 'Untitled Thread' : (branch?.name ?? 'New Thread')}</span>
               {active?.shared && (
                 <UsersIcon
                   data-icon="inline-end"
@@ -130,13 +146,17 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
           </div>
           <AgentsChat
             agent={agent}
+            messages={messages}
             userId={userId}
             members={members}
             onSave={onSave}
+            onSpeak={onSpeak}
+            onBranch={active && ((messageId) => handleBranch(active, messageId))}
           />
           <div className="px-3 md:px-4">
             <AgentsInput
               agent={agent}
+              branch={branch}
               onSend={onSend}
               onTranscribe={onTranscribe}
             />

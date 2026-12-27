@@ -197,6 +197,27 @@ describe('Convex multimedia attachments', () => {
     await expect(owner.query(api.multimedia.list, {})).resolves.toMatchObject([{ _id: id }]);
   });
 
+  test('keeps the files of a thread in its branches', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const owner = asAdmin(t);
+    const thread = { sessionId: 'session_admin' };
+    const branch = { sessionId: 'session_branch' };
+    await owner.mutation(api.threads.upsert, { ...thread, name: 'Thread' });
+    const target = (await owner.query(api.threads.get, thread))!._id;
+    const id = await owner.mutation(api.multimedia.create, { name: 'photo.png', key: 'thread-file', bucket: 'private', type: 'image/png', size: 100, target });
+
+    // Branch Thread
+    await expect(asAdmin(t, 'admin_456').mutation(api.threads.upsert, { ...branch, name: 'Branch', source: thread.sessionId })).rejects.toThrow('Unauthorized');
+    await owner.mutation(api.threads.upsert, { ...branch, name: 'Branch', source: thread.sessionId });
+
+    // Remove Threads
+    await owner.mutation(api.threads.remove, thread);
+    await expect(owner.query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id });
+    await owner.mutation(api.threads.remove, branch);
+    await expect(t.run((ctx) => ctx.db.get(id))).resolves.toBeNull();
+  });
+
   test('removes the files of expired threads only', async () => {
     // Create Backend
     const t = createTestBackend();

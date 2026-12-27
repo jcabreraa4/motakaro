@@ -4,7 +4,7 @@ import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, internalMutation, mutation, query } from './_generated/server';
 import { canOpenThread, verifyOwner } from './access';
-import { detachFiles } from './attachments';
+import { copyFiles, detachFiles } from './attachments';
 
 // Eve Ends Threads After 30 Idle Days
 const maxAge = 30 * 24 * 60 * 60 * 1000;
@@ -85,7 +85,8 @@ export const get = query({
 export const upsert = mutation({
   args: {
     sessionId: v.string(),
-    name: v.string()
+    name: v.string(),
+    source: v.optional(v.string()) // Thread It Branches From
   },
   handler: async (ctx, args) => {
     // Verify Identity
@@ -96,13 +97,17 @@ export const upsert = mutation({
 
     // Create Thread
     if (!thread) {
-      await ctx.db.insert('threads', {
+      const id = await ctx.db.insert('threads', {
         sessionId: args.sessionId,
         name: args.name.trim().slice(0, 100),
         updated: Date.now(),
         userId,
         orgId
       });
+
+      // Keep Files of the Source
+      const source = args.source && (await findThread(ctx, args.source));
+      if (source) await copyFiles(ctx, source._id, id);
       return;
     }
 
