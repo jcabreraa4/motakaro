@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 
 function ImageButton({ label, ...props }: ComponentProps<typeof Button> & { label: string }) {
   return (
@@ -68,14 +68,15 @@ export function AgentsImage({ part, onSave }: AgentsImageProps) {
             className="w-full rounded-xl border bg-muted object-cover"
           />
         </DialogTrigger>
-        <DialogContent className="w-max sm:max-w-[90vw]">
-          <DialogHeader>
-            <DialogTitle>{input.name}</DialogTitle>
-          </DialogHeader>
+        <DialogContent
+          showCloseButton={false}
+          className="w-max overflow-hidden p-0 sm:max-w-[90vw]"
+        >
+          <DialogTitle className="sr-only">{input.name}</DialogTitle>
           <img
             src={url}
             alt={input.name}
-            className="max-h-[80vh] rounded-md"
+            className="max-h-[90vh]"
           />
         </DialogContent>
       </Dialog>
