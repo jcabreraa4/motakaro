@@ -45,3 +45,8 @@ export async function sessionToken(sessionId: string) {
   const { jwt } = await clerk.sessions.getToken(sessionId, 'convex');
   return jwt;
 }
+
+export async function describeAuthor(userId: string) {
+  const { fullName, primaryEmailAddress } = await clerk.users.getUser(userId);
+  return `${fullName} (${primaryEmailAddress?.emailAddress})`;
+}

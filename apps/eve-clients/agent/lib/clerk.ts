@@ -42,3 +42,8 @@ export async function convexToken(request: Request) {
   const session = await verifySession(request);
   return session?.getToken({ template: 'convex' });
 }
+
+export async function describeAuthor(userId: string, organizationId: string) {
+  const [user, organization] = await Promise.all([clerk.users.getUser(userId), clerk.organizations.getOrganization({ organizationId })]);
+  return `${user.fullName} from ${organization.name}`;
+}
