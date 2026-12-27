@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { EveToolPart } from 'eve/react';
-import { CheckIcon, DownloadIcon, ExternalLinkIcon, ImagePlusIcon, PaperclipIcon } from 'lucide-react';
+import { CheckIcon, DownloadIcon, ExpandIcon, ExternalLinkIcon, ImagePlusIcon, PaperclipIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AgentsButton } from '@workspace/agents/components/agents-button';
@@ -21,8 +21,10 @@ interface AgentsMediaProps {
 
 export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
   const [saved, setSaved] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const { input, output } = part as unknown as GeneratedMedia;
+  const isImage = part.name === 'generate_image';
   const isVideo = part.name === 'generate_video';
   const url = `/api/multimedia/${output.id}`;
   const style = { aspectRatio: input.ratio?.replace(':', '/') };
@@ -49,28 +51,29 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      {part.name === 'generate_audio' && (
-        <audio
-          controls
-          src={url}
-          preload="metadata"
-          aria-label={input.name}
-          className="w-full"
-        />
-      )}
-      {isVideo && (
-        <video
-          controls
-          src={url}
-          preload="metadata"
-          aria-label={input.name}
-          style={style}
-          className="w-full rounded-xl border bg-muted"
-        />
-      )}
-      {part.name === 'generate_image' && (
-        <Dialog>
+    <Dialog onOpenChange={() => videoRef.current?.pause()}>
+      <div className="flex flex-col gap-2">
+        {part.name === 'generate_audio' && (
+          <audio
+            controls
+            src={url}
+            preload="metadata"
+            aria-label={input.name}
+            className="w-full"
+          />
+        )}
+        {isVideo && (
+          <video
+            controls
+            ref={videoRef}
+            src={url}
+            preload="metadata"
+            aria-label={input.name}
+            style={style}
+            className="w-full rounded-xl border bg-muted"
+          />
+        )}
+        {isImage && (
           <DialogTrigger className="cursor-zoom-in">
             <img
               src={url}
@@ -79,58 +82,74 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
               className="w-full rounded-xl border bg-muted object-cover"
             />
           </DialogTrigger>
-          <DialogContent
-            showCloseButton={false}
-            className="w-max overflow-hidden p-0 sm:max-w-[90vw]"
-          >
-            <DialogTitle className="sr-only">{input.name}</DialogTitle>
-            <img
-              src={url}
-              alt={input.name}
-              className="max-h-[90vh]"
-            />
-          </DialogContent>
-        </Dialog>
-      )}
-      <div className="-ml-2 flex gap-1">
-        <AgentsButton
-          asChild
-          label="Download"
-        >
-          <a href={`${url}/download`}>
-            <DownloadIcon />
-          </a>
-        </AgentsButton>
-        {onSave && (
-          <AgentsButton
-            label="Save"
-            disabled={saved}
-            onClick={handleSave}
-          >
-            {saved ? <CheckIcon /> : <ImagePlusIcon />}
-          </AgentsButton>
         )}
-        {!isVideo && (
+        <div className="-ml-2 flex gap-1">
           <AgentsButton
-            label="Attach"
-            onClick={() => handleAttach().catch(showError)}
+            asChild
+            label="Download"
           >
-            <PaperclipIcon />
+            <a href={`${url}/download`}>
+              <DownloadIcon />
+            </a>
           </AgentsButton>
-        )}
-        <AgentsButton
-          asChild
-          label="Open"
-        >
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
+          {onSave && (
+            <AgentsButton
+              label="Save"
+              disabled={saved}
+              onClick={handleSave}
+            >
+              {saved ? <CheckIcon /> : <ImagePlusIcon />}
+            </AgentsButton>
+          )}
+          {!isVideo && (
+            <AgentsButton
+              label="Attach"
+              onClick={() => handleAttach().catch(showError)}
+            >
+              <PaperclipIcon />
+            </AgentsButton>
+          )}
+          <AgentsButton
+            asChild
+            label="Open"
           >
-            <ExternalLinkIcon />
-          </a>
-        </AgentsButton>
+            <a
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLinkIcon />
+            </a>
+          </AgentsButton>
+          {(isImage || isVideo) && (
+            <DialogTrigger asChild>
+              <AgentsButton label="Expand">
+                <ExpandIcon />
+              </AgentsButton>
+            </DialogTrigger>
+          )}
+        </div>
       </div>
-    </div>
+      <DialogContent
+        showCloseButton={false}
+        className="w-max overflow-hidden p-0 sm:max-w-[90vw]"
+      >
+        <DialogTitle className="sr-only">{input.name}</DialogTitle>
+        {isVideo ? (
+          <video
+            controls
+            src={url}
+            aria-label={input.name}
+            className="max-h-[90vh]"
+          />
+        ) : (
+          <img
+            src={url}
+            alt={input.name}
+            className="max-h-[90vh]"
+          />
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
