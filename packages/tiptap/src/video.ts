@@ -1,4 +1,4 @@
-import { Node, ResizableNodeView } from '@tiptap/core';
+import { Node, ResizableNodeView, createAtomBlockMarkdownSpec } from '@tiptap/core';
 
 import { sourceAttribute } from '@workspace/tiptap/utils/source-attribute';
 
@@ -12,6 +12,9 @@ export const Video = Node.create({
   addAttributes() {
     return { src: sourceAttribute, width: { default: null, parseHTML: (element) => Number(element.getAttribute('width')) || null } };
   },
+
+  // Written as :::video {src="…"} :::
+  ...createAtomBlockMarkdownSpec({ nodeName: 'video', requiredAttributes: ['src'], allowedAttributes: ['src'] }),
 
   parseHTML() {
     return [{ tag: 'video[src]' }];

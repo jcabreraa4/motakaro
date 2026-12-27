@@ -19,7 +19,10 @@
     "@convex-dev/r2": "catalog:",
     "@convex-dev/rate-limiter": "catalog:",
     "@convex-dev/resend": "catalog:",
+    "@tiptap/core": "catalog:",
+    "@tiptap/pm": "catalog:",
     "@trigger.dev/convex": "catalog:",
+    "@workspace/tiptap": "workspace:*",
     "convex": "catalog:"
   },
   "devDependencies": {

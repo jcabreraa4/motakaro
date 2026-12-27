@@ -2,7 +2,7 @@ import { ProsemirrorSync } from '@convex-dev/prosemirror-sync';
 import { ConvexError } from 'convex/values';
 
 import { components } from './_generated/api';
-import { DataModel, type Id } from './_generated/dataModel';
+import { DataModel, type Doc, type Id } from './_generated/dataModel';
 import { MutationCtx, QueryCtx } from './_generated/server';
 import { detachFiles, updateFiles } from './attachments';
 import { verifyClientOrganization, verifyIdentity } from './auth';
@@ -17,7 +17,7 @@ export async function removeContent(ctx: MutationCtx, id: Id<'documents'> | Id<'
   await detachFiles(ctx, id);
 }
 
-async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
+export async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
   // Verify Identity
   const { issuer } = await verifyIdentity(ctx);
 
@@ -38,6 +38,14 @@ async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
   }
 }
 
+export async function saveContent(ctx: MutationCtx, record: Doc<'documents'> | Doc<'resources'>, content: string) {
+  // Update Files
+  await updateFiles(ctx, record, content);
+
+  // Update Content
+  await ctx.db.patch(record._id, { content, updated: Date.now() });
+}
+
 export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps } = prosemirror.syncApi<DataModel>({
   checkRead: verifyAccess,
   checkWrite: verifyAccess,
@@ -46,10 +54,7 @@ export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps
     const record = await ctx.db.get(id as Id<'documents'> | Id<'resources'>);
     if (!record) throw new ConvexError('Document not found');
 
-    // Update Files
-    await updateFiles(ctx, record, snapshot);
-
-    // Update Content
-    await ctx.db.patch(record._id, { content: snapshot, updated: Date.now() });
+    // Save Content
+    await saveContent(ctx, record, snapshot);
   }
 });

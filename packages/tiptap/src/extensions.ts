@@ -1,3 +1,4 @@
+import type { MarkdownParseHelpers, MarkdownToken } from '@tiptap/core';
 import { Highlight } from '@tiptap/extension-highlight';
 import { Link } from '@tiptap/extension-link';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
@@ -13,6 +14,9 @@ import { Video } from '@workspace/tiptap/video';
 type Style = Record<string, string | null>;
 
 const Image = ImageResize.extend({
+  markdownTokenName: 'image',
+  parseMarkdown: ({ href, text }: MarkdownToken, { createNode }: MarkdownParseHelpers) => createNode('imageResize', { src: href, alt: text }),
+
   addAttributes() {
     const attributes: Record<string, object> = this.parent?.() ?? {};
     return {

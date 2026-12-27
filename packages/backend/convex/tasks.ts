@@ -71,6 +71,21 @@ export const list = query({
   }
 });
 
+export const get = query({
+  args: {
+    id: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Return Task
+    const id = ctx.db.normalizeId('tasks', args.id);
+    const task = id && (await ctx.db.get(id));
+    return task && (await toAdmin(ctx, task));
+  }
+});
+
 export const create = mutation({
   args: {
     name: v.string(),
@@ -164,6 +179,28 @@ export const clientList = query({
 
     // Return Tasks
     return tasks.map(toClient);
+  }
+});
+
+export const clientGet = query({
+  args: {
+    id: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Obtain Organization
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
+
+    // Obtain Task
+    const id = ctx.db.normalizeId('tasks', args.id);
+    const task = id && (await ctx.db.get(id));
+    if (!task) return null;
+
+    // Check Access
+    if (task.organizationId !== organization._id || !task.clientVisible) return null;
+
+    // Return Task
+    return toClient(task);
   }
 });
 
