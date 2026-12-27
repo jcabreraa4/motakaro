@@ -2,11 +2,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/component
 
 interface TextTooltipProps {
   text?: string;
+  side?: 'top' | 'bottom';
   children: React.ReactNode;
 }
 
 // Used Instead of the Native Title of the Browser
-export function TextTooltip({ text, children }: TextTooltipProps) {
+export function TextTooltip({ text, side, children }: TextTooltipProps) {
   if (!text) return children;
 
   return (
@@ -17,7 +18,7 @@ export function TextTooltip({ text, children }: TextTooltipProps) {
       >
         {children}
       </TooltipTrigger>
-      <TooltipContent>{text}</TooltipContent>
+      <TooltipContent side={side}>{text}</TooltipContent>
     </Tooltip>
   );
 }

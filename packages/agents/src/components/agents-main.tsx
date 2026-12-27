@@ -126,7 +126,10 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
       ) : (
         <>
           <div className="px-3 md:px-4">
-            <TextTooltip text="Back to Threads">
+            <TextTooltip
+              text="Back to Threads"
+              side="bottom"
+            >
               <Button
                 variant="outline"
                 className="w-full justify-start"

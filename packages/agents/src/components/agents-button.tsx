@@ -5,7 +5,10 @@ import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 
 export function AgentsButton({ label, ...props }: ComponentProps<typeof Button> & { label: string }) {
   return (
-    <TextTooltip text={label}>
+    <TextTooltip
+      text={label}
+      side="bottom"
+    >
       <Button
         size="icon-sm"
         variant="ghost"
