@@ -18,6 +18,7 @@
     "@sentry/node-core": "catalog:",
     "@vercel/connect": "catalog:",
     "@workspace/backend": "workspace:*",
+    "@workspace/records": "workspace:*",
     "ai": "catalog:",
     "convex": "catalog:",
     "eve": "catalog:",

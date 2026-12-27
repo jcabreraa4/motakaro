@@ -1,0 +1,46 @@
+import { z } from 'zod';
+
+import { api } from '@workspace/backend/_generated/api';
+import { localDay, recordId } from '@workspace/records/utils/fields';
+import { defineSection } from '@workspace/records/workspace';
+
+import { listEverywhere } from '@/agent/lib/records/list-everywhere';
+
+const fields = z.object({
+  name: z.string(),
+  note: z.string().describe('Internal, the client does not see it'),
+  status: z.enum(['pending', 'ongoing', 'finished']),
+  due: localDay.nullable(),
+  adminIds: z.array(recordId('admins')).describe('Who does it'),
+  starred: z.boolean(),
+  clientVisible: z.boolean().describe('The client sees the task')
+});
+
+export const tasks = defineSection({
+  name: 'task',
+  list: async (ctx, { organizationId, mine }) => (mine ? await ctx.convex.query(api.tasks.list, { mine }) : await listEverywhere(ctx, organizationId, (organizationId) => ctx.convex.query(api.tasks.list, { organizationId }))),
+  get: ({ convex }, id) => convex.query(api.tasks.get, { id }),
+  toRow: (task, { names }) => ({
+    id: task._id,
+    name: task.name,
+    date: task.due, // Without Hour
+    status: task.status,
+    assignees: task.adminIds.map((id) => names[id]),
+    organization: task.organizationId ? names[task.organizationId] : 'Motakaro',
+    note: task.note || undefined,
+    starred: task.starred,
+    clientVisible: task.clientVisible
+  }),
+  create: {
+    input: fields
+      .partial()
+      .required({ name: true })
+      .extend({ organizationId: recordId('organizations').optional().describe('Omit it for the internal tasks of Motakaro') }),
+    run: ({ convex }, { due, ...data }) => convex.mutation(api.tasks.create, { note: '', status: 'pending', adminIds: [], starred: false, clientVisible: false, clientStarred: false, ...data, due: due ?? undefined })
+  },
+  update: {
+    input: fields.partial(),
+    run: ({ convex }, task, data) => convex.mutation(api.tasks.update, { id: task._id, ...data })
+  },
+  remove: ({ convex }, task) => convex.mutation(api.tasks.remove, { id: task._id })
+});

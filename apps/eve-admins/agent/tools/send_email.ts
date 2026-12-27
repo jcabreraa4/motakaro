@@ -2,7 +2,7 @@ import { defineTool } from 'eve/tools';
 import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
-import { readAttachment } from '@/agent/lib/multimedia';
+import { readFile } from '@/agent/lib/multimedia';
 import { env } from '@/env';
 
 const from = 'Tokito from Motakaro <tokito@mail.motakaro.com>';
@@ -14,9 +14,9 @@ export default defineTool({
     subject: z.string().min(1).describe('In the language of the recipient'),
     text: z.string().min(1).describe('Whole email in plain text, without Markdown, signed by Tokito unless the user asks for another name'),
     files: z
-      .array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or path of an attached one') }))
+      .array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or one of the library, or path of an attached one') }))
       .default([])
-      .describe('Files of the thread to attach')
+      .describe('Files to attach')
   }),
   label: {
     start: ({ subject }) => `Send ${subject}`
@@ -27,7 +27,8 @@ export default defineTool({
   },
   async execute({ to, subject, text, files }, ctx) {
     // Obtain Files
-    const attachments = await Promise.all(files.map((file) => readAttachment(file.source, ctx)));
+    const sources = await Promise.all(files.map((file) => readFile(file.source, ctx)));
+    const attachments = sources.map(({ name, data }) => ({ filename: name, content: Buffer.from(data).toString('base64') }));
 
     // Send Email, the Key Avoids Sending It Twice
     const response = await fetch('https://api.resend.com/emails', {

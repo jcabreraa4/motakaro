@@ -10,6 +10,7 @@ type Answer = { optionId: string } | { text: string };
 interface RequestProps {
   request: Interaction['request'];
   disabled: boolean;
+  preview?: React.ReactNode; // What the Approval Changes
   onAnswer: (answer: Answer) => void;
 }
 
@@ -69,7 +70,7 @@ function RequestQuestion({ request, disabled, onAnswer }: RequestProps) {
 }
 
 // Approvals, Sign Ins and Budgets
-function RequestConfirm({ request, disabled, onAnswer }: RequestProps) {
+function RequestConfirm({ request, disabled, preview, onAnswer }: RequestProps) {
   const url = request.signIn?.url ?? request.link?.url;
 
   return (
@@ -79,6 +80,7 @@ function RequestConfirm({ request, disabled, onAnswer }: RequestProps) {
         <ItemDescription className="line-clamp-none whitespace-pre-line">{request.signIn?.instructions ?? request.prompt}</ItemDescription>
         {request.signIn?.userCode && <ItemTitle className="font-mono">{request.signIn.userCode}</ItemTitle>}
       </ItemContent>
+      {preview}
       <ItemActions className="basis-full">
         {url && (
           <Button
@@ -113,9 +115,10 @@ function RequestConfirm({ request, disabled, onAnswer }: RequestProps) {
 interface AgentsRequestProps {
   agent: UseEveAgentReturn;
   interaction: Interaction;
+  preview?: React.ReactNode;
 }
 
-export function AgentsRequest({ agent, interaction }: AgentsRequestProps) {
+export function AgentsRequest({ agent, interaction, preview }: AgentsRequestProps) {
   const { interactionId, request, answer } = interaction;
 
   const Request = request.kind === 'question' ? RequestQuestion : RequestConfirm;
@@ -128,6 +131,7 @@ export function AgentsRequest({ agent, interaction }: AgentsRequestProps) {
     <Request
       request={request}
       disabled={!!answer || agent.status === 'resuming'}
+      preview={preview}
       onAnswer={handleAnswer}
     />
   );

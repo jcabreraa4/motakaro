@@ -23,6 +23,20 @@ export const list = query({
   }
 });
 
+export const get = query({
+  args: {
+    id: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Return Invitation
+    const id = ctx.db.normalizeId('invitations', args.id);
+    return id && (await ctx.db.get(id));
+  }
+});
+
 // Clerk Sends the Changes Back Through the Webhook
 export const create = action({
   args: {

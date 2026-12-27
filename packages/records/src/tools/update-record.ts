@@ -1,0 +1,39 @@
+import { defineTool } from 'eve/tools';
+import { z } from 'zod';
+
+import { recordSchema } from '@workspace/records/utils/record-schema';
+import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
+
+// Only Seen by the Person or Their Team
+const internalFields = ['starred', 'clientStarred', 'note', 'read'];
+
+export function updateRecord(workspace: Workspace) {
+  return defineTool({
+    description: 'Change some fields of a record. The user sees it in the chat, and approves it before when it reaches someone else, so do not ask for permission.',
+    inputSchema: z.object({ id: z.string(), record: recordSchema(workspace, 'update') }),
+    label: {
+      start: ({ record }) => `Updating ${getSection(workspace, record.section).name}`
+    },
+    approval: {
+      request: async ({ session, toolInput }) => {
+        if (!toolInput) return 'user-approval';
+        const { section: name, ...data } = toolInput.record;
+        const section = getSection(workspace, name);
+        if (section.update?.isSensitive?.(data)) return 'user-approval';
+        if (Object.keys(data).every((field) => internalFields.includes(field))) return 'not-applicable';
+
+        // Check Who Sees It, Before and After the Change
+        const access = await workspace.open({ session });
+        const record = await getRecord(section, access, toolInput.id);
+        return workspace.isShared(record) || workspace.isShared(data) ? 'user-approval' : 'not-applicable';
+      },
+      prompt: ({ input }) => `Update this ${getSection(workspace, input.record.section).name}?`
+    },
+    async execute({ id, record: { section: name, ...data } }, toolCtx) {
+      const section = getSection(workspace, name);
+      const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
+      await section.update!.run(ctx, await getRecord(section, ctx, id), data);
+      return { section: name, id };
+    }
+  });
+}

@@ -1,6 +1,8 @@
 import { createClerkClient } from '@clerk/backend';
 import type { AuthFn } from 'eve/channels/auth';
 
+import { readTimeZone } from '@workspace/records/utils/dates';
+
 import { env } from '@/env';
 
 const origin = env.CORS_ORIGINS.split(',');
@@ -8,7 +10,7 @@ const origin = env.CORS_ORIGINS.split(',');
 export const cors = {
   origin,
   methods: ['GET', 'POST'],
-  allowHeaders: ['authorization', 'content-type']
+  allowHeaders: ['authorization', 'content-type', 'x-time-zone']
 };
 
 const clerk = createClerkClient({
@@ -32,7 +34,7 @@ export const clerkAuth: AuthFn<Request> = async (request) => {
     authenticator: 'clerk',
     principalType: 'user',
     principalId: userId,
-    attributes: { userId, sessionId }
+    attributes: { userId, sessionId, timeZone: readTimeZone(request.headers.get('x-time-zone')) }
   };
 };
 

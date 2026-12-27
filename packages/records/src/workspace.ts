@@ -1,0 +1,69 @@
+import type { ConvexHttpClient } from 'convex/browser';
+import type { ToolContext } from 'eve/tools';
+import type { z } from 'zod';
+
+// Works as the Person Who Writes, in Their Time Zone
+interface Access {
+  convex: ConvexHttpClient;
+  timeZone: string;
+  names: Record<string, string>; // Of the Records That Others Belong To
+}
+
+export type RecordsContext = Access & Pick<ToolContext, 'session' | 'getSandbox'>;
+
+export interface RecordData {
+  _id: string;
+  clientVisible?: boolean;
+  published?: boolean;
+}
+
+// What the Agent Reads, the Date Is Used to Filter and Sort
+export interface Row {
+  id: string;
+  date?: string;
+  [field: string]: unknown;
+}
+
+// Methods Accept Any Section in the Same List
+export interface Section<T extends RecordData = RecordData, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
+  name: string; // Of One Record
+  list(ctx: RecordsContext, filters: { organizationId?: string; mine?: boolean }): Promise<T[]>;
+  get(access: Access, id: string): Promise<T | null | undefined>;
+  toRow(record: T, ctx: RecordsContext): Row;
+  read?(ctx: RecordsContext, record: T): Promise<object>; // Too Long for a List
+  create?: {
+    input: C;
+    isSensitive?: boolean;
+    run(ctx: RecordsContext, data: z.infer<C>): Promise<string | void>; // Returns the Id When There Is One
+  };
+  update?: {
+    input: U;
+    isSensitive?(data: z.infer<U>): boolean;
+    run(ctx: RecordsContext, record: T, data: z.infer<U>): Promise<unknown>;
+  };
+  remove?(ctx: RecordsContext, record: T, reason: string): Promise<unknown>;
+}
+
+export interface Workspace {
+  sections: Record<string, Section>;
+  filters?: z.ZodRawShape; // Only in Admins
+  open(ctx: Pick<ToolContext, 'session'>): Promise<Access>;
+  isShared(record: Partial<RecordData>): boolean; // Its Changes Reach Someone Else
+}
+
+// Keeps the Types of the Record and Its Inputs
+export function defineSection<T extends RecordData, C extends z.ZodObject, U extends z.ZodObject>(section: Section<T, C, U>) {
+  return section;
+}
+
+export function getSection(workspace: Workspace, name: string) {
+  const section = workspace.sections[name];
+  if (!section) throw new Error('Section not found');
+  return section;
+}
+
+export async function getRecord(section: Section, access: Access, id: string) {
+  const record = await section.get(access, id);
+  if (!record) throw new Error(`Record ${id} not found in this section`);
+  return record;
+}

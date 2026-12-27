@@ -5,6 +5,7 @@ import { GhostIcon } from 'lucide-react';
 
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsMessage } from '@workspace/agents/components/agents-message';
+import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import { type Member, messageAuthor, severalAuthors } from '@workspace/agents/utils/message-author';
 import { compactedTurns } from '@workspace/agents/utils/message-compaction';
 import { messageTime } from '@workspace/agents/utils/message-time';
@@ -32,12 +33,13 @@ interface AgentsChatProps {
   messages: readonly EveMessage[];
   userId?: string | null;
   members?: Member[] | null;
+  records: AgentsRecords;
   onSave?: (id: string) => Promise<boolean>;
   onSpeak: (text: string) => Promise<Blob>;
   onBranch?: (messageId: string) => void;
 }
 
-export function AgentsChat({ agent, messages, userId, members, onSave, onSpeak, onBranch }: AgentsChatProps) {
+export function AgentsChat({ agent, messages, userId, members, records, onSave, onSpeak, onBranch }: AgentsChatProps) {
   const busy = agent.status === 'busy';
   const last = messages.at(-1);
   const several = severalAuthors(agent);
@@ -79,6 +81,7 @@ export function AgentsChat({ agent, messages, userId, members, onSave, onSpeak, 
                     agent={agent}
                     message={message}
                     author={message.role === 'user' || several ? messageAuthor(agent, message, userId, members) : undefined}
+                    records={records}
                     onSave={onSave}
                     onSpeak={onSpeak}
                     onBranch={onBranch && (() => onBranch(message.id))}

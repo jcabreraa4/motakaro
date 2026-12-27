@@ -9,6 +9,7 @@ import { AgentsChat } from '@workspace/agents/components/agents-chat';
 import { AgentsInput } from '@workspace/agents/components/agents-input';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import type { Member } from '@workspace/agents/utils/message-author';
 import { type Branch, createBranch } from '@workspace/agents/utils/thread-branch';
 import { showError } from '@workspace/sentry/utils/show-error';
@@ -23,6 +24,7 @@ interface AgentsProps {
   threads?: Thread[];
   userId?: string | null;
   members?: Member[] | null;
+  records: AgentsRecords;
   onSend: (thread: Pick<Thread, 'sessionId' | 'name'> & { source?: string }) => Promise<unknown>;
   onUpdate: (thread: { sessionId: string; name?: string; starred?: boolean; shared?: boolean }) => Promise<unknown>;
   onRemove: (thread: { sessionId: string }) => Promise<unknown>;
@@ -47,7 +49,7 @@ function AgentsHeader() {
   );
 }
 
-function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
+function AgentsSection({ agent, threads, userId, members, records, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
   const [listed, setListed] = useState(false);
   const [knownId, setKnownId] = useState<string>();
   const [branched, setBranched] = useState<Branch>();
@@ -152,6 +154,7 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
             messages={messages}
             userId={userId}
             members={members}
+            records={records}
             onSave={onSave}
             onSpeak={onSpeak}
             onBranch={active && ((messageId) => handleBranch(active, messageId))}

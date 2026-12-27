@@ -3,8 +3,10 @@ import { useState } from 'react';
 import type { EveToolPart, UseEveAgentReturn } from 'eve/react';
 
 import { AgentsMedia } from '@workspace/agents/components/agents-media';
+import { AgentsRecords } from '@workspace/agents/components/agents-records';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool, ToolLine } from '@workspace/agents/components/agents-tool';
+import { type AgentsRecords as Records, recordRefs } from '@workspace/agents/utils/agents-records';
 import { isMedia } from '@workspace/agents/utils/group-parts';
 import { subagentTools } from '@workspace/agents/utils/subagent-tools';
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger } from '@workspace/ui/components/trace';
@@ -13,10 +15,11 @@ interface AgentsSubagentProps {
   agent: UseEveAgentReturn;
   part: EveToolPart;
   streaming: boolean;
+  records: Records;
   onSave?: (id: string) => Promise<boolean>;
 }
 
-export function AgentsSubagent({ agent, part, streaming, onSave }: AgentsSubagentProps) {
+export function AgentsSubagent({ agent, part, streaming, records, onSave }: AgentsSubagentProps) {
   const [open, setOpen] = useState<boolean>();
 
   const working = streaming && part.state === 'running';
@@ -63,6 +66,10 @@ export function AgentsSubagent({ agent, part, streaming, onSave }: AgentsSubagen
           onSave={onSave}
         />
       ))}
+      <AgentsRecords
+        records={records}
+        refs={tools.flatMap(recordRefs)}
+      />
     </>
   );
 }

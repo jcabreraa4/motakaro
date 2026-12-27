@@ -5,12 +5,15 @@ import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsMedia } from '@workspace/agents/components/agents-media';
+import { AgentsPreview } from '@workspace/agents/components/agents-preview';
 import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
+import { AgentsRecords } from '@workspace/agents/components/agents-records';
 import { AgentsRequest } from '@workspace/agents/components/agents-request';
 import { AgentsSources } from '@workspace/agents/components/agents-sources';
 import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
+import type { AgentsRecords as Records } from '@workspace/agents/utils/agents-records';
 import { groupParts, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
 import type { Author } from '@workspace/agents/utils/message-author';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
@@ -21,16 +24,25 @@ interface AgentsPartProps {
   agent: UseEveAgentReturn;
   part: EveMessagePart;
   streaming: boolean;
+  records: Records;
   onSave?: (id: string) => Promise<boolean>;
 }
 
-function AgentsPart({ agent, part, streaming, onSave }: AgentsPartProps) {
+function AgentsPart({ agent, part, streaming, records, onSave }: AgentsPartProps) {
   const request = openRequest(part);
   if (request) {
     return (
       <AgentsRequest
         agent={agent}
         interaction={request}
+        preview={
+          part.type === 'tool' && (
+            <AgentsPreview
+              part={part}
+              records={records}
+            />
+          )
+        }
       />
     );
   }
@@ -64,6 +76,7 @@ function AgentsPart({ agent, part, streaming, onSave }: AgentsPartProps) {
           agent={agent}
           part={part}
           streaming={streaming}
+          records={records}
           onSave={onSave}
         />
       ) : (
@@ -131,7 +144,7 @@ function UserMessage({ message, author }: Pick<AgentsMessageProps, 'message' | '
   );
 }
 
-function AgentMessage({ agent, message, author, onSave, onSpeak, onBranch }: AgentsMessageProps) {
+function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBranch }: AgentsMessageProps) {
   const streaming = message.metadata?.status === 'streaming';
   const text = message.parts
     .flatMap((part) => (part.type === 'text' ? part.text : []))
@@ -149,10 +162,20 @@ function AgentMessage({ agent, message, author, onSave, onSpeak, onBranch }: Age
               agent={agent}
               part={part}
               streaming={streaming}
+              records={records}
               onSave={onSave}
             />
           ));
-          return group.steps ? <Trace key={index}>{parts}</Trace> : <div key={index}>{parts}</div>;
+          if (group.steps) return <Trace key={index}>{parts}</Trace>;
+          return group.refs.length > 0 ? (
+            <AgentsRecords
+              key={index}
+              records={records}
+              refs={group.refs}
+            />
+          ) : (
+            <div key={index}>{parts}</div>
+          );
         })}
         {!streaming && (
           <AgentsSources
@@ -176,6 +199,7 @@ interface AgentsMessageProps {
   agent: UseEveAgentReturn;
   message: EveMessage;
   author?: Author;
+  records: Records;
   onSave?: (id: string) => Promise<boolean>;
   onSpeak: (text: string) => Promise<Blob>;
   onBranch?: () => void;

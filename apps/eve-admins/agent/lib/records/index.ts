@@ -1,0 +1,38 @@
+import { z } from 'zod';
+
+import { api } from '@workspace/backend/_generated/api';
+import { readTimeZone } from '@workspace/records/utils/dates';
+import type { Workspace } from '@workspace/records/workspace';
+
+import { runConvex } from '@/agent/lib/convex';
+import { admins } from '@/agent/lib/records/admins';
+import { clients } from '@/agent/lib/records/clients';
+import { conversations } from '@/agent/lib/records/conversations';
+import { documents } from '@/agent/lib/records/documents';
+import { invitations } from '@/agent/lib/records/invitations';
+import { invoices } from '@/agent/lib/records/invoices';
+import { meetings } from '@/agent/lib/records/meetings';
+import { multimedia } from '@/agent/lib/records/multimedia';
+import { notifications } from '@/agent/lib/records/notifications';
+import { organizations } from '@/agent/lib/records/organizations';
+import { resources } from '@/agent/lib/records/resources';
+import { tasks } from '@/agent/lib/records/tasks';
+
+// Sections of the App That the Agent Can Use
+export const workspace: Workspace = {
+  sections: { meetings, tasks, documents, multimedia, resources, clients, organizations, invitations, invoices, conversations, notifications, admins },
+  filters: {
+    organizationId: z.string().optional().describe('Id from organizations, "motakaro" for the internal records, or omit it for all of them. Resources, conversations and notifications are only internal'),
+    mine: z.boolean().optional().describe('Only the open tasks assigned to the user')
+  },
+  async open(ctx) {
+    // Obtain Names
+    const convex = await runConvex(ctx);
+    const [organizations, admins] = await Promise.all([convex.query(api.organizations.list, {}), convex.query(api.admins.list, {})]);
+    const names = [...organizations.map(({ _id, name }) => [_id, name]), ...admins.map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()])];
+
+    // Return Context
+    return { convex, timeZone: readTimeZone(ctx.session.auth.current?.attributes.timeZone), names: Object.fromEntries(names) };
+  },
+  isShared: ({ clientVisible, published }) => !!clientVisible || !!published
+};

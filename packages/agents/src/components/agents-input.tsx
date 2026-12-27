@@ -63,7 +63,9 @@ export function AgentsInput({ agent, branch, onSend, onTranscribe }: AgentsInput
 
   async function sendMessage(input: string, files: File[]) {
     const parts = await Promise.all(files.map(async (file) => ({ type: 'file' as const, mediaType: file.type, filename: file.name, data: await readFile(file) })));
-    const { sessionId } = await agent.send(input.trim() ? [{ type: 'text', text: input }, ...parts] : parts, branch && { clientContext: { branch: { sessionId: branch.sessionId, messageId: branch.messageId } } });
+    const { sessionId } = await agent.send(input.trim() ? [{ type: 'text', text: input }, ...parts] : parts, {
+      clientContext: { page: window.location.pathname, ...(branch && { branch: { sessionId: branch.sessionId, messageId: branch.messageId } }) }
+    });
     await onSend({ sessionId, name: branch?.name || input || files[0]!.name, source: branch?.sessionId });
   }
 

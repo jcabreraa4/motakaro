@@ -11,6 +11,7 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
 
 import { env } from '@/env';
+import { useAgentsRecords } from '@/hooks/use-agents-records';
 
 const baseUrl = env.NEXT_PUBLIC_EVE_URL;
 
@@ -18,10 +19,12 @@ export function AgentsInset() {
   const { isLoaded, userId, getToken } = useAuth();
   const agent = useEveAgent({
     baseUrl,
+    headers: { 'x-time-zone': Intl.DateTimeFormat().resolvedOptions().timeZone },
     auth: { bearer: async () => (await getToken()) ?? '' },
     followAgents: true // Steps of the Subagents
   });
 
+  const records = useAgentsRecords(isLoaded);
   const threads = useQuery(api.threads.list, isLoaded ? {} : 'skip');
   const members = useQuery(api.admins.list, isLoaded ? {} : 'skip');
   const upsertThread = useMutation(api.threads.upsert);
@@ -35,6 +38,7 @@ export function AgentsInset() {
       threads={threads}
       userId={userId}
       members={members}
+      records={records}
       onSend={upsertThread}
       onUpdate={updateThread}
       onRemove={removeThread}

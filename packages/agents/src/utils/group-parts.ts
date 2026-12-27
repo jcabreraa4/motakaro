@@ -1,8 +1,11 @@
 import type { EveMessagePart } from 'eve/react';
 
+import { type RecordRef, recordRefs } from '@workspace/agents/utils/agents-records';
+
 interface PartsGroup {
   steps: boolean;
   parts: EveMessagePart[];
+  refs: RecordRef[]; // Records Shown Together
 }
 
 // Waiting for the User to Answer
@@ -27,16 +30,30 @@ function isStep(part: EveMessagePart) {
   return part.type !== 'text' && part.type !== 'file' && !isMedia(part) && !openRequest(part);
 }
 
-// Consecutive Steps Are Shown Together
+// Records That Change Again Are Only Shown the Last Time
+function lastRefs(parts: readonly EveMessagePart[]) {
+  const shown = new Set<string>();
+  const refs = parts.map((part) => (part.type === 'tool' && !openRequest(part) ? recordRefs(part) : []));
+  return refs.reduceRight<RecordRef[][]>((groups, group) => {
+    const added = group.filter(({ id }) => !shown.has(id));
+    for (const { id } of added) shown.add(id);
+    return [added, ...groups];
+  }, []);
+}
+
+// Consecutive Steps and Records Are Shown Together
 export function groupParts(parts: readonly EveMessagePart[]) {
   const groups: PartsGroup[] = [];
+  const allRefs = lastRefs(parts);
 
-  for (const part of parts) {
+  for (const [index, part] of parts.entries()) {
     if (isHidden(part) && !openRequest(part)) continue;
-    const steps = isStep(part);
+    const refs = allRefs[index]!;
+    const steps = isStep(part) && refs.length === 0;
     const last = groups.at(-1);
     if (steps && last?.steps) last.parts.push(part);
-    else groups.push({ steps, parts: [part] });
+    else if (refs.length > 0 && last?.refs.length) last.refs.push(...refs);
+    else groups.push({ steps, parts: [part], refs });
   }
 
   return groups;

@@ -1,29 +1,29 @@
-import { ConvexHttpClient } from 'convex/browser';
 import { attachmentError } from 'eve/channels';
 import { HttpError, localDev, vercelOidc } from 'eve/channels/auth';
 import { defaultEveAuth, eveChannel } from 'eve/channels/eve';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import { readTimeZone } from '@workspace/records/utils/dates';
+import { describeTurn } from '@workspace/records/utils/describe-turn';
 
-import { clerkAuth, convexToken, cors } from '@/agent/lib/clerk';
+import { clerkAuth, cors, requestToken } from '@/agent/lib/clerk';
+import { createConvex } from '@/agent/lib/convex';
 import { copyHistory, threadFile } from '@/agent/lib/history';
-import { env } from '@/env';
 
 // Shared Threads Are Open to the Whole Organization
 async function canOpenThread(request: Request, sessionId: string) {
-  const token = await convexToken(request);
+  const token = await requestToken(request);
   if (!token) return false;
 
-  const convex = new ConvexHttpClient(env.CONVEX_URL);
-  convex.setAuth(token);
-
-  const thread = await convex.query(api.threads.get, { sessionId });
+  const thread = await createConvex(token).query(api.threads.get, { sessionId });
   return !!thread;
 }
 
-// Sent With the First Message of a Branch
-const branchContext = z.object({ branch: z.object({ sessionId: z.string(), messageId: z.string() }) });
+const messageContext = z.object({
+  page: z.string().max(200).optional(), // Open in the App
+  branch: z.object({ sessionId: z.string(), messageId: z.string() }).optional() // Only in the First Message of a Branch
+});
 
 export default eveChannel({
   auth: [
@@ -37,13 +37,13 @@ export default eveChannel({
   sessionAccess: (_, { sessionId, request }) => canOpenThread(request, sessionId),
   async onMessage(ctx) {
     const auth = defaultEveAuth(ctx);
-    const { data } = branchContext.safeParse(ctx.eve.clientContext);
-    if (!data) return { auth };
+    const { page, branch } = messageContext.safeParse(ctx.eve.clientContext).data ?? {};
+    const clientContext = describeTurn(readTimeZone(auth?.attributes.timeZone), page);
+    if (!branch) return { auth, clientContext };
 
     // Continue a Copy of the Thread
-    const { sessionId, messageId } = data.branch;
-    if (!(await canOpenThread(ctx.eve.request, sessionId))) throw new HttpError(404);
-    return { auth, history: await copyHistory(sessionId, messageId), clientContext: [] };
+    if (!(await canOpenThread(ctx.eve.request, branch.sessionId))) throw new HttpError(404);
+    return { auth, clientContext, history: await copyHistory(branch.sessionId, branch.messageId) };
   },
   async fetchFile(url) {
     if (url !== threadFile) return null;
