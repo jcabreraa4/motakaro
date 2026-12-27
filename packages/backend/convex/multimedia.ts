@@ -6,11 +6,12 @@ import { ConvexError, v } from 'convex/values';
 import { api, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, action, internalAction, internalMutation, mutation, query } from './_generated/server';
-import { attachFile, canOpenFile, detachFile, getAttachment } from './attachments';
+import { canOpenFile, canOpenTarget } from './access';
+import { attachFile, detachFile, getAttachment } from './attachments';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization, verifyIdentity } from './auth';
 import { buckets } from './buckets';
 import { env } from './env';
-import { multimediaBucket } from './schema';
+import { attachmentsTarget, multimediaBucket } from './schema';
 import { getUploadError } from './uploads';
 
 // Upload Keys
@@ -164,7 +165,7 @@ export const get = query({
     // Obtain File
     const id = ctx.db.normalizeId('multimedia', args.id);
     const file = id && (await ctx.db.get(id));
-    if (!file) return null;
+    if (!file || !(await canOpenFile(ctx, file))) return null;
 
     // Obtain Url
     const url = await obtainFileUrl(file);
@@ -182,11 +183,16 @@ export const create = mutation({
     bucket: multimediaBucket,
     type: v.string(),
     size: v.number(),
+    target: v.optional(attachmentsTarget), // Library by Default
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
+
+    // Verify Target
+    const target = args.target ?? 'library';
+    if (!(await canOpenTarget(ctx, target, null))) throw new ConvexError('Unauthorized');
 
     // Verify Limits
     verifyUploadLimits(args);
@@ -208,7 +214,7 @@ export const create = mutation({
       clientStarred: false,
       organizationId: args.organizationId
     });
-    await attachFile(ctx, id, 'library');
+    await attachFile(ctx, id, target);
     return id;
   }
 });
@@ -289,7 +295,7 @@ export const download = mutation({
 
     // Obtain File
     const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
+    if (!file || !(await canOpenFile(ctx, file))) throw new ConvexError('File not found');
 
     // Return Url
     return await obtainDownloadUrl(file);
@@ -357,13 +363,17 @@ export const clientOpen = query({
     id: v.string()
   },
   handler: async (ctx, args) => {
+    // Obtain Organization
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
+
     // Obtain File
     const id = ctx.db.normalizeId('multimedia', args.id);
     const file = id && (await ctx.db.get(id));
-    if (!file) return null;
+    if (!file || !(await canOpenFile(ctx, file))) return null;
 
     // Return Url
-    return (await canOpenFile(ctx, file)) ? await obtainFileUrl(file) : null;
+    return await obtainFileUrl(file);
   }
 });
 

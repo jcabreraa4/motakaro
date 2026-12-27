@@ -11,6 +11,11 @@ export function openRequest(part: EveMessagePart) {
   return interaction?.status === 'open' ? interaction : undefined;
 }
 
+// Generated Images Are Part of the Answer
+export function isImage(part: EveMessagePart) {
+  return part.type === 'tool' && part.name === 'generate_image' && part.state === 'completed';
+}
+
 function isHidden(part: EveMessagePart) {
   if (part.type === 'text') return !part.text.trim();
   if (part.type === 'tool') return part.hidden || part.kind === 'control';
@@ -18,7 +23,7 @@ function isHidden(part: EveMessagePart) {
 }
 
 function isStep(part: EveMessagePart) {
-  return part.type !== 'text' && part.type !== 'file' && !openRequest(part);
+  return part.type !== 'text' && part.type !== 'file' && !isImage(part) && !openRequest(part);
 }
 
 // Consecutive Steps Are Shown Together

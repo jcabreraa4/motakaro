@@ -3,7 +3,7 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, internalMutation } from './_generated/server';
-import { getAdminAuth, getClientOrganization } from './auth';
+import { canOpenFile } from './access';
 import { buckets } from './buckets';
 
 type Target = Doc<'attachments'>['target'];
@@ -49,23 +49,12 @@ export async function detachFile(ctx: MutationCtx, multimediaId: Id<'multimedia'
   await buckets[file.bucket].deleteObject(ctx, file.key);
 }
 
-// Clients Also See the Files of Their Documents
-export async function canOpenFile(ctx: QueryCtx | MutationCtx, file: Doc<'multimedia'>) {
-  // Filter Admins
-  if (await getAdminAuth(ctx)) return true;
-
-  // Check Library
-  const organization = await getClientOrganization(ctx);
-  if (!organization) return false;
-  if (file.organizationId === organization._id && file.clientVisible) return true;
-
-  // Check Documents
+export async function detachFiles(ctx: MutationCtx, target: Target) {
   const attachments = await ctx.db
     .query('attachments')
-    .withIndex('by_multimediaId_target', (q) => q.eq('multimediaId', file._id))
+    .withIndex('by_target', (q) => q.eq('target', target))
     .collect();
-  const documents = await Promise.all(attachments.map(({ target }) => (target === 'library' ? null : ctx.db.get(target))));
-  return documents.some((document) => document?.organizationId === organization._id && document.clientVisible);
+  await Promise.all(attachments.map(({ multimediaId }) => detachFile(ctx, multimediaId, target)));
 }
 
 // Document Attachments
@@ -92,14 +81,6 @@ export async function updateDocumentFiles(ctx: MutationCtx, document: Doc<'docum
   }
 }
 
-export async function removeDocumentFiles(ctx: MutationCtx, documentId: Id<'documents'>) {
-  const attachments = await ctx.db
-    .query('attachments')
-    .withIndex('by_target', (q) => q.eq('target', documentId))
-    .collect();
-  await Promise.all(attachments.map((attachment) => detachFile(ctx, attachment.multimediaId, documentId)));
-}
-
 // Internal Mutations
 
 export const internalDetach = internalMutation({
@@ -114,26 +95,5 @@ export const internalDetach = internalMutation({
 
     // Detach File
     await detachFile(ctx, args.multimediaId, args.documentId);
-  }
-});
-
-// Links the Files and Documents Created Before This Table, Remove After the First Deploy
-export const internalMigrate = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    // Link Documents
-    const documents = await ctx.db.query('documents').collect();
-    for (const document of documents) {
-      for (const id of findFiles(ctx, document.content)) await attachFile(ctx, id, document._id);
-    }
-
-    // Link Library
-    const migrated = await ctx.db
-      .query('attachments')
-      .withIndex('by_target', (q) => q.eq('target', 'library'))
-      .first();
-    if (migrated) return;
-    const files = await ctx.db.query('multimedia').collect();
-    for (const file of files) await attachFile(ctx, file._id, 'library');
   }
 });

@@ -22,6 +22,9 @@ async function seedTenantMultimedia(t: TestBackend) {
     const hiddenFile = await ctx.db.insert('multimedia', { ...file, key: 'legacy-hidden', clientVisible: false, organizationId: organizationA });
     const foreignFile = await ctx.db.insert('multimedia', { ...file, key: 'legacy-foreign', clientVisible: true, organizationId: organizationB });
 
+    // Create Attachments
+    for (const multimediaId of [visibleFile, hiddenFile, foreignFile]) await ctx.db.insert('attachments', { target: 'library', multimediaId, updated: 1 });
+
     // Return Multimedia
     return { organizationA, organizationB, visibleFile, hiddenFile, foreignFile };
   });

@@ -151,25 +151,47 @@ describe('Convex multimedia attachments', () => {
     expect(scheduled.map(({ name }) => name)).toEqual([expect.stringContaining('internalHide')]);
   });
 
-  test('links the files and documents created before the attachments', async () => {
+  test('opens the files of a thread to its owner until it is removed', async () => {
     // Create Backend
     const t = createTestBackend();
-    const { organizationId, visibleDocument } = await seedOrganization(t, 'org_a');
-    const id = await t.run(async (ctx) => {
-      const id = await ctx.db.insert('multimedia', { name: 'old.png', note: '', key: 'old', bucket: 'private', type: 'image/png', size: 100, starred: false, updated: 1, clientVisible: false, clientStarred: false, organizationId });
-      await ctx.db.patch(visibleDocument, { content: `/api/multimedia/${id}` });
-      return id;
-    });
+    const owner = asAdmin(t);
+    const member = asAdmin(t, 'admin_456');
+    const thread = { sessionId: 'session_admin' };
+    await owner.mutation(api.threads.upsert, { ...thread, name: 'Thread' });
+    const target = (await owner.query(api.threads.get, thread))!._id;
 
-    // Run Migration
-    await t.mutation(internal.attachments.internalMigrate, {});
-    await expect(getTargets(t, id)).resolves.toEqual([visibleDocument, 'library']);
+    // Create File
+    const file = { name: 'photo.png', key: 'thread-file', bucket: 'private', type: 'image/png', size: 100, target } as const;
+    await expect(member.mutation(api.multimedia.create, file)).rejects.toThrow('Unauthorized');
+    const id = await owner.mutation(api.multimedia.create, file);
+    await expect(owner.query(api.multimedia.list, {})).resolves.toEqual([]);
 
-    // Run Again
-    await asAdmin(t).mutation(api.multimedia.remove, { id });
-    const other = await createFile(t, organizationId);
-    await t.mutation(internal.attachments.internalMigrate, {});
-    await expect(getTargets(t, id)).resolves.toEqual([visibleDocument]);
-    await expect(getTargets(t, other)).resolves.toEqual(['library']);
+    // Share Thread
+    await expect(owner.query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id });
+    await expect(member.query(api.multimedia.get, { id })).resolves.toBeNull();
+    await expect(member.mutation(api.multimedia.download, { id })).rejects.toThrow('File not found');
+    await owner.mutation(api.threads.update, { ...thread, shared: true });
+    await expect(member.query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id });
+
+    // Remove Thread
+    await owner.mutation(api.threads.remove, thread);
+    await expect(t.run((ctx) => ctx.db.get(id))).resolves.toBeNull();
+  });
+
+  test('removes the files of expired threads only', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const withAdmin = asAdmin(t);
+    const files: Id<'multimedia'>[] = [];
+    for (const sessionId of ['old', 'recent']) {
+      await withAdmin.mutation(api.threads.upsert, { sessionId, name: sessionId });
+      const target = (await withAdmin.query(api.threads.get, { sessionId }))!._id;
+      files.push(await withAdmin.mutation(api.multimedia.create, { name: 'photo.png', key: sessionId, bucket: 'private', type: 'image/png', size: 100, target }));
+      if (sessionId === 'old') await t.run((ctx) => ctx.db.patch(target, { updated: 1 }));
+    }
+
+    // Clean Threads
+    await t.mutation(internal.threads.internalClean, {});
+    await expect(t.run((ctx) => Promise.all(files.map((id) => ctx.db.get(id))))).resolves.toEqual([null, expect.objectContaining({ key: 'recent' })]);
   });
 });

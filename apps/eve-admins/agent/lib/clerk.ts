@@ -26,17 +26,22 @@ export const clerkAuth: AuthFn<Request> = async (request) => {
   const session = await verifySession(request);
   if (!session) return null;
 
-  const { userId } = session;
+  const { userId, sessionId } = session;
 
   return {
     authenticator: 'clerk',
     principalType: 'user',
     principalId: userId,
-    attributes: { userId }
+    attributes: { userId, sessionId }
   };
 };
 
-export async function convexToken(request: Request) {
+export async function requestToken(request: Request) {
   const session = await verifySession(request);
   return session?.getToken({ template: 'convex' });
+}
+
+export async function sessionToken(sessionId: string) {
+  const { jwt } = await clerk.sessions.getToken(sessionId, 'convex');
+  return jwt;
 }

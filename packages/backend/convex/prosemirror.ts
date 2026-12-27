@@ -4,7 +4,7 @@ import { ConvexError } from 'convex/values';
 import { components } from './_generated/api';
 import { DataModel, type Id } from './_generated/dataModel';
 import { MutationCtx, QueryCtx } from './_generated/server';
-import { removeDocumentFiles, updateDocumentFiles } from './attachments';
+import { detachFiles, updateDocumentFiles } from './attachments';
 import { verifyClientOrganization, verifyIdentity } from './auth';
 
 export const prosemirror = new ProsemirrorSync(components.prosemirrorSync);
@@ -14,7 +14,7 @@ export async function removeContent(ctx: MutationCtx, id: Id<'documents'>) {
   await ctx.runMutation(components.prosemirrorSync.lib.deleteDocument, { id });
 
   // Remove Files
-  await removeDocumentFiles(ctx, id);
+  await detachFiles(ctx, id);
 }
 
 async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {

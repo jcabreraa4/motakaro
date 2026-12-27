@@ -1,22 +1,17 @@
 import { ConvexError, v } from 'convex/values';
 
-import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/server';
-import { verifyIdentity } from './auth';
+import { internal } from './_generated/api';
+import type { Id } from './_generated/dataModel';
+import { type MutationCtx, type QueryCtx, internalMutation, mutation, query } from './_generated/server';
+import { canOpenThread, verifyOwner } from './access';
+import { detachFiles } from './attachments';
 
 // Eve Ends Threads After 30 Idle Days
 const maxAge = 30 * 24 * 60 * 60 * 1000;
 
-// Threads Belong to One Person in One Organization, Admins Have None
-async function verifyOwner(ctx: QueryCtx | MutationCtx) {
-  const { identity, issuer } = await verifyIdentity(ctx);
-  const orgId = (identity.org_id as string) || undefined;
-  if (issuer === 'clients' && !orgId) throw new ConvexError('Unauthorized');
-  return { userId: identity.subject, orgId };
-}
-
-// Shared Threads Are Open to the Whole Organization
 async function findThread(ctx: QueryCtx | MutationCtx, sessionId: string) {
-  const { userId, orgId } = await verifyOwner(ctx);
+  // Verify Identity
+  const { userId } = await verifyOwner(ctx);
 
   // Obtain Thread
   const thread = await ctx.db
@@ -26,11 +21,10 @@ async function findThread(ctx: QueryCtx | MutationCtx, sessionId: string) {
   if (!thread) return null;
 
   // Check Access
-  const owned = thread.userId === userId;
-  if (thread.removed || thread.orgId !== orgId || (!owned && !thread.shared)) throw new ConvexError('Unauthorized');
+  if (!(await canOpenThread(ctx, thread))) throw new ConvexError('Unauthorized');
 
   // Return Thread
-  return { ...thread, owned };
+  return { ...thread, owned: thread.userId === userId };
 }
 
 // Only the Owner Manages a Thread
@@ -39,6 +33,11 @@ async function findOwned(ctx: MutationCtx, sessionId: string) {
   if (!thread) throw new ConvexError('Thread not found');
   if (!thread.owned) throw new ConvexError('Unauthorized');
   return thread;
+}
+
+async function removeThread(ctx: MutationCtx, id: Id<'threads'>) {
+  await ctx.db.patch(id, { name: '', shared: false, removed: true });
+  await detachFiles(ctx, id);
 }
 
 export const list = query({
@@ -141,6 +140,25 @@ export const remove = mutation({
     const thread = await findOwned(ctx, args.sessionId);
 
     // Remove Thread
-    await ctx.db.patch(thread._id, { name: '', shared: false, removed: true });
+    await removeThread(ctx, thread._id);
+  }
+});
+
+// Internal Mutations
+
+export const internalClean = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    // Obtain Expired
+    const expired = await ctx.db
+      .query('threads')
+      .withIndex('by_removed_updated', (q) => q.eq('removed', undefined).lt('updated', Date.now() - maxAge))
+      .take(10);
+
+    // Remove Expired
+    for (const thread of expired) await removeThread(ctx, thread._id);
+
+    // Continue in Batches
+    if (expired.length === 10) await ctx.scheduler.runAfter(0, internal.threads.internalClean, {});
   }
 });

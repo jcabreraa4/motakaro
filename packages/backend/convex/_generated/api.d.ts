@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as access from "../access.js";
 import type * as admins from "../admins.js";
 import type * as attachments from "../attachments.js";
 import type * as auth from "../auth.js";
@@ -44,6 +45,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  access: typeof access;
   admins: typeof admins;
   attachments: typeof attachments;
   auth: typeof auth;

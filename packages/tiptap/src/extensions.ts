@@ -7,4 +7,14 @@ import { TextStyleKit } from '@tiptap/extension-text-style';
 import { StarterKit } from '@tiptap/starter-kit';
 import ImageResize from 'tiptap-extension-resize-image';
 
-export const extensions = [StarterKit.configure({ link: false }), TextStyleKit, ImageResize, TaskList, TaskItem.configure({ nested: true }), TableKit.configure({ table: { resizable: true } }), Highlight.configure({ multicolor: true }), Link.configure({ openOnClick: true, autolink: true, defaultProtocol: 'https' }), TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right', 'justify'] })];
+// Images Copied From the Page Bring Its Domain
+const Image = ImageResize.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      src: { default: null, parseHTML: (element: HTMLElement) => element.getAttribute('src')?.replace(/^https?:\/\/[^/]+(?=\/api\/multimedia\/)/, '') }
+    };
+  }
+});
+
+export const extensions = [StarterKit.configure({ link: false }), TextStyleKit, Image, TaskList, TaskItem.configure({ nested: true }), TableKit.configure({ table: { resizable: true } }), Highlight.configure({ multicolor: true }), Link.configure({ openOnClick: true, autolink: true, defaultProtocol: 'https' }), TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['left', 'center', 'right', 'justify'] })];

@@ -8,9 +8,9 @@ const crons = cronJobs();
 
 crons.interval('clean conversations', { hours: 24 }, internal.conversations.internalClean, {});
 
-// Multimedia Migration, Remove After the First Deploy
+// Agent Threads
 
-crons.interval('migrate multimedia', { hours: 24 }, internal.attachments.internalMigrate, {});
+crons.interval('clean threads', { hours: 24 }, internal.threads.internalClean, {});
 
 // Default Export
 

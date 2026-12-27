@@ -2,12 +2,13 @@ import type { EveMessage, EveMessagePart, UseEveAgentReturn } from 'eve/react';
 
 import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
+import { AgentsImage } from '@workspace/agents/components/agents-image';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
 import { AgentsRequest } from '@workspace/agents/components/agents-request';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
-import { groupParts, openRequest } from '@workspace/agents/utils/group-parts';
+import { groupParts, isImage, openRequest } from '@workspace/agents/utils/group-parts';
 import type { Author } from '@workspace/agents/utils/message-author';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
@@ -46,7 +47,9 @@ function AgentsPart({ agent, part, streaming }: AgentsPartProps) {
         />
       );
     case 'tool':
-      return (
+      return isImage(part) ? (
+        <AgentsImage part={part} />
+      ) : (
         <AgentsTool
           part={part}
           streaming={streaming}
