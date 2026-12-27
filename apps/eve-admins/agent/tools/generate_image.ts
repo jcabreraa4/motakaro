@@ -1,52 +1,12 @@
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { generateImage } from 'ai';
-import type { GeneratedFile } from 'ai';
-import { type ToolContext, defineTool } from 'eve/tools';
+import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
-import { api } from '@workspace/backend/_generated/api';
-
-import { runConvex } from '@/agent/lib/convex';
+import { readImage, saveFile } from '@/agent/lib/multimedia';
 import { env } from '@/env';
 
 const openrouter = createOpenRouter();
-
-// Attached Images Are in the Sandbox, Generated Ones in the App
-async function readImage(source: string, ctx: ToolContext) {
-  if (source.startsWith('/')) {
-    const sandbox = await ctx.getSandbox();
-    return await sandbox.readBinaryFile({ path: source });
-  }
-
-  const convex = await runConvex(ctx);
-  const file = await convex.query(api.multimedia.get, { id: source });
-  return file?.url;
-}
-
-// Images Belong to the Thread, so They Are Removed With It
-async function saveImage(image: GeneratedFile, name: string, ctx: ToolContext) {
-  const convex = await runConvex(ctx);
-  const sessionId = ctx.session.parent?.rootSessionId ?? ctx.session.id; // Subagents Have Their Own Session
-  const thread = await convex.query(api.threads.get, { sessionId });
-  if (!thread) throw new Error('Thread not found');
-
-  // Upload Image
-  const type = image.mediaType;
-  const { key, url } = await convex.mutation(api.multimedia.sharedPrivateUpload, {});
-  const response = await fetch(url, { method: 'PUT', headers: { 'content-type': type }, body: Buffer.from(image.uint8Array) });
-  if (!response.ok) throw new Error(`Upload failed with ${response.status}`);
-  await convex.mutation(api.multimedia.sharedPrivateSync, { key });
-
-  // Create File
-  return await convex.mutation(api.multimedia.create, {
-    name: `${name}.${type.split('/')[1]}`,
-    key,
-    bucket: 'private',
-    type,
-    size: image.uint8Array.length,
-    target: thread._id
-  });
-}
 
 export default defineTool({
   description: 'Generate an image or edit an existing one. The chat shows the result to the user, so never write its link.',
@@ -73,7 +33,7 @@ export default defineTool({
     });
 
     // Return Image
-    return { id: await saveImage(image, name, ctx) };
+    return { id: await saveFile({ name, type: image.mediaType, data: image.uint8Array }, ctx) };
   },
   toModelOutput: ({ id }) => ({ type: 'text', value: `The user already sees the image. Its id is ${id}.` })
 });

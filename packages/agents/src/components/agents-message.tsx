@@ -3,15 +3,15 @@ import type { EveMessage, EveMessagePart, UseEveAgentReturn } from 'eve/react';
 import { AgentsActions } from '@workspace/agents/components/agents-actions';
 import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
-import { AgentsImage } from '@workspace/agents/components/agents-image';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
+import { AgentsMedia } from '@workspace/agents/components/agents-media';
 import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
 import { AgentsRequest } from '@workspace/agents/components/agents-request';
 import { AgentsSources } from '@workspace/agents/components/agents-sources';
 import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
-import { groupParts, isImage, openRequest } from '@workspace/agents/utils/group-parts';
+import { groupParts, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
 import type { Author } from '@workspace/agents/utils/message-author';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
@@ -51,9 +51,9 @@ function AgentsPart({ agent, part, streaming, onSave }: AgentsPartProps) {
         />
       );
     case 'tool':
-      if (isImage(part)) {
+      if (isMedia(part)) {
         return (
-          <AgentsImage
+          <AgentsMedia
             part={part}
             onSave={onSave}
           />

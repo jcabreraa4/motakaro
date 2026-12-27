@@ -2,10 +2,10 @@ import { useState } from 'react';
 
 import type { EveToolPart, UseEveAgentReturn } from 'eve/react';
 
-import { AgentsImage } from '@workspace/agents/components/agents-image';
+import { AgentsMedia } from '@workspace/agents/components/agents-media';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool, ToolLine } from '@workspace/agents/components/agents-tool';
-import { isImage } from '@workspace/agents/utils/group-parts';
+import { isMedia } from '@workspace/agents/utils/group-parts';
 import { subagentTools } from '@workspace/agents/utils/subagent-tools';
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger } from '@workspace/ui/components/trace';
 
@@ -56,8 +56,8 @@ export function AgentsSubagent({ agent, part, streaming, onSave }: AgentsSubagen
           )}
         </TraceCollapsibleContent>
       </TraceCollapsible>
-      {tools.filter(isImage).map((tool) => (
-        <AgentsImage
+      {tools.filter(isMedia).map((tool) => (
+        <AgentsMedia
           key={tool.callId}
           part={tool}
           onSave={onSave}
