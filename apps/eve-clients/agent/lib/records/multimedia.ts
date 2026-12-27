@@ -26,7 +26,10 @@ export const multimedia = defineSection({
   }),
   read: (ctx, file) => openFile(ctx, file),
   create: {
-    input: fields.partial().extend({ path: z.string().describe('Path of a file attached to the thread') }),
+    input: fields
+      .partial()
+      .required({ name: true })
+      .extend({ path: z.string().describe('Whole path of a file attached to the thread') }),
     async run(ctx, { path, starred, ...data }) {
       const file = await readAttachment(path, ctx);
       const key = await uploadFile(ctx.convex, file);

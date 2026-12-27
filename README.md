@@ -60,7 +60,7 @@ packages/
 
 - **Data**: apps read and write only through Convex. Admins use the plain functions (`list`, `update`), clients the ones prefixed with `client`, limited to their organization.
 - **Identity**: admins and clients sign in to separate Clerk applications. Clerk owns users, organizations and billing, and its webhooks copy them to Convex.
-- **Agents**: each app talks to its own Eve instance with the Clerk token of the user. Models run through OpenRouter.
+- **Agents**: each app talks to its own Eve instance with the Clerk token of the user. Models run through OpenRouter. It works with the records of the app as that person, through the tools of `packages/records` and the sections of each agent in `agent/lib/records`.
 - **Files**: stored in R2, in a public and a private bucket. Private files are served with links that expire.
 - **Meetings**: booked in Cal.com, which sends every change to Convex through a webhook.
 - **Deploys**: every push to `main` runs the tests in GitHub Actions and then deploys Convex, Trigger.dev and the five apps to Vercel.

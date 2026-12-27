@@ -30,10 +30,15 @@ export function updateRecord(workspace: Workspace) {
       prompt: ({ input }) => `Update this ${getSection(workspace, input.record.section).name}?`
     },
     async execute({ id, record: { section: name, ...data } }, toolCtx) {
+      if (Object.keys(data).length === 0) throw new Error('No changes given');
+
+      // Update Record
       const section = getSection(workspace, name);
       const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
       await section.update!.run(ctx, await getRecord(section, ctx, id), data);
-      return { section: name, id };
+
+      // Return Record
+      return { section: name, id, record: section.toRow(await getRecord(section, ctx, id), ctx) };
     }
   });
 }

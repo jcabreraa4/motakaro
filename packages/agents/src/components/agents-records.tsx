@@ -7,6 +7,8 @@ interface AgentsRecordsProps {
 }
 
 export function AgentsRecords({ records, refs }: AgentsRecordsProps) {
+  if (refs.length === 0) return null;
+
   return (
     <ItemGroup>
       {refs.map(({ section, id }) => {

@@ -35,7 +35,7 @@ export const invitations = defineSection({
       organizationId: recordId('organizations'),
       role: z.enum(['org:member', 'org:admin']).default('org:member').describe('Admins also manage the billing')
     }),
-    isSensitive: true, // Clerk Sends an Email
+    isSensitive: () => true, // Clerk Sends an Email
     async run(ctx, { organizationId, ...data }) {
       await ctx.convex.action(api.invitations.create, { ...data, organizationClerkId: await findClerkId(ctx, organizationId) });
     }

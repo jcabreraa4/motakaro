@@ -33,11 +33,11 @@ export const documents = defineSection({
       .partial()
       .required({ name: true })
       .extend({
-        organizationId: recordId('organizations').optional().describe('Omit it for the internal documents of Motakaro'),
-        markdown: z.string().default('').describe('Whole text, without repeating the name as a title')
+        organizationId: recordId('organizations').nullable().describe('Null only for the internal documents of Motakaro'),
+        markdown: z.string().describe('Whole text, without repeating the name as a title')
       }),
     async run({ convex }, { organizationId, markdown, ...data }) {
-      const id = await convex.mutation(api.documents.create, { organizationId });
+      const id = await convex.mutation(api.documents.create, { organizationId: organizationId ?? undefined });
       if (markdown) await convex.mutation(api.texts.write, { id, markdown });
       await convex.mutation(api.documents.update, { id, ...data });
       return id;

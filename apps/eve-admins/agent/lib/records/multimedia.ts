@@ -33,14 +33,17 @@ export const multimedia = defineSection({
   }),
   read: (ctx, file) => openFile(ctx, file),
   create: {
-    input: fields.partial().extend({
-      organizationId: recordId('organizations').optional().describe('Omit it for the internal files of Motakaro'),
-      source: z.string().describe('Id of a generated file or path of an attached one')
-    }),
+    input: fields
+      .partial()
+      .required({ name: true })
+      .extend({
+        organizationId: recordId('organizations').nullable().describe('Null only for the internal files of Motakaro'),
+        source: z.string().describe('Id of a generated file or whole path of one in the sandbox')
+      }),
     async run(ctx, { organizationId, source, ...data }) {
       const file = await readFile(source, ctx);
       const key = await uploadFile(ctx.convex, file);
-      const id = await ctx.convex.mutation(api.multimedia.create, { name: file.name, key, bucket: 'private', type: file.type, size: file.data.length, organizationId });
+      const id = await ctx.convex.mutation(api.multimedia.create, { name: file.name, key, bucket: 'private', type: file.type, size: file.data.length, organizationId: organizationId ?? undefined });
       await ctx.convex.mutation(api.multimedia.update, { id, ...data });
       return id;
     }

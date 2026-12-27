@@ -15,8 +15,10 @@ const fields = z.object({
 });
 
 // The Landing Only Shows Public Images
+const isPrivate = ({ thumbnail }: { thumbnail?: string }) => !!thumbnail && !thumbnail.startsWith('http');
+
 async function publishThumbnail({ convex }: RecordsContext, thumbnail?: string) {
-  if (!thumbnail || thumbnail.startsWith('http')) return thumbnail;
+  if (!thumbnail || !isPrivate({ thumbnail })) return thumbnail;
 
   const id = thumbnail as Id<'multimedia'>;
   await convex.mutation(api.multimedia.save, { id });
@@ -44,7 +46,8 @@ export const resources = defineSection({
     input: fields
       .partial()
       .required({ name: true })
-      .extend({ markdown: z.string().default('').describe('Whole text, without repeating the name as a title') }),
+      .extend({ markdown: z.string().describe('Whole text, without repeating the name as a title') }),
+    isSensitive: isPrivate,
     async run(ctx, { thumbnail, markdown, ...data }) {
       const image = await publishThumbnail(ctx, thumbnail);
       const id = await ctx.convex.mutation(api.resources.create, { note: '', slug: '', starred: false, published: false, ...data, thumbnail: image ?? '' });
@@ -54,6 +57,7 @@ export const resources = defineSection({
   },
   update: {
     input: fields.partial(),
+    isSensitive: isPrivate,
     async run(ctx, resource, { thumbnail, ...data }) {
       await ctx.convex.mutation(api.resources.update, { id: resource._id, ...data, thumbnail: await publishThumbnail(ctx, thumbnail) });
     }

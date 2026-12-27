@@ -24,16 +24,21 @@ export interface Row {
   [field: string]: unknown;
 }
 
+export interface Filters {
+  organizationId?: string | null; // Null in the Internal Records of Motakaro
+  mine?: boolean;
+}
+
 // Methods Accept Any Section in the Same List
 export interface Section<T extends RecordData = RecordData, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
-  list(ctx: RecordsContext, filters: { organizationId?: string; mine?: boolean }): Promise<T[]>;
+  list(ctx: RecordsContext, filters: Filters): Promise<T[]>;
   get(access: Access, id: string): Promise<T | null | undefined>;
   toRow(record: T, ctx: RecordsContext): Row;
   read?(ctx: RecordsContext, record: T): Promise<object>; // Too Long for a List
   create?: {
     input: C;
-    isSensitive?: boolean;
+    isSensitive?(data: z.infer<C>): boolean;
     run(ctx: RecordsContext, data: z.infer<C>): Promise<string | void>; // Returns the Id When There Is One
   };
   update?: {

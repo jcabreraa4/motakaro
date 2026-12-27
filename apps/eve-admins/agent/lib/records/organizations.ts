@@ -29,7 +29,7 @@ export const organizations = defineSection({
       name: z.string(),
       slug: z.string().describe('Lowercase letters, numbers and hyphens, from the name by default')
     }),
-    isSensitive: true, // Clerk Counts It in the Plan
+    isSensitive: () => true, // Clerk Counts It in the Plan
     run: async ({ convex }, data) => {
       await convex.action(api.organizations.create, data);
     }

@@ -26,7 +26,7 @@ export const documents = defineSection({
     input: fields
       .partial()
       .required({ name: true })
-      .extend({ markdown: z.string().default('').describe('Whole text, without repeating the name as a title') }),
+      .extend({ markdown: z.string().describe('Whole text, without repeating the name as a title') }),
     async run({ convex }, { markdown, starred, ...data }) {
       const id = await convex.mutation(api.documents.clientCreate, {});
       if (markdown) await convex.mutation(api.texts.write, { id, markdown });

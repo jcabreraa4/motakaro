@@ -12,7 +12,7 @@ export function removeRecord(workspace: Workspace) {
     inputSchema: z.object({
       section: z.enum(names),
       id: z.string(),
-      reason: z.string().default('').describe('Only for meetings, the attendees read it')
+      reason: z.string().describe('Only for meetings, the attendees read it. Empty for the rest')
     }),
     label: {
       start: ({ section }) => `Deleting ${getSection(workspace, section).name}`

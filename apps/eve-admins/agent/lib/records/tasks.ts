@@ -35,8 +35,8 @@ export const tasks = defineSection({
     input: fields
       .partial()
       .required({ name: true })
-      .extend({ organizationId: recordId('organizations').optional().describe('Omit it for the internal tasks of Motakaro') }),
-    run: ({ convex }, { due, ...data }) => convex.mutation(api.tasks.create, { note: '', status: 'pending', adminIds: [], starred: false, clientVisible: false, clientStarred: false, ...data, due: due ?? undefined })
+      .extend({ organizationId: recordId('organizations').nullable().describe('Null only for the internal tasks of Motakaro') }),
+    run: ({ convex }, { due, organizationId, ...data }) => convex.mutation(api.tasks.create, { note: '', status: 'pending', adminIds: [], starred: false, clientVisible: false, clientStarred: false, ...data, due: due ?? undefined, organizationId: organizationId ?? undefined })
   },
   update: {
     input: fields.partial(),

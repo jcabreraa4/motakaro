@@ -13,10 +13,7 @@ export default defineTool({
     to: z.array(z.email()).min(1).max(50).describe('Addresses given by the user, never guessed. All of them see each other'),
     subject: z.string().min(1).describe('In the language of the recipient'),
     text: z.string().min(1).describe('Whole email in plain text, without Markdown, signed by Tokito unless the user asks for another name'),
-    files: z
-      .array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or one of the library, or path of an attached one') }))
-      .default([])
-      .describe('Files to attach')
+    files: z.array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or one of the library, or path of an attached one') })).describe('Files to attach, or an empty list')
   }),
   label: {
     start: ({ subject }) => `Send ${subject}`

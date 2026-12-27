@@ -9,7 +9,7 @@ export const meetings = defineSection({
   name: 'meeting',
   async list({ convex }, { organizationId }) {
     const meetings = await convex.query(api.meetings.list, {});
-    return organizationId ? meetings.filter((meeting) => (meeting.organizationId ?? 'motakaro') === organizationId) : meetings;
+    return organizationId === undefined ? meetings : meetings.filter((meeting) => (meeting.organizationId ?? null) === organizationId);
   },
   get: ({ convex }, id) => convex.query(api.meetings.get, { id }),
   toRow: (meeting, { timeZone, names }) => ({
@@ -39,10 +39,10 @@ export const meetings = defineSection({
       clientId: recordId('clients').describe('Client who receives the invitation'),
       organizationId: recordId('organizations'),
       start: localDate.describe('One of the times of find_times'),
-      guests: z.array(z.email()).default([]).describe('Other people to invite'),
-      message: z.string().default('').describe('The attendees read it')
+      guests: z.array(z.email()).describe('Other people to invite'),
+      message: z.string().describe('The attendees read it')
     }),
-    isSensitive: true, // Cal.com Sends an Email to the Attendees
+    isSensitive: () => true, // Cal.com Sends an Email to the Attendees
     async run({ convex, timeZone }, { start, ...data }) {
       await convex.action(api.meetings.create, { ...data, start: parseDate(start, timeZone), timeZone });
     }

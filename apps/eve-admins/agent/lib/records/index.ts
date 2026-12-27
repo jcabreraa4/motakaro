@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import { readTimeZone } from '@workspace/records/utils/dates';
+import { recordId } from '@workspace/records/utils/fields';
 import type { Workspace } from '@workspace/records/workspace';
 
 import { runConvex } from '@/agent/lib/convex';
@@ -22,7 +23,7 @@ import { tasks } from '@/agent/lib/records/tasks';
 export const workspace: Workspace = {
   sections: { meetings, tasks, documents, multimedia, resources, clients, organizations, invitations, invoices, conversations, notifications, admins },
   filters: {
-    organizationId: z.string().optional().describe('Id from organizations, "motakaro" for the internal records, or omit it for all of them. Resources, conversations and notifications are only internal'),
+    organizationId: recordId('organizations').nullable().optional().describe('Null for the internal records of Motakaro, or omit it for all of them. Resources, conversations and notifications are only internal'),
     mine: z.boolean().optional().describe('Only the open tasks assigned to the user')
   },
   async open(ctx) {

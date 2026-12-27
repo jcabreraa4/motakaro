@@ -9,7 +9,7 @@ type FileContext = Pick<ToolContext, 'session' | 'getSandbox'>;
 
 // Attached Files Are in the Sandbox, Generated Ones and the Library in the App
 async function findFile(source: string, ctx: FileContext) {
-  if (source.startsWith('/')) return await readAttachment(source, ctx);
+  if (/[./]/.test(source)) return await readAttachment(source, ctx);
 
   const convex = await runConvex(ctx);
   const file = await convex.query(api.multimedia.get, { id: source });

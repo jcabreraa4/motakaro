@@ -64,8 +64,8 @@ describe('inputs', () => {
 
   it('only deletes from the sections that allow it', () => {
     const schema = removeRecord(workspace).inputSchema as z.ZodType;
-    expect(schema.safeParse({ section: 'tasks', id: 'a' }).success).toBe(true);
-    expect(schema.safeParse({ section: 'invoices', id: 'a' }).success).toBe(false);
+    expect(schema.safeParse({ section: 'tasks', id: 'a', reason: '' }).success).toBe(true);
+    expect(schema.safeParse({ section: 'invoices', id: 'a', reason: '' }).success).toBe(false);
   });
 });
 
