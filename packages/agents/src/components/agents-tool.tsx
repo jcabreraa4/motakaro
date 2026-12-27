@@ -1,6 +1,7 @@
 import type { EveToolPart } from 'eve/react';
 
 import { AgentsLine } from '@workspace/agents/components/agents-line';
+import { AgentsTerminal } from '@workspace/agents/components/agents-terminal';
 import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '@workspace/ui/components/code-block';
 import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger } from '@workspace/ui/components/trace';
 
@@ -57,6 +58,15 @@ export function ToolLine({ part, streaming }: AgentsToolProps) {
 }
 
 export function AgentsTool({ part, streaming }: AgentsToolProps) {
+  if (part.name === 'bash') {
+    return (
+      <AgentsTerminal
+        part={part}
+        streaming={streaming}
+      />
+    );
+  }
+
   const line = (
     <ToolLine
       part={part}
