@@ -10,13 +10,11 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
 
 import { env } from '@/env';
-import { useOrganizations } from '@/hooks/use-organizations';
 
 const baseUrl = env.NEXT_PUBLIC_EVE_URL;
 
 export function AgentsInset() {
   const { isLoaded, userId, getToken } = useAuth();
-  const { organizationId } = useOrganizations();
   const agent = useEveAgent({
     baseUrl,
     auth: { bearer: async () => (await getToken()) ?? '' }
@@ -39,7 +37,7 @@ export function AgentsInset() {
       onUpdate={updateThread}
       onRemove={removeThread}
       onTranscribe={async (audio) => transcribeAudio(baseUrl, (await getToken()) ?? '', audio)}
-      onSave={(id) => saveFile({ id: id as Id<'multimedia'>, organizationId })}
+      onSave={(id) => saveFile({ id: id as Id<'multimedia'> })}
     />
   );
 }

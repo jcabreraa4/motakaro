@@ -265,11 +265,10 @@ export const update = mutation({
   }
 });
 
-// Returns If the File Was Not in a Library Yet
+// Returns If the File Was Not in the Library Yet
 export const save = mutation({
   args: {
-    id: v.id('multimedia'),
-    organizationId: v.optional(v.id('organizations'))
+    id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
     // Verify Identity
@@ -283,7 +282,6 @@ export const save = mutation({
     if (await getAttachment(ctx, args.id, 'library')) return false;
 
     // Save File
-    await ctx.db.patch(args.id, { organizationId: args.organizationId, updated: Date.now() });
     await attachFile(ctx, args.id, 'library');
     return true;
   }

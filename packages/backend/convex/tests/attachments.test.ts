@@ -178,11 +178,10 @@ describe('Convex multimedia attachments', () => {
     await expect(t.run((ctx) => ctx.db.get(id))).resolves.toBeNull();
   });
 
-  test('saves a file of a thread in one library', async () => {
+  test('saves a file of a thread in the library', async () => {
     // Create Backend
     const t = createTestBackend();
     const owner = asAdmin(t);
-    const { organizationId } = await seedOrganization(t, 'org_a');
     const thread = { sessionId: 'session_admin' };
     await owner.mutation(api.threads.upsert, { ...thread, name: 'Thread' });
     const target = (await owner.query(api.threads.get, thread))!._id;
@@ -190,12 +189,12 @@ describe('Convex multimedia attachments', () => {
 
     // Save File
     await expect(asAdmin(t, 'admin_456').mutation(api.multimedia.save, { id })).rejects.toThrow('File not found');
-    await expect(owner.mutation(api.multimedia.save, { id, organizationId })).resolves.toBe(true);
+    await expect(owner.mutation(api.multimedia.save, { id })).resolves.toBe(true);
     await expect(owner.mutation(api.multimedia.save, { id })).resolves.toBe(false);
 
     // Keep File
     await owner.mutation(api.threads.remove, thread);
-    await expect(owner.query(api.multimedia.list, { organizationId })).resolves.toMatchObject([{ _id: id, clientVisible: false }]);
+    await expect(owner.query(api.multimedia.list, {})).resolves.toMatchObject([{ _id: id }]);
   });
 
   test('removes the files of expired threads only', async () => {
