@@ -36,7 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     >
       <body>
         <ConvexProvider>
-          <TooltipProvider>
+          <TooltipProvider delayDuration={500}>
             <Toaster />
             {children}
             <Analytics />

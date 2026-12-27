@@ -42,7 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <NuqsAdapter>
             <ThemeProvider>
               <ConvexProvider>
-                <TooltipProvider>
+                <TooltipProvider delayDuration={500}>
                   <Toaster />
                   {children}
                   <Analytics />

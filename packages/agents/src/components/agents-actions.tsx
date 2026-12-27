@@ -40,7 +40,7 @@ function SpeechButton({ text, onSpeak }: { text: string; onSpeak: (text: string)
 
   return (
     <AgentsButton
-      label={status === 'idle' ? 'Read Aloud' : 'Stop Reading'}
+      label={status === 'idle' ? 'Read' : 'Stop'}
       disabled={!speech}
       onClick={() => (status === 'idle' ? start(speech) : stop())}
     >
@@ -65,7 +65,7 @@ export function AgentsActions({ text, onSpeak, onBranch }: AgentsActionsProps) {
       />
       {onBranch && (
         <AgentsButton
-          label="Branch in a new Thread"
+          label="Branch"
           onClick={onBranch}
         >
           <GitBranchIcon />

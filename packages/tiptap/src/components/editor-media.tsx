@@ -4,6 +4,7 @@ import { EyeOffIcon, ImageIcon, PlayIcon, UploadIcon } from 'lucide-react';
 
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 import { Button } from '@workspace/ui/components/button';
+import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/components/popover';
 import { Spinner } from '@workspace/ui/components/spinner';
 
@@ -87,32 +88,36 @@ export function EditorMedia({ files, onOpen, onUpload, onError }: EditorMediaPro
         {media.length !== 0 && (
           <div className="grid max-h-53 grid-cols-4 gap-1 overflow-y-auto">
             {media.map(({ _id, name, type, url, hidden }) => (
-              <Button
+              <TextTooltip
                 key={_id}
-                variant="outline"
-                title={hidden ? `${name} (Clients Will See It Here)` : name}
-                onClick={() => handleInsert(_id, type)}
-                className="relative aspect-square h-auto overflow-hidden p-0"
+                text={hidden ? `${name} (Clients Will See It Here)` : name}
               >
-                {type.startsWith('image') ? (
-                  <img
-                    src={url}
-                    alt={name}
-                    loading="lazy"
-                    className="size-full object-cover"
-                  />
-                ) : (
-                  <>
-                    <video
+                <Button
+                  variant="outline"
+                  aria-label={name}
+                  onClick={() => handleInsert(_id, type)}
+                  className="relative aspect-square h-auto overflow-hidden p-0"
+                >
+                  {type.startsWith('image') ? (
+                    <img
                       src={url}
-                      preload="metadata"
+                      alt={name}
+                      loading="lazy"
                       className="size-full object-cover"
                     />
-                    <PlayIcon className="absolute bottom-1 left-1 rounded-sm bg-background p-0.5" />
-                  </>
-                )}
-                {hidden && <EyeOffIcon className="absolute right-1 bottom-1 rounded-sm bg-background p-0.5" />}
-              </Button>
+                  ) : (
+                    <>
+                      <video
+                        src={url}
+                        preload="metadata"
+                        className="size-full object-cover"
+                      />
+                      <PlayIcon className="absolute bottom-1 left-1 rounded-sm bg-background p-0.5" />
+                    </>
+                  )}
+                  {hidden && <EyeOffIcon className="absolute right-1 bottom-1 rounded-sm bg-background p-0.5" />}
+                </Button>
+              </TextTooltip>
             ))}
           </div>
         )}

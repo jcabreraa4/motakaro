@@ -5,6 +5,7 @@ import { CheckIcon, FileIcon, FileTextIcon, GlobeIcon, HeadphonesIcon, ImageIcon
 import { extractType } from '@workspace/render/utils/extract-type';
 import { stringifySize } from '@workspace/render/utils/stringify-size';
 import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@workspace/ui/components/attachment';
+import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Spinner } from '@workspace/ui/components/spinner';
 
 export interface UploadItem {
@@ -52,7 +53,9 @@ export function RenderUpload({ item, disabled, onRemove, onToggle }: RenderUploa
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>{file.name}</AttachmentTitle>
-        <AttachmentDescription title={error}>{state === 'uploading' ? `Uploading · ${Math.min(Math.floor((loaded / file.size) * 100), 100)}%` : state === 'done' ? 'Uploaded' : (error ?? `${stringifySize(file.size)} · ${isPublic ? 'Public' : 'Private'}`)}</AttachmentDescription>
+        <TextTooltip text={error}>
+          <AttachmentDescription>{state === 'uploading' ? `Uploading · ${Math.min(Math.floor((loaded / file.size) * 100), 100)}%` : state === 'done' ? 'Uploaded' : (error ?? `${stringifySize(file.size)} · ${isPublic ? 'Public' : 'Private'}`)}</AttachmentDescription>
+        </TextTooltip>
       </AttachmentContent>
       <AttachmentActions className="gap-1 pr-2">
         {state === 'uploading' ? (
@@ -62,24 +65,26 @@ export function RenderUpload({ item, disabled, onRemove, onToggle }: RenderUploa
         ) : (
           <>
             {onToggle && (
-              <AttachmentAction
-                variant={isPublic ? 'secondary' : 'ghost'}
-                disabled={disabled}
-                title={isPublic ? 'Make Private' : 'Make Public'}
-                aria-label={`Make ${file.name} ${isPublic ? 'private' : 'public'}`}
-                onClick={onToggle}
-              >
-                {isPublic ? <GlobeIcon /> : <LockIcon />}
-              </AttachmentAction>
+              <TextTooltip text={isPublic ? 'Make Private' : 'Make Public'}>
+                <AttachmentAction
+                  variant={isPublic ? 'secondary' : 'ghost'}
+                  disabled={disabled}
+                  aria-label={`Make ${file.name} ${isPublic ? 'private' : 'public'}`}
+                  onClick={onToggle}
+                >
+                  {isPublic ? <GlobeIcon /> : <LockIcon />}
+                </AttachmentAction>
+              </TextTooltip>
             )}
-            <AttachmentAction
-              disabled={disabled}
-              title="Remove"
-              aria-label={`Remove ${file.name}`}
-              onClick={onRemove}
-            >
-              <XIcon />
-            </AttachmentAction>
+            <TextTooltip text="Remove">
+              <AttachmentAction
+                disabled={disabled}
+                aria-label={`Remove ${file.name}`}
+                onClick={onRemove}
+              >
+                <XIcon />
+              </AttachmentAction>
+            </TextTooltip>
           </>
         )}
       </AttachmentActions>

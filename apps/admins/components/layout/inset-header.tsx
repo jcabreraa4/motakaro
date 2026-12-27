@@ -15,9 +15,9 @@ import { useHeader } from '@workspace/layout/hooks/use-header';
 import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@workspace/ui/components/breadcrumb';
 import { Button } from '@workspace/ui/components/button';
+import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Separator } from '@workspace/ui/components/separator';
 import { SidebarTrigger } from '@workspace/ui/components/sidebar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@workspace/ui/components/tooltip';
 import { cn } from '@workspace/ui/lib/utils';
 
 import { NotificationsPopover } from '@/components/notifications/notifications-popover';
@@ -66,24 +66,22 @@ function UserPresence({ className }: { className?: string }) {
     <>
       <div className={cn('flex items-center gap-2', className)}>
         {filteredAdmins.map((admin) => (
-          <Tooltip key={admin._id}>
-            <TooltipTrigger asChild>
-              <Avatar size="sm">
-                <AvatarImage
-                  src={admin.avatar}
-                  alt={admin.name}
-                  className="overflow-hidden"
-                />
-                <AvatarFallback className="overflow-hidden">
-                  <UserRoundIcon className="size-5" />
-                </AvatarFallback>
-                <AvatarBadge className="bg-green-600" />
-              </Avatar>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              <p>{`${admin.name} ${admin.surname}`}</p>
-            </TooltipContent>
-          </Tooltip>
+          <TextTooltip
+            key={admin._id}
+            text={`${admin.name} ${admin.surname}`}
+          >
+            <Avatar size="sm">
+              <AvatarImage
+                src={admin.avatar}
+                alt={admin.name}
+                className="overflow-hidden"
+              />
+              <AvatarFallback className="overflow-hidden">
+                <UserRoundIcon className="size-5" />
+              </AvatarFallback>
+              <AvatarBadge className="bg-green-600" />
+            </Avatar>
+          </TextTooltip>
         ))}
       </div>
       <Separator

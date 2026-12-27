@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 
 import { Button } from '@workspace/ui/components/button';
+import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Separator } from '@workspace/ui/components/separator';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -12,15 +13,16 @@ interface ToolbarButtonProps extends React.ComponentProps<typeof Button> {
 
 export function ToolbarButton({ icon: Icon, label, isActive, ...props }: ToolbarButtonProps) {
   return (
-    <Button
-      size="icon"
-      variant={isActive ? 'secondary' : 'ghost'}
-      title={label}
-      aria-label={label}
-      {...props}
-    >
-      <Icon />
-    </Button>
+    <TextTooltip text={label}>
+      <Button
+        size="icon"
+        variant={isActive ? 'secondary' : 'ghost'}
+        aria-label={label}
+        {...props}
+      >
+        <Icon />
+      </Button>
+    </TextTooltip>
   );
 }
 

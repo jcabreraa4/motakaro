@@ -4,6 +4,7 @@ import type { UseEveAgentReturn } from 'eve/react';
 import { Undo2Icon, UsersIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { AgentsChat } from '@workspace/agents/components/agents-chat';
 import { AgentsInput } from '@workspace/agents/components/agents-input';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
@@ -12,6 +13,7 @@ import type { Member } from '@workspace/agents/utils/message-author';
 import { type Branch, createBranch } from '@workspace/agents/utils/thread-branch';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
+import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Sheet, SheetContent } from '@workspace/ui/components/sheet';
 import { SidebarInset } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -35,15 +37,12 @@ function AgentsHeader() {
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b bg-sidebar px-3 md:h-16 md:bg-transparent md:px-4">
       <p className="text-sm font-medium select-none">Ghost Agents</p>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        title="Close"
-        aria-label="Close"
+      <AgentsButton
+        label="Close"
         onClick={() => setOpen(false)}
       >
         <XIcon className="size-5" />
-      </Button>
+      </AgentsButton>
     </header>
   );
 }
@@ -127,22 +126,23 @@ function AgentsSection({ agent, threads, userId, members, onSend, onUpdate, onRe
       ) : (
         <>
           <div className="px-3 md:px-4">
-            <Button
-              variant="outline"
-              title="Back to Threads"
-              className="w-full justify-start"
-              onClick={() => setListed(true)}
-            >
-              <Undo2Icon />
-              <span className="truncate">{active ? active.name || 'Untitled Thread' : (branch?.name ?? 'New Thread')}</span>
-              {active?.shared && (
-                <UsersIcon
-                  data-icon="inline-end"
-                  aria-label="Shared"
-                  className="ml-auto text-muted-foreground"
-                />
-              )}
-            </Button>
+            <TextTooltip text="Back to Threads">
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => setListed(true)}
+              >
+                <Undo2Icon />
+                <span className="truncate">{active ? active.name || 'Untitled Thread' : (branch?.name ?? 'New Thread')}</span>
+                {active?.shared && (
+                  <UsersIcon
+                    data-icon="inline-end"
+                    aria-label="Shared"
+                    className="ml-auto text-muted-foreground"
+                  />
+                )}
+              </Button>
+            </TextTooltip>
           </div>
           <AgentsChat
             agent={agent}
