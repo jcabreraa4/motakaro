@@ -17,7 +17,7 @@ export const env = z
 
     // OpenRouter
     OPENROUTER_API_KEY: z.string().min(1),
-    OPENROUTER_MODEL: z.string().min(1).default('z-ai/glm-5.3-flash'),
+    OPENROUTER_MODEL: z.string().min(1).default('deepseek/deepseek-v4.1-flash-1214'),
     OPENROUTER_TRANSCRIPTION: z.string().min(1).default('elevenlabs/scribe-v3'),
     OPENROUTER_SPEECH: z.string().min(1).default('elevenlabs/eleven-flash-v2.5'),
     OPENROUTER_VOICE: z.string().min(1).default('sarah'),

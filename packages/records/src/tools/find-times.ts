@@ -22,9 +22,13 @@ export function findTimes(workspace: Workspace, listSlots: ListSlots) {
       start: () => 'Searching times'
     },
     async execute({ from, to, meetingId }, ctx) {
-      // Obtain Slots
+      // Check Dates
       const { convex, timeZone } = await workspace.open(ctx);
-      const slots = await listSlots(convex, { id: meetingId, start: Math.max(parseDate(from, timeZone), Date.now()), end: parseDate(`${to} 23:59`, timeZone) });
+      const end = parseDate(`${to} 23:59`, timeZone);
+      if (end < Date.now()) throw new Error('These days are in the past, check the year');
+
+      // Obtain Slots
+      const slots = await listSlots(convex, { id: meetingId, start: Math.max(parseDate(from, timeZone), Date.now()), end });
 
       // Return Times
       return { timeZone, times: slots.slice(0, maxTimes).map((slot) => formatDate(slot, timeZone)) };

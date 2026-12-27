@@ -24,7 +24,7 @@ export function createRecord(workspace: Workspace) {
       const section = getSection(workspace, name);
       const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
       const id = await section.create!.run(ctx, data);
-      if (!id) return { section: name, status: 'Created, it appears in the app in a few seconds' };
+      if (!id) return { section: name, status: 'Done, it appears in the app in a few seconds' };
 
       // Return Record
       return { section: name, id, record: section.toRow(await getRecord(section, ctx, id), ctx) };

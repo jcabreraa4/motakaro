@@ -35,7 +35,10 @@ export const meetings = defineSection({
       reason: z.string().describe('Why it moves, the attendees read it')
     }),
     isSensitive: () => true,
-    run: ({ convex, timeZone }, meeting, { start, reason }) => convex.action(api.meetings.clientReschedule, { id: meeting._id, start: parseDate(start, timeZone), reason })
+    async run({ convex, timeZone }, meeting, { start, reason }) {
+      await convex.action(api.meetings.clientReschedule, { id: meeting._id, start: parseDate(start, timeZone), reason });
+      return `Moved to ${start}, the card changes in a few seconds`; // Cal.com Sends the New Date Later
+    }
   },
   remove: ({ convex }, meeting, reason) => convex.action(api.meetings.clientCancel, { id: meeting._id, reason })
 });

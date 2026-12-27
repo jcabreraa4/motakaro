@@ -35,7 +35,8 @@ export function updateRecord(workspace: Workspace) {
       // Update Record
       const section = getSection(workspace, name);
       const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
-      await section.update!.run(ctx, await getRecord(section, ctx, id), data);
+      const status = await section.update!.run(ctx, await getRecord(section, ctx, id), data);
+      if (status) return { section: name, id, status };
 
       // Return Record
       return { section: name, id, record: section.toRow(await getRecord(section, ctx, id), ctx) };
