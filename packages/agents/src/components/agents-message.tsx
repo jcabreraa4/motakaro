@@ -7,6 +7,7 @@ import { AgentsImage } from '@workspace/agents/components/agents-image';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
 import { AgentsRequest } from '@workspace/agents/components/agents-request';
+import { AgentsSources } from '@workspace/agents/components/agents-sources';
 import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
@@ -153,6 +154,12 @@ function AgentMessage({ agent, message, author, onSave, onSpeak, onBranch }: Age
           ));
           return group.steps ? <Trace key={index}>{parts}</Trace> : <div key={index}>{parts}</div>;
         })}
+        {!streaming && (
+          <AgentsSources
+            agent={agent}
+            parts={message.parts}
+          />
+        )}
         {!streaming && text && (
           <AgentsActions
             text={text}
