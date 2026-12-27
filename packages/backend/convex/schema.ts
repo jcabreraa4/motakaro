@@ -345,7 +345,7 @@ export default defineSchema({
     note: v.string(),
 
     slug: v.string(),
-    content: v.optional(v.string()),
+    content: v.string(),
 
     thumbnail: v.string(),
     published: v.boolean(),

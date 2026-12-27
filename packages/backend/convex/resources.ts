@@ -83,6 +83,7 @@ export const create = mutation({
       name: args.name || 'Untitled Resource',
       note: args.note,
       slug: await createSlug(ctx, args.slug || args.name),
+      content: '',
       thumbnail: args.thumbnail,
       published: args.published,
       starred: args.starred,

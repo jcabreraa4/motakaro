@@ -67,7 +67,7 @@ export async function detachFiles(ctx: MutationCtx, target: Target) {
 
 // Files Inside Documents and Resources
 
-function findFiles(ctx: MutationCtx, content = '') {
+function findFiles(ctx: MutationCtx, content: string) {
   const links = content.matchAll(/\/api\/multimedia\/(\w+)/g);
   const ids = [...links].map(([, id]) => ctx.db.normalizeId('multimedia', id!));
   return [...new Set(ids)].filter((id) => id !== null);
