@@ -2,11 +2,13 @@
 
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { useAuth } from '@clerk/nextjs';
 import { FileTextIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { DocumentsSort } from '@workspace/backend/schema';
 import { InsetSection } from '@workspace/layout/components/inset-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { Button } from '@workspace/ui/components/button';
@@ -27,8 +29,9 @@ export default function Page() {
   const { organizationId } = useOrganizations();
 
   const [searchFilter, setSearchFilter] = useParams('search');
+  const [sort, setSort] = useState<DocumentsSort>();
 
-  const { records: documents, hasMore, loadMore } = usePages(api.documents.list, isLoaded ? { organizationId, search: searchFilter.trim() } : 'skip');
+  const { records: documents, hasMore, loadMore } = usePages(api.documents.list, isLoaded ? { organizationId, search: searchFilter.trim(), sort } : 'skip');
 
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
@@ -80,6 +83,8 @@ export default function Page() {
           documents={documents}
           hasMore={hasMore}
           loadMore={loadMore}
+          sort={sort}
+          onSort={searchFilter ? undefined : setSort}
         />
       )}
     </InsetSection>

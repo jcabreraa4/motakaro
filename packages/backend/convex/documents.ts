@@ -4,7 +4,11 @@ import { ConvexError, v } from 'convex/values';
 import { mutation, query } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
 import { removeContent } from './prosemirror';
-import type { Document, DocumentMetadata } from './schema';
+import { type Document, type DocumentMetadata, documentsSort } from './schema';
+
+// Starred Go First Without a Sort
+const indexes = { _creationTime: 'by_organizationId', name: 'by_organizationId_name', updated: 'by_organizationId_updated' } as const;
+const clientIndexes = { _creationTime: 'by_organizationId_clientVisible', name: 'by_organizationId_clientVisible_name', updated: 'by_organizationId_clientVisible_updated' } as const;
 
 // The Text Is Only Read in Its Page
 function toPage(result: PaginationResult<Document>): PaginationResult<DocumentMetadata> {
@@ -15,10 +19,10 @@ function toSinglePage(document: Document | null): PaginationResult<DocumentMetad
   return toPage({ page: document ? [document] : [], isDone: true, continueCursor: '' });
 }
 
-// Starred Go First, Unless There Is a Search
 export const list = query({
   args: {
     search: v.string(), // Words of the Name or the Id
+    sort: v.optional(documentsSort), // Searches Go by Relevance
     organizationId: v.optional(v.id('organizations')),
     paginationOpts: paginationOptsValidator
   },
@@ -45,8 +49,8 @@ export const list = query({
     // Return Documents
     const documents = await ctx.db
       .query('documents')
-      .withIndex('by_organizationId_starred_updated', (q) => q.eq('organizationId', args.organizationId))
-      .order('desc')
+      .withIndex(args.sort ? indexes[args.sort.id] : 'by_organizationId_starred_updated', (q) => q.eq('organizationId', args.organizationId))
+      .order(args.sort?.desc === false ? 'asc' : 'desc')
       .paginate(args.paginationOpts);
     return toPage(documents);
   }
@@ -142,6 +146,7 @@ export const update = mutation({
 export const clientList = query({
   args: {
     search: v.string(), // Words of the Name or the Id
+    sort: v.optional(documentsSort), // Searches Go by Relevance
     paginationOpts: paginationOptsValidator
   },
   handler: async (ctx, args) => {
@@ -168,8 +173,8 @@ export const clientList = query({
     // Return Documents
     const documents = await ctx.db
       .query('documents')
-      .withIndex('by_organizationId_clientVisible_clientStarred_updated', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true))
-      .order('desc')
+      .withIndex(args.sort ? clientIndexes[args.sort.id] : 'by_organizationId_clientVisible_clientStarred_updated', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true))
+      .order(args.sort?.desc === false ? 'asc' : 'desc')
       .paginate(args.paginationOpts);
     return toPage(documents);
   }

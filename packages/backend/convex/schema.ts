@@ -26,6 +26,9 @@ export const messagesRole = v.union(v.literal('user'), v.literal('assistant'));
 // Multimedia
 export const multimediaBucket = v.union(v.literal('public'), v.literal('private'));
 
+// Documents
+export const documentsSort = v.object({ id: v.union(v.literal('name'), v.literal('_creationTime'), v.literal('updated')), desc: v.boolean() });
+
 // Attachments
 export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('resources'), v.id('threads'));
 
@@ -274,7 +277,13 @@ export default defineSchema({
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
+    .index('by_organizationId', ['organizationId'])
+    .index('by_organizationId_name', ['organizationId', 'name'])
+    .index('by_organizationId_updated', ['organizationId', 'updated'])
     .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
+    .index('by_organizationId_clientVisible', ['organizationId', 'clientVisible'])
+    .index('by_organizationId_clientVisible_name', ['organizationId', 'clientVisible', 'name'])
+    .index('by_organizationId_clientVisible_updated', ['organizationId', 'clientVisible', 'updated'])
     .index('by_organizationId_clientVisible_clientStarred_updated', ['organizationId', 'clientVisible', 'clientStarred', 'updated'])
     .searchIndex('search_name', { searchField: 'name', filterFields: ['organizationId', 'clientVisible'] }),
 
@@ -378,6 +387,7 @@ export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
+export type DocumentsSort = Infer<typeof documentsSort>;
 export type DocumentMetadata = Omit<Document, 'content'>;
 export type Invoice = Doc<'invoices'>;
 export type Thread = Doc<'threads'>;

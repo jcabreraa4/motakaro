@@ -9,8 +9,8 @@ export function usePages<Query extends PaginatedQueryReference>(query: Query, ar
   const { results, status, loadMore } = usePaginatedQuery(query, args, { initialNumItems: pageSize });
   const isLoading = status === 'LoadingFirstPage';
 
-  // Keep the Last Results While the Next Search Arrives, Never Those of Another List
-  const scope = JSON.stringify({ ...(args as object), search: undefined });
+  // Keep the Last Results While the Next Search or Sort Arrives, Never Those of Another List
+  const scope = JSON.stringify({ ...(args as object), search: undefined, sort: undefined });
   const [last, setLast] = useState<{ scope: string; results: PaginatedQueryItem<Query>[] }>();
   if (!isLoading && (last?.results !== results || last.scope !== scope)) setLast({ scope, results });
 

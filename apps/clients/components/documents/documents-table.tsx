@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { FileTextIcon, StarIcon } from 'lucide-react';
 
-import type { DocumentMetadata } from '@workspace/backend/schema';
+import type { DocumentMetadata, DocumentsSort } from '@workspace/backend/schema';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { DataTable, createColumns } from '@workspace/ui/components/custom/data-table';
 
@@ -12,26 +12,22 @@ import { DocumentsMenu } from '@/components/documents/documents-menu';
 const { accessor, columns: defineColumns, display } = createColumns<DocumentMetadata>();
 
 const columns = defineColumns([
-  display({
-    id: 'icon',
+  accessor('name', {
     header: 'Name',
-    meta: { className: 'w-12.5' },
-    cell: ({ row }) => (
-      <div className="relative ml-2 w-fit">
-        <FileTextIcon />
-        {row.original.clientStarred && (
-          <CornerIcon
-            icon={StarIcon}
-            label="Starred"
-          />
-        )}
+    cell: ({ row, getValue }) => (
+      <div className="flex items-center gap-6 pl-2">
+        <div className="relative">
+          <FileTextIcon />
+          {row.original.clientStarred && (
+            <CornerIcon
+              icon={StarIcon}
+              label="Starred"
+            />
+          )}
+        </div>
+        <span className="w-35 max-w-120 truncate font-medium md:w-fit">{getValue() || 'Untitled Document'}</span>
       </div>
     )
-  }),
-  accessor('name', {
-    header: '',
-    meta: { className: 'font-medium' },
-    cell: ({ getValue }) => <div className="w-35 max-w-120 truncate md:w-fit">{getValue() || 'Untitled Document'}</div>
   }),
   accessor('_creationTime', {
     header: 'Created',
@@ -55,9 +51,11 @@ interface DocumentsTableProps {
   documents: DocumentMetadata[];
   hasMore: boolean;
   loadMore: () => void;
+  sort?: DocumentsSort;
+  onSort?: (sort?: DocumentsSort) => void; // Not Available in Searches
 }
 
-export function DocumentsTable({ documents, hasMore, loadMore }: DocumentsTableProps) {
+export function DocumentsTable({ documents, hasMore, loadMore, sort, onSort }: DocumentsTableProps) {
   const { push } = useRouter();
 
   return (
@@ -66,6 +64,8 @@ export function DocumentsTable({ documents, hasMore, loadMore }: DocumentsTableP
       records={documents}
       hasMore={hasMore}
       loadMore={loadMore}
+      sort={sort}
+      onSort={onSort}
       onOpen={({ _id }) => push(`/documents/${_id}`)}
     />
   );

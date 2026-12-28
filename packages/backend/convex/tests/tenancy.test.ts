@@ -120,6 +120,10 @@ describe('Convex tenant isolation', () => {
 
     // Verify Order
     expect([...first.page, ...second.page].map(({ _id }) => _id)).toEqual([hiddenDocument, visibleDocument]);
+
+    // Verify Sort
+    const byName = await asAdmin(t).query(api.documents.list, { search: '', sort: { id: 'name', desc: true }, organizationId, paginationOpts });
+    expect(byName.page.map(({ _id }) => _id)).toEqual([visibleDocument, hiddenDocument]);
   });
 
   test('does not return a document owned by another organization', async () => {
