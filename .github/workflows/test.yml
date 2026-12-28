@@ -76,6 +76,9 @@ jobs:
       - name: Run Lint Script
         run: bun run lint
 
+      - name: Run Boundaries Script
+        run: bun run boundaries
+
       - name: Run Typecheck Script
         run: bun run typecheck
 

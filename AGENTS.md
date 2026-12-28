@@ -24,7 +24,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 
 - `apps` have the pages and what only one app needs. What both apps use goes in a package of its topic, like `packages/meetings`.
 - Pieces without a topic go in `packages/ui`, and the ones that need Convex, Clerk or Sentry in `packages/layout`.
-- A package never depends on an app, and `ui` and `layout` never depend on a topic.
+- A package never depends on an app, and `ui` and `layout` never depend on a topic. `bun run boundaries` checks it, with the packages that these two can use in their `turbo.json`.
 - Apps and packages have the same folders: `components`, `hooks` and `utils`.
 - A new package also goes in `transpilePackages` and `tsconfig.json` of its apps, and in the sources of `packages/ui/src/styles/globals.css`.
 
@@ -70,7 +70,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 
 ## Before a Commit
 
-- `bun run format`, `bun run lint`, `bun run typecheck` and `bun run test`.
+- `bun run format`, `bun run lint`, `bun run boundaries`, `bun run typecheck` and `bun run test`.
 - Before pushing, also `bunx tsc --noEmit` in the three Next apps. A push to `main` goes to production when the tests pass.
 
 <!-- AGENT SKILLS START -->
