@@ -3,9 +3,9 @@ import { useState } from 'react';
 import { format, isSameDay } from 'date-fns';
 import { CalendarIcon, XIcon } from 'lucide-react';
 
+import type { MonthCalendar } from '@workspace/layout/hooks/use-calendar';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
 import { MeetingsNext } from '@workspace/meetings/components/meetings-next';
-import type { MeetingsCalendar } from '@workspace/meetings/hooks/use-calendar';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
 import { Button } from '@workspace/ui/components/button';
@@ -16,7 +16,7 @@ import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/lo
 interface MeetingsAgendaProps<T extends MeetingData> {
   meetings: T[];
   pages: LoadMoreProps;
-  calendar: MeetingsCalendar<T>;
+  calendar: MonthCalendar<T>;
   onOpen: (meeting: T) => void;
   renderMenu: (meeting: T) => React.ReactNode;
 }
@@ -27,8 +27,8 @@ export function MeetingsAgenda<T extends MeetingData>({ meetings, pages, calenda
   const { nextMeetings, pastMeetings } = sortMeetings(meetings);
   const [nextMeeting, ...laterMeetings] = nextMeetings;
 
-  const dayMeetings = day && calendar.meetings.filter((meeting) => isSameDay(new Date(meeting.start), day)).sort((a, b) => a.start - b.start);
-  const bookedDates = calendar.meetings.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected').map((meeting) => new Date(meeting.start));
+  const dayMeetings = day && calendar.records.filter((meeting) => isSameDay(new Date(meeting.start), day)).sort((a, b) => a.start - b.start);
+  const bookedDates = calendar.records.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected').map((meeting) => new Date(meeting.start));
 
   function handleMonth(month: Date) {
     setDay(undefined); // Its Meetings Are Not Loaded in Other Months

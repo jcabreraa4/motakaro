@@ -8,8 +8,8 @@ import { useQuery } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Task } from '@workspace/backend/schema';
+import { useCalendar } from '@workspace/layout/hooks/use-calendar';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
-import { useCalendar } from '@workspace/meetings/hooks/use-calendar';
 import { OverviewAgenda } from '@workspace/overview/components/overview-agenda';
 import { TasksGroup } from '@workspace/tasks/components/tasks-group';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';

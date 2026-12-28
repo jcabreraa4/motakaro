@@ -15,6 +15,7 @@
     "@workspace/sentry": "workspace:*",
     "@workspace/ui": "workspace:*",
     "convex": "catalog:",
+    "date-fns": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "nuqs": "catalog:",

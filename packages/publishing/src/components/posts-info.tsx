@@ -2,7 +2,7 @@ import { SendIcon, StarIcon } from 'lucide-react';
 
 import type { ClientPost } from '@workspace/backend/schema';
 import { PlatformIcon } from '@workspace/publishing/components/platform-icon';
-import { getPostDate } from '@workspace/publishing/utils/posts-data';
+import { getPostDate, getPostPlatforms } from '@workspace/publishing/utils/posts-data';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -14,7 +14,6 @@ interface PostsInfoProps {
 
 export function PostsInfo({ post, isStarred, className }: PostsInfoProps) {
   const date = getPostDate(post);
-  const platforms = [...new Set(post.accounts.map(({ platform }) => platform))];
 
   return (
     <div className={cn('flex h-13 min-w-0 flex-col gap-1', className)}>
@@ -37,7 +36,7 @@ export function PostsInfo({ post, isStarred, className }: PostsInfoProps) {
           <span className="capitalize">{post.status}</span>
           {date && ` · ${date}`}
         </p>
-        {platforms.map((platform) => (
+        {getPostPlatforms(post).map((platform) => (
           <PlatformIcon
             key={platform}
             platform={platform}

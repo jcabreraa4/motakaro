@@ -400,6 +400,7 @@
         "@workspace/sentry": "workspace:*",
         "@workspace/ui": "workspace:*",
         "convex": "catalog:",
+        "date-fns": "catalog:",
         "lucide-react": "catalog:",
         "next": "catalog:",
         "nuqs": "catalog:",
@@ -420,6 +421,7 @@
       "name": "@workspace/meetings",
       "version": "0.1.0",
       "dependencies": {
+        "@workspace/layout": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/sentry": "workspace:*",
         "@workspace/ui": "workspace:*",

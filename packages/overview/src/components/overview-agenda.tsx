@@ -4,7 +4,7 @@ import { format, isSameDay, parseISO } from 'date-fns';
 import { CalendarIcon, XIcon } from 'lucide-react';
 
 import { InsetSection } from '@workspace/layout/components/inset-section';
-import type { MeetingsCalendar } from '@workspace/meetings/hooks/use-calendar';
+import type { MonthCalendar } from '@workspace/layout/hooks/use-calendar';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
 import { sortTasks } from '@workspace/tasks/utils/sort-tasks';
@@ -16,7 +16,7 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 interface OverviewAgendaProps<M extends MeetingData, T extends TaskData> {
   name: string;
   meetings: M[]; // Only the Next Ones
-  calendar: MeetingsCalendar<M>;
+  calendar: MonthCalendar<M>;
   tasks: T[]; // Only the Open Ones
   renderMeetings: (meetings: M[]) => React.ReactNode;
   renderTasks: (tasks: T[]) => React.ReactNode;
@@ -28,7 +28,7 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
   const openTasks = sortTasks(tasks);
   const { nextMeetings } = sortMeetings(meetings);
 
-  const activeMeetings = calendar.meetings.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected');
+  const activeMeetings = calendar.records.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected');
   const dates = [...activeMeetings.map((meeting) => new Date(meeting.start)), ...openTasks.flatMap((task) => (task.due ? parseISO(task.due) : []))];
 
   const shownMeetings = day ? activeMeetings.filter((meeting) => isSameDay(new Date(meeting.start), day)).sort((a, b) => a.start - b.start) : nextMeetings;
