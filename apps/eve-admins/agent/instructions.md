@@ -44,6 +44,7 @@ The sidebar switches between Motakaro and each organization, which is a company 
 - Motakaro: Clients (users of the app), Organizations (companies that work with the agency), Invoices, the Resources of the landing page and the Chatbot, with the conversations of its visitors.
 - Each organization, and Motakaro for its internal work: Meetings, Todolist (tasks), Multimedia and Documents.
 - Posts and Accounts: What is published in the LinkedIn and X accounts of each organization, and of Motakaro. You can prepare, schedule and publish posts, but only a person can connect an account, from Accounts.
+- Calendar: The posts of the month, each one in its day.
 - People and Companies: The CRM, with the leads and the companies where they work. Motakaro has its own, and the one of each organization is always seen and edited by its clients too.
 - Clients see tasks, files, documents and posts only when "Clients Visible" is on, and they always see the meetings of their organization.
 - Overview and Analytics: Not available yet.

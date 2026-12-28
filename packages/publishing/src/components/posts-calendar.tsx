@@ -5,7 +5,7 @@ import { addMonths, eachDayOfInterval, endOfMonth, endOfWeek, format, isSameDay,
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import type { ClientPost } from '@workspace/backend/schema';
-import { matchesWords } from '@workspace/backend/words';
+import { InsetSection } from '@workspace/layout/components/inset-section';
 import type { MonthCalendar } from '@workspace/layout/hooks/use-calendar';
 import { PlatformIcon } from '@workspace/publishing/components/platform-icon';
 import { getPostPlatforms } from '@workspace/publishing/utils/posts-data';
@@ -35,18 +35,16 @@ function CalendarPost({ post, path }: { post: ClientPost; path: string }) {
 
 interface PostsCalendarProps {
   calendar: MonthCalendar<ClientPost>;
-  search: string;
-  status?: ClientPost['status'];
   path: string; // Page With All the Posts
 }
 
-export function PostsCalendar({ calendar: { month, onMonthChange, records }, search, status, path }: PostsCalendarProps) {
-  const posts = records.filter((post) => post.status !== 'draft' && (!status || post.status === status) && matchesWords(post.words ?? '', search)); // Drafts Can Keep the Date They Had
+export function PostsCalendar({ calendar: { month, onMonthChange, records }, path }: PostsCalendarProps) {
+  const posts = records.filter(({ status }) => status !== 'draft'); // Drafts Can Keep the Date They Had
   const days = eachDayOfInterval({ start: startOfWeek(month), end: endOfWeek(endOfMonth(month)) }).map((date) => ({ date, posts: posts.filter((post) => isSameDay(new Date(post.date!), date)) }));
 
   return (
     // Adapts to the Section Width, the Chatbot Can Be Open
-    <section className="@container flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+    <InsetSection className="@container flex flex-col gap-3 overflow-y-auto">
       <div className="flex items-center gap-1">
         <h2 className="flex-1 truncate text-lg font-semibold">{format(month, 'MMMM yyyy')}</h2>
         <Button
@@ -117,6 +115,6 @@ export function PostsCalendar({ calendar: { month, onMonthChange, records }, sea
             </div>
           ))}
       </div>
-    </section>
+    </InsetSection>
   );
 }

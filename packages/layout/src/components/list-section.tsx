@@ -14,15 +14,14 @@ interface ListSectionProps<T> {
   search: string;
   onSearch: (search: string) => void;
   filter?: Omit<React.ComponentProps<typeof FilterSelect>, 'disabled' | 'className'>;
-  view?: React.ReactNode; // Instead of the List, Also When It Is Empty
   renderAction?: (variant: 'outline' | 'default') => React.ReactNode; // Next to the Search, and When There Is Nothing Yet
   children: (records: T[]) => React.ReactNode;
 }
 
 // Page of Every List, With Its Search and Its Filter
-export function ListSection<T>({ icon, title, noun = title.toLowerCase(), records, search, onSearch, filter, view, renderAction, children }: ListSectionProps<T>) {
+export function ListSection<T>({ icon, title, noun = title.toLowerCase(), records, search, onSearch, filter, renderAction, children }: ListSectionProps<T>) {
   const isFiltered = !!search || !!filter?.value;
-  const disabled = !view && !isFiltered && !records?.length;
+  const disabled = !isFiltered && !records?.length;
 
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
@@ -40,9 +39,7 @@ export function ListSection<T>({ icon, title, noun = title.toLowerCase(), record
         />
         {renderAction?.('outline')}
       </section>
-      {view ? (
-        view
-      ) : !records ? (
+      {!records ? (
         <GenericLoader />
       ) : records.length > 0 ? (
         children(records)
