@@ -1,6 +1,7 @@
 {
   "extends": "@workspace/typescript/base.json",
   "compilerOptions": {
+    "types": ["node"],
     "paths": {
       "@workspace/trigger/*": ["./src/*"]
     }

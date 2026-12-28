@@ -1,3 +1,4 @@
+import { Trigger } from '@trigger.dev/convex';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
@@ -58,7 +59,10 @@ async function listNotifications(t: TestBackend) {
   });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 // Webhook Tests
 
@@ -143,6 +147,68 @@ describe('Convex webhooks', () => {
     const meetings = await asAdmin(t).query(api.meetings.list, {});
     expect(meetings).toHaveLength(1);
     expect(meetings[0]).toMatchObject({ calcomId: 'new', link: 'https://meet.example.com/new', start: Date.parse('2026-09-16T10:00:00.000Z') });
+  });
+
+  test('saves the recordings of a meeting only for its organization', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const [organizationId, otherId] = await t.run((ctx) => Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 }))));
+    const meetingId = await t.run((ctx) => ctx.db.insert('meetings', { calcomId: 'booking_123', name: 'Client Call', note: '', start: 1, end: 2, organizer: 'admin@example.com', attendees: [], status: 'finished', starred: false, updated: 1, organizationId }));
+
+    // Send Webhook
+    const run = vi.spyOn(Trigger.prototype, 'trigger').mockResolvedValue('run_123');
+    const response = await sendCalcomEvent(t, 'RECORDING_READY', { uid: 'booking_123', downloadLink: 'https://cal.example.com/recording' });
+    expect(response.status).toBe(200);
+
+    // Verify Task
+    const [, task, payload, options] = run.mock.lastCall!;
+    expect(task).toBe('save-recording');
+    expect(payload).toMatchObject({ meetingId, sourceUrl: 'https://cal.example.com/recording' });
+    expect(options).toEqual({ idempotencyKey: 'https://cal.example.com/recording' });
+
+    // Complete Tasks
+    const complete = (status: string, key: string) => t.mutation(internal.recordings.internalCreate, { run: { id: key, taskId: task, status, syncStatus: 'complete', output: { meetingId, key, type: 'video/mp4', size: 100 }, createdAt: 1, updatedAt: 1 } });
+    await complete('FAILED', 'failed');
+    await complete('COMPLETED', payload.key);
+
+    // Verify Recordings
+    const admin = await asAdmin(t).query(api.meetings.get, { id: meetingId });
+    expect(admin?.recordings).toEqual([expect.stringContaining(payload.key)]);
+    await expect(asClient(t).query(api.meetings.clientGet, { id: meetingId })).resolves.toMatchObject({ recordings: admin!.recordings });
+
+    // Verify Access
+    const file = await t.run(async (ctx) => (await ctx.db.query('multimedia').first())!);
+    expect(file).toMatchObject({ name: 'Client Call', kind: 'video', library: false, organizationId });
+    await expect(asClient(t).query(api.multimedia.clientOpen, { id: file._id })).resolves.toContain(payload.key);
+    await t.run((ctx) => ctx.db.patch(meetingId, { organizationId: otherId }));
+    await expect(asClient(t).query(api.multimedia.clientOpen, { id: file._id })).resolves.toBeNull();
+    await expect(asClient(t).query(api.meetings.clientGet, { id: meetingId })).resolves.toBeNull();
+  });
+
+  test('keeps the transcripts of a meeting once and only in its page', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const id = await t.run((ctx) => ctx.db.insert('meetings', { calcomId: 'booking_123', name: 'Client Call', note: '', start: 1, end: 2, organizer: 'admin@example.com', attendees: [], status: 'finished', starred: false, updated: 1 }));
+
+    // Send Webhooks
+    vi.stubGlobal('fetch', async (url: string) => new Response(`Text of ${url}\n`));
+    const send = (links: { format: string; link: string }[]) => sendCalcomEvent(t, 'RECORDING_TRANSCRIPTION_GENERATED', { uid: 'booking_123', downloadLinks: { transcription: links } });
+    for (const links of [
+      [
+        { format: 'json', link: 'json' },
+        { format: 'txt', link: 'first' }
+      ],
+      [{ format: 'txt', link: 'first' }],
+      [{ format: 'vtt', link: 'second' }],
+      []
+    ])
+      expect((await send(links)).status).toBe(200);
+
+    // Verify Transcript
+    await expect(asAdmin(t).query(api.meetings.get, { id })).resolves.toMatchObject({ transcript: 'Text of first\n\nText of second' });
+    const { page } = await asAdmin(t).query(api.meetings.browse, firstPage);
+    expect(page).toHaveLength(1);
+    expect(page[0]).not.toHaveProperty('transcript');
   });
 
   test('assigns a meeting to an organization only with its signed token', async () => {

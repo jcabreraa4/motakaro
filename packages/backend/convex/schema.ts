@@ -32,7 +32,7 @@ export const multimediaKind = v.union(v.literal('image'), v.literal('video'), v.
 export const notificationsKind = v.union(v.literal('unread'), v.literal('important'));
 
 // Attachments
-export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('resources'), v.id('threads'));
+export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('meetings'), v.id('resources'), v.id('threads'));
 
 // Cursors
 export const cursorsTarget = v.union(v.id('documents'), v.id('resources'));
@@ -177,8 +177,7 @@ export default defineSchema({
     cancellation: v.optional(v.string()),
     rejection: v.optional(v.string()),
 
-    transcript: v.optional(v.string()),
-    recording: v.optional(v.string()),
+    transcript: v.optional(v.string()), // The Recordings Are Attachments
 
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),

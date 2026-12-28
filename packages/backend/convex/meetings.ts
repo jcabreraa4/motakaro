@@ -7,7 +7,8 @@ import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './ca
 import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
 import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
-import { getClientRecord, getRecord, verifyRecord } from './records';
+import { listRecordings } from './recordings';
+import { getClientRecord, getRecord, verifyMeeting, verifyRecord } from './records';
 import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { createToken } from './signer';
 
@@ -54,6 +55,11 @@ async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) 
 
   const meetings = await Promise.all(nextStatuses.map((status) => select(ctx, 'meetings', { ...scope, status }).collect()));
   return meetings.flat();
+}
+
+// Transcripts Are Long, Only the Page of the Meeting Has Them
+function toItem(meeting: Meeting): Meeting {
+  return { ...meeting, transcript: undefined };
 }
 
 // Undefined Fields Are Not Sent by Convex
@@ -106,7 +112,8 @@ export const browse = adminQuery({
   },
   handler: async (ctx, { status, organizationId, ...args }) => {
     // Return Meetings
-    return await getPage(ctx, 'meetings', args, { scope: organizationId ? { organizationId } : {}, filter: { status }, order: organizationId ? 'position' : 'starred_position' });
+    const meetings = await getPage(ctx, 'meetings', args, { scope: organizationId ? { organizationId } : {}, filter: { status }, order: organizationId ? 'position' : 'starred_position' });
+    return await mapPage(meetings, toItem);
   }
 });
 
@@ -118,7 +125,7 @@ export const list = adminQuery({
   },
   handler: async (ctx, { clientId, ...args }) => {
     // Obtain Meetings
-    const meetings = await listMeetings(ctx, args);
+    const meetings = (await listMeetings(ctx, args)).map(toItem);
     if (!clientId) return meetings;
 
     // Return Client Meetings
@@ -133,15 +140,11 @@ export const get = adminQuery({
     calcomId: v.optional(v.string())
   },
   handler: async (ctx, args) => {
+    // Obtain Meeting
+    const meeting = args.id ? await getRecord(ctx, 'meetings', args.id) : args.calcomId ? await select(ctx, 'meetings', { calcomId: args.calcomId }).first() : null;
+
     // Return Meeting
-    if (args.id) {
-      return await getRecord(ctx, 'meetings', args.id);
-    } else if (args.calcomId) {
-      return await ctx.db
-        .query('meetings')
-        .withIndex('by_calcomId', (q) => q.eq('calcomId', args.calcomId!))
-        .first();
-    }
+    return meeting && { ...meeting, recordings: await listRecordings(ctx, meeting._id) };
   }
 });
 
@@ -227,7 +230,7 @@ export const clientBrowse = clientQuery({
 
     // Return Meetings
     const meetings = await getPage(ctx, 'meetings', args, { scope: { organizationId: ctx.organization._id }, order: 'position' });
-    return await mapPage(meetings, toClient);
+    return await mapPage(meetings, (meeting) => toClient(toItem(meeting)));
   }
 });
 
@@ -240,7 +243,7 @@ export const clientList = clientQuery({
 
     // Return Meetings
     const meetings = await listMeetings(ctx, { range, organizationId: ctx.organization._id });
-    return meetings.map(toClient);
+    return meetings.map((meeting) => toClient(toItem(meeting)));
   }
 });
 
@@ -253,7 +256,7 @@ export const clientGet = clientQuery({
     const meeting = await getClientRecord(ctx, 'meetings', args.id);
 
     // Return Meeting
-    return meeting && toClient(meeting);
+    return meeting && { ...toClient(meeting), recordings: await listRecordings(ctx, meeting._id) };
   }
 });
 
@@ -384,11 +387,7 @@ export const internalUpdate = internalMutation({
   },
   handler: async (ctx, { calcomId, newCalcomId = calcomId, ...args }) => {
     // Obtain Meeting
-    const meeting = await ctx.db
-      .query('meetings')
-      .withIndex('by_calcomId', (q) => q.eq('calcomId', calcomId))
-      .first();
-    if (!meeting) throw new ConvexError('Meeting not found');
+    const meeting = await verifyMeeting(ctx, calcomId);
 
     // Update Meeting
     await ctx.db.patch(meeting._id, { ...args, calcomId: newCalcomId, updated: Date.now() });

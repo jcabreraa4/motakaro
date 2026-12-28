@@ -2,7 +2,18 @@ import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { signText, verifyToken } from '../signer';
 
-type CalcomTrigger = 'BOOKING_CREATED' | 'BOOKING_RESCHEDULED' | 'BOOKING_CANCELLED' | 'BOOKING_REJECTED' | 'MEETING_STARTED' | 'MEETING_ENDED';
+type CalcomTrigger = 'BOOKING_CREATED' | 'BOOKING_RESCHEDULED' | 'BOOKING_CANCELLED' | 'BOOKING_REJECTED' | 'MEETING_STARTED' | 'MEETING_ENDED' | 'RECORDING_READY' | 'RECORDING_TRANSCRIPTION_GENERATED';
+
+// Older Calls Only Have Subtitles
+async function fetchTranscript(files: { format: string; link: string }[]) {
+  const file = files.find(({ format }) => format === 'txt') ?? files.find(({ format }) => format === 'vtt');
+  if (!file) return '';
+
+  // Return Text
+  const response = await fetch(file.link);
+  if (!response.ok) throw new Error(`Transcript not downloaded: ${response.status}`);
+  return (await response.text()).trim();
+}
 
 // Calcom Sync (/calcom-sync)
 
@@ -70,6 +81,14 @@ export const calcomSync = httpAction(async (ctx, request) => {
       calcomId: event.uid,
       status: 'finished'
     });
+  }
+
+  // Recording Events
+  if (trigger === 'RECORDING_READY') {
+    await ctx.runMutation(internal.recordings.internalSave, { calcomId: payload.uid, url: payload.downloadLink });
+  } else if (trigger === 'RECORDING_TRANSCRIPTION_GENERATED') {
+    const transcript = await fetchTranscript(payload.downloadLinks?.transcription ?? []);
+    if (transcript) await ctx.runMutation(internal.recordings.internalTranscribe, { calcomId: payload.uid, transcript });
   }
 
   // Return Success

@@ -286,6 +286,7 @@
         "@workspace/meetings": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/tiptap": "workspace:*",
+        "@workspace/trigger": "workspace:*",
         "convex": "catalog:",
         "convex-helpers": "catalog:",
       },
@@ -388,6 +389,7 @@
       "name": "@workspace/meetings",
       "version": "0.1.0",
       "dependencies": {
+        "@workspace/render": "workspace:*",
         "@workspace/sentry": "workspace:*",
         "@workspace/ui": "workspace:*",
         "convex": "catalog:",
@@ -598,6 +600,7 @@
         "@trigger.dev/sdk": "catalog:",
       },
       "devDependencies": {
+        "@types/node": "catalog:",
         "@workspace/eslint": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",

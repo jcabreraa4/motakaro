@@ -54,6 +54,12 @@ export async function verifyClerkRecord<Table extends ClerkTable>(ctx: AnyCtx, t
   return verifyFound(table, await getClerkRecord(ctx, table, clerkId));
 }
 
+// By Their Id in Cal.com
+
+export async function verifyMeeting(ctx: AnyCtx, calcomId: string) {
+  return verifyFound('meetings', await select(ctx, 'meetings', { calcomId }).first());
+}
+
 // Clients Only Open the Ones of Their Organization, and the Hidden Ones Neither
 
 export function isVisible(record: object, organization: Organization) {

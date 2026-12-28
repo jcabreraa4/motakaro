@@ -1,1 +1,2 @@
-export type { helloFunction } from '@workspace/trigger/trigger/index.js';
+export type { helloFunction } from './trigger/example.js';
+export type { SavedRecording, saveRecording } from './trigger/recordings.js';

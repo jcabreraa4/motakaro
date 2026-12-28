@@ -37,6 +37,7 @@ import type * as notifier from "../notifier.js";
 import type * as organizations from "../organizations.js";
 import type * as pages from "../pages.js";
 import type * as prosemirror from "../prosemirror.js";
+import type * as recordings from "../recordings.js";
 import type * as records from "../records.js";
 import type * as resources from "../resources.js";
 import type * as signer from "../signer.js";
@@ -83,6 +84,7 @@ declare const fullApi: ApiFromModules<{
   organizations: typeof organizations;
   pages: typeof pages;
   prosemirror: typeof prosemirror;
+  recordings: typeof recordings;
   records: typeof records;
   resources: typeof resources;
   signer: typeof signer;

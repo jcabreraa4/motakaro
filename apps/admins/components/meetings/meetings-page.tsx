@@ -10,6 +10,8 @@ import { RecordSection } from '@workspace/layout/components/record-section';
 import { MeetingsDetails } from '@workspace/meetings/components/meetings-details';
 import { MeetingsHeader } from '@workspace/meetings/components/meetings-header';
 import { MeetingsMessage } from '@workspace/meetings/components/meetings-message';
+import { MeetingsRecordings } from '@workspace/meetings/components/meetings-recordings';
+import { MeetingsTranscript } from '@workspace/meetings/components/meetings-transcript';
 import { Button } from '@workspace/ui/components/button';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 import { Separator } from '@workspace/ui/components/separator';
@@ -83,6 +85,8 @@ export function MeetingsPage({ preloaded }: MeetingsPageProps) {
         >
           <MeetingsAttendees meeting={meeting} />
           <MeetingsMessage meeting={meeting} />
+          <MeetingsRecordings meeting={meeting} />
+          <MeetingsTranscript meeting={meeting} />
         </RecordSection>
       )}
     </RecordPage>
