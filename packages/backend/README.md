@@ -13,4 +13,5 @@
 - Functions of the clients app start with `client`, and the ones only for the server with `internal`.
 - Records are read with `records.ts`, where `get` returns null and `verify` fails. The ones of clients check their organization and if they are visible.
 - Fields that come from other fields, like the words of the search, are declared in `derived.ts` and update by themselves.
-- Queries, mutations and actions come from `functions.ts`. Mutations from anywhere else would leave those fields behind, so ESLint does not allow them.
+- Mutations always come from `functions.ts`. From anywhere else they would leave those fields behind, so ESLint does not allow it.
+- A plain `query` is only for what the functions above do not cover, like the public pages of the landing, and checks the access by itself.

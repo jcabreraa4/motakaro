@@ -113,10 +113,7 @@ export const update = adminMutation({
     await verifyRecord(ctx, 'conversations', id);
 
     // Update Conversation
-    await ctx.db.patch(id, {
-      ...args,
-      ...(args.starred !== undefined ? { starred: args.starred } : {})
-    });
+    await ctx.db.patch(id, args);
   }
 });
 

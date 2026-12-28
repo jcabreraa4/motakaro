@@ -46,7 +46,7 @@ Object.entries(testEnv).forEach(([key, value]) => vi.stubEnv(key, value));
 const modules = import.meta.glob(['../**/*.{ts,js}', '!../tests/**', '!../**/*.d.ts']);
 
 export function createTestBackend() {
-  const t = convexTest({ schema, modules });
+  const t = convexTest({ schema, modules, transactionLimits: true });
 
   // Register Components
   prosemirrorSync.register(t);

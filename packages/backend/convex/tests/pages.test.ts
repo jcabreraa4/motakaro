@@ -99,6 +99,22 @@ describe('Convex pages', () => {
     expect(visible[0]).not.toHaveProperty('assigneeWords');
   });
 
+  test('derives the fields of older records, however long they are', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const ids = await t.run(async (ctx) => {
+      const document = { name: 'Long', note: '', content: 'a'.repeat(60_000), starred: false, updated: 1, clientVisible: false, clientStarred: false };
+      const documentIds = await Promise.all(Array.from({ length: 200 }, () => ctx.db.insert('documents', document)));
+      const taskId = await ctx.db.insert('tasks', { name: 'Last', note: '', status: 'pending', starred: false, updated: 1, clientVisible: false, clientStarred: false });
+      return [documentIds[199]!, taskId];
+    });
+
+    // Verify Fields
+    await deriveRecords(t);
+    const records = await t.run(async (ctx) => await Promise.all(ids.map((id) => ctx.db.get(id))));
+    expect(records).toMatchObject([{ words: 'long' }, { words: 'last' }]);
+  });
+
   test('knows if there are notifications to read', async () => {
     // Create Backend
     const t = createTestBackend();

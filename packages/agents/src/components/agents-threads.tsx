@@ -6,10 +6,11 @@ import { AgentsRemove } from '@workspace/agents/components/agents-remove';
 import { AgentsRename } from '@workspace/agents/components/agents-rename';
 import { type Member, findAuthor } from '@workspace/agents/utils/message-author';
 import { Button } from '@workspace/ui/components/button';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
+import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '@workspace/ui/components/item';
 
 export interface Thread {
@@ -37,43 +38,31 @@ function ThreadsMenu({ thread, onRename, onStar, onShare, onRemove }: { thread: 
         thread={thread}
         onRename={(name) => onRename(thread, name)}
       >
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <PenIcon />
-          Rename Thread
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={PenIcon}
+          label="Rename Thread"
+          keepsOpen
+        />
       </AgentsRename>
-      <DropdownMenuItem
-        className="cursor-pointer"
-        onSelect={(e) => {
-          e.preventDefault();
-          onStar(thread);
-        }}
-      >
-        {thread.starred ? <StarOffIcon /> : <StarIcon />}
-        {thread.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className="cursor-pointer"
-        onSelect={(e) => {
-          e.preventDefault();
-          onShare(thread);
-        }}
-      >
-        {thread.shared ? <UserIcon /> : <UsersIcon />}
-        {thread.shared ? 'Unshare Thread' : 'Share Thread'}
-      </DropdownMenuItem>
+      <ActionsItem
+        icon={thread.starred ? StarOffIcon : StarIcon}
+        label={thread.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
+        keepsOpen
+        onClick={() => onStar(thread)}
+      />
+      <ActionsItem
+        icon={thread.shared ? UserIcon : UsersIcon}
+        label={thread.shared ? 'Unshare Thread' : 'Share Thread'}
+        keepsOpen
+        onClick={() => onShare(thread)}
+      />
       <DropdownMenuSeparator />
       <AgentsRemove onRemove={() => onRemove(thread)}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <TrashIcon />
-          Delete Thread
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={TrashIcon}
+          label="Delete Thread"
+          keepsOpen
+        />
       </AgentsRemove>
     </ActionsMenu>
   );

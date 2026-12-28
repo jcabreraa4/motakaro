@@ -1,3 +1,5 @@
+import { type Value, compareValues } from 'convex/values';
+
 import { isNext } from '@workspace/meetings/utils/is-next';
 import { extractType } from '@workspace/render/utils/extract-type';
 
@@ -52,3 +54,10 @@ export const derived: { [Table in TableNames]?: Derive<Table> } = {
     library: !!(await select(ctx, 'attachments', { multimediaId: _id, target: 'library' }).first())
   })
 };
+
+// Null When the Record Already Has Them
+export async function getChanges<Table extends TableNames>(ctx: QueryCtx, table: Table, record: Doc<Table>) {
+  const fields = await derived[table]!(record, ctx);
+  const isChanged = Object.entries(fields).some(([name, value]) => compareValues(value as Value, record[name as keyof Doc<Table>] as Value) !== 0);
+  return isChanged ? fields : null;
+}

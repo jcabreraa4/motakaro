@@ -1,11 +1,10 @@
 import { customAction, customCtx, customMutation, customQuery } from 'convex-helpers/server/customFunctions';
 import { Triggers } from 'convex-helpers/server/triggers';
-import { type Value, compareValues } from 'convex/values';
 
-import type { DataModel, Doc, TableNames } from './_generated/dataModel';
+import type { DataModel, TableNames } from './_generated/dataModel';
 import { action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization } from './auth';
-import { derived } from './derived';
+import { derived, getChanges } from './derived';
 import { select } from './pages';
 
 const triggers = new Triggers<DataModel>();
@@ -14,9 +13,8 @@ const triggers = new Triggers<DataModel>();
 for (const table of Object.keys(derived) as TableNames[]) {
   triggers.register(table, async (ctx, { id, newDoc }) => {
     if (!newDoc) return;
-    const fields = await derived[table]!(newDoc as never, ctx);
-    const isChanged = Object.entries(fields).some(([name, value]) => compareValues(value as Value, newDoc[name as keyof Doc<TableNames>] as Value) !== 0);
-    if (isChanged) await ctx.innerDb.patch(id, fields);
+    const changes = await getChanges(ctx, table, newDoc);
+    if (changes) await ctx.innerDb.patch(id, changes);
   });
 }
 

@@ -113,8 +113,9 @@ jobs:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
         run: bunx convex deploy --yes
 
-      # Fills the derived fields of older records, and does nothing with the ones that already have them
+      # Fills the derived fields of older records. The apps still go out if it fails, since the backend is already deployed
       - name: Derive Fields
+        continue-on-error: true
         working-directory: packages/backend
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}

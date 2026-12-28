@@ -22,7 +22,7 @@ interface RecordSheetProps<Info> {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
   trigger?: React.ReactNode;
-  open?: boolean; // Without a Trigger
+  open?: boolean; // Without a Trigger, Needs a New Key in Each Opening to Start Again
   onOpenChange?: (open: boolean) => void;
   children: (info: Info, setInfo: (info: Info) => void) => React.ReactNode;
 }

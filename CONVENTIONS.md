@@ -14,7 +14,7 @@ How the code of this repo is written. Before a new section, read one that alread
 
 - Short and simple first. Equivalent pages have the same structure.
 - Files are named by section and action: `tasks-table.tsx`, `tasks-update.tsx`, `tasks-remove.tsx`.
-- Comments are short and in Title Case, `// Undefined Fields Are Not Sent by Convex`. They say why, not what.
+- Comments are short and in Title Case, `// Undefined Fields Are Not Sent by Convex`. They name the steps of a function, `// Verify Task`, and say why when it is not obvious.
 - Handlers start with `handle`, booleans with `is`, `has` or `can`, and props that are called back with `on`.
 - Convex functions are one lowercase verb: `browse`, `list`, `get`, `create`, `remove`, `update`.
 
@@ -46,4 +46,4 @@ How the code of this repo is written. Before a new section, read one that alread
 ## Before a Commit
 
 - `bun run format`, `bun run lint`, `bun run typecheck` and `bun run test`.
-- Before pushing, also `bunx tsc --noEmit` in the three Next apps. Every push to `main` goes to production.
+- Before pushing, also `bunx tsc --noEmit` in the three Next apps. A push to `main` goes to production when the tests pass.

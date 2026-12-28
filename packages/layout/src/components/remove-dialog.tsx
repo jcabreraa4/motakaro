@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
+import { Spinner } from '@workspace/ui/components/spinner';
 
 interface RemoveDialogProps {
   noun: string;
@@ -53,7 +54,7 @@ export function RemoveDialog({ noun, action = 'Delete', description = 'This acti
             className="w-full"
             onClick={handleRemove}
           >
-            <TrashIcon />
+            {loading ? <Spinner /> : <TrashIcon />}
             {action} {noun}
           </Button>
         </DialogFooter>

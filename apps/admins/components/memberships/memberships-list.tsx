@@ -6,11 +6,11 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Client, Membership, Organization } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { Button } from '@workspace/ui/components/button';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
-import { DropdownMenuItem } from '@workspace/ui/components/dropdown-menu';
 import { ItemGroup, ItemMedia } from '@workspace/ui/components/item';
 
 import { ClientsUpdate } from '@/components/clients/clients-update';
@@ -52,25 +52,21 @@ function MembershipsItem({ client, organization }: MembershipsItemProps) {
             client={client}
             organization={organization}
           >
-            <DropdownMenuItem
-              className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
-            >
-              <PenIcon />
-              Update Client
-            </DropdownMenuItem>
+            <ActionsItem
+              icon={PenIcon}
+              label="Update Client"
+              keepsOpen
+            />
           </ClientsUpdate>
           <MembershipsRemove
             client={client}
             organization={organization}
           >
-            <DropdownMenuItem
-              className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
-            >
-              <TrashIcon />
-              Remove Client
-            </DropdownMenuItem>
+            <ActionsItem
+              icon={TrashIcon}
+              label="Remove Client"
+              keepsOpen
+            />
           </MembershipsRemove>
         </ActionsMenu>
       }

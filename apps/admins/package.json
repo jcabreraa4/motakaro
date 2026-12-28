@@ -14,14 +14,12 @@
   "dependencies": {
     "@clerk/nextjs": "catalog:",
     "@clerk/themes": "catalog:",
-    "@convex-dev/prosemirror-sync": "catalog:",
     "@convex-dev/r2": "catalog:",
     "@fast-link/next": "catalog:",
     "@hookform/resolvers": "catalog:",
     "@sentry/nextjs": "catalog:",
     "@t3-oss/env-nextjs": "catalog:",
     "@tauri-apps/api": "catalog:",
-    "@tiptap/react": "catalog:",
     "@trigger.dev/sdk": "catalog:",
     "@vercel/analytics": "catalog:",
     "@workspace/agents": "workspace:*",
@@ -51,7 +49,6 @@
     "nuqs": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-dropzone": "catalog:",
     "react-hook-form": "catalog:",
     "sonner": "catalog:",
     "zod": "catalog:"
