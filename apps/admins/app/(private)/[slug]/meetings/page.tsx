@@ -33,7 +33,7 @@ export default function Page() {
 
   // Motakaro Shows All Meetings
   const status = isInternal ? findOption(meetingStatuses, statusFilter) : undefined;
-  const { records: meetings, pages } = usePages(api.meetings.browse, isLoaded ? { organizationId, search: searchFilter.trim(), status } : 'skip');
+  const { records: meetings, pages } = usePages(api.meetings.browse, { organizationId, search: searchFilter.trim(), status });
   const calendar = useCalendar(api.meetings.list, isLoaded && !isInternal ? { organizationId } : 'skip');
 
   return (

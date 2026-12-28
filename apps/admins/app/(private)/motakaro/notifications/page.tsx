@@ -23,7 +23,7 @@ export default function Page() {
   const [typeFilter, setTypeFilter] = useParams('filter');
 
   const kind = findOption(notificationKinds, typeFilter);
-  const { records: notifications, pages } = usePages(api.notifications.browse, isLoaded ? { search: searchFilter.trim(), kind } : 'skip');
+  const { records: notifications, pages } = usePages(api.notifications.browse, { search: searchFilter.trim(), kind });
   const hasUnread = useQuery(api.notifications.check, isLoaded ? {} : 'skip');
 
   return (

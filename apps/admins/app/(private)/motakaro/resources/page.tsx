@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@clerk/nextjs';
 import { NewspaperIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -18,13 +17,11 @@ const statuses = [
 ];
 
 export default function Page() {
-  const { isLoaded } = useAuth();
-
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('published');
 
   const published = statusFilter ? statusFilter === 'true' : undefined;
-  const { records: resources, pages } = usePages(api.resources.browse, isLoaded ? { search: searchFilter.trim(), published } : 'skip');
+  const { records: resources, pages } = usePages(api.resources.browse, { search: searchFilter.trim(), published });
 
   return (
     <ListSection

@@ -2,7 +2,6 @@
 
 import { useRouter } from 'next/navigation';
 
-import { useAuth } from '@clerk/nextjs';
 import { FileTextIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -16,11 +15,10 @@ import { DocumentsTable } from '@/components/documents/documents-table';
 
 export default function Page() {
   const { push } = useRouter();
-  const { isLoaded } = useAuth();
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const { records: documents, pages } = usePages(api.documents.clientBrowse, isLoaded ? { search: searchFilter.trim() } : 'skip');
+  const { records: documents, pages } = usePages(api.documents.clientBrowse, { search: searchFilter.trim() });
 
   return (
     <ListSection

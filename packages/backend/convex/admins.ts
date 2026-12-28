@@ -27,12 +27,8 @@ export const list = adminQuery({
 export const get = adminQuery({
   args: {},
   handler: async (ctx) => {
-    try {
-      // Return Admin
-      return await getClerkRecord(ctx, 'admins', ctx.identity.subject);
-    } catch {
-      return null;
-    }
+    // Return Admin
+    return await getClerkRecord(ctx, 'admins', ctx.identity.subject);
   }
 });
 

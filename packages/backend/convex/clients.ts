@@ -96,15 +96,11 @@ export const clientGet = query({
     const identity = await getClientAuth(ctx);
     if (!identity) return null;
 
-    try {
-      // Obtain Client
-      const client = await getClerkRecord(ctx, 'clients', identity.subject);
+    // Obtain Client
+    const client = await getClerkRecord(ctx, 'clients', identity.subject);
 
-      // Return Client
-      return client && { ...client, note: undefined }; // Internal Note
-    } catch {
-      return null;
-    }
+    // Return Client
+    return client && { ...client, note: undefined }; // Internal Note
   }
 });
 

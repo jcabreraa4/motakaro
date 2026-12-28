@@ -22,7 +22,7 @@ export default function Page() {
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const { records: meetings, pages } = usePages(api.meetings.clientBrowse, isLoaded ? { search: searchFilter.trim() } : 'skip');
+  const { records: meetings, pages } = usePages(api.meetings.clientBrowse, { search: searchFilter.trim() });
   const calendar = useCalendar(api.meetings.clientList, isLoaded ? {} : 'skip');
 
   return (

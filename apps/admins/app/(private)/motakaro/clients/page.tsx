@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@clerk/nextjs';
 import { PlusIcon, UsersIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -13,11 +12,9 @@ import { ClientsInvite } from '@/components/clients/clients-invite';
 import { ClientsTable } from '@/components/clients/clients-table';
 
 export default function Page() {
-  const { isLoaded } = useAuth();
-
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const { records: clients, pages } = usePages(api.clients.browse, isLoaded ? { search: searchFilter.trim() } : 'skip');
+  const { records: clients, pages } = usePages(api.clients.browse, { search: searchFilter.trim() });
 
   return (
     <ListSection

@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@clerk/nextjs';
 import { ListTodoIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -13,13 +12,11 @@ import { findOption } from '@workspace/ui/lib/find-option';
 import { TasksTable } from '@/components/tasks/tasks-table';
 
 export default function Page() {
-  const { isLoaded } = useAuth();
-
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('status');
 
   const status = findOption(taskStatuses, statusFilter);
-  const { records: tasks, pages } = usePages(api.tasks.clientBrowse, isLoaded ? { search: searchFilter.trim(), status } : 'skip');
+  const { records: tasks, pages } = usePages(api.tasks.clientBrowse, { search: searchFilter.trim(), status });
 
   return (
     <ListSection

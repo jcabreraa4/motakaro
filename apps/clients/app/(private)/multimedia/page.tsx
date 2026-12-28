@@ -1,6 +1,5 @@
 'use client';
 
-import { useAuth } from '@clerk/nextjs';
 import { ImageIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -15,13 +14,11 @@ import { MultimediaGrid } from '@/components/multimedia/multimedia-grid';
 import { MultimediaUpload } from '@/components/multimedia/multimedia-upload';
 
 export default function Page() {
-  const { isLoaded } = useAuth();
-
   const [searchFilter, setSearchFilter] = useParams('search');
   const [typeFilter, setTypeFilter] = useParams('type');
 
   const kind = findOption(mediaTypes, typeFilter);
-  const { records: multimedia, pages } = usePages(api.multimedia.clientBrowse, isLoaded ? { search: searchFilter.trim(), kind } : 'skip');
+  const { records: multimedia, pages } = usePages(api.multimedia.clientBrowse, { search: searchFilter.trim(), kind });
 
   return (
     <ListSection
