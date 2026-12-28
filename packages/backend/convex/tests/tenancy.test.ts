@@ -33,6 +33,7 @@ async function seedTenantDocuments(t: TestBackend) {
     // Create Documents
     const visibleDocument = await ctx.db.insert('documents', {
       name: 'Visible to organization A',
+      words: 'visible to organization a',
       note: '',
       content: 'Visible content',
       starred: false,
@@ -43,6 +44,7 @@ async function seedTenantDocuments(t: TestBackend) {
     });
     const hiddenDocument = await ctx.db.insert('documents', {
       name: 'Hidden from clients',
+      words: 'hidden from clients',
       note: '',
       content: 'Hidden content',
       starred: false,
@@ -53,6 +55,7 @@ async function seedTenantDocuments(t: TestBackend) {
     });
     const foreignDocument = await ctx.db.insert('documents', {
       name: 'Owned by organization B',
+      words: 'owned by organization b',
       note: '',
       content: 'Foreign content',
       starred: false,
@@ -78,7 +81,7 @@ describe('Convex tenant isolation', () => {
     const { visibleDocument } = await seedTenantDocuments(t);
 
     // Obtain Documents
-    const { page: documents } = await asClient(t).query(api.documents.clientList, { search: '', paginationOpts });
+    const { page: documents } = await asClient(t).query(api.documents.clientBrowse, { search: '', paginationOpts });
 
     // Verify Documents
     expect(documents).toHaveLength(1);
@@ -95,13 +98,15 @@ describe('Convex tenant isolation', () => {
     const { visibleDocument, hiddenDocument, foreignDocument } = await seedTenantDocuments(t);
 
     // Search Documents
-    const search = async (search: string) => (await asClient(t).query(api.documents.clientList, { search, paginationOpts })).page;
+    const search = async (search: string) => (await asClient(t).query(api.documents.clientBrowse, { search, paginationOpts })).page;
 
     // Verify Documents
     const [document] = await search('organization');
     expect(document).toMatchObject({ _id: visibleDocument });
     expect(document).not.toHaveProperty('content');
     expect(await search('organization')).toHaveLength(1);
+    expect(await search('Órgan visible')).toHaveLength(1);
+    expect(await search('organization other')).toHaveLength(0);
     expect(await search('Hidden')).toHaveLength(0);
     expect(await search(visibleDocument)).toHaveLength(1);
     expect(await search(hiddenDocument)).toHaveLength(0);
@@ -115,14 +120,14 @@ describe('Convex tenant isolation', () => {
     await t.run((ctx) => ctx.db.patch(hiddenDocument, { starred: true }));
 
     // Obtain Documents
-    const first = await asAdmin(t).query(api.documents.list, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: null } });
-    const second = await asAdmin(t).query(api.documents.list, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: first.continueCursor } });
+    const first = await asAdmin(t).query(api.documents.browse, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: null } });
+    const second = await asAdmin(t).query(api.documents.browse, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: first.continueCursor } });
 
     // Verify Order
     expect([...first.page, ...second.page].map(({ _id }) => _id)).toEqual([hiddenDocument, visibleDocument]);
 
     // Verify Sort
-    const byName = await asAdmin(t).query(api.documents.list, { search: '', sort: { id: 'name', desc: true }, organizationId, paginationOpts });
+    const byName = await asAdmin(t).query(api.documents.browse, { search: '', sort: { id: 'name', desc: true }, organizationId, paginationOpts });
     expect(byName.page.map(({ _id }) => _id)).toEqual([visibleDocument, hiddenDocument]);
   });
 

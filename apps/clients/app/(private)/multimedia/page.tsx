@@ -5,13 +5,10 @@ import { useQuery } from 'convex/react';
 import { ImageIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { matchesWords, toWords } from '@workspace/backend/words';
+import { ListSection } from '@workspace/layout/components/list-section';
 import { extractType } from '@workspace/render/utils/extract-type';
 import { Button } from '@workspace/ui/components/button';
-import { EmptySection } from '@workspace/ui/components/custom/empty-section';
-import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
-import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { MultimediaTable } from '@/components/multimedia/multimedia-table';
 import { MultimediaUpload } from '@/components/multimedia/multimedia-upload';
@@ -34,59 +31,33 @@ export default function Page() {
   const multimedia = useQuery(api.multimedia.clientList, isLoaded ? {} : 'skip');
 
   const filtered = multimedia?.filter((file) => {
-    const matchesSearch = searchFilter === '' || file.name.toLowerCase().includes(searchFilter.toLowerCase()) || file._id.toLowerCase().includes(searchFilter.toLowerCase());
+    const matchesSearch = matchesWords(toWords(file.name, file._id), searchFilter);
     const matchesType = typeFilter === '' || extractType(file.type) === typeFilter;
     return matchesSearch && matchesType;
   });
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
-        <FilterSelect
-          options={types}
-          value={typeFilter}
-          onValueChange={setTypeFilter}
-          disabled={!multimedia || multimedia.length === 0}
-        />
-        <SearchInput
-          disabled={!multimedia || multimedia.length === 0}
-          value={searchFilter}
-          onValueChange={setSearchFilter}
-        />
+    <ListSection
+      icon={ImageIcon}
+      title="Multimedia"
+      noun="files"
+      records={filtered}
+      search={searchFilter}
+      onSearch={setSearchFilter}
+      filter={{ options: types, value: typeFilter, onValueChange: setTypeFilter }}
+      renderAction={(variant) => (
         <MultimediaUpload>
           <Button
-            variant="outline"
+            variant={variant}
             className="min-w-50"
           >
             <PlusIcon />
             Upload File
           </Button>
         </MultimediaUpload>
-      </section>
-      {!multimedia ? (
-        <GenericLoader />
-      ) : multimedia.length === 0 ? (
-        <EmptySection
-          icon={ImageIcon}
-          title="No Multimedia Available"
-          description="There are currently no files available."
-        >
-          <MultimediaUpload>
-            <Button className="min-w-50">
-              <PlusIcon />
-              Upload File
-            </Button>
-          </MultimediaUpload>
-        </EmptySection>
-      ) : filtered?.length === 0 ? (
-        <EmptySection
-          icon={ImageIcon}
-          title="No Multimedia Found"
-          description="No files match your search criteria."
-        />
-      ) : (
-        <MultimediaTable multimedia={filtered || []} />
       )}
-    </InsetSection>
+    >
+      {(multimedia) => <MultimediaTable multimedia={multimedia} />}
+    </ListSection>
   );
 }

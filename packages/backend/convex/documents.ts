@@ -5,21 +5,18 @@ import { mutation, query } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
 import { removeContent } from './prosemirror';
 import { type Document, type DocumentMetadata, documentsSort } from './schema';
+import { keepMatches, toSinglePage, toTerms, toWords } from './words';
 
 // Starred Go First Without a Sort
-const indexes = { _creationTime: 'by_organizationId', name: 'by_organizationId_name', updated: 'by_organizationId_updated' } as const;
-const clientIndexes = { _creationTime: 'by_organizationId_clientVisible', name: 'by_organizationId_clientVisible_name', updated: 'by_organizationId_clientVisible_updated' } as const;
+const indexes = { _creationTime: 'by_organizationId', name: 'by_organizationId_words', updated: 'by_organizationId_updated' } as const;
+const clientIndexes = { _creationTime: 'by_organizationId_clientVisible', name: 'by_organizationId_clientVisible_words', updated: 'by_organizationId_clientVisible_updated' } as const;
 
 // The Text Is Only Read in Its Page
 function toPage(result: PaginationResult<Document>): PaginationResult<DocumentMetadata> {
   return { ...result, page: result.page.map((document) => ({ ...document, content: undefined })) }; // Undefined Fields Are Not Sent by Convex
 }
 
-function toSinglePage(document: Document | null): PaginationResult<DocumentMetadata> {
-  return toPage({ page: document ? [document] : [], isDone: true, continueCursor: '' });
-}
-
-export const list = query({
+export const browse = query({
   args: {
     search: v.string(), // Words of the Name or the Id
     sort: v.optional(documentsSort), // Searches Go by Relevance
@@ -34,16 +31,16 @@ export const list = query({
     const id = ctx.db.normalizeId('documents', args.search);
     if (id) {
       const document = await ctx.db.get(id);
-      return toSinglePage(document && document.organizationId === args.organizationId ? document : null);
+      return toPage(toSinglePage(document && document.organizationId === args.organizationId ? document : null));
     }
 
     // Return Matches
     if (args.search) {
       const matches = await ctx.db
         .query('documents')
-        .withSearchIndex('search_name', (q) => q.search('name', args.search).eq('organizationId', args.organizationId))
+        .withSearchIndex('search_words', (q) => q.search('words', toTerms(args.search)).eq('organizationId', args.organizationId))
         .paginate(args.paginationOpts);
-      return toPage(matches);
+      return toPage(keepMatches(matches, args.search));
     }
 
     // Return Documents
@@ -81,6 +78,7 @@ export const create = mutation({
     // Create Document
     return await ctx.db.insert('documents', {
       name: 'Untitled Document',
+      words: toWords('Untitled Document'),
       note: '',
       content: '',
       starred: false,
@@ -130,7 +128,7 @@ export const update = mutation({
 
     // Update Document
     await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
+      ...(args.name !== undefined ? { name: args.name, words: toWords(args.name) } : {}),
       ...(args.note !== undefined ? { note: args.note } : {}),
       ...(args.content !== undefined ? { content: args.content } : {}),
       ...(args.starred !== undefined ? { starred: args.starred } : {}),
@@ -143,7 +141,7 @@ export const update = mutation({
 
 // Client Functions
 
-export const clientList = query({
+export const clientBrowse = query({
   args: {
     search: v.string(), // Words of the Name or the Id
     sort: v.optional(documentsSort), // Searches Go by Relevance
@@ -152,22 +150,22 @@ export const clientList = query({
   handler: async (ctx, args) => {
     // Obtain Organization
     const organization = await getClientOrganization(ctx);
-    if (!organization) return toSinglePage(null);
+    if (!organization) return toPage(toSinglePage<Document>(null));
 
     // Return Document
     const id = ctx.db.normalizeId('documents', args.search);
     if (id) {
       const document = await ctx.db.get(id);
-      return toSinglePage(document && document.organizationId === organization._id && document.clientVisible ? document : null);
+      return toPage(toSinglePage(document && document.organizationId === organization._id && document.clientVisible ? document : null));
     }
 
     // Return Matches
     if (args.search) {
       const matches = await ctx.db
         .query('documents')
-        .withSearchIndex('search_name', (q) => q.search('name', args.search).eq('organizationId', organization._id).eq('clientVisible', true))
+        .withSearchIndex('search_words', (q) => q.search('words', toTerms(args.search)).eq('organizationId', organization._id).eq('clientVisible', true))
         .paginate(args.paginationOpts);
-      return toPage(matches);
+      return toPage(keepMatches(matches, args.search));
     }
 
     // Return Documents
@@ -211,6 +209,7 @@ export const clientCreate = mutation({
     // Create Document
     return await ctx.db.insert('documents', {
       name: 'Untitled Document',
+      words: toWords('Untitled Document'),
       note: '',
       content: '',
       starred: false,
@@ -268,7 +267,7 @@ export const clientUpdate = mutation({
 
     // Update Document
     await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
+      ...(args.name !== undefined ? { name: args.name, words: toWords(args.name) } : {}),
       ...(args.note !== undefined ? { note: args.note } : {}),
       ...(args.content !== undefined ? { content: args.content } : {}),
       ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),

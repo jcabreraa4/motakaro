@@ -17,7 +17,7 @@ const fields = z.object({
 
 export const documents = defineSection({
   name: 'document',
-  list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.documents.list, { search: '', organizationId, paginationOpts }))),
+  list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.documents.browse, { search: '', organizationId, paginationOpts }))),
   get: ({ convex }, id) => convex.query(api.documents.get, { id }),
   toRow: (document, { timeZone, names }) => ({
     id: document._id,

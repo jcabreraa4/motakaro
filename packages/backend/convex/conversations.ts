@@ -1,10 +1,16 @@
 import { MINUTE, RateLimiter } from '@convex-dev/rate-limiter';
+import { paginationOptsValidator } from 'convex/server';
 import { ConvexError, v } from 'convex/values';
 
 import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx, internalMutation, mutation, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
+import { conversationsSort } from './schema';
+import { keepMatches, toSinglePage, toTerms, toWords } from './words';
+
+// Starred Go First Without a Sort
+const indexes = { _creationTime: 'by_creation_time', name: 'by_words', messages: 'by_messages', updated: 'by_updated' } as const;
 
 // Conversations Limits
 
@@ -30,14 +36,35 @@ async function removeConversation(ctx: MutationCtx, id: Id<'conversations'>) {
   await ctx.db.delete(id);
 }
 
-export const list = query({
-  args: {},
-  handler: async (ctx) => {
+export const browse = query({
+  args: {
+    search: v.string(), // Words of the Name or the Note, or the Id
+    sort: v.optional(conversationsSort), // Searches Go by Relevance
+    paginationOpts: paginationOptsValidator
+  },
+  handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
+    // Return Conversation
+    const id = ctx.db.normalizeId('conversations', args.search);
+    if (id) return toSinglePage(await ctx.db.get(id));
+
+    // Return Matches
+    if (args.search) {
+      const matches = await ctx.db
+        .query('conversations')
+        .withSearchIndex('search_words', (q) => q.search('words', toTerms(args.search)))
+        .paginate(args.paginationOpts);
+      return keepMatches(matches, args.search);
+    }
+
     // Return Conversations
-    return await ctx.db.query('conversations').withIndex('by_updated').order('desc').collect();
+    return await ctx.db
+      .query('conversations')
+      .withIndex(args.sort ? indexes[args.sort.id] : 'by_starred_updated')
+      .order(args.sort?.desc === false ? 'asc' : 'desc')
+      .paginate(args.paginationOpts);
   }
 });
 
@@ -85,7 +112,8 @@ export const append = mutation({
 
     // Upsert Conversation
     const messages = (conversation?.messages ?? 0) + 2;
-    const conversationId = conversation?._id ?? (await ctx.db.insert('conversations', { chatId: args.chatId, name: args.question.slice(0, 200), note: '', messages, starred: false, updated: Date.now() }));
+    const name = args.question.slice(0, 200);
+    const conversationId = conversation?._id ?? (await ctx.db.insert('conversations', { chatId: args.chatId, name, words: toWords(name), note: '', messages, starred: false, updated: Date.now() }));
     if (conversation) await ctx.db.patch(conversationId, { messages, updated: Date.now() });
 
     // Create Messages
@@ -127,7 +155,7 @@ export const update = mutation({
 
     // Update Conversation
     await ctx.db.patch(args.id, {
-      ...(args.note !== undefined ? { note: args.note } : {}),
+      ...(args.note !== undefined ? { note: args.note, words: toWords(conversation.name, args.note) } : {}),
       ...(args.starred !== undefined ? { starred: args.starred } : {})
     });
   }

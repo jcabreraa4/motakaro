@@ -8,13 +8,10 @@ import { useQuery } from 'convex/react';
 import { CalendarPlusIcon, HeadsetIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { matchesWords, toWords } from '@workspace/backend/words';
+import { ListSection } from '@workspace/layout/components/list-section';
 import { MeetingsAgenda } from '@workspace/meetings/components/meetings-agenda';
 import { Button } from '@workspace/ui/components/button';
-import { EmptySection } from '@workspace/ui/components/custom/empty-section';
-import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
-import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { MeetingsCreate } from '@/components/meetings/meetings-create';
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
@@ -39,73 +36,47 @@ export default function Page() {
 
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('status');
-  const effectiveStatusFilter = isInternal ? statusFilter : ''; // Only in Motakaro
 
   // Motakaro Shows All Meetings
   const meetings = useQuery(api.meetings.list, isLoaded ? { organizationId } : 'skip');
 
   const filtered = meetings?.filter((meeting) => {
-    const matchesSearch = searchFilter === '' || [meeting.name, meeting._id, meeting.organizer, ...meeting.attendees].some((text) => text.toLowerCase().includes(searchFilter.toLowerCase()));
-    const matchesStatus = effectiveStatusFilter === '' || meeting.status === effectiveStatusFilter;
+    const matchesSearch = matchesWords(toWords(meeting.name, meeting._id, meeting.organizer, ...meeting.attendees), searchFilter);
+    const matchesStatus = !isInternal || statusFilter === '' || meeting.status === statusFilter; // Only in Motakaro
     return matchesSearch && matchesStatus;
   });
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
-        {isInternal && (
-          <FilterSelect
-            options={statuses}
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            disabled={!meetings || meetings.length === 0}
-          />
-        )}
-        <SearchInput
-          disabled={!meetings || meetings.length === 0}
-          value={searchFilter}
-          onValueChange={setSearchFilter}
-        />
+    <ListSection
+      icon={HeadsetIcon}
+      title="Meetings"
+      records={filtered}
+      search={searchFilter}
+      onSearch={setSearchFilter}
+      filter={isInternal ? { options: statuses, value: statusFilter, onValueChange: setStatusFilter } : undefined}
+      renderAction={(variant) => (
         <MeetingsCreate>
           <Button
-            variant="outline"
+            variant={variant}
             className="min-w-50"
           >
             <CalendarPlusIcon />
             Book Meeting
           </Button>
         </MeetingsCreate>
-      </section>
-      {!meetings ? (
-        <GenericLoader />
-      ) : meetings.length === 0 ? (
-        <EmptySection
-          icon={HeadsetIcon}
-          title="No Meetings Available"
-          description="There are currently no meetings available."
-        >
-          <MeetingsCreate>
-            <Button className="min-w-50">
-              <CalendarPlusIcon />
-              Book Meeting
-            </Button>
-          </MeetingsCreate>
-        </EmptySection>
-      ) : filtered?.length === 0 ? (
-        <EmptySection
-          icon={HeadsetIcon}
-          title="No Meetings Found"
-          description="No meetings match your search criteria."
-        />
-      ) : isInternal ? (
-        <MeetingsTable meetings={filtered || []} />
-      ) : (
-        <MeetingsAgenda
-          meetings={filtered || []}
-          onOpen={(meeting) => push(`${base}/meetings/${meeting._id}` as Route)}
-          renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
-        />
       )}
-    </InsetSection>
+    >
+      {(meetings) =>
+        isInternal ? (
+          <MeetingsTable meetings={meetings} />
+        ) : (
+          <MeetingsAgenda
+            meetings={meetings}
+            onOpen={(meeting) => push(`${base}/meetings/${meeting._id}` as Route)}
+            renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
+          />
+        )
+      }
+    </ListSection>
   );
 }

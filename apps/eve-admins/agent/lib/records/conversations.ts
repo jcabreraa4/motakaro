@@ -2,12 +2,13 @@ import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import { formatDate } from '@workspace/records/utils/dates';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 // Written by the Visitors of the Landing
 export const conversations = defineSection({
   name: 'conversation',
-  list: ({ convex }) => convex.query(api.conversations.list, {}),
+  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.conversations.browse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.conversations.get, { id }),
   toRow: (conversation, { timeZone }) => ({
     id: conversation._id,

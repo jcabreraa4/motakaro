@@ -4,6 +4,7 @@ import { api, internal } from '../_generated/api';
 import { asAdmin, asClient, createTestBackend } from './test.setup';
 
 const day = 24 * 60 * 60 * 1000;
+const firstPage = { search: '', paginationOpts: { numItems: 10, cursor: null } };
 
 afterEach(() => {
   vi.useRealTimers();
@@ -20,7 +21,7 @@ describe('Convex conversations', () => {
     await t.mutation(api.conversations.append, { chatId: 'b', question: 'Hello', answer: 'Hi.' });
 
     // Verify List
-    const conversations = await asAdmin(t).query(api.conversations.list, {});
+    const { page: conversations } = await asAdmin(t).query(api.conversations.browse, firstPage);
     expect(conversations).toHaveLength(2);
     const conversation = conversations.find(({ chatId }) => chatId === 'a')!;
     expect(conversation).toMatchObject({ name: 'What do you do?', messages: 4, starred: false });
@@ -40,12 +41,14 @@ describe('Convex conversations', () => {
     // Create Backend
     const t = createTestBackend();
     await t.mutation(api.conversations.append, { chatId: 'a', question: 'Hello', answer: 'Hi.' });
-    const [conversation] = await asAdmin(t).query(api.conversations.list, {});
+    const {
+      page: [conversation]
+    } = await asAdmin(t).query(api.conversations.browse, firstPage);
     const id = conversation!._id;
 
     // Verify Access
     for (const visitor of [t, asClient(t)]) {
-      await expect(visitor.query(api.conversations.list, {})).rejects.toThrow('Unauthorized');
+      await expect(visitor.query(api.conversations.browse, firstPage)).rejects.toThrow('Unauthorized');
       await expect(visitor.query(api.conversations.get, { id })).rejects.toThrow('Unauthorized');
       await expect(visitor.mutation(api.conversations.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
       await expect(visitor.mutation(api.conversations.remove, { id })).rejects.toThrow('Unauthorized');
@@ -74,7 +77,9 @@ describe('Convex conversations', () => {
     // Create Backend
     const t = createTestBackend();
     await t.mutation(api.conversations.append, { chatId: 'a', question: 'Hello', answer: 'Hi.' });
-    const [conversation] = await asAdmin(t).query(api.conversations.list, {});
+    const {
+      page: [conversation]
+    } = await asAdmin(t).query(api.conversations.browse, firstPage);
 
     // Verify Remove
     await asAdmin(t).mutation(api.conversations.remove, { id: conversation!._id });

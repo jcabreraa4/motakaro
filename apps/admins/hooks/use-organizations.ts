@@ -2,6 +2,7 @@ import { useAuth } from '@clerk/nextjs';
 import { useQuery } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { Id } from '@workspace/backend/_generated/dataModel';
 
 import { useLocation } from '@/hooks/use-location';
 
@@ -15,5 +16,7 @@ export function useOrganizations() {
   // Empty in Motakaro
   const organizationId = isInternal ? undefined : activeOrganization?._id;
 
-  return { organizations, activeOrganization, organizationId };
+  const getName = (id?: Id<'organizations'>) => organizations?.find((organization) => organization._id === id)?.name;
+
+  return { organizations, activeOrganization, organizationId, getName };
 }

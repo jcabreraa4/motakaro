@@ -26,6 +26,7 @@ import type * as invitations from "../invitations.js";
 import type * as invoices from "../invoices.js";
 import type * as meetings from "../meetings.js";
 import type * as memberships from "../memberships.js";
+import type * as migrations from "../migrations.js";
 import type * as multimedia from "../multimedia.js";
 import type * as notifications from "../notifications.js";
 import type * as notifier from "../notifier.js";
@@ -38,6 +39,7 @@ import type * as texts from "../texts.js";
 import type * as threads from "../threads.js";
 import type * as throttler from "../throttler.js";
 import type * as uploads from "../uploads.js";
+import type * as words from "../words.js";
 
 import type {
   ApiFromModules,
@@ -64,6 +66,7 @@ declare const fullApi: ApiFromModules<{
   invoices: typeof invoices;
   meetings: typeof meetings;
   memberships: typeof memberships;
+  migrations: typeof migrations;
   multimedia: typeof multimedia;
   notifications: typeof notifications;
   notifier: typeof notifier;
@@ -76,6 +79,7 @@ declare const fullApi: ApiFromModules<{
   threads: typeof threads;
   throttler: typeof throttler;
   uploads: typeof uploads;
+  words: typeof words;
 }>;
 
 /**

@@ -5,13 +5,10 @@ import { useQuery } from 'convex/react';
 import { BellIcon, CheckCheckIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { matchesWords, toWords } from '@workspace/backend/words';
+import { ListSection } from '@workspace/layout/components/list-section';
 import { NotificationsList } from '@workspace/notifications/components/notifications-list';
 import { Button } from '@workspace/ui/components/button';
-import { EmptySection } from '@workspace/ui/components/custom/empty-section';
-import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
-import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { useNotifications } from '@/hooks/use-notifications';
 import { useParams } from '@/hooks/use-params';
@@ -31,56 +28,40 @@ export default function Page() {
   const notifications = useQuery(api.notifications.list, isLoaded ? {} : 'skip');
 
   const filtered = notifications?.filter((notification) => {
-    const matchesSearch = searchFilter === '' || notification.name.toLowerCase().includes(searchFilter.toLowerCase()) || notification.content.toLowerCase().includes(searchFilter.toLowerCase()) || notification._id.toLowerCase().includes(searchFilter.toLowerCase());
-    const matchesType = typeFilter === '' || (typeFilter === 'unread' && notification.read === false) || (typeFilter === 'important' && notification.starred === true);
+    const matchesSearch = matchesWords(toWords(notification.name, notification.content, notification._id), searchFilter);
+    const matchesType = typeFilter === '' || (typeFilter === 'unread' ? !notification.read : notification.starred);
     return matchesSearch && matchesType;
   });
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
-        <FilterSelect
-          options={types}
-          value={typeFilter}
-          onValueChange={setTypeFilter}
-          disabled={!notifications || notifications.length === 0}
-        />
-        <SearchInput
-          disabled={!notifications || notifications.length === 0}
-          value={searchFilter}
-          onValueChange={setSearchFilter}
-        />
-        <Button
-          disabled={!notifications?.some((notification) => !notification.read)}
-          variant="outline"
-          className="min-w-50"
-          onClick={handleRead}
-        >
-          <CheckCheckIcon />
-          Mark All as Read
-        </Button>
-      </section>
-      {!notifications ? (
-        <GenericLoader />
-      ) : notifications.length === 0 ? (
-        <EmptySection
-          icon={BellIcon}
-          title="No Notifications Available"
-          description="There are currently no notifications available."
-        />
-      ) : filtered?.length === 0 ? (
-        <EmptySection
-          icon={BellIcon}
-          title="No Notifications Found"
-          description="No notifications match your search criteria."
-        />
-      ) : (
+    <ListSection
+      icon={BellIcon}
+      title="Notifications"
+      records={filtered}
+      search={searchFilter}
+      onSearch={setSearchFilter}
+      filter={{ options: types, value: typeFilter, onValueChange: setTypeFilter }}
+      renderAction={(variant) =>
+        variant === 'outline' && ( // Only Next to the Search
+          <Button
+            disabled={!notifications?.some((notification) => !notification.read)}
+            variant={variant}
+            className="min-w-50"
+            onClick={handleRead}
+          >
+            <CheckCheckIcon />
+            Mark All as Read
+          </Button>
+        )
+      }
+    >
+      {(notifications) => (
         <NotificationsList
-          notifications={filtered || []}
+          notifications={notifications}
           onOpen={handleOpen}
           onUpdate={handleUpdate}
         />
       )}
-    </InsetSection>
+    </ListSection>
   );
 }

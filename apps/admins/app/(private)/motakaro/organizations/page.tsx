@@ -2,12 +2,9 @@
 
 import { Building2Icon, PlusIcon } from 'lucide-react';
 
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { matchesWords, toWords } from '@workspace/backend/words';
+import { ListSection } from '@workspace/layout/components/list-section';
 import { Button } from '@workspace/ui/components/button';
-import { EmptySection } from '@workspace/ui/components/custom/empty-section';
-import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
-import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { OrganizationsCreate } from '@/components/organizations/organizations-create';
 import { OrganizationsTable } from '@/components/organizations/organizations-table';
@@ -26,59 +23,32 @@ export default function Page() {
   const { organizations } = useOrganizations();
 
   const filtered = organizations?.filter((organization) => {
-    const matchesSearch = searchFilter === '' || organization.name.toLowerCase().includes(searchFilter.toLowerCase()) || organization.slug.toLowerCase().includes(searchFilter.toLowerCase()) || organization._id.toLowerCase().includes(searchFilter.toLowerCase()) || organization.clerkId.toLowerCase().includes(searchFilter.toLowerCase());
+    const matchesSearch = matchesWords(toWords(organization.name, organization.slug, organization._id, organization.clerkId), searchFilter);
     const matchesStatus = statusFilter === '' || (organization.plan === 'inactive') === (statusFilter === 'inactive');
     return matchesSearch && matchesStatus;
   });
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
-        <FilterSelect
-          options={statuses}
-          value={statusFilter}
-          onValueChange={setStatusFilter}
-          disabled={!organizations || organizations.length === 0}
-        />
-        <SearchInput
-          disabled={!organizations || organizations.length === 0}
-          value={searchFilter}
-          onValueChange={setSearchFilter}
-        />
+    <ListSection
+      icon={Building2Icon}
+      title="Organizations"
+      records={filtered}
+      search={searchFilter}
+      onSearch={setSearchFilter}
+      filter={{ options: statuses, value: statusFilter, onValueChange: setStatusFilter }}
+      renderAction={(variant) => (
         <OrganizationsCreate>
           <Button
-            variant="outline"
+            variant={variant}
             className="min-w-50"
           >
             <PlusIcon />
             Create Organization
           </Button>
         </OrganizationsCreate>
-      </section>
-      {!organizations ? (
-        <GenericLoader />
-      ) : organizations.length === 0 ? (
-        <EmptySection
-          icon={Building2Icon}
-          title="No Organizations Available"
-          description="There are currently no organizations available."
-        >
-          <OrganizationsCreate>
-            <Button className="min-w-50">
-              <PlusIcon />
-              Create Organization
-            </Button>
-          </OrganizationsCreate>
-        </EmptySection>
-      ) : filtered?.length === 0 ? (
-        <EmptySection
-          icon={Building2Icon}
-          title="No Organizations Found"
-          description="No organizations match your search criteria."
-        />
-      ) : (
-        <OrganizationsTable organizations={filtered || []} />
       )}
-    </InsetSection>
+    >
+      {(organizations) => <OrganizationsTable organizations={organizations} />}
+    </ListSection>
   );
 }

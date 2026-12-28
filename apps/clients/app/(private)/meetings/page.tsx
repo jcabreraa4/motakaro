@@ -7,12 +7,10 @@ import { useQuery } from 'convex/react';
 import { CalendarPlusIcon, HeadsetIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { matchesWords, toWords } from '@workspace/backend/words';
+import { ListSection } from '@workspace/layout/components/list-section';
 import { MeetingsAgenda } from '@workspace/meetings/components/meetings-agenda';
 import { Button } from '@workspace/ui/components/button';
-import { EmptySection } from '@workspace/ui/components/custom/empty-section';
-import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { MeetingsCreate } from '@/components/meetings/meetings-create';
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
@@ -26,54 +24,34 @@ export default function Page() {
 
   const meetings = useQuery(api.meetings.clientList, isLoaded ? {} : 'skip');
 
-  const filtered = meetings?.filter((meeting) => searchFilter === '' || [meeting.name, meeting._id, meeting.organizer, ...meeting.attendees].some((text) => text.toLowerCase().includes(searchFilter.toLowerCase())));
+  const filtered = meetings?.filter((meeting) => matchesWords(toWords(meeting.name, meeting._id, meeting.organizer, ...meeting.attendees), searchFilter));
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
-        <SearchInput
-          disabled={!meetings || meetings.length === 0}
-          value={searchFilter}
-          onValueChange={setSearchFilter}
-        />
+    <ListSection
+      icon={HeadsetIcon}
+      title="Meetings"
+      records={filtered}
+      search={searchFilter}
+      onSearch={setSearchFilter}
+      renderAction={(variant) => (
         <MeetingsCreate>
           <Button
-            variant="outline"
+            variant={variant}
             className="min-w-50"
           >
             <CalendarPlusIcon />
             Book Meeting
           </Button>
         </MeetingsCreate>
-      </section>
-      {!meetings ? (
-        <GenericLoader />
-      ) : meetings.length === 0 ? (
-        <EmptySection
-          icon={HeadsetIcon}
-          title="No Meetings Available"
-          description="There are currently no meetings available."
-        >
-          <MeetingsCreate>
-            <Button className="min-w-50">
-              <CalendarPlusIcon />
-              Book Meeting
-            </Button>
-          </MeetingsCreate>
-        </EmptySection>
-      ) : filtered?.length === 0 ? (
-        <EmptySection
-          icon={HeadsetIcon}
-          title="No Meetings Found"
-          description="No meetings match your search criteria."
-        />
-      ) : (
+      )}
+    >
+      {(meetings) => (
         <MeetingsAgenda
-          meetings={filtered || []}
+          meetings={meetings}
           onOpen={(meeting) => push(`/meetings/${meeting._id}`)}
           renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
         />
       )}
-    </InsetSection>
+    </ListSection>
   );
 }

@@ -5,12 +5,9 @@ import { useQuery } from 'convex/react';
 import { NewspaperIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { InsetSection } from '@workspace/layout/components/inset-section';
+import { matchesWords, toWords } from '@workspace/backend/words';
+import { ListSection } from '@workspace/layout/components/list-section';
 import { Button } from '@workspace/ui/components/button';
-import { EmptySection } from '@workspace/ui/components/custom/empty-section';
-import { FilterSelect } from '@workspace/ui/components/custom/filter-select';
-import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
-import { SearchInput } from '@workspace/ui/components/custom/search-input';
 
 import { ResourcesCreate } from '@/components/resources/resources-create';
 import { ResourcesTable } from '@/components/resources/resources-table';
@@ -30,59 +27,32 @@ export default function Page() {
   const resources = useQuery(api.resources.list, isLoaded ? {} : 'skip');
 
   const filtered = resources?.filter((resource) => {
-    const matchesSearch = searchFilter === '' || resource.name.toLowerCase().includes(searchFilter.toLowerCase()) || resource._id.toLowerCase().includes(searchFilter.toLowerCase());
+    const matchesSearch = matchesWords(toWords(resource.name, resource._id), searchFilter);
     const matchesStatus = statusFilter === '' || resource.published === (statusFilter === 'true');
     return matchesSearch && matchesStatus;
   });
 
   return (
-    <InsetSection className="flex flex-col gap-3 md:gap-4">
-      <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
-        <FilterSelect
-          options={statuses}
-          value={statusFilter}
-          onValueChange={setStatusFilter}
-          disabled={!resources || resources.length === 0}
-        />
-        <SearchInput
-          disabled={!resources || resources.length === 0}
-          value={searchFilter}
-          onValueChange={setSearchFilter}
-        />
+    <ListSection
+      icon={NewspaperIcon}
+      title="Resources"
+      records={filtered}
+      search={searchFilter}
+      onSearch={setSearchFilter}
+      filter={{ options: statuses, value: statusFilter, onValueChange: setStatusFilter }}
+      renderAction={(variant) => (
         <ResourcesCreate>
           <Button
-            variant="outline"
+            variant={variant}
             className="min-w-50"
           >
             <PlusIcon />
             Create Resource
           </Button>
         </ResourcesCreate>
-      </section>
-      {!resources ? (
-        <GenericLoader />
-      ) : resources.length === 0 ? (
-        <EmptySection
-          icon={NewspaperIcon}
-          title="No Resources Available"
-          description="There are currently no resources available."
-        >
-          <ResourcesCreate>
-            <Button className="min-w-50">
-              <PlusIcon />
-              Create Resource
-            </Button>
-          </ResourcesCreate>
-        </EmptySection>
-      ) : filtered?.length === 0 ? (
-        <EmptySection
-          icon={NewspaperIcon}
-          title="No Resources Found"
-          description="No resources match your search criteria."
-        />
-      ) : (
-        <ResourcesTable resources={filtered || []} />
       )}
-    </InsetSection>
+    >
+      {(resources) => <ResourcesTable resources={resources} />}
+    </ListSection>
   );
 }

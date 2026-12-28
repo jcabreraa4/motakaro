@@ -1,25 +1,11 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
+import { matchesWords, toWords } from '@workspace/backend/words';
 import { localDay } from '@workspace/records/utils/fields';
-import { type Row, type Workspace, getSection } from '@workspace/records/workspace';
+import { type Workspace, getSection } from '@workspace/records/workspace';
 
 const maxRows = 50;
-
-function normalize(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '') // Accents
-    .toLowerCase();
-}
-
-// Every Word Has to Appear in Some Field
-function isMatch(row: Row, search: string) {
-  const text = normalize(Object.values(row).flat().join(' '));
-  return normalize(search)
-    .split(/\s+/)
-    .every((word) => text.includes(word));
-}
 
 export function listRecords(workspace: Workspace) {
   return defineTool({
@@ -43,7 +29,7 @@ export function listRecords(workspace: Workspace) {
       // Filter Records
       const rows = records
         .map((record) => section.toRow(record, ctx))
-        .filter((row) => !search || isMatch(row, search))
+        .filter((row) => !search || matchesWords(toWords(Object.values(row).flat().join(' ')), search))
         .filter((row) => !from || (!!row.date && row.date >= from))
         .filter((row) => !to || (!!row.date && row.date.slice(0, 10) <= to));
 
