@@ -1,10 +1,10 @@
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
-import { type MutationCtx, type QueryCtx, query } from './_generated/server';
-import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
-import { mutation } from './functions';
+import { type MutationCtx, type QueryCtx } from './_generated/server';
+import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
 import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
+import { getClerkRecord, getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { type ClientTask, type Task, tasksStatus } from './schema';
 
 const openStatuses = ['pending', 'ongoing'] as const;
@@ -35,16 +35,13 @@ function toClient(task: Doc<'tasks'>): ClientTask {
   return visible;
 }
 
-export const browse = query({
+export const browse = adminQuery({
   args: {
     ...pageArgs,
     status: v.optional(tasksStatus),
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { status, organizationId, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Tasks
     const tasks = await getPage(ctx, 'tasks', args, { scope: { organizationId }, filter: { status }, order: 'starred_position' });
     return await mapPage(tasks, (task) => toAdmin(ctx, task));
@@ -52,18 +49,15 @@ export const browse = query({
 });
 
 // Only the Open Ones
-export const list = query({
+export const list = adminQuery({
   args: {
     mine: v.optional(v.boolean()), // Of Every Organization
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { mine, organizationId }) => {
-    // Verify Identity
-    const identity = await verifyAdminAuth(ctx);
-
     // Return Own Tasks
     if (mine) {
-      const admin = await select(ctx, 'admins', { clerkId: identity.subject }).first();
+      const admin = await getClerkRecord(ctx, 'admins', ctx.identity.subject);
       if (!admin) return [];
 
       const assignments = await select(ctx, 'assignments', { adminId: admin._id }).collect();
@@ -78,22 +72,18 @@ export const list = query({
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Task
-    const id = ctx.db.normalizeId('tasks', args.id);
-    const task = id && (await ctx.db.get(id));
+    const task = await getRecord(ctx, 'tasks', args.id);
     return task && (await toAdmin(ctx, task));
   }
 });
 
-export const create = mutation({
+export const create = adminMutation({
   args: {
     name: v.string(),
     note: v.string(),
@@ -106,9 +96,6 @@ export const create = mutation({
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { adminIds, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Create Task
     const id = await ctx.db.insert('tasks', { ...args, updated: Date.now() });
     await setAssignments(ctx, id, adminIds);
@@ -116,17 +103,13 @@ export const create = mutation({
   }
 });
 
-export const remove = mutation({
+export const remove = adminMutation({
   args: {
     id: v.id('tasks')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Task
-    const task = await ctx.db.get(args.id);
-    if (!task) throw new ConvexError('Task not found');
+    // Verify Task
+    await verifyRecord(ctx, 'tasks', args.id);
 
     // Remove Task
     await setAssignments(ctx, args.id, []);
@@ -134,7 +117,7 @@ export const remove = mutation({
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('tasks'),
     name: v.optional(v.string()),
@@ -146,53 +129,41 @@ export const update = mutation({
     due: v.optional(v.union(v.string(), v.null())), // Null Removes It
     adminIds: v.optional(v.array(v.id('admins')))
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Task
-    const task = await ctx.db.get(args.id);
-    if (!task) throw new ConvexError('Task not found');
+  handler: async (ctx, { id, due, adminIds, ...args }) => {
+    // Verify Task
+    await verifyRecord(ctx, 'tasks', id);
 
     // Update Task
-    await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.status !== undefined ? { status: args.status } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      ...(args.clientVisible !== undefined ? { clientVisible: args.clientVisible } : {}),
-      ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
-      ...(args.due !== undefined ? { due: args.due ?? undefined } : {}),
+    await ctx.db.patch(id, {
+      ...args,
+      ...(due !== undefined ? { due: due ?? undefined } : {}),
       updated: Date.now()
     });
-    if (args.adminIds) await setAssignments(ctx, args.id, args.adminIds);
+    if (adminIds) await setAssignments(ctx, id, adminIds);
   }
 });
 
 // Client Functions
 
-export const clientBrowse = query({
+export const clientBrowse = clientQuery({
   args: {
     ...pageArgs,
     status: v.optional(tasksStatus)
   },
   handler: async (ctx, { status, ...args }) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return emptyPage;
+    if (!ctx.organization) return emptyPage;
 
     // Return Tasks
-    const tasks = await getPage(ctx, 'tasks', args, { scope: { organizationId: organization._id, clientVisible: true }, filter: { status }, order: 'clientStarred_position' });
+    const tasks = await getPage(ctx, 'tasks', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, filter: { status }, order: 'clientStarred_position' });
     return await mapPage(tasks, toClient);
   }
 });
 
 // Only the Open Ones
-export const clientList = query({
+export const clientList = clientQuery({
   args: {},
   handler: async (ctx) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
+    const { organization } = ctx;
     if (!organization) return null;
 
     // Return Tasks
@@ -201,45 +172,27 @@ export const clientList = query({
   }
 });
 
-export const clientGet = query({
+export const clientGet = clientQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
-
     // Obtain Task
-    const id = ctx.db.normalizeId('tasks', args.id);
-    const task = id && (await ctx.db.get(id));
-    if (!task) return null;
-
-    // Check Access
-    if (task.organizationId !== organization._id || !task.clientVisible) return null;
+    const task = await getClientRecord(ctx, 'tasks', args.id);
 
     // Return Task
-    return toClient(task);
+    return task && toClient(task);
   }
 });
 
-export const clientUpdate = mutation({
+export const clientUpdate = clientMutation({
   args: {
     id: v.id('tasks'),
     clientStarred: v.boolean()
   },
   handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
-    // Obtain Task
-    const task = await ctx.db.get(args.id);
-    if (!task) throw new ConvexError('Task not found');
-
-    // Check Access
-    if (task.organizationId !== organization._id || !task.clientVisible) {
-      throw new ConvexError('Unauthorized');
-    }
+    // Verify Task
+    await verifyClientRecord(ctx, 'tasks', args.id);
 
     // Update Task
     await ctx.db.patch(args.id, { clientStarred: args.clientStarred, updated: Date.now() });

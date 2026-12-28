@@ -1,20 +1,15 @@
-import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
-import { action, query } from './_generated/server';
-import { verifyAdminAuth } from './auth';
-import { env } from './env';
-import { internalMutation } from './functions';
+import { clerk } from './clerk';
+import { adminAction, adminQuery, internalMutation } from './functions';
+import { getClerkRecord, verifyClerkRecord } from './records';
 import { membershipsRole } from './schema';
 
-export const list = query({
+export const list = adminQuery({
   args: {
     organizationId: v.id('organizations')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Memberships
     const memberships = await ctx.db
       .query('memberships')
@@ -35,33 +30,25 @@ export const list = query({
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const update = action({
+export const update = adminAction({
   args: {
     role: membershipsRole,
     clientClerkId: v.string(),
     organizationClerkId: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Update Membership
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.updateOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId, role: args.role });
   }
 });
 
-export const remove = action({
+export const remove = adminAction({
   args: {
     clientClerkId: v.string(),
     organizationClerkId: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Remove Membership
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.deleteOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId });
   }
 });
@@ -76,18 +63,10 @@ export const internalUpsert = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clientClerkId))
-      .first();
-    if (!client) throw new ConvexError('Client not found');
+    const client = await verifyClerkRecord(ctx, 'clients', args.clientClerkId);
 
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.organizationClerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', args.organizationClerkId);
 
     // Obtain Membership
     const membership = await ctx.db
@@ -120,17 +99,11 @@ export const internalRemove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clientClerkId))
-      .first();
+    const client = await getClerkRecord(ctx, 'clients', args.clientClerkId);
     if (!client) return; // If client already deleted, race condition
 
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.organizationClerkId))
-      .first();
+    const organization = await getClerkRecord(ctx, 'organizations', args.organizationClerkId);
     if (!organization) return; // If organization already deleted, race condition
 
     // Obtain Membership

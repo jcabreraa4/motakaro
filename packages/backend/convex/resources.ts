@@ -1,12 +1,12 @@
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
-import { verifyAdminAuth } from './auth';
-import { mutation } from './functions';
+import { adminMutation, adminQuery } from './functions';
 import { obtainFileUrl } from './multimedia';
 import { getPage, mapPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
+import { getRecord, verifyRecord } from './records';
 import type { Resource, ResourceMetadata } from './schema';
 
 function findSlug(ctx: QueryCtx | MutationCtx, slug: string) {
@@ -45,36 +45,29 @@ function obtainPublic({ _id, _creationTime, name, slug, thumbnail }: Doc<'resour
   return { _id, _creationTime, name, slug, thumbnail };
 }
 
-export const browse = query({
+export const browse = adminQuery({
   args: {
     ...pageArgs,
     published: v.optional(v.boolean())
   },
   handler: async (ctx, { published, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Resources
     const resources = await getPage(ctx, 'resources', args, { filter: { published } });
     return await mapPage(resources, toMetadata);
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Resource
-    const id = ctx.db.normalizeId('resources', args.id);
-    return id && (await ctx.db.get(id));
+    return await getRecord(ctx, 'resources', args.id);
   }
 });
 
-export const create = mutation({
+export const create = adminMutation({
   args: {
     name: v.string(),
     note: v.string(),
@@ -84,9 +77,6 @@ export const create = mutation({
     starred: v.boolean()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Create Resource
     return await ctx.db.insert('resources', {
       name: args.name || 'Untitled Resource',
@@ -101,17 +91,13 @@ export const create = mutation({
   }
 });
 
-export const remove = mutation({
+export const remove = adminMutation({
   args: {
     id: v.id('resources')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Resource
-    const resource = await ctx.db.get(args.id);
-    if (!resource) throw new ConvexError('Resource not found');
+    // Verify Resource
+    await verifyRecord(ctx, 'resources', args.id);
 
     // Remove Resource
     await removeContent(ctx, args.id);
@@ -119,7 +105,7 @@ export const remove = mutation({
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('resources'),
     name: v.optional(v.string()),
@@ -129,22 +115,14 @@ export const update = mutation({
     published: v.optional(v.boolean()),
     starred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
+  handler: async (ctx, { id, ...args }) => {
     // Obtain Resource
-    const resource = await ctx.db.get(args.id);
-    if (!resource) throw new ConvexError('Resource not found');
+    const resource = await verifyRecord(ctx, 'resources', id);
 
     // Update Resource
-    await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.slug !== undefined ? { slug: await createSlug(ctx, args.slug || args.name || resource.name, args.id) } : {}),
-      ...(args.thumbnail !== undefined ? { thumbnail: args.thumbnail } : {}),
-      ...(args.published !== undefined ? { published: args.published } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
+    await ctx.db.patch(id, {
+      ...args,
+      ...(args.slug !== undefined ? { slug: await createSlug(ctx, args.slug || args.name || resource.name, id) } : {}),
       updated: Date.now()
     });
   }
@@ -188,8 +166,7 @@ export const open = query({
   },
   handler: async (ctx, args) => {
     // Obtain File
-    const id = ctx.db.normalizeId('multimedia', args.id);
-    const file = id && (await ctx.db.get(id));
+    const file = await getRecord(ctx, 'multimedia', args.id);
     if (!file) return null;
 
     // Obtain Places Where It Is Used

@@ -1,18 +1,14 @@
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
-import { query } from './_generated/server';
-import { verifyAdminAuth } from './auth';
-import { internalMutation, mutation } from './functions';
+import { adminMutation, adminQuery, internalMutation } from './functions';
+import { getClerkRecord, verifyClerkRecord } from './records';
 import { peopleLocation, peoplePermission } from './schema';
 
-export const list = query({
+export const list = adminQuery({
   args: {
     filter: v.optional(v.literal('actives'))
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Actives
     if (args.filter) {
       const threshold = Date.now() - 60000;
@@ -28,25 +24,19 @@ export const list = query({
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {},
   handler: async (ctx) => {
-    // Verify Identity
-    const identity = await verifyAdminAuth(ctx);
-
     try {
       // Return Admin
-      return await ctx.db
-        .query('admins')
-        .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-        .first();
+      return await getClerkRecord(ctx, 'admins', ctx.identity.subject);
     } catch {
       return null;
     }
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     onboarded: v.optional(v.boolean()),
     permission: v.optional(peoplePermission),
@@ -55,42 +45,25 @@ export const update = mutation({
     linkedin: v.optional(v.string())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyAdminAuth(ctx);
-
     // Obtain Admin
-    const admin = await ctx.db
-      .query('admins')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-      .first();
-    if (!admin) throw new ConvexError('Admin not found');
+    const admin = await verifyClerkRecord(ctx, 'admins', ctx.identity.subject);
 
     // Update Admin
     await ctx.db.patch(admin._id, {
-      ...(args.onboarded !== undefined ? { onboarded: args.onboarded } : {}),
-      ...(args.permission !== undefined ? { permission: args.permission } : {}),
-      ...(args.phone !== undefined ? { phone: args.phone } : {}),
-      ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
-      ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
+      ...args,
       ...(Object.keys(args).length ? { updated: Date.now() } : {}), // Presence Sends Nothing
       seen: Date.now()
     });
   }
 });
 
-export const locate = mutation({
+export const locate = adminMutation({
   args: {
     location: peopleLocation
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyAdminAuth(ctx);
-
     // Obtain Admin
-    const admin = await ctx.db
-      .query('admins')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-      .first();
+    const admin = await getClerkRecord(ctx, 'admins', ctx.identity.subject);
     if (!admin) return; // Not Created by the Webhook Yet
 
     // Update Location
@@ -111,10 +84,7 @@ export const internalUpsert = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Admin
-    const admin = await ctx.db
-      .query('admins')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
+    const admin = await getClerkRecord(ctx, 'admins', args.clerkId);
 
     if (admin) {
       // Update Admin
@@ -141,11 +111,7 @@ export const internalRemove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Admin
-    const admin = await ctx.db
-      .query('admins')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
-    if (!admin) throw new ConvexError('Admin not found');
+    const admin = await verifyClerkRecord(ctx, 'admins', args.clerkId);
 
     // Remove Assignments
     const assignments = await ctx.db

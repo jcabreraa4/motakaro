@@ -3,6 +3,7 @@ import { ConvexError } from 'convex/values';
 import type { Doc } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { verifyClientOrganization, verifyIdentity } from './auth';
+import { isVisible } from './records';
 
 // Threads Belong to One Person in One Organization, Admins Have None
 export async function verifyOwner(ctx: QueryCtx | MutationCtx) {
@@ -24,7 +25,7 @@ async function canOpenRecord(ctx: QueryCtx | MutationCtx, record: Doc<'documents
   if (issuer === 'admins') return true;
   if (!record || !('clientVisible' in record)) return false;
   const organization = await verifyClientOrganization(ctx);
-  return record.organizationId === organization._id && record.clientVisible;
+  return isVisible(record, organization);
 }
 
 export async function canOpenTarget(ctx: QueryCtx | MutationCtx, target: Doc<'attachments'>['target'], file: Doc<'multimedia'> | null) {

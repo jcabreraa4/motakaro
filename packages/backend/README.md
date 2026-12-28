@@ -9,6 +9,8 @@
 
 - `browse` arrives in parts, with its search, filters and order, for the tables and grids. It always uses `getPage` from `pages.ts`.
 - `list` is short and complete, for the other parts of the apps, like the next meetings or the open tasks.
-- `client` functions only see the organization of the client, `internal` functions are only for the server.
+- `adminQuery`, `adminMutation` and `adminAction` already check that an admin calls, and `clientQuery`, `clientMutation` and `clientAction` do the same with clients. The first two of the clients also give their `organization`.
+- Functions of the clients app start with `client`, and the ones only for the server with `internal`.
+- Records are read with `records.ts`, where `get` returns null and `verify` fails. The ones of clients check their organization and if they are visible.
 - Fields that come from other fields, like the words of the search, are declared in `derived.ts` and update by themselves.
-- Mutations always come from `functions.ts`, it is what keeps those fields up to date.
+- Queries, mutations and actions come from `functions.ts`. Mutations from anywhere else would leave those fields behind, so ESLint does not allow them.

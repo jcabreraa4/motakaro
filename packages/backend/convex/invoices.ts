@@ -1,69 +1,50 @@
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
-import { query } from './_generated/server';
-import { verifyAdminAuth } from './auth';
-import { internalMutation, mutation } from './functions';
+import { adminMutation, adminQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
 import { getPage, pageArgs, select } from './pages';
+import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 
-export const browse = query({
+export const browse = adminQuery({
   args: pageArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Invoices
     return await getPage(ctx, 'invoices', args, { order: 'starred' });
   }
 });
 
-export const list = query({
+export const list = adminQuery({
   args: {
     organizationId: v.id('organizations')
   },
   handler: async (ctx, { organizationId }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Organization Invoices
     return await select(ctx, 'invoices', { organizationId }).order('desc').collect();
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Invoice
-    const id = ctx.db.normalizeId('invoices', args.id);
-    return id && (await ctx.db.get(id));
+    return await getRecord(ctx, 'invoices', args.id);
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('invoices'),
     note: v.optional(v.string()),
     starred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Invoice
-    const invoice = await ctx.db.get(args.id);
-    if (!invoice) throw new ConvexError('Invoice not found');
+  handler: async (ctx, { id, ...args }) => {
+    // Verify Invoice
+    await verifyRecord(ctx, 'invoices', id);
 
     // Update Invoice
-    await ctx.db.patch(args.id, {
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });
 
@@ -78,17 +59,10 @@ export const internalCreate = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.organizationClerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', args.organizationClerkId);
 
     // Obtain Invoice
-    const invoice = await ctx.db
-      .query('invoices')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
+    const invoice = await getClerkRecord(ctx, 'invoices', args.clerkId);
     if (invoice) return; // If webhook already received, Clerk retries
 
     // Create Invoice
@@ -111,11 +85,7 @@ export const internalFail = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.organizationClerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', args.organizationClerkId);
 
     // Notify Motakaro
     await createNotification(ctx, {

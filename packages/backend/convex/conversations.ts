@@ -3,10 +3,10 @@ import { ConvexError, v } from 'convex/values';
 
 import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { type MutationCtx, query } from './_generated/server';
-import { verifyAdminAuth } from './auth';
-import { internalMutation, mutation } from './functions';
+import { type MutationCtx } from './_generated/server';
+import { adminMutation, adminQuery, internalMutation, mutation } from './functions';
 import { getPage, pageArgs } from './pages';
+import { getRecord, verifyRecord } from './records';
 
 // Conversations Limits
 
@@ -32,28 +32,21 @@ async function removeConversation(ctx: MutationCtx, id: Id<'conversations'>) {
   await ctx.db.delete(id);
 }
 
-export const browse = query({
+export const browse = adminQuery({
   args: pageArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Conversations
     return await getPage(ctx, 'conversations', args);
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Conversation
-    const id = ctx.db.normalizeId('conversations', args.id);
-    const conversation = id && (await ctx.db.get(id));
+    const conversation = await getRecord(ctx, 'conversations', args.id);
     if (!conversation) return null;
 
     // Obtain Messages
@@ -96,40 +89,32 @@ export const append = mutation({
   }
 });
 
-export const remove = mutation({
+export const remove = adminMutation({
   args: {
     id: v.id('conversations')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Conversation
-    const conversation = await ctx.db.get(args.id);
-    if (!conversation) throw new ConvexError('Conversation not found');
+    // Verify Conversation
+    await verifyRecord(ctx, 'conversations', args.id);
 
     // Remove Conversation
     await removeConversation(ctx, args.id);
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('conversations'),
     note: v.optional(v.string()),
     starred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Conversation
-    const conversation = await ctx.db.get(args.id);
-    if (!conversation) throw new ConvexError('Conversation not found');
+  handler: async (ctx, { id, ...args }) => {
+    // Verify Conversation
+    await verifyRecord(ctx, 'conversations', id);
 
     // Update Conversation
-    await ctx.db.patch(args.id, {
-      ...(args.note !== undefined ? { note: args.note } : {}),
+    await ctx.db.patch(id, {
+      ...args,
       ...(args.starred !== undefined ? { starred: args.starred } : {})
     });
   }

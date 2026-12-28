@@ -43,9 +43,9 @@ export const calcomSync = httpAction(async (ctx, request) => {
       calcomId: payload.rescheduleUid ?? payload.uid,
       status: 'scheduled',
       rescheduling: payload.responses?.rescheduleReason?.value,
-      newStart: new Date(payload.startTime).getTime(),
-      newEnd: new Date(payload.endTime).getTime(),
-      newLink: payload.metadata?.videoCallUrl ?? payload.videoCallData?.url,
+      start: new Date(payload.startTime).getTime(),
+      end: new Date(payload.endTime).getTime(),
+      link: payload.metadata?.videoCallUrl ?? payload.videoCallData?.url,
       newCalcomId: payload.uid
     });
   } else if (trigger === 'BOOKING_CANCELLED') {

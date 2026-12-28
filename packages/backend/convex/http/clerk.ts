@@ -1,8 +1,9 @@
-import { type UserJSON, type WebhookEvent, createClerkClient } from '@clerk/backend';
+import { type UserJSON, type WebhookEvent } from '@clerk/backend';
 import { Infer } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
+import { clerk } from '../clerk';
 import { env } from '../env';
 import { membershipsRole, organizationsPlan } from '../schema';
 
@@ -143,7 +144,6 @@ export const clerkClients = httpAction(async (ctx, request) => {
     if (!clerkId) return new Response(null, { status: 200 });
 
     // Ignore Downgrades, Only a Cancellation Goes Back to the Free Plan
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     const { subscriptionItems } = await clerk.billing.getOrganizationBillingSubscription(clerkId);
     if (!subscriptionItems.some((item) => item.plan?.slug === 'inactive')) return new Response(null, { status: 200 });
 

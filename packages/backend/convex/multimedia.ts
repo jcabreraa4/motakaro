@@ -5,14 +5,15 @@ import { ConvexError, v } from 'convex/values';
 
 import { api, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
-import { type ActionCtx, type MutationCtx, type QueryCtx, action, internalAction, query } from './_generated/server';
+import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
 import { canOpenFile, canOpenTarget } from './access';
 import { attachFile, detachFile, getAttachment } from './attachments';
-import { getClientOrganization, verifyAdminAuth, verifyClientOrganization, verifyIdentity } from './auth';
+import { verifyClientOrganization, verifyIdentity } from './auth';
 import { buckets } from './buckets';
 import { env } from './env';
-import { internalMutation, mutation } from './functions';
+import { adminAction, adminMutation, adminQuery, clientMutation, clientQuery, internalMutation, mutation } from './functions';
 import { emptyPage, getPage, mapPage, pageArgs } from './pages';
+import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
 import { getUploadError } from './uploads';
 
@@ -136,33 +137,26 @@ async function toMediaFile(file: Doc<'multimedia'>) {
   return { ...file, url: await obtainFileUrl(file) };
 }
 
-export const browse = query({
+export const browse = adminQuery({
   args: {
     ...pageArgs,
     kind: v.optional(multimediaKind),
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { kind, organizationId, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Multimedia
     const files = await getPage(ctx, 'multimedia', args, { scope: { organizationId }, filter: { kind, library: true } });
     return await mapPage(files, toMediaFile);
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain File
-    const id = ctx.db.normalizeId('multimedia', args.id);
-    const file = id && (await ctx.db.get(id));
+    const file = await getRecord(ctx, 'multimedia', args.id);
     if (!file || !(await canOpenFile(ctx, file))) return null;
 
     // Obtain Url
@@ -174,7 +168,7 @@ export const get = query({
   }
 });
 
-export const create = mutation({
+export const create = adminMutation({
   args: {
     name: v.string(),
     key: v.string(),
@@ -185,9 +179,6 @@ export const create = mutation({
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Verify Target
     const target = args.target ?? 'library';
     if (!(await canOpenTarget(ctx, target, null))) throw new ConvexError('Unauthorized');
@@ -217,24 +208,20 @@ export const create = mutation({
   }
 });
 
-export const remove = mutation({
+export const remove = adminMutation({
   args: {
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain File
-    const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
+    // Verify File
+    await verifyRecord(ctx, 'multimedia', args.id);
 
     // Remove File
     await removeFromLibrary(ctx, args.id);
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('multimedia'),
     name: v.optional(v.string()),
@@ -243,35 +230,21 @@ export const update = mutation({
     clientVisible: v.optional(v.boolean()),
     clientStarred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain File
-    const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
+  handler: async (ctx, { id, ...args }) => {
+    // Verify File
+    await verifyRecord(ctx, 'multimedia', id);
 
     // Update File
-    await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      ...(args.clientVisible !== undefined ? { clientVisible: args.clientVisible } : {}),
-      ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });
 
 // Returns If the File Was Not in the Library Yet
-export const save = mutation({
+export const save = adminMutation({
   args: {
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain File
     const file = await ctx.db.get(args.id);
     if (!file || !(await canOpenFile(ctx, file))) throw new ConvexError('File not found');
@@ -285,15 +258,12 @@ export const save = mutation({
   }
 });
 
-export const move = action({
+export const move = adminAction({
   args: {
     id: v.id('multimedia'),
     bucket: multimediaBucket
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain File
     const file: Doc<'multimedia'> | null = await ctx.runQuery(api.multimedia.get, { id: args.id });
     if (!file) throw new ConvexError('File not found');
@@ -305,14 +275,11 @@ export const move = action({
 });
 
 // A mutation, so the url is never served from the query cache
-export const download = mutation({
+export const download = adminMutation({
   args: {
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain File
     const file = await ctx.db.get(args.id);
     if (!file || !(await canOpenFile(ctx, file))) throw new ConvexError('File not found');
@@ -324,38 +291,28 @@ export const download = mutation({
 
 // Client Functions
 
-export const clientBrowse = query({
+export const clientBrowse = clientQuery({
   args: {
     ...pageArgs,
     kind: v.optional(multimediaKind)
   },
   handler: async (ctx, { kind, ...args }) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return emptyPage;
+    if (!ctx.organization) return emptyPage;
 
     // Return Multimedia
-    const files = await getPage(ctx, 'multimedia', args, { scope: { organizationId: organization._id, clientVisible: true }, filter: { kind }, order: 'clientStarred_updated' });
+    const files = await getPage(ctx, 'multimedia', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, filter: { kind }, order: 'clientStarred_updated' });
     return await mapPage(files, toMediaFile);
   }
 });
 
-export const clientGet = query({
+export const clientGet = clientQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
-
     // Obtain File
-    const id = ctx.db.normalizeId('multimedia', args.id);
-    const file = id && (await ctx.db.get(id));
+    const file = await getClientRecord(ctx, 'multimedia', args.id);
     if (!file) return null;
-
-    // Check Access
-    if (file.organizationId !== organization._id || !file.clientVisible) return null;
 
     // Obtain Url
     const url = await obtainFileUrl(file);
@@ -367,18 +324,15 @@ export const clientGet = query({
 });
 
 // Url of a File in the Library or in a Document
-export const clientOpen = query({
+export const clientOpen = clientQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
+    if (!ctx.organization) return null;
 
     // Obtain File
-    const id = ctx.db.normalizeId('multimedia', args.id);
-    const file = id && (await ctx.db.get(id));
+    const file = await getRecord(ctx, 'multimedia', args.id);
     if (!file || !(await canOpenFile(ctx, file))) return null;
 
     // Return Url
@@ -386,7 +340,7 @@ export const clientOpen = query({
   }
 });
 
-export const clientCreate = mutation({
+export const clientCreate = clientMutation({
   args: {
     name: v.string(),
     key: v.string(),
@@ -395,9 +349,6 @@ export const clientCreate = mutation({
     size: v.number()
   },
   handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
     // Verify Limits
     verifyUploadLimits(args);
 
@@ -417,82 +368,50 @@ export const clientCreate = mutation({
       updated: Date.now(),
       clientVisible: true,
       clientStarred: false,
-      organizationId: organization._id
+      organizationId: ctx.organization._id
     });
     await attachFile(ctx, id, 'library');
     return id;
   }
 });
 
-export const clientRemove = mutation({
+export const clientRemove = clientMutation({
   args: {
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
-    // Obtain File
-    const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
-
-    // Check Access
-    if (file.organizationId !== organization._id || !file.clientVisible) {
-      throw new ConvexError('Unauthorized');
-    }
+    // Verify File
+    await verifyClientRecord(ctx, 'multimedia', args.id);
 
     // Remove File
     await removeFromLibrary(ctx, args.id);
   }
 });
 
-export const clientUpdate = mutation({
+export const clientUpdate = clientMutation({
   args: {
     id: v.id('multimedia'),
     name: v.optional(v.string()),
     note: v.optional(v.string()),
     clientStarred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
-    // Obtain File
-    const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
-
-    // Check Access
-    if (file.organizationId !== organization._id || !file.clientVisible) {
-      throw new ConvexError('Unauthorized');
-    }
+  handler: async (ctx, { id, ...args }) => {
+    // Verify File
+    await verifyClientRecord(ctx, 'multimedia', id);
 
     // Update File
-    await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });
 
 // A mutation, so the url is never served from the query cache
-export const clientDownload = mutation({
+export const clientDownload = clientMutation({
   args: {
     id: v.id('multimedia')
   },
   handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
     // Obtain File
-    const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
-
-    // Check Access
-    if (file.organizationId !== organization._id || !file.clientVisible) {
-      throw new ConvexError('Unauthorized');
-    }
+    const file = await verifyClientRecord(ctx, 'multimedia', args.id);
 
     // Return Url
     return await obtainDownloadUrl(file);
@@ -508,8 +427,7 @@ export const internalMove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain File
-    const file = await ctx.db.get(args.id);
-    if (!file) throw new ConvexError('File not found');
+    const file = await verifyRecord(ctx, 'multimedia', args.id);
     if (file.bucket === args.bucket) return; // If already moved, race condition
 
     // Update File

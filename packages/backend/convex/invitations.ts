@@ -1,20 +1,15 @@
-import { createClerkClient } from '@clerk/backend';
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
-import { action, query } from './_generated/server';
-import { verifyAdminAuth } from './auth';
-import { env } from './env';
-import { internalMutation } from './functions';
+import { clerk } from './clerk';
+import { adminAction, adminQuery, internalMutation } from './functions';
+import { getClerkRecord, getRecord, verifyClerkRecord } from './records';
 import { membershipsRole } from './schema';
 
-export const list = query({
+export const list = adminQuery({
   args: {
     organizationId: v.id('organizations')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Pending Invitations
     return await ctx.db
       .query('invitations')
@@ -24,48 +19,36 @@ export const list = query({
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Invitation
-    const id = ctx.db.normalizeId('invitations', args.id);
-    return id && (await ctx.db.get(id));
+    return await getRecord(ctx, 'invitations', args.id);
   }
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const create = action({
+export const create = adminAction({
   args: {
     organizationClerkId: v.string(),
     role: membershipsRole,
     email: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Create Invitation
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.createOrganizationInvitation({ organizationId: args.organizationClerkId, emailAddress: args.email, role: args.role });
   }
 });
 
-export const remove = action({
+export const remove = adminAction({
   args: {
     clerkId: v.string(),
     organizationClerkId: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Remove Invitation
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.revokeOrganizationInvitation({ organizationId: args.organizationClerkId, invitationId: args.clerkId });
   }
 });
@@ -82,17 +65,10 @@ export const internalUpsert = internalMutation({
   },
   handler: async (ctx, { organizationClerkId, ...args }) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', organizationClerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', organizationClerkId);
 
     // Obtain Invitation
-    const invitation = await ctx.db
-      .query('invitations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
+    const invitation = await getClerkRecord(ctx, 'invitations', args.clerkId);
 
     if (invitation) {
       // Update Invitation
@@ -110,10 +86,7 @@ export const internalRemove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Invitation
-    const invitation = await ctx.db
-      .query('invitations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
+    const invitation = await getClerkRecord(ctx, 'invitations', args.clerkId);
     if (!invitation) return; // If invitation or organization already deleted, race condition
 
     // Remove Invitation

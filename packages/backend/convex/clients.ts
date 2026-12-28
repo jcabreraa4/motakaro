@@ -1,61 +1,48 @@
-import { createClerkClient } from '@clerk/backend';
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
-import { action, query } from './_generated/server';
-import { getClientAuth, getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
-import { env } from './env';
-import { internalMutation, mutation } from './functions';
+import { query } from './_generated/server';
+import { getClientAuth, verifyClientAuth } from './auth';
+import { clerk } from './clerk';
+import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation, mutation } from './functions';
 import { getPage, pageArgs, select } from './pages';
+import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 import { peopleLocation, peoplePermission } from './schema';
 
-export const browse = query({
+export const browse = adminQuery({
   args: pageArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Clients
     return await getPage(ctx, 'clients', args, { order: 'starred' });
   }
 });
 
-export const list = query({
+export const list = adminQuery({
   args: {
     emails: v.array(v.string())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Clients With Those Emails
     const clients = await Promise.all(args.emails.map((email) => select(ctx, 'clients', { email: email.toLowerCase() }).first()));
     return clients.filter((client) => client !== null);
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.optional(v.string()),
     clerkId: v.optional(v.string())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Client
     if (args.id) {
-      const id = ctx.db.normalizeId('clients', args.id);
-      return id && (await ctx.db.get(id));
+      return await getRecord(ctx, 'clients', args.id);
     } else if (args.clerkId) {
-      return await ctx.db
-        .query('clients')
-        .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId!))
-        .first();
+      return await getClerkRecord(ctx, 'clients', args.clerkId);
     }
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('clients'),
     note: v.optional(v.string()),
@@ -64,57 +51,37 @@ export const update = mutation({
     linkedin: v.optional(v.string()),
     starred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Client
-    const client = await ctx.db.get(args.id);
-    if (!client) throw new ConvexError('Client not found');
+  handler: async (ctx, { id, ...args }) => {
+    // Verify Client
+    await verifyRecord(ctx, 'clients', id);
 
     // Update Client
-    await ctx.db.patch(args.id, {
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.phone !== undefined ? { phone: args.phone } : {}),
-      ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
-      ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const rename = action({
+export const rename = adminAction({
   args: {
     clerkId: v.string(),
     name: v.string(),
     surname: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Update Clerk
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.users.updateUser(args.clerkId, { firstName: args.name, lastName: args.surname });
   }
 });
 
 // Client Functions
 
-export const clientList = query({
+export const clientList = clientQuery({
   args: {},
   handler: async (ctx) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
+    if (!ctx.organization) return null;
 
     // Obtain Memberships
-    const memberships = await ctx.db
-      .query('memberships')
-      .withIndex('by_organizationId', (q) => q.eq('organizationId', organization._id))
-      .collect();
+    const memberships = await select(ctx, 'memberships', { organizationId: ctx.organization._id }).collect();
 
     // Return Clients
     const clients = await Promise.all(memberships.map((membership) => ctx.db.get(membership.clientId)));
@@ -131,10 +98,7 @@ export const clientGet = query({
 
     try {
       // Obtain Client
-      const client = await ctx.db
-        .query('clients')
-        .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-        .first();
+      const client = await getClerkRecord(ctx, 'clients', identity.subject);
 
       // Return Client
       return client && { ...client, note: undefined }; // Internal Note
@@ -157,19 +121,11 @@ export const clientUpdate = mutation({
     const identity = await verifyClientAuth(ctx);
 
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-      .first();
-    if (!client) throw new ConvexError('Client not found');
+    const client = await verifyClerkRecord(ctx, 'clients', identity.subject);
 
     // Update Client
     await ctx.db.patch(client._id, {
-      ...(args.onboarded !== undefined ? { onboarded: args.onboarded } : {}),
-      ...(args.permission !== undefined ? { permission: args.permission } : {}),
-      ...(args.phone !== undefined ? { phone: args.phone } : {}),
-      ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
-      ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
+      ...args,
       ...(Object.keys(args).length ? { updated: Date.now() } : {}), // Presence Sends Nothing
       seen: Date.now()
     });
@@ -185,10 +141,7 @@ export const clientLocate = mutation({
     const identity = await verifyClientAuth(ctx);
 
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-      .first();
+    const client = await getClerkRecord(ctx, 'clients', identity.subject);
     if (!client) return; // Not Created by the Webhook Yet
 
     // Update Location
@@ -209,10 +162,7 @@ export const internalUpsert = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
+    const client = await getClerkRecord(ctx, 'clients', args.clerkId);
 
     if (client) {
       // Update Client
@@ -239,11 +189,7 @@ export const internalRemove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
-    if (!client) throw new ConvexError('Client not found');
+    const client = await verifyClerkRecord(ctx, 'clients', args.clerkId);
 
     // Remove Memberships
     const memberships = await ctx.db

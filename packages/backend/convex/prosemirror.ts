@@ -6,6 +6,7 @@ import { DataModel, type Doc, type Id } from './_generated/dataModel';
 import { MutationCtx, QueryCtx } from './_generated/server';
 import { detachFiles, updateFiles } from './attachments';
 import { verifyClientOrganization, verifyIdentity } from './auth';
+import { verifyClientRecord } from './records';
 
 export const prosemirror = new ProsemirrorSync(components.prosemirrorSync);
 
@@ -27,15 +28,8 @@ export async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
   // Verify Organization
   const organization = await verifyClientOrganization(ctx);
 
-  // Obtain Document
-  const documentId = ctx.db.normalizeId('documents', id);
-  const document = documentId && (await ctx.db.get(documentId));
-  if (!document) throw new ConvexError('Document not found');
-
-  // Check Access
-  if (document.organizationId !== organization._id || !document.clientVisible) {
-    throw new ConvexError('Unauthorized');
-  }
+  // Verify Document
+  await verifyClientRecord({ ...ctx, organization }, 'documents', id);
 }
 
 export async function saveContent(ctx: MutationCtx, record: Doc<'documents'> | Doc<'resources'>, content: string) {

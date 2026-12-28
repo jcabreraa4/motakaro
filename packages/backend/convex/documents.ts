@@ -1,10 +1,9 @@
-import { ConvexError, v } from 'convex/values';
+import { v } from 'convex/values';
 
-import { query } from './_generated/server';
-import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
-import { mutation } from './functions';
+import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
 import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
+import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { type Document, type DocumentMetadata } from './schema';
 
 // The Text Is Only Read in Its Page
@@ -13,43 +12,33 @@ function toMetadata(document: Document): DocumentMetadata {
   return metadata;
 }
 
-export const browse = query({
+export const browse = adminQuery({
   args: {
     ...pageArgs,
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { organizationId, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Documents
     const documents = await getPage(ctx, 'documents', args, { scope: { organizationId } });
     return await mapPage(documents, toMetadata);
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Document
-    const id = ctx.db.normalizeId('documents', args.id);
-    return id && (await ctx.db.get(id));
+    return await getRecord(ctx, 'documents', args.id);
   }
 });
 
-export const create = mutation({
+export const create = adminMutation({
   args: {
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Create Document
     return await ctx.db.insert('documents', {
       name: 'Untitled Document',
@@ -64,17 +53,13 @@ export const create = mutation({
   }
 });
 
-export const remove = mutation({
+export const remove = adminMutation({
   args: {
     id: v.id('documents')
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Document
-    const document = await ctx.db.get(args.id);
-    if (!document) throw new ConvexError('Document not found');
+    // Verify Document
+    await verifyRecord(ctx, 'documents', args.id);
 
     // Remove Document
     await ctx.db.delete(args.id);
@@ -82,7 +67,7 @@ export const remove = mutation({
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('documents'),
     name: v.optional(v.string()),
@@ -92,70 +77,41 @@ export const update = mutation({
     clientVisible: v.optional(v.boolean()),
     clientStarred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Document
-    const document = await ctx.db.get(args.id);
-    if (!document) throw new ConvexError('Document not found');
+  handler: async (ctx, { id, ...args }) => {
+    // Verify Document
+    await verifyRecord(ctx, 'documents', id);
 
     // Update Document
-    await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.content !== undefined ? { content: args.content } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      ...(args.clientVisible !== undefined ? { clientVisible: args.clientVisible } : {}),
-      ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });
 
 // Client Functions
 
-export const clientBrowse = query({
+export const clientBrowse = clientQuery({
   args: pageArgs,
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return emptyPage;
+    if (!ctx.organization) return emptyPage;
 
     // Return Documents
-    const documents = await getPage(ctx, 'documents', args, { scope: { organizationId: organization._id, clientVisible: true }, order: 'clientStarred_updated' });
+    const documents = await getPage(ctx, 'documents', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, order: 'clientStarred_updated' });
     return await mapPage(documents, toMetadata);
   }
 });
 
-export const clientGet = query({
+export const clientGet = clientQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
-
-    // Obtain Document
-    const id = ctx.db.normalizeId('documents', args.id);
-    const document = id && (await ctx.db.get(id));
-    if (!document) return null;
-
-    // Check Access
-    if (document.organizationId !== organization._id || !document.clientVisible) return null;
-
     // Return Document
-    return document;
+    return await getClientRecord(ctx, 'documents', args.id);
   }
 });
 
-export const clientCreate = mutation({
+export const clientCreate = clientMutation({
   args: {},
   handler: async (ctx) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
     // Create Document
     return await ctx.db.insert('documents', {
       name: 'Untitled Document',
@@ -165,27 +121,18 @@ export const clientCreate = mutation({
       updated: Date.now(),
       clientVisible: true,
       clientStarred: false,
-      organizationId: organization._id
+      organizationId: ctx.organization._id
     });
   }
 });
 
-export const clientRemove = mutation({
+export const clientRemove = clientMutation({
   args: {
     id: v.id('documents')
   },
   handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
-    // Obtain Document
-    const document = await ctx.db.get(args.id);
-    if (!document) throw new ConvexError('Document not found');
-
-    // Check Access
-    if (document.organizationId !== organization._id || !document.clientVisible) {
-      throw new ConvexError('Unauthorized');
-    }
+    // Verify Document
+    await verifyClientRecord(ctx, 'documents', args.id);
 
     // Remove Document
     await ctx.db.delete(args.id);
@@ -193,7 +140,7 @@ export const clientRemove = mutation({
   }
 });
 
-export const clientUpdate = mutation({
+export const clientUpdate = clientMutation({
   args: {
     id: v.id('documents'),
     name: v.optional(v.string()),
@@ -201,26 +148,11 @@ export const clientUpdate = mutation({
     content: v.optional(v.string()),
     clientStarred: v.optional(v.boolean())
   },
-  handler: async (ctx, args) => {
-    // Verify Organization
-    const organization = await verifyClientOrganization(ctx);
-
-    // Obtain Document
-    const document = await ctx.db.get(args.id);
-    if (!document) throw new ConvexError('Document not found');
-
-    // Check Access
-    if (document.organizationId !== organization._id || !document.clientVisible) {
-      throw new ConvexError('Unauthorized');
-    }
+  handler: async (ctx, { id, ...args }) => {
+    // Verify Document
+    await verifyClientRecord(ctx, 'documents', id);
 
     // Update Document
-    await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.content !== undefined ? { content: args.content } : {}),
-      ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });

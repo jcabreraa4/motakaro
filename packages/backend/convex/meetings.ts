@@ -2,12 +2,12 @@ import { ConvexError, type Infer, v } from 'convex/values';
 
 import { api, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { type ActionCtx, type MutationCtx, type QueryCtx, action, query } from './_generated/server';
-import { getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
+import { type ActionCtx, type MutationCtx, type QueryCtx } from './_generated/server';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './calcom';
-import { internalMutation, mutation } from './functions';
+import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
 import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
+import { getClientRecord, getRecord, verifyRecord } from './records';
 import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { createToken } from './signer';
 
@@ -98,31 +98,25 @@ async function notifyMeeting(ctx: MutationCtx, meeting: Doc<'meetings'>, change:
   });
 }
 
-export const browse = query({
+export const browse = adminQuery({
   args: {
     ...pageArgs,
     status: v.optional(meetingsStatus),
     organizationId: v.optional(v.id('organizations')) // Empty for All
   },
   handler: async (ctx, { status, organizationId, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Meetings
     return await getPage(ctx, 'meetings', args, { scope: organizationId ? { organizationId } : {}, filter: { status }, order: organizationId ? 'position' : 'starred_position' });
   }
 });
 
-export const list = query({
+export const list = adminQuery({
   args: {
     range: v.optional(datesRange),
     clientId: v.optional(v.id('clients')),
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { clientId, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Meetings
     const meetings = await listMeetings(ctx, args);
     if (!clientId) return meetings;
@@ -133,19 +127,15 @@ export const list = query({
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.optional(v.string()),
     calcomId: v.optional(v.string())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Meeting
     if (args.id) {
-      const id = ctx.db.normalizeId('meetings', args.id);
-      return id && (await ctx.db.get(id));
+      return await getRecord(ctx, 'meetings', args.id);
     } else if (args.calcomId) {
       return await ctx.db
         .query('meetings')
@@ -155,37 +145,29 @@ export const get = query({
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('meetings'),
     note: v.optional(v.string()),
     starred: v.optional(v.boolean()),
     organizationId: v.optional(v.union(v.id('organizations'), v.null())) // Null Removes It
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Meeting
-    const meeting = await ctx.db.get(args.id);
-    if (!meeting) throw new ConvexError('Meeting not found');
+  handler: async (ctx, { id, organizationId, ...args }) => {
+    // Verify Meeting
+    await verifyRecord(ctx, 'meetings', id);
 
     // Update Meeting
-    await ctx.db.patch(args.id, {
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      ...(args.organizationId !== undefined ? { organizationId: args.organizationId ?? undefined } : {}),
+    await ctx.db.patch(id, {
+      ...args,
+      ...(organizationId !== undefined ? { organizationId: organizationId ?? undefined } : {}),
       updated: Date.now()
     });
   }
 });
 
-export const slots = action({
+export const slots = adminAction({
   args: slotsArgs,
   handler: async (ctx, { id, ...args }): Promise<number[]> => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Meeting
     const meeting: Meeting | null | undefined = id && (await ctx.runQuery(api.meetings.get, { id }));
     if (id && !meeting) throw new ConvexError('Meeting not found');
@@ -196,16 +178,13 @@ export const slots = action({
 });
 
 // Cal.com Sends the Changes Back Through the Webhook
-export const create = action({
+export const create = adminAction({
   args: {
     ...createArgs,
     clientId: v.id('clients'),
     organizationId: v.id('organizations')
   },
   handler: async (ctx, { clientId, organizationId, ...args }) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Client
     const client: Client | null | undefined = await ctx.runQuery(api.clients.get, { id: clientId });
     if (!client) throw new ConvexError('Client not found');
@@ -215,12 +194,9 @@ export const create = action({
   }
 });
 
-export const reschedule = action({
+export const reschedule = adminAction({
   args: rescheduleArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Meeting
     const meeting: Meeting | null | undefined = await ctx.runQuery(api.meetings.get, { id: args.id });
     if (!meeting) throw new ConvexError('Meeting not found');
@@ -230,12 +206,9 @@ export const reschedule = action({
   }
 });
 
-export const cancel = action({
+export const cancel = adminAction({
   args: cancelArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Obtain Meeting
     const meeting: Meeting | null | undefined = await ctx.runQuery(api.meetings.get, { id: args.id });
     if (!meeting) throw new ConvexError('Meeting not found');
@@ -247,62 +220,46 @@ export const cancel = action({
 
 // Client Functions
 
-export const clientBrowse = query({
+export const clientBrowse = clientQuery({
   args: pageArgs,
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return emptyPage;
+    if (!ctx.organization) return emptyPage;
 
     // Return Meetings
-    const meetings = await getPage(ctx, 'meetings', args, { scope: { organizationId: organization._id }, order: 'position' });
+    const meetings = await getPage(ctx, 'meetings', args, { scope: { organizationId: ctx.organization._id }, order: 'position' });
     return await mapPage(meetings, toClient);
   }
 });
 
-export const clientList = query({
+export const clientList = clientQuery({
   args: {
     range: v.optional(datesRange)
   },
   handler: async (ctx, { range }) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
+    if (!ctx.organization) return null;
 
     // Return Meetings
-    const meetings = await listMeetings(ctx, { range, organizationId: organization._id });
+    const meetings = await listMeetings(ctx, { range, organizationId: ctx.organization._id });
     return meetings.map(toClient);
   }
 });
 
-export const clientGet = query({
+export const clientGet = clientQuery({
   args: {
     id: v.string()
   },
   handler: async (ctx, args) => {
-    // Obtain Organization
-    const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
-
     // Obtain Meeting
-    const id = ctx.db.normalizeId('meetings', args.id);
-    const meeting = id && (await ctx.db.get(id));
-    if (!meeting) return null;
-
-    // Check Access
-    if (meeting.organizationId !== organization._id) return null;
+    const meeting = await getClientRecord(ctx, 'meetings', args.id);
 
     // Return Meeting
-    return toClient(meeting);
+    return meeting && toClient(meeting);
   }
 });
 
-export const clientSlots = action({
+export const clientSlots = clientAction({
   args: slotsArgs,
   handler: async (ctx, { id, ...args }): Promise<number[]> => {
-    // Verify Identity
-    await verifyClientAuth(ctx);
-
     // Obtain Meeting
     const meeting: ClientMeeting | null | undefined = id && (await ctx.runQuery(api.meetings.clientGet, { id }));
     if (id && !meeting) throw new ConvexError('Meeting not found');
@@ -313,19 +270,16 @@ export const clientSlots = action({
 });
 
 // Cal.com Sends the Changes Back Through the Webhook
-export const clientCreate = action({
+export const clientCreate = clientAction({
   args: createArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    const identity = await verifyClientAuth(ctx);
-
     // Obtain Client
     const client = await ctx.runQuery(api.clients.clientGet);
     if (!client) throw new ConvexError('Client not found');
 
     // Obtain Organization
     const organizations = await ctx.runQuery(api.organizations.clientList);
-    const organization = organizations?.find((organization) => organization.clerkId === identity.org_id);
+    const organization = organizations?.find((organization) => organization.clerkId === ctx.identity.org_id);
     if (!organization) throw new ConvexError('Organization not found');
 
     // Create Booking
@@ -333,12 +287,9 @@ export const clientCreate = action({
   }
 });
 
-export const clientReschedule = action({
+export const clientReschedule = clientAction({
   args: rescheduleArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyClientAuth(ctx);
-
     // Obtain Meeting
     const meeting: ClientMeeting | null | undefined = await ctx.runQuery(api.meetings.clientGet, { id: args.id });
     if (!meeting) throw new ConvexError('Meeting not found');
@@ -348,12 +299,9 @@ export const clientReschedule = action({
   }
 });
 
-export const clientCancel = action({
+export const clientCancel = clientAction({
   args: cancelArgs,
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyClientAuth(ctx);
-
     // Obtain Meeting
     const meeting: ClientMeeting | null | undefined = await ctx.runQuery(api.meetings.clientGet, { id: args.id });
     if (!meeting) throw new ConvexError('Meeting not found');
@@ -429,34 +377,24 @@ export const internalUpdate = internalMutation({
     rescheduling: v.optional(v.string()),
     cancellation: v.optional(v.string()),
     rejection: v.optional(v.string()),
-    newStart: v.optional(v.number()),
-    newEnd: v.optional(v.number()),
-    newLink: v.optional(v.string()),
-    newCalcomId: v.optional(v.string())
+    start: v.optional(v.number()),
+    end: v.optional(v.number()),
+    link: v.optional(v.string()),
+    newCalcomId: v.optional(v.string()) // Moved Meetings Get Another One
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { calcomId, newCalcomId = calcomId, ...args }) => {
     // Obtain Meeting
     const meeting = await ctx.db
       .query('meetings')
-      .withIndex('by_calcomId', (q) => q.eq('calcomId', args.calcomId))
+      .withIndex('by_calcomId', (q) => q.eq('calcomId', calcomId))
       .first();
     if (!meeting) throw new ConvexError('Meeting not found');
 
     // Update Meeting
-    await ctx.db.patch(meeting._id, {
-      status: args.status,
-      ...(args.rescheduling !== undefined ? { rescheduling: args.rescheduling } : {}),
-      ...(args.cancellation !== undefined ? { cancellation: args.cancellation } : {}),
-      ...(args.rejection !== undefined ? { rejection: args.rejection } : {}),
-      ...(args.newStart !== undefined ? { start: args.newStart } : {}),
-      ...(args.newEnd !== undefined ? { end: args.newEnd } : {}),
-      ...(args.newLink !== undefined ? { link: args.newLink } : {}),
-      ...(args.newCalcomId !== undefined ? { calcomId: args.newCalcomId } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(meeting._id, { ...args, calcomId: newCalcomId, updated: Date.now() });
 
     // Obtain Change
-    const change = args.newStart !== undefined ? 'moved' : args.status === 'cancelled' && meeting.status !== 'cancelled' ? 'cancelled' : null;
+    const change = args.start !== undefined ? 'moved' : args.status === 'cancelled' && meeting.status !== 'cancelled' ? 'cancelled' : null;
     if (!change) return;
 
     // Notify Meeting

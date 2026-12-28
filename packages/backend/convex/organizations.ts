@@ -1,26 +1,23 @@
-import { createClerkClient } from '@clerk/backend';
 import { isClerkAPIResponseError } from '@clerk/backend/errors';
 import { ConvexError, type Infer, v } from 'convex/values';
 
-import { action, internalAction, query } from './_generated/server';
-import { getClientAuth, verifyAdminAuth } from './auth';
-import { env } from './env';
-import { internalMutation, mutation } from './functions';
+import { internalAction, query } from './_generated/server';
+import { getClientAuth } from './auth';
+import { clerk } from './clerk';
+import { adminAction, adminMutation, adminQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
+import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 import { organizationsPlan } from './schema';
 
 function toName(plan: Infer<typeof organizationsPlan>) {
   return plan.charAt(0).toUpperCase() + plan.slice(1);
 }
 
-export const list = query({
+export const list = adminQuery({
   args: {
     clientId: v.optional(v.id('clients'))
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Client Organizations
     if (args.clientId) {
       const memberships = await ctx.db
@@ -36,43 +33,32 @@ export const list = query({
   }
 });
 
-export const get = query({
+export const get = adminQuery({
   args: {
     id: v.optional(v.string()),
     clerkId: v.optional(v.string())
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Return Organization
     if (args.id) {
-      const id = ctx.db.normalizeId('organizations', args.id);
-      return id && (await ctx.db.get(id));
+      return await getRecord(ctx, 'organizations', args.id);
     } else if (args.clerkId) {
-      return await ctx.db
-        .query('organizations')
-        .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId!))
-        .first();
+      return await getClerkRecord(ctx, 'organizations', args.clerkId);
     }
   }
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const create = action({
+export const create = adminAction({
   args: {
     name: v.string(),
     slug: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Verify Slug
     if (args.slug === 'motakaro') throw new ConvexError('Slug not available.'); // Internal Routes
 
     // Create Organization
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.createOrganization({ name: args.name, slug: args.slug }).catch((error) => {
       const code = isClerkAPIResponseError(error) && error.errors[0]?.code;
       if (code === 'form_identifier_exists') throw new ConvexError('Slug not available.');
@@ -82,7 +68,7 @@ export const create = action({
   }
 });
 
-export const update = mutation({
+export const update = adminMutation({
   args: {
     id: v.id('organizations'),
     note: v.optional(v.string()),
@@ -93,56 +79,35 @@ export const update = mutation({
     twitter: v.optional(v.string()),
     linkedin: v.optional(v.string())
   },
-  handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
-    // Obtain Organization
-    const organization = await ctx.db.get(args.id);
-    if (!organization) throw new ConvexError('Organization not found');
+  handler: async (ctx, { id, ...args }) => {
+    // Verify Organization
+    await verifyRecord(ctx, 'organizations', id);
 
     // Update Organization
-    await ctx.db.patch(args.id, {
-      ...(args.note !== undefined ? { note: args.note } : {}),
-      ...(args.starred !== undefined ? { starred: args.starred } : {}),
-      ...(args.website !== undefined ? { website: args.website } : {}),
-      ...(args.language !== undefined ? { language: args.language } : {}),
-      ...(args.phone !== undefined ? { phone: args.phone } : {}),
-      ...(args.twitter !== undefined ? { twitter: args.twitter } : {}),
-      ...(args.linkedin !== undefined ? { linkedin: args.linkedin } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...args, updated: Date.now() });
   }
 });
 
 // Clerk Sends the Changes Back Through the Webhook
-export const rename = action({
+export const rename = adminAction({
   args: {
     clerkId: v.string(),
     name: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Update Clerk
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.updateOrganization(args.clerkId, { name: args.name });
   }
 });
 
-export const upload = action({
+export const upload = adminAction({
   args: {
     clerkId: v.string(),
     file: v.bytes(),
     type: v.string()
   },
   handler: async (ctx, args) => {
-    // Verify Identity
-    await verifyAdminAuth(ctx);
-
     // Update Clerk
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.updateOrganizationLogo(args.clerkId, { file: new Blob([args.file], { type: args.type }) });
   }
 });
@@ -157,11 +122,7 @@ export const clientList = query({
     if (!identity) return null;
 
     // Obtain Client
-    const client = await ctx.db
-      .query('clients')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', identity.subject))
-      .first();
-    if (!client) throw new ConvexError('Client not found');
+    const client = await verifyClerkRecord(ctx, 'clients', identity.subject);
 
     // Obtain Memberships
     const memberships = await ctx.db
@@ -186,10 +147,7 @@ export const internalUpsert = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
+    const organization = await getClerkRecord(ctx, 'organizations', args.clerkId);
 
     if (organization) {
       // Update Organization
@@ -216,11 +174,7 @@ export const internalRemove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', args.clerkId);
 
     // Remove Memberships
     const memberships = await ctx.db
@@ -248,11 +202,7 @@ export const internalUpdate = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', args.clerkId);
 
     // Update Organization
     await ctx.db.patch(organization._id, { ...args, updated: Date.now() });
@@ -275,11 +225,7 @@ export const internalCancel = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Organization
-    const organization = await ctx.db
-      .query('organizations')
-      .withIndex('by_clerkId', (q) => q.eq('clerkId', args.clerkId))
-      .first();
-    if (!organization) throw new ConvexError('Organization not found');
+    const organization = await verifyClerkRecord(ctx, 'organizations', args.clerkId);
     if (organization.plan === 'inactive') return;
 
     // Notify Cancellation
@@ -299,7 +245,6 @@ export const internalDisable = internalAction({
     clerkId: v.string()
   },
   handler: async (ctx, args) => {
-    const clerk = createClerkClient({ secretKey: env.CLERK_CLIENTS_SECRET_KEY });
     await clerk.organizations.updateOrganization(args.clerkId, {
       adminDeleteEnabled: false
     });
