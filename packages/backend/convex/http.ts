@@ -2,6 +2,7 @@ import { httpRouter } from 'convex/server';
 
 import { calcomSync } from './http/calcom';
 import { clerkAdmins, clerkClients } from './http/clerk';
+import { fullenrichSync } from './http/fullenrich';
 import { zernioSync } from './http/zernio';
 
 const http = httpRouter();
@@ -34,6 +35,14 @@ http.route({
   path: '/zernio-sync',
   method: 'POST',
   handler: zernioSync
+});
+
+// FullEnrich Endpoints
+
+http.route({
+  path: '/fullenrich-sync',
+  method: 'POST',
+  handler: fullenrichSync
 });
 
 // Default Export

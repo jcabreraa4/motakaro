@@ -23,6 +23,9 @@ export const env = {
   ZERNIO_API_KEY: getKey('ZERNIO_API_KEY'),
   ZERNIO_WEBHOOK_SECRET: getKey('ZERNIO_WEBHOOK_SECRET'),
 
+  // FullEnrich
+  FULLENRICH_API_KEY: getKey('FULLENRICH_API_KEY'),
+
   // Resend
   RESEND_API_KEY: getKey('RESEND_API_KEY'),
 

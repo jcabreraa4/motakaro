@@ -1,8 +1,8 @@
 import { env } from './env';
 
-export async function signText(text: string) {
+export async function signText(text: string, secret = env.CALCOM_WEBHOOK_SECRET, hash = 'SHA-256') {
   const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey('raw', encoder.encode(env.CALCOM_WEBHOOK_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash }, false, ['sign']);
   const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(text));
   return Array.from(new Uint8Array(mac))
     .map((b) => b.toString(16).padStart(2, '0'))

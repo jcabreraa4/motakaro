@@ -48,6 +48,12 @@ export const postsResult = v.object({
   error: v.optional(v.string())
 });
 
+// Search of Their Email and Phone
+export const peopleEnrichment = v.object({
+  status: v.union(v.literal('searching'), v.literal('found'), v.literal('missing'), v.literal('failed')),
+  date: v.number()
+});
+
 // Attachments
 export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('meetings'), v.id('posts'), v.id('resources'), v.id('threads'));
 
@@ -378,6 +384,7 @@ export default defineSchema({
     email: v.optional(v.string()),
     phone: v.optional(v.string()),
     linkedin: v.optional(v.string()),
+    enrichment: v.optional(peopleEnrichment), // The Last One
 
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),

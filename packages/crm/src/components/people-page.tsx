@@ -18,10 +18,11 @@ interface PeoplePageProps {
   preloaded: Preloaded<typeof api.people.get>;
   path: string;
   canOpen?: (person: Person) => boolean;
+  renderActions?: (person: Person) => React.ReactNode;
   children?: (person: Person) => React.ReactNode; // Sections That Only One App Has
 }
 
-export function PeoplePage({ preloaded, path, canOpen, children }: PeoplePageProps) {
+export function PeoplePage({ preloaded, path, canOpen, renderActions, children }: PeoplePageProps) {
   return (
     <RecordPage
       preloaded={preloaded}
@@ -38,6 +39,7 @@ export function PeoplePage({ preloaded, path, canOpen, children }: PeoplePagePro
             <>
               <h1 className="truncate text-2xl leading-11 font-semibold">{getPersonName(person)}</h1>
               <PeopleDetails person={person} />
+              {renderActions?.(person)}
               <Separator />
               <PeopleNote person={person} />
             </>

@@ -1,7 +1,7 @@
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
-import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
+import { asAdmin, asClient, createTestBackend, firstPage, testEnv } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // People Fixtures
@@ -156,5 +156,84 @@ describe('Convex people and companies', () => {
     expect(await countPeople('\uffff')).toBe(count + 1);
     await expect(admin.query(api.people.get, { id: own.person })).resolves.not.toHaveProperty('companyId');
     vi.useRealTimers();
+  });
+});
+
+// FullEnrich Mock
+
+const fullenrich = vi.fn<(url: string, body: { webhook_url: string; data: Record<string, unknown>[] }) => Response>();
+
+async function sendResult(t: TestBackend, personId: string, result: object, status = 'FINISHED', secret = testEnv.FULLENRICH_API_KEY) {
+  const body = JSON.stringify({ status, data: [{ custom: { person_id: personId }, ...result }] });
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const signature = Buffer.from(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body))).toString('hex');
+  return await t.fetch('/fullenrich-sync', { method: 'POST', headers: { 'x-signature-sha1': signature }, body });
+}
+
+describe('Convex search of emails and phones', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    fullenrich.mockReset().mockImplementation(() => Response.json({ enrichment_id: 'enrichment_a' }));
+    vi.stubGlobal('fetch', async (url: string, init: RequestInit) => fullenrich(url, JSON.parse(init.body as string)));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  test('writes only what the person did not have', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, own } = await seedPeople(t);
+    const admin = asAdmin(t);
+    const id = await admin.mutation(api.people.create, { name: 'Leo', surname: 'Gil', role: 'CEO', companyId: own.company, organizationId });
+    const get = () => admin.query(api.people.get, { id });
+
+    // Verify Search, Never Twice at the Same Time
+    await admin.action(api.people.enrich, { id, fields: ['email'] });
+    expect(fullenrich.mock.calls[0]![1].data).toEqual([{ first_name: 'Leo', last_name: 'Gil', company_name: 'Acme', domain: 'acme.com', enrich_fields: ['contact.work_emails'], custom: { person_id: id } }]);
+    await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Already searching.');
+    expect(fullenrich).toHaveBeenCalledTimes(1);
+
+    // Verify Result
+    const result = { contact_info: { most_probable_work_email: { email: 'Leo@Acme.com', status: 'DELIVERABLE' } }, profile: { employment: { current: { title: 'Founder', company: { name: 'Other' } } } } };
+    expect((await sendResult(t, id, result, 'FINISHED', 'wrong')).status).toBe(401);
+    await expect(get()).resolves.toMatchObject({ enrichment: { status: 'searching' } });
+    expect((await sendResult(t, id, result)).status).toBe(200);
+    await expect(get()).resolves.toMatchObject({ email: 'leo@acme.com', role: 'CEO', company: 'Acme', enrichment: { status: 'found' } });
+  });
+
+  test('says when nothing is found or it fails', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId } = await seedPeople(t);
+    const admin = asAdmin(t);
+    const id = await admin.mutation(api.people.create, { name: 'Leo', organizationId });
+    const getStatus = async () => (await admin.query(api.people.get, { id }))?.enrichment?.status;
+
+    // Verify Missing Data
+    await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Add their LinkedIn first.');
+    await admin.mutation(api.people.update, { id, linkedin: 'linkedin.com/in/leo' });
+
+    // Verify Results, the Email of Another Person Is Not Repeated
+    await admin.action(api.people.enrich, { id, fields: ['email'] });
+    await sendResult(t, id, { contact_info: { most_probable_work_email: { email: 'leo@acme.com', status: 'INVALID' } } });
+    expect(await getStatus()).toBe('missing');
+    await sendResult(t, id, { contact_info: { most_probable_work_email: { email: 'ana@acme.com', status: 'DELIVERABLE' } } });
+    await expect(admin.query(api.people.get, { id })).resolves.not.toHaveProperty('email');
+    await sendResult(t, id, {}, 'CREDITS_INSUFFICIENT');
+    expect(await getStatus()).toBe('failed');
+
+    // Verify Errors
+    fullenrich.mockImplementationOnce(() => new Response('No credits', { status: 402 }));
+    await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('402');
+    expect(await getStatus()).toBe('failed');
+
+    // Verify a Result That Never Arrives
+    await admin.action(api.people.enrich, { id, fields: ['email'] });
+    expect(await getStatus()).toBe('searching');
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await getStatus()).toBe('failed');
   });
 });
