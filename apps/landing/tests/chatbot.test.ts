@@ -26,6 +26,7 @@ describe('Landing chatbot', () => {
     const result = await parse(history);
 
     // Verify Messages
+    expect(result.messages!.length).toBeGreaterThan(1);
     expect(result.messages?.at(-1)).toMatchObject({ role: 'user', parts: [{ text: 'Last question' }] });
   });
 

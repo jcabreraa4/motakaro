@@ -170,7 +170,7 @@ describe('Convex multimedia attachments', () => {
     const id = await createFile(t);
 
     // Verify Move, Copies Can Also Fail With a Successful Status
-    for (const response of [new Response('', { status: 500 }), new Response('<Error/>')]) {
+    for (const response of [new Response('<CopyObjectResult/>', { status: 500 }), new Response('<Error/>')]) {
       vi.stubGlobal('fetch', async () => response);
       await expect(withAdmin.action(api.multimedia.move, { id, bucket: 'public' })).rejects.toThrow('File not copied');
       await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ bucket: 'private' });

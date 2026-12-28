@@ -224,7 +224,8 @@ describe('Convex tenant isolation', () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     vi.useRealTimers();
 
-    // Verify Content
+    // Verify Document and Content
+    await expect(asAdmin(t).query(api.documents.get, { id })).resolves.toBeNull();
     await expect(asAdmin(t).query(api.prosemirror.getSnapshot, { id })).resolves.toEqual({ content: null });
     await expect(asAdmin(t).query(api.prosemirror.latestVersion, { id })).resolves.toBeNull();
   });
