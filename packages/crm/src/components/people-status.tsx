@@ -1,22 +1,20 @@
 import type { Person } from '@workspace/backend/schema';
-import { Badge } from '@workspace/ui/components/badge';
+import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 
 const variants = {
-  new: 'secondary',
+  new: 'outline',
   contacted: 'secondary',
-  interested: 'default',
-  meeting: 'default',
+  interested: 'motakaro',
+  meeting: 'green',
   won: 'default',
-  lost: 'outline'
+  lost: 'destructive'
 } as const;
 
 export function PeopleStatus({ status }: { status: Person['status'] }) {
   return (
-    <Badge
+    <StatusBadge
+      status={status}
       variant={variants[status]}
-      className="capitalize"
-    >
-      {status}
-    </Badge>
+    />
   );
 }

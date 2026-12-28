@@ -1,21 +1,19 @@
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
-import { Badge } from '@workspace/ui/components/badge';
+import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 
 const variants = {
-  scheduled: 'secondary',
-  ongoing: 'default',
-  finished: 'outline',
+  scheduled: 'outline',
+  ongoing: 'motakaro',
+  finished: 'default',
   cancelled: 'destructive',
   rejected: 'destructive'
 } as const;
 
 export function MeetingsStatus({ status }: { status: MeetingData['status'] }) {
   return (
-    <Badge
+    <StatusBadge
+      status={status}
       variant={variants[status]}
-      className="capitalize"
-    >
-      {status}
-    </Badge>
+    />
   );
 }

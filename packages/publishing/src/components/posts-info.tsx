@@ -1,4 +1,4 @@
-import { SendIcon, StarIcon } from 'lucide-react';
+import { GlobeIcon, SendIcon, StarIcon } from 'lucide-react';
 
 import type { ClientPost } from '@workspace/backend/schema';
 import { PlatformIcon } from '@workspace/publishing/components/platform-icon';
@@ -21,6 +21,13 @@ export function PostsInfo({ post, isStarred, className }: PostsInfoProps) {
         <div className="min-w-9">
           <div className="relative w-fit">
             <SendIcon />
+            {post.status === 'published' && (
+              <CornerIcon
+                icon={GlobeIcon}
+                label="Published"
+                className="-top-1.5 bottom-auto fill-motakaro"
+              />
+            )}
             {isStarred && (
               <CornerIcon
                 icon={StarIcon}

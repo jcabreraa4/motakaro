@@ -1,21 +1,19 @@
 import type { Post } from '@workspace/backend/schema';
-import { Badge } from '@workspace/ui/components/badge';
+import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 
 const variants = {
   draft: 'outline',
   scheduled: 'secondary',
-  publishing: 'secondary',
+  publishing: 'motakaro',
   published: 'default',
   failed: 'destructive'
 } as const;
 
 export function PostsStatus({ status }: { status: Post['status'] }) {
   return (
-    <Badge
+    <StatusBadge
+      status={status}
       variant={variants[status]}
-      className="capitalize"
-    >
-      {status}
-    </Badge>
+    />
   );
 }

@@ -6,6 +6,7 @@ import type { Company } from '@workspace/backend/schema';
 import { CompaniesMenu } from '@workspace/crm/components/companies-menu';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
+import { LinkBadge } from '@workspace/ui/components/custom/link-badge';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 const columns = createColumns<Company>(({ accessor, name, updated, actions }) => [
@@ -18,7 +19,12 @@ const columns = createColumns<Company>(({ accessor, name, updated, actions }) =>
     id: 'website',
     header: 'Website',
     meta: { className: 'hidden md:table-cell' },
-    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() ?? 'None'}</span>
+    cell: ({ getValue }) => (
+      <LinkBadge
+        text={getValue()}
+        href={`https://${getValue()}`}
+      />
+    )
   }),
   accessor((company) => company.industry, {
     id: 'industry',

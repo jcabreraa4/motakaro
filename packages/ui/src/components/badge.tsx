@@ -12,7 +12,9 @@ const badgeVariants = cva('group/badge inline-flex h-5 w-fit shrink-0 items-cent
       destructive: 'bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20',
       outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',
       ghost: 'hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50',
-      link: 'text-primary underline-offset-4 hover:underline'
+      link: 'text-primary underline-offset-4 hover:underline',
+      motakaro: 'bg-motakaro/10 text-motakaro dark:bg-motakaro/30 dark:text-white',
+      green: 'bg-green-600/10 text-green-700 dark:bg-green-600/30 dark:text-white'
     }
   },
   defaultVariants: {

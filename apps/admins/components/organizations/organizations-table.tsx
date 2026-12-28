@@ -4,11 +4,17 @@ import { BuildingIcon } from 'lucide-react';
 
 import type { Organization } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
-import { Badge } from '@workspace/ui/components/badge';
 import { DataTable } from '@workspace/ui/components/custom/data-table';
+import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 import { OrganizationsMenu } from '@/components/organizations/organizations-menu';
+
+const variants = {
+  inactive: 'outline',
+  rollout: 'motakaro',
+  scaling: 'default'
+} as const;
 
 const columns = createColumns<Organization>(({ accessor, name, created, updated, actions }) => [
   name({
@@ -28,13 +34,11 @@ const columns = createColumns<Organization>(({ accessor, name, created, updated,
   }),
   accessor('plan', {
     header: 'Plan',
-    cell: ({ getValue }) => (
-      <Badge
-        variant={getValue() === 'inactive' ? 'outline' : 'secondary'}
-        className="capitalize"
-      >
-        {getValue()}
-      </Badge>
+    cell: ({ row }) => (
+      <StatusBadge
+        status={row.original.plan}
+        variant={variants[row.original.plan]}
+      />
     )
   }),
   created(),

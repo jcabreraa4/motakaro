@@ -43,7 +43,7 @@ export function NotificationsPopover<T extends NotificationData>({ notifications
           className={cn('relative', className)}
         >
           <BellIcon className="size-5" />
-          {hasUnread && <span className="absolute top-1 right-1 size-2 rounded-full bg-primary" />}
+          {hasUnread && <span className="absolute top-1 right-1 size-2 rounded-full bg-motakaro" />}
           <span className="sr-only">Notifications</span>
         </Button>
       </PopoverTrigger>

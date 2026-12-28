@@ -8,6 +8,7 @@ import { PeopleStatus } from '@workspace/crm/components/people-status';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
 import { getPersonName } from '@workspace/crm/utils/people-data';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
+import { LinkBadge } from '@workspace/ui/components/custom/link-badge';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 const columns = createColumns<Person>(({ accessor, name, updated, actions }) => [
@@ -21,6 +22,18 @@ const columns = createColumns<Person>(({ accessor, name, updated, actions }) => 
     header: 'Company',
     meta: { className: 'hidden md:table-cell' },
     cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() || 'None'}</span>
+  }),
+  accessor((person) => person.email, {
+    id: 'email',
+    header: 'Email',
+    enableSorting: false,
+    meta: { className: 'hidden xl:table-cell' },
+    cell: ({ getValue }) => (
+      <LinkBadge
+        text={getValue()}
+        href={`mailto:${getValue()}`}
+      />
+    )
   }),
   accessor((person) => person.status, {
     id: 'status',

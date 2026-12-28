@@ -84,7 +84,7 @@ export function PostsCalendar({ calendar: { month, onMonthChange, records }, pat
             key={date.getTime()}
             className={cn('flex min-w-0 flex-col gap-1 bg-background p-1.5', !isSameMonth(date, month) && 'text-muted-foreground')}
           >
-            <span className={cn('flex size-6 items-center justify-center rounded-full text-xs tabular-nums select-none', isToday(date) && 'bg-primary text-primary-foreground')}>{format(date, 'd')}</span>
+            <span className={cn('flex size-6 items-center justify-center rounded-full text-xs tabular-nums select-none', isToday(date) && 'bg-motakaro text-white')}>{format(date, 'd')}</span>
             {posts.map((post) => (
               <CalendarPost
                 key={post._id}
