@@ -21,18 +21,24 @@ async function signCalcomPayload(body: string) {
     .join('');
 }
 
-async function sendClerkEvent(t: TestBackend, event: object) {
+interface ClerkOptions {
+  app?: 'admins' | 'clients';
+  secret?: string;
+  sent?: number;
+}
+
+async function sendClerkEvent(t: TestBackend, event: object, { app = 'clients', secret = app === 'admins' ? testEnv.CLERK_ADMINS_WEBHOOK_SECRET : testEnv.CLERK_CLIENTS_WEBHOOK_SECRET, sent = Date.now() }: ClerkOptions = {}) {
   // Create Payload
   const body = JSON.stringify(event);
-  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const timestamp = Math.floor(sent / 1000).toString();
 
   // Create Signature
-  const secret = Uint8Array.from(atob(testEnv.CLERK_CLIENTS_WEBHOOK_SECRET.replace('whsec_', '')), (c) => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const raw = Uint8Array.from(atob(secret.replace('whsec_', '')), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`msg_123.${timestamp}.${body}`));
 
   // Send Webhook
-  return await t.fetch('/clerk-clients', {
+  return await t.fetch(`/clerk-${app}`, {
     method: 'POST',
     headers: { 'svix-id': 'msg_123', 'svix-timestamp': timestamp, 'svix-signature': `v1,${btoa(String.fromCharCode(...new Uint8Array(signature)))}` },
     body
@@ -209,18 +215,53 @@ describe('Convex webhooks', () => {
     await expect(asClient(t).query(api.organizations.list, { clientId: client!._id })).rejects.toThrow('Unauthorized');
   });
 
-  test.each(['/clerk-admins', '/clerk-clients'])('rejects %s requests without Svix headers', async (path) => {
+  test.each(['admins', 'clients'] as const)('only accepts the %s events that Clerk signs', async (app) => {
     // Create Backend
     const t = createTestBackend();
+    const event = { type: 'user.created', data: { id: 'person', email_addresses: [{ id: 'email', email_address: 'person@example.com' }], primary_email_address_id: 'email' } };
+    const list = () => t.run(async (ctx) => (await ctx.db.query(app).collect()).map(({ email }) => email));
 
-    // Send Webhook
-    const response = await t.fetch(path, {
-      method: 'POST',
-      body: JSON.stringify({ type: 'user.created', data: {} })
-    });
+    // Verify Rejected Events
+    const responses = [
+      await t.fetch(`/clerk-${app}`, { method: 'POST', body: JSON.stringify(event) }),
+      await sendClerkEvent(t, event, { app, secret: 'whsec_Zm9yZ2Vk' }),
+      await sendClerkEvent(t, event, { app, sent: Date.now() - 10 * 60 * 1000 }) // Sent Again Later
+    ];
+    expect(responses.map(({ status }) => status)).toEqual([400, 400, 400]);
+    expect(await list()).toEqual([]);
 
-    // Verify Response
-    expect(response.status).toBe(400);
+    // Verify Signed Event
+    expect((await sendClerkEvent(t, event, { app })).status).toBe(200);
+    expect(await list()).toEqual(['person@example.com']);
+  });
+
+  test('adds and removes the organizations and their members', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const clerk = vi.fn<typeof fetch>(async () => Response.json({}));
+    vi.stubGlobal('fetch', clerk);
+    const send = async (type: string, data: object) => expect((await sendClerkEvent(t, { type, data })).status).toBe(200);
+    const list = () => t.run((ctx) => ctx.db.query('memberships').collect());
+
+    // Create Organization, Its Members Cannot Delete It
+    const organization = { id: 'org_a', name: 'Acme', slug: 'acme' };
+    const membership = { role: 'org:member', organization, public_user_data: { user_id: 'client_123' } };
+    await send('user.created', { id: 'client_123', email_addresses: [{ id: 'email', email_address: 'client@example.com' }] });
+    await send('organization.created', organization);
+    expect(JSON.stringify(clerk.mock.calls)).toContain('admin_delete_enabled');
+
+    // Verify Members
+    await send('organizationMembership.created', membership);
+    await send('organizationMembership.updated', { ...membership, role: 'org:admin' });
+    expect(await list()).toMatchObject([{ role: 'org:admin' }]);
+    await send('organizationMembership.deleted', membership);
+    expect(await list()).toEqual([]);
+
+    // Verify Removed Organization
+    await send('organizationMembership.created', membership);
+    await send('organization.deleted', { id: 'org_a' });
+    expect(await list()).toEqual([]);
+    await expect(asAdmin(t).query(api.organizations.list, {})).resolves.toEqual([]);
   });
 
   test('saves the primary email of a Clerk user', async () => {

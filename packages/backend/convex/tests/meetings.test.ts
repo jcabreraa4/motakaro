@@ -81,19 +81,6 @@ describe('Convex meetings', () => {
     expect(calcom.mock.lastCall![0]).toBe('https://api.cal.com/v2/bookings/booking_0/cancel');
   });
 
-  test('keeps the admin functions away from clients', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    const { organizationA, clientId, own } = await seedMeetings(t);
-
-    // Verify Access
-    await expect(asClient(t).action(api.meetings.slots, { start: 1, end: 2 })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.meetings.create, { ...booking, clientId, organizationId: organizationA })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.meetings.reschedule, { id: own, start: 1, reason: '' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.meetings.cancel, { id: own, reason: '' })).rejects.toThrow('Unauthorized');
-    expect(calcom).not.toHaveBeenCalled();
-  });
-
   test('returns the free times and explains when one is taken', async () => {
     // Create Backend
     const t = createTestBackend();

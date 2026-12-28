@@ -13,7 +13,7 @@ import schema from '../schema';
 export const testEnv = {
   // Clerk
   CLERK_ADMINS_JWT_DOMAIN: 'https://admins.test.clerk.accounts.dev',
-  CLERK_ADMINS_WEBHOOK_SECRET: 'whsec_admins_test',
+  CLERK_ADMINS_WEBHOOK_SECRET: 'whsec_YWRtaW5zX3Rlc3Q=',
 
   CLERK_CLIENTS_SECRET_KEY: 'sk_test_clients',
   CLERK_CLIENTS_JWT_DOMAIN: 'https://clients.test.clerk.accounts.dev',

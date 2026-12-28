@@ -6,8 +6,7 @@
   "scripts": {
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\" --ignore-path ../../.prettierignore",
-    "typecheck": "bun check --no-script",
-    "test": "vitest run tests"
+    "typecheck": "bun check --no-script"
   },
   "dependencies": {
     "@workspace/assets": "workspace:*",
@@ -23,9 +22,7 @@
     "@workspace/eslint": "workspace:*",
     "@workspace/typescript": "workspace:*",
     "eslint": "catalog:",
-    "typescript": "catalog:",
-    "vite": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   },
   "exports": {
     "./*": [

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
-import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
+import { asAdmin, createTestBackend, firstPage } from './test.setup';
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -34,24 +34,6 @@ describe('Convex conversations', () => {
       ['assistant', 'Book a call.']
     ]);
     expect(record!.expires).toBe(record!.updated + 90 * day);
-  });
-
-  test('only opens the conversations to admins', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    await t.mutation(api.conversations.append, { chatId: 'a', question: 'Hello', answer: 'Hi.' });
-    const {
-      page: [conversation]
-    } = await asAdmin(t).query(api.conversations.browse, firstPage);
-    const id = conversation!._id;
-
-    // Verify Access
-    for (const visitor of [t, asClient(t)]) {
-      await expect(visitor.query(api.conversations.browse, firstPage)).rejects.toThrow('Unauthorized');
-      await expect(visitor.query(api.conversations.get, { id })).rejects.toThrow('Unauthorized');
-      await expect(visitor.mutation(api.conversations.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
-      await expect(visitor.mutation(api.conversations.remove, { id })).rejects.toThrow('Unauthorized');
-    }
   });
 
   test('stops saving long conversations and too many messages', async () => {

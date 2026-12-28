@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
+import { buckets } from '../buckets';
 import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
 import type { TestBackend } from './test.setup';
 
@@ -41,7 +42,11 @@ function getTargets(t: TestBackend, id: Id<'multimedia'>) {
 describe('Convex multimedia attachments', () => {
   // Keep scheduled R2 requests from leaving the test
   beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout'] }));
-  afterEach(() => void vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   test('keeps a file until its last attachment is removed', async () => {
     // Create Backend
@@ -149,6 +154,27 @@ describe('Convex multimedia attachments', () => {
     await expect(asClient(t).query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
     const scheduled = await t.run((ctx) => ctx.db.system.query('_scheduled_functions').collect());
     expect(scheduled.map(({ name }) => name)).toEqual([expect.stringContaining('internalHide')]);
+
+    // Verify Bucket
+    const [{ args }] = scheduled as never as [{ args: [{ id: Id<'multimedia'>; key: string }] }];
+    vi.stubGlobal('fetch', async () => new Response('<CopyObjectResult/>'));
+    vi.spyOn(buckets.private, 'syncMetadata').mockResolvedValue();
+    await t.action(internal.multimedia.internalHide, args[0]);
+    await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ bucket: 'private' });
+  });
+
+  test('keeps a file where it is when its copy fails', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const withAdmin = asAdmin(t);
+    const id = await createFile(t);
+
+    // Verify Move, Copies Can Also Fail With a Successful Status
+    for (const response of [new Response('', { status: 500 }), new Response('<Error/>')]) {
+      vi.stubGlobal('fetch', async () => response);
+      await expect(withAdmin.action(api.multimedia.move, { id, bucket: 'public' })).rejects.toThrow('File not copied');
+      await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ bucket: 'private' });
+    }
   });
 
   test('opens the files of a thread to its owner until it is removed', async () => {

@@ -63,20 +63,6 @@ describe('Convex multimedia isolation', () => {
   beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout'] }));
   afterEach(() => void vi.useRealTimers());
 
-  test.each(['hiddenFile', 'foreignFile'] as const)('prevents a client from accessing a %s', async (name) => {
-    // Create Backend
-    const t = createTestBackend();
-    const { [name]: id } = await seedTenantMultimedia(t);
-    const withClient = asClient(t);
-
-    // Verify Access
-    await expect(withClient.query(api.multimedia.clientGet, { id })).resolves.toBeNull();
-    await expect(withClient.mutation(api.multimedia.clientUpdate, { id, name: 'Unauthorized change' })).rejects.toThrow('Unauthorized');
-    await expect(withClient.mutation(api.multimedia.clientRemove, { id })).rejects.toThrow('Unauthorized');
-    await expect(withClient.action(api.multimedia.move, { id, bucket: 'public' })).rejects.toThrow('Unauthorized');
-    await expect(asAdmin(t).query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id, name: upload.name });
-  });
-
   test('allows a client to read, update and remove a visible file with a legacy key', async () => {
     // Create Backend
     const t = createTestBackend();

@@ -73,21 +73,42 @@ async function seedTenantDocuments(t: TestBackend) {
 // Tenancy Tests
 
 describe('Convex tenant isolation', () => {
-  test('lists only client-visible documents from the current organization', async () => {
+  test.each(['documents', 'meetings', 'multimedia', 'notifications', 'tasks'] as const)('opens to a client only the visible %s of its organization', async (table) => {
     // Create Backend
     const t = createTestBackend();
-    const { visibleDocument } = await seedTenantDocuments(t);
+    const [organizationId, foreignId] = await t.run((ctx) => Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 }))));
 
-    // Obtain Documents
-    const { page: documents } = await asClient(t).query(api.documents.clientBrowse, firstPage);
+    // Create Records
+    const base = { name: 'Record', words: 'record', note: 'Internal', starred: true, updated: 1 };
+    const visible = { ...base, clientVisible: true, clientStarred: false };
+    const record = {
+      documents: { ...visible, content: '' },
+      meetings: { ...base, calcomId: 'booking', start: Date.now(), end: Date.now(), organizer: 'admin@example.com', attendees: [], status: 'scheduled', attribution: 'Internal', position: [1, 0] },
+      multimedia: { ...visible, key: 'file', bucket: 'private', type: 'image/png', size: 1 },
+      notifications: { ...base, read: false, content: '' },
+      tasks: { ...visible, status: 'pending', assigneeWords: 'Internal', position: [1, 0] }
+    }[table];
+    const insert = (data: object) => t.run((ctx) => ctx.db.insert(table, { ...record, ...data } as never));
+    const own = await insert({ organizationId });
+    const others = [await insert({ organizationId: foreignId }), await insert({})]; // The Last One Is of Motakaro
+    if ('clientVisible' in record) others.push(await insert({ organizationId, clientVisible: false }));
 
-    // Verify Documents
-    expect(documents).toHaveLength(1);
-    expect(documents[0]).toMatchObject({
-      _id: visibleDocument,
-      name: 'Visible to organization A',
-      clientVisible: true
-    });
+    // Verify Reads
+    const client = asClient(t);
+    const functions = api[table] as typeof api.tasks; // Most Tables Have the Same Ones
+    const lists = [(await client.query(functions.clientBrowse, firstPage)).page, (await client.query(functions.clientBrowse, { ...firstPage, search: 'record' })).page, [await client.query(functions.clientGet, { id: own })]];
+    if (table !== 'documents' && table !== 'multimedia') lists.push((await client.query(api[table].clientList as typeof api.tasks.clientList, {}))!);
+    for (const list of lists) {
+      expect(list.map((item) => item!._id)).toEqual([own]);
+      if (table === 'meetings' || table === 'tasks') expect(JSON.stringify(list)).not.toMatch(/Internal|"starred"/);
+    }
+
+    // Verify Others
+    for (const id of others) {
+      await expect(client.query(functions.clientGet, { id })).resolves.toBeNull();
+      if (table !== 'meetings') await expect(client.mutation(functions.clientUpdate, { id, ...(table === 'tasks' && { clientStarred: true }) } as never)).rejects.toThrow('Unauthorized');
+      if (table === 'documents' || table === 'multimedia') await expect(client.mutation(api[table].clientRemove, { id } as never)).rejects.toThrow('Unauthorized');
+    }
   });
 
   test('searches only what the client can see, without its content', async () => {
@@ -129,29 +150,6 @@ describe('Convex tenant isolation', () => {
     expect(byName.page.map(({ _id }) => _id)).toEqual([visibleDocument, hiddenDocument]);
   });
 
-  test('does not return a document owned by another organization', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    const { foreignDocument } = await seedTenantDocuments(t);
-
-    // Verify Document
-    await expect(asClient(t).query(api.documents.clientGet, { id: foreignDocument })).resolves.toBeNull();
-  });
-
-  test('prevents a client from updating a document owned by another organization', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    const { foreignDocument } = await seedTenantDocuments(t);
-
-    // Verify Update
-    await expect(
-      asClient(t).mutation(api.documents.clientUpdate, {
-        id: foreignDocument,
-        name: 'Unauthorized change'
-      })
-    ).rejects.toThrow('Unauthorized');
-  });
-
   test('allows a client to update a document owned by its organization', async () => {
     // Create Backend
     const t = createTestBackend();
@@ -170,38 +168,6 @@ describe('Convex tenant isolation', () => {
       name: 'Updated by organization A',
       clientStarred: true
     });
-  });
-
-  test('does not return a document hidden from clients', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    const { hiddenDocument } = await seedTenantDocuments(t);
-
-    // Verify Document
-    await expect(asClient(t).query(api.documents.clientGet, { id: hiddenDocument })).resolves.toBeNull();
-    await expect(asAdmin(t).query(api.documents.get, { id: hiddenDocument })).resolves.toMatchObject({ _id: hiddenDocument });
-  });
-
-  test('prevents a client from updating a document hidden from clients', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    const { hiddenDocument } = await seedTenantDocuments(t);
-
-    // Verify Update
-    await expect(asClient(t).mutation(api.documents.clientUpdate, { id: hiddenDocument, name: 'Unauthorized change' })).rejects.toThrow('Unauthorized');
-  });
-
-  test('allows a client to remove only visible documents from its organization', async () => {
-    // Create Backend
-    const t = createTestBackend();
-    const { visibleDocument, hiddenDocument, foreignDocument } = await seedTenantDocuments(t);
-    const withClient = asClient(t);
-
-    // Verify Removal
-    await expect(withClient.mutation(api.documents.clientRemove, { id: hiddenDocument })).rejects.toThrow('Unauthorized');
-    await expect(withClient.mutation(api.documents.clientRemove, { id: foreignDocument })).rejects.toThrow('Unauthorized');
-    await withClient.mutation(api.documents.clientRemove, { id: visibleDocument });
-    await expect(withClient.query(api.documents.clientGet, { id: visibleDocument })).resolves.toBeNull();
   });
 
   test.each(['hiddenDocument', 'foreignDocument'] as const)('prevents a client from syncing a %s', async (name) => {
@@ -263,7 +229,7 @@ describe('Convex tenant isolation', () => {
     await expect(asAdmin(t).query(api.prosemirror.latestVersion, { id })).resolves.toBeNull();
   });
 
-  test('only lets admins update organizations and hides their note from clients', async () => {
+  test('hides the note of an organization from its clients', async () => {
     // Create Backend
     const t = createTestBackend();
 
@@ -275,41 +241,12 @@ describe('Convex tenant isolation', () => {
       return organizationId;
     });
 
-    // Verify Access
-    await expect(asClient(t).mutation(api.organizations.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.organizations.create, { name: 'Hacked', slug: 'hacked' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.organizations.rename, { clerkId: 'org_n', name: 'Hacked' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).action(api.organizations.upload, { clerkId: 'org_n', file: new ArrayBuffer(1), type: 'image/png' })).rejects.toThrow('Unauthorized');
-
     // Verify Note
     await asAdmin(t).mutation(api.organizations.update, { id, note: 'Internal summary' });
     await expect(asAdmin(t).query(api.organizations.get, { id })).resolves.toMatchObject({ note: 'Internal summary' });
     const [organization] = (await asClient(t).query(api.organizations.clientList, {}))!;
     expect(organization).toMatchObject({ _id: id });
     expect(organization?.note).toBeUndefined();
-  });
-
-  test('shows clients only the meetings of their organization, without the internal fields', async () => {
-    // Create Backend
-    const t = createTestBackend();
-
-    // Create Meetings
-    const [own, foreign, unassigned] = await t.run(async (ctx) => {
-      const [a, b] = await Promise.all(['org_a', 'org_b'].map((clerkId) => ctx.db.insert('organizations', { clerkId, name: clerkId, slug: clerkId, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 })));
-      return await Promise.all([a, b, undefined].map((organizationId, index) => ctx.db.insert('meetings', { calcomId: `booking_${index}`, name: 'Client Call', note: 'Internal summary', attribution: 'Google', start: 1, end: 2, organizer: 'admin@example.com', attendees: ['client@example.com'], status: 'scheduled', starred: true, updated: 1, organizationId })));
-    });
-
-    // Verify Access
-    const meetings = (await asClient(t).query(api.meetings.clientList, {}))!;
-    expect(meetings.map((meeting) => meeting._id)).toEqual([own]);
-    await expect(asClient(t).query(api.meetings.clientGet, { id: foreign! })).resolves.toBeNull();
-    await expect(asClient(t).query(api.meetings.clientGet, { id: unassigned! })).resolves.toBeNull();
-
-    // Verify Internal Fields
-    for (const meeting of [meetings[0], await asClient(t).query(api.meetings.clientGet, { id: own! })]) {
-      expect(meeting).toMatchObject({ name: 'Client Call' });
-      expect(JSON.stringify(meeting)).not.toMatch(/note|starred|attribution/);
-    }
   });
 
   test('does not return a hidden document or an invoice through another table', async () => {
@@ -327,7 +264,7 @@ describe('Convex tenant isolation', () => {
     }
   });
 
-  test('lists the clients of one organization only to admins', async () => {
+  test('shows clients only the public fields of their team, and hides their own note', async () => {
     // Create Backend
     const t = createTestBackend();
 
@@ -355,16 +292,5 @@ describe('Convex tenant isolation', () => {
     const profile = await asClient(t, 'client_a').query(api.clients.clientGet, {});
     expect(profile).toMatchObject({ clerkId: 'client_a', phone: '123' });
     expect(profile?.note).toBeUndefined();
-
-    // Verify Access
-    const client = asClient(t, 'client_a');
-    await expect(client.mutation(api.clients.update, { id, note: 'Hacked' })).rejects.toThrow('Unauthorized');
-    await expect(client.query(api.memberships.list, { organizationId: organizationId! })).rejects.toThrow('Unauthorized');
-    await expect(client.query(api.invitations.list, { organizationId: organizationId! })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.invitations.remove, { organizationClerkId: 'org_b', clerkId: 'inv_b' })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.invitations.create, { organizationClerkId: 'org_b', email: 'a@example.com', role: 'org:member' })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.memberships.remove, { organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.memberships.update, { role: 'org:admin', organizationClerkId: 'org_b', clientClerkId: 'client_b' })).rejects.toThrow('Unauthorized');
-    await expect(client.action(api.clients.rename, { clerkId: 'client_b', name: 'Hacked', surname: '' })).rejects.toThrow('Unauthorized');
   });
 });

@@ -83,12 +83,6 @@ describe('Convex tasks', () => {
     for (const id of [hidden, foreign, internal]) {
       await expect(asClient(t).mutation(api.tasks.clientUpdate, { id, clientStarred: true })).rejects.toThrow('Unauthorized');
     }
-
-    // Verify Access
-    await expect(asClient(t).query(api.tasks.list, {})).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).mutation(api.tasks.create, task)).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).mutation(api.tasks.update, { id: visible, name: 'Hacked' })).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).mutation(api.tasks.remove, { id: visible })).rejects.toThrow('Unauthorized');
   });
 
   test('removes the date and the assignees only when they are cleared', async () => {

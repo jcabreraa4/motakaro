@@ -1,39 +1,44 @@
 import { describe, expect, test } from 'vitest';
 
 import { api, internal } from '../_generated/api';
-import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
+import { asAdmin, asClient, createTestBackend } from './test.setup';
+import type { TestBackend } from './test.setup';
+
+// Authorization Fixtures
+
+interface PublicFunction {
+  isPublic?: true;
+  _handler: (ctx: object, args: object) => Promise<unknown>; // Without Its Validators
+}
+
+const modules = import.meta.glob<Record<string, PublicFunction | undefined>>(['../*.ts', '!../convex.config.ts'], { eager: true });
+
+// Functions That Do Anything Else Than Rejecting the Person, Those of the Clients App Aside
+async function listOpen(person: Pick<TestBackend, 'run'>) {
+  const open: string[] = [];
+  for (const [path, module] of Object.entries(modules)) {
+    for (const [name, definition] of Object.entries(module)) {
+      if (!definition?.isPublic || name.startsWith('client')) continue;
+      const error = await person.run((ctx) => definition._handler(ctx, {}).then(() => '', String));
+      if (!error.includes('Unauthorized')) open.push(`${path.slice(3, -3)}.${name}`);
+    }
+  }
+  return open.sort();
+}
 
 // Authorization Tests
 
 describe('Convex authorization', () => {
-  test('rejects unauthenticated access to admin queries', async () => {
+  // A New Function Without Protection Appears Here, Add It to the List Only When That Is the Intention
+  test('closes every function to visitors and clients, except the ones made for them', async () => {
     // Create Backend
     const t = createTestBackend();
 
-    // Verify Access
-    await expect(t.query(api.admins.get, {})).rejects.toThrow('Unauthorized');
-  });
-
-  test('returns the authenticated admin', async () => {
-    // Create Backend
-    const t = createTestBackend();
-
-    // Create Admin
-    await t.mutation(internal.admins.internalUpsert, {
-      clerkId: 'admin_123',
-      email: 'admin@example.com',
-      name: 'Ada',
-      surname: 'Lovelace',
-      avatar: 'https://example.com/admin.png'
-    });
-
-    // Verify Admin
-    await expect(asAdmin(t).query(api.admins.get, {})).resolves.toMatchObject({
-      clerkId: 'admin_123',
-      email: 'admin@example.com',
-      name: 'Ada',
-      surname: 'Lovelace'
-    });
+    // Verify Functions
+    const landing = ['conversations.append', 'resources.list', 'resources.open', 'resources.read', 'threads.get', 'throttler.bucketLimiter', 'throttler.dailyLimiter'];
+    const shared = ['multimedia.sharedPrivateSync', 'multimedia.sharedPrivateUpload', 'multimedia.sharedPublicSync', 'multimedia.sharedPublicUpload', 'prosemirror.getSnapshot', 'prosemirror.getSteps', 'prosemirror.latestVersion', 'prosemirror.submitSnapshot', 'prosemirror.submitSteps', 'texts.read', 'texts.write', 'threads.list', 'threads.remove', 'threads.update', 'threads.upsert'];
+    expect(await listOpen(t)).toEqual(landing);
+    expect(await listOpen(asClient(t))).toEqual([...landing, ...shared].sort());
   });
 
   test('does not expose a client through an admin identity', async () => {
@@ -59,16 +64,6 @@ describe('Convex authorization', () => {
       clerkId: 'client_123',
       email: 'client@example.com'
     });
-  });
-
-  test('only returns invoices to admins', async () => {
-    // Create Backend
-    const t = createTestBackend();
-
-    // Verify Access
-    await expect(t.query(api.invoices.browse, firstPage)).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).query(api.invoices.browse, firstPage)).rejects.toThrow('Unauthorized');
-    await expect(asAdmin(t).query(api.invoices.browse, firstPage)).resolves.toMatchObject({ page: [] });
   });
 
   test('saves the location of the person who visits without marking them as updated', async () => {

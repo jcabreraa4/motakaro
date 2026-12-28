@@ -14,4 +14,4 @@
 - Records are read with `records.ts`, where `get` returns null and `verify` fails. The ones of clients check their organization and if they are visible.
 - Fields that come from other fields, like the words of the search, are declared in `derived.ts` and update by themselves.
 - Mutations always come from `functions.ts`. From anywhere else they would leave those fields behind, so ESLint does not allow it.
-- A plain `query` is only for what the functions above do not cover, like the public pages of the landing, and checks the access by itself.
+- A plain `query` is only for what the functions above do not cover, like the public pages of the landing, and checks the access by itself. If it is open to visitors or clients, add it to the list in `authorization.test.ts`.
