@@ -1,51 +1,19 @@
-import { CopyObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { R2 } from '@convex-dev/r2';
 import { ConvexError, v } from 'convex/values';
 
 import { api, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
-import { canOpenFile, canOpenTarget } from './access';
+import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './access';
 import { attachFile, detachFile, getAttachment } from './attachments';
-import { verifyClientOrganization, verifyIdentity } from './auth';
-import { buckets } from './buckets';
-import { env } from './env';
+import { buckets, copyObject, obtainDownloadUrl, obtainFileUrl } from './buckets';
 import { adminAction, adminMutation, adminQuery, clientMutation, clientQuery, internalMutation, mutation } from './functions';
 import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
 import { getUploadError } from './uploads';
 
-// Upload Keys
-
-const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-
-// Clients Have a Prefix
-async function obtainKeyPrefix(ctx: QueryCtx | MutationCtx) {
-  // Verify Identity
-  const { issuer } = await verifyIdentity(ctx);
-
-  // Filter Clients
-  if (issuer === 'admins') return null;
-
-  // Verify Organization
-  const organization = await verifyClientOrganization(ctx);
-
-  // Return Prefix
-  return `${organization._id}/`;
-}
-
-async function verifyKeyAccess(ctx: QueryCtx | MutationCtx, key: string) {
-  // Obtain Prefix
-  const prefix = await obtainKeyPrefix(ctx);
-  if (prefix === null) return;
-
-  // Check Ownership
-  if (!key.startsWith(prefix) || !uuidPattern.test(key.slice(prefix.length))) {
-    throw new ConvexError('Unauthorized');
-  }
-}
+// Upload Files
 
 async function verifyKeyUnused(ctx: QueryCtx | MutationCtx, key: string) {
   // Obtain File
@@ -74,40 +42,7 @@ function verifyUploadLimits(file: { name: string; type: string; size: number }) 
   if (error) throw new ConvexError(error);
 }
 
-// File Urls
-
-const urlWindow = 12 * 60 * 60;
-
-// Same Url per Window
-export async function obtainFileUrl(file: Doc<'multimedia'>) {
-  // Return Public Url
-  if (file.bucket === 'public') return `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
-
-  // Return Private Url
-  const signingDate = new Date(Math.floor(Date.now() / (urlWindow * 1000)) * urlWindow * 1000);
-  const command = new GetObjectCommand({ Bucket: buckets.private.config.bucket, Key: file.key });
-  return await getSignedUrl(buckets.private.client, command, { signingDate, expiresIn: urlWindow * 2 });
-}
-
-// Signed to Force Download
-async function obtainDownloadUrl(file: Doc<'multimedia'>) {
-  const bucket = buckets[file.bucket];
-  const name = encodeURIComponent(file.name || 'Untitled File').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
-  const command = new GetObjectCommand({ Bucket: bucket.config.bucket, Key: file.key, ResponseContentDisposition: `attachment; filename*=UTF-8''${name}` });
-  return await getSignedUrl(bucket.client, command, { expiresIn: 60 * 60 });
-}
-
-// Convex Can Not Parse XML
-async function copyObject(source: R2, target: R2, key: string) {
-  const copySource = `${source.config.bucket}/${key}`;
-  const command = new CopyObjectCommand({ Bucket: target.config.bucket, Key: key, CopySource: copySource });
-  const url = await getSignedUrl(target.client, command, { unhoistableHeaders: new Set(['x-amz-copy-source']) });
-  const response = await fetch(url, { method: 'PUT', headers: { 'x-amz-copy-source': copySource } });
-
-  // Errors Can Return 200
-  const body = await response.text();
-  if (!response.ok || !body.includes('<CopyObjectResult')) throw new ConvexError('File not copied');
-}
+// Library Files
 
 // Copy Before Removing
 async function moveFile(ctx: ActionCtx, id: Id<'multimedia'>, key: string, bucket: Doc<'multimedia'>['bucket']) {
@@ -116,8 +51,6 @@ async function moveFile(ctx: ActionCtx, id: Id<'multimedia'>, key: string, bucke
   await buckets[bucket].syncMetadata(ctx, key);
   await ctx.runMutation(internal.multimedia.internalMove, { id, bucket });
 }
-
-// Library Files
 
 async function removeFromLibrary(ctx: MutationCtx, id: Id<'multimedia'>) {
   // Detach File

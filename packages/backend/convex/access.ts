@@ -5,6 +5,8 @@ import type { MutationCtx, QueryCtx } from './_generated/server';
 import { verifyClientOrganization, verifyIdentity } from './auth';
 import { isVisible } from './records';
 
+const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
 // Person and Organization
 export async function verifyOwner(ctx: QueryCtx | MutationCtx) {
   const { identity, issuer } = await verifyIdentity(ctx);
@@ -46,4 +48,30 @@ export async function canOpenFile(ctx: QueryCtx | MutationCtx, file: Doc<'multim
     .collect();
   const opened = await Promise.all(attachments.map(({ target }) => canOpenTarget(ctx, target, file)));
   return opened.includes(true);
+}
+
+// Clients Have a Prefix
+export async function obtainKeyPrefix(ctx: QueryCtx | MutationCtx) {
+  // Verify Identity
+  const { issuer } = await verifyIdentity(ctx);
+
+  // Filter Clients
+  if (issuer === 'admins') return null;
+
+  // Verify Organization
+  const organization = await verifyClientOrganization(ctx);
+
+  // Return Prefix
+  return `${organization._id}/`;
+}
+
+export async function verifyKeyAccess(ctx: QueryCtx | MutationCtx, key: string) {
+  // Obtain Prefix
+  const prefix = await obtainKeyPrefix(ctx);
+  if (prefix === null) return;
+
+  // Check Ownership
+  if (!key.startsWith(prefix) || !uuidPattern.test(key.slice(prefix.length))) {
+    throw new ConvexError('Unauthorized');
+  }
 }

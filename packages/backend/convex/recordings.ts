@@ -7,9 +7,8 @@ import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { attachFile } from './attachments';
-import { buckets } from './buckets';
+import { buckets, obtainFileUrl } from './buckets';
 import { internalMutation } from './functions';
-import { obtainFileUrl } from './multimedia';
 import { verifyMeeting, verifyRecord } from './records';
 
 // Too Large for Convex

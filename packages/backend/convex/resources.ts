@@ -2,8 +2,8 @@ import { v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
+import { obtainFileUrl } from './buckets';
 import { adminMutation, adminQuery } from './functions';
-import { obtainFileUrl } from './multimedia';
 import { getPage, mapPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
 import { getRecord, verifyRecord } from './records';

@@ -13,6 +13,7 @@ The database and the server of all the apps, in Convex.
 | Know who calls                       | `functions.ts`                |
 | Read a record by its id              | `records.ts`                  |
 | Know who opens a file or a thread    | `access.ts`                   |
+| Links and copies of the files        | `buckets.ts`                  |
 | List in parts, with search and order | `pages.ts`                    |
 | Fields that come from other fields   | `derived.ts`                  |
 | Notify the team or an organization   | `notifier.ts`                 |
