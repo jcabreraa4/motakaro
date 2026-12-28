@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import type { Permission } from '@workspace/backend/schema';
 
+import { createRecord } from '../tools/create-record';
 import { listRecords } from '../tools/list-records';
 import { openPage } from '../tools/open-page';
 import { removeRecord } from '../tools/remove-record';
@@ -25,17 +26,20 @@ const tasks = defineSection({
   list: async () => records,
   get: async (_, id) => records.find((record) => record._id === id),
   toRow: ({ _id, name, date }) => ({ id: _id, name, date }),
-  create: { input: z.object({ name: z.string() }), run: async () => 'd' },
-  update: { input: z.object({ name: z.string(), starred: z.boolean() }).partial(), isSensitive: ({ name }) => name === 'Secret', run: update },
+  create: { input: z.object({ name: z.string(), clientVisible: z.boolean().optional() }), run: async () => 'd' },
+  update: { input: z.object({ name: z.string(), note: z.string(), starred: z.boolean() }).partial(), isSensitive: ({ name }) => name === 'Secret', run: update },
   remove: async () => {}
 });
+
+// Its Clients Also See the Note
+const documents = defineSection({ ...tasks, name: 'document', hasSharedNote: true });
 
 const invoices = defineSection({ name: 'invoice', list: async () => [], get: async () => null, toRow: ({ _id }) => ({ id: _id }) });
 
 let permission: Permission = 'ask';
 
 const workspace: Workspace = {
-  sections: { tasks, invoices },
+  sections: { tasks, documents, invoices },
   open: async () => ({ convex: {} as never, timeZone: 'Europe/Madrid', names: {} }),
   getPermission: async () => permission,
   isShared: ({ clientVisible }) => !!clientVisible
@@ -77,7 +81,8 @@ describe('inputs', () => {
 
 describe('approvals', () => {
   const ask = (tool: { approval?: unknown }, toolInput: object) => (tool.approval as { request: (ctx: object) => unknown }).request({ session: {}, toolInput });
-  const askUpdate = (id: string, data: object) => ask(updateRecord(workspace), { id, record: { section: 'tasks', ...data } });
+  const askCreate = (data: object) => ask(createRecord(workspace), { record: { section: 'tasks', name: 'New', ...data } });
+  const askUpdate = (id: string, data: object, section = 'tasks') => ask(updateRecord(workspace), { id, record: { section, ...data } });
   const askText = (id: string, change: object) => ask(writeText(workspace, ['tasks']), { section: 'tasks', id, change });
 
   it('asks only when the change reaches someone else', async () => {
@@ -86,6 +91,18 @@ describe('approvals', () => {
     expect(await askUpdate('b', { starred: true })).toBe('not-applicable');
     expect(await askUpdate('a', { clientVisible: true })).toBe('user-approval');
     expect(await askUpdate('a', { name: 'Secret' })).toBe('user-approval');
+  });
+
+  it('asks to change a note only when a client sees it', async () => {
+    expect(await askUpdate('b', { note: 'Pays late' })).toBe('not-applicable');
+    expect(await askUpdate('a', { note: 'Pays late' }, 'documents')).toBe('not-applicable');
+    expect(await askUpdate('b', { note: 'Pays late' }, 'documents')).toBe('user-approval');
+  });
+
+  it('asks to create something shared and to delete anything', async () => {
+    expect(await askCreate({})).toBe('not-applicable');
+    expect(await askCreate({ clientVisible: true })).toBe('user-approval');
+    expect(await ask(removeRecord(workspace), { section: 'tasks', id: 'a', reason: '' })).toBe('user-approval');
   });
 
   it('never replaces a written text without asking', async () => {

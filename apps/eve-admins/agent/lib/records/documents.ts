@@ -10,13 +10,14 @@ import { listEverywhere } from '@/agent/lib/records/list-everywhere';
 
 const fields = z.object({
   name: z.string(),
-  note: z.string(),
+  note: z.string().describe('The client sees it when the document is visible'),
   starred: z.boolean(),
   clientVisible: z.boolean().describe('The client sees and edits the document')
 });
 
 export const documents = defineSection({
   name: 'document',
+  hasSharedNote: true,
   list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.documents.browse, { search: '', organizationId, paginationOpts }))),
   get: ({ convex }, id) => convex.query(api.documents.get, { id }),
   toRow: (document, { timeZone, names }) => ({

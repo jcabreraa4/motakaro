@@ -6,7 +6,7 @@ import { recordSchema } from '@workspace/records/utils/record-schema';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
 // Only Seen by the Person or Their Team
-const internalFields = ['starred', 'clientStarred', 'note', 'read'];
+const internalFields = ['starred', 'clientStarred', 'read'];
 
 export function updateRecord(workspace: Workspace) {
   return defineTool({
@@ -21,7 +21,7 @@ export function updateRecord(workspace: Workspace) {
         const { section: name, ...data } = toolInput.record;
         const section = getSection(workspace, name);
         if (section.update?.isSensitive?.(data)) return 'user-approval';
-        if (Object.keys(data).every((field) => internalFields.includes(field))) return 'not-applicable';
+        if (Object.keys(data).every((field) => internalFields.includes(field) || (field === 'note' && !section.hasSharedNote))) return 'not-applicable';
 
         // Check Who Sees It, Before and After the Change
         const access = await workspace.open({ session });

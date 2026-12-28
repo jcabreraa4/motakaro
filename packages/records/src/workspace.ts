@@ -35,6 +35,7 @@ export interface Filters {
 // Methods Accept Any Section in the Same List
 export interface Section<T extends RecordData = RecordData, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
+  hasSharedNote?: boolean; // The Clients Also See It
   list(ctx: RecordsContext, filters: Filters): Promise<T[]>;
   get(access: Access, id: string): Promise<T | null | undefined>;
   toRow(record: T, ctx: RecordsContext): Row;
