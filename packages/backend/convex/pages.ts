@@ -23,6 +23,7 @@ interface PageOptions<Table extends TableNames> {
 }
 
 const maxRows = 1000; // Read in Each Part When There Are Few Matches
+const maxBytes = 4 * 1024 * 1024; // Documents Can Be Long
 
 // Columns Sorted by Another Field
 const fields: Record<string, string> = { name: 'words', organization: 'organizationWords', assignees: 'assigneeWords', due: 'dueWords' };
@@ -77,7 +78,7 @@ export async function getPage<Table extends BrowsedTable>(ctx: QueryCtx, table: 
   // Return Records
   const records = select(ctx, table, scope, sort ? (fields[sort.id] ?? sort.id) : order).order(sort?.desc === false ? 'asc' : 'desc');
   const filtered = filters.length ? records.filter((q) => q.and(...filters.map(([name, value]) => q.eq(q.field(name as never), value as never)))) : records;
-  return await filtered.paginate({ ...paginationOpts, maximumRowsRead: maxRows });
+  return await filtered.paginate({ ...paginationOpts, maximumRowsRead: maxRows, maximumBytesRead: maxBytes });
 }
 
 export async function mapPage<Item, Result>({ page, ...result }: PaginationResult<Item>, map: (item: Item) => Result | Promise<Result>): Promise<PaginationResult<Result>> {

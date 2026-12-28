@@ -115,6 +115,25 @@ describe('Convex pages', () => {
     expect(records).toMatchObject([{ words: 'long' }, { words: 'last' }]);
   });
 
+  test('lists long documents in smaller parts', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const document = { name: 'Long', note: '', content: 'a'.repeat(100_000), starred: false, updated: 1, clientVisible: false, clientStarred: false };
+    const insert = async () => await t.run(async (ctx) => await Promise.all(Array.from({ length: 100 }, () => ctx.db.insert('documents', document))));
+    await insert();
+    await insert();
+
+    // Verify Pages
+    const browse = async (cursor: string | null) => await asAdmin(t).query(api.documents.browse, { search: '', paginationOpts: { numItems: 200, cursor } });
+    let { page, isDone, continueCursor } = await browse(null);
+    let total = page.length;
+    while (!isDone) {
+      ({ page, isDone, continueCursor } = await browse(continueCursor));
+      total += page.length;
+    }
+    expect(total).toBe(200);
+  });
+
   test('knows if there are notifications to read', async () => {
     // Create Backend
     const t = createTestBackend();
