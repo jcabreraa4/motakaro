@@ -113,6 +113,13 @@ jobs:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
         run: bunx convex deploy --yes
 
+      # Fills the derived fields of older records, and does nothing with the ones that already have them
+      - name: Derive Fields
+        working-directory: packages/backend
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: bunx convex run migrations:internalDerive
+
   # Deploy Trigger
   trigger:
     name: Deploy Trigger
