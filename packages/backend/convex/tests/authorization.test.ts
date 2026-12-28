@@ -36,7 +36,7 @@ describe('Convex authorization', () => {
 
     // Verify Functions
     const landing = ['conversations.append', 'resources.list', 'resources.open', 'resources.read', 'threads.get', 'throttler.bucketLimiter', 'throttler.dailyLimiter'];
-    const shared = ['multimedia.sharedPrivateSync', 'multimedia.sharedPrivateUpload', 'multimedia.sharedPublicSync', 'multimedia.sharedPublicUpload', 'prosemirror.getSnapshot', 'prosemirror.getSteps', 'prosemirror.latestVersion', 'prosemirror.submitSnapshot', 'prosemirror.submitSteps', 'texts.read', 'texts.write', 'threads.list', 'threads.remove', 'threads.update', 'threads.upsert'];
+    const shared = ['cursors.list', 'cursors.remove', 'cursors.upsert', 'multimedia.sharedPrivateSync', 'multimedia.sharedPrivateUpload', 'multimedia.sharedPublicSync', 'multimedia.sharedPublicUpload', 'prosemirror.getSnapshot', 'prosemirror.getSteps', 'prosemirror.latestVersion', 'prosemirror.submitSnapshot', 'prosemirror.submitSteps', 'texts.read', 'texts.write', 'threads.list', 'threads.remove', 'threads.update', 'threads.upsert'];
     expect(await listOpen(t)).toEqual(landing);
     expect(await listOpen(asClient(t))).toEqual([...landing, ...shared].sort());
   });

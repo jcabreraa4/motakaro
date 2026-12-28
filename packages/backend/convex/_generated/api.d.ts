@@ -18,6 +18,7 @@ import type * as clerk from "../clerk.js";
 import type * as clients from "../clients.js";
 import type * as conversations from "../conversations.js";
 import type * as crons from "../crons.js";
+import type * as cursors from "../cursors.js";
 import type * as derived from "../derived.js";
 import type * as documents from "../documents.js";
 import type * as env from "../env.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   clients: typeof clients;
   conversations: typeof conversations;
   crons: typeof crons;
+  cursors: typeof cursors;
   derived: typeof derived;
   documents: typeof documents;
   env: typeof env;

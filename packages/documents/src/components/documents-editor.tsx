@@ -4,11 +4,14 @@ import { useTiptapSync } from '@convex-dev/prosemirror-sync/tiptap';
 import { EditorContent, useEditor } from '@tiptap/react';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { Cursor } from '@workspace/backend/schema';
+import { useCursors } from '@workspace/documents/hooks/use-cursors';
+import { Cursors } from '@workspace/tiptap/cursors';
 import { extensions } from '@workspace/tiptap/extensions';
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 
 interface DocumentsEditorProps {
-  id: string;
+  id: Cursor['target'];
 }
 
 // Also Writes the Text of the Resources
@@ -54,15 +57,17 @@ export function DocumentsEditor({ id }: DocumentsEditorProps) {
           class: 'focus:outline-none min-h-263.5 xl:px-14 xl:py-10'
         }
       },
-      extensions: [...extensions, realtime.extension!],
+      extensions: realtime.extension ? [...extensions, realtime.extension, Cursors] : extensions,
       immediatelyRender: false,
       editable: !realtime.isLoading && realtime.initialContent !== null
     },
     [id, realtime.extension, realtime.initialContent]
   );
 
+  useCursors(editor, id);
+
   return (
-    <section className="h-full overflow-y-auto">
+    <section className="h-full overflow-x-hidden overflow-y-auto">
       <div className="mx-auto min-h-263.5 w-full rounded-md p-2 xl:max-w-204 xl:border xl:p-0">{!realtime.isLoading && <EditorContent editor={editor} />}</div>
     </section>
   );

@@ -34,6 +34,9 @@ export const notificationsKind = v.union(v.literal('unread'), v.literal('importa
 // Attachments
 export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('resources'), v.id('threads'));
 
+// Cursors
+export const cursorsTarget = v.union(v.id('documents'), v.id('resources'));
+
 // Database Schema
 export default defineSchema({
   // Motakaro Admins
@@ -445,7 +448,21 @@ export default defineSchema({
     .index('by_slug', ['slug'])
     .index('by_published', ['published'])
     .index('by_starred_updated', ['starred', 'updated'])
-    .searchIndex('search_words', { searchField: 'words' })
+    .searchIndex('search_words', { searchField: 'words' }),
+
+  // Text Cursors
+  cursors: defineTable({
+    // Primary Columns
+    target: cursorsTarget, // Text Where They Are
+    sessionId: v.string(), // One for Each Open Editor
+    name: v.string(),
+
+    anchor: v.number(),
+    head: v.number(),
+    version: v.number(), // Of the Text With These Positions
+
+    updated: v.number()
+  }).index('by_target_sessionId', ['target', 'sessionId'])
 });
 
 // Schema Types
@@ -465,6 +482,7 @@ export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
 export type DocumentMetadata = Omit<Document, 'content'>;
+export type Cursor = Doc<'cursors'>;
 export type Invoice = Doc<'invoices'>;
 export type Thread = Doc<'threads'>;
 export type Conversation = Doc<'conversations'>;

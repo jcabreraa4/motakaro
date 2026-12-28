@@ -15,6 +15,33 @@
     min-height: 1lh;
   }
 
+  /* Cursors of the Others */
+  .text-cursor {
+    border-left: 2px solid var(--cursor);
+    margin-inline: -1px;
+    pointer-events: none;
+    position: relative;
+
+    &::after {
+      background-color: var(--cursor);
+      border-radius: 0.25rem 0.25rem 0.25rem 0;
+      bottom: 100%;
+      color: #ffffff;
+      content: attr(data-name);
+      font-size: 0.7rem;
+      font-weight: 500;
+      left: -2px;
+      line-height: 1;
+      padding: 0.2rem 0.3rem;
+      position: absolute;
+      white-space: nowrap;
+    }
+  }
+
+  .text-selection {
+    background-color: color-mix(in srgb, var(--cursor) 25%, transparent);
+  }
+
   /* Images Styling */
   img {
     display: block;
@@ -309,6 +336,14 @@
     color: #000000;
     min-height: 0;
     padding: 1.5cm;
+
+    .text-cursor {
+      display: none;
+    }
+
+    .text-selection {
+      background: none;
+    }
 
     img,
     video {

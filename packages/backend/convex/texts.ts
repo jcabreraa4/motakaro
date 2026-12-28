@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
-import type { Node } from '@tiptap/pm/model';
+import { Fragment, type Node } from '@tiptap/pm/model';
+import { Selection } from '@tiptap/pm/state';
 import { Step, Transform } from '@tiptap/pm/transform';
 import { ConvexError, v } from 'convex/values';
 
@@ -8,6 +9,7 @@ import { type TextBlock, fromMarkdown, schema, toBlocks } from '@workspace/tipta
 import { components } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
+import { agentDuration, saveCursor } from './cursors';
 import { mutation } from './functions';
 import { saveContent, verifyAccess } from './prosemirror';
 
@@ -108,12 +110,17 @@ export const write = mutation({
     if (end < start) throw new ConvexError('The range is upside down.');
     const isEverything = start === 0 && end === doc.childCount;
     const content = nodes.length || !isEverything ? nodes : [emptyParagraph];
-    const transform = new Transform(doc).replaceWith(findPosition(doc, start), findPosition(doc, end), content);
+    const position = findPosition(doc, start);
+    const transform = new Transform(doc).replaceWith(position, findPosition(doc, end), content);
     if (!transform.docChanged) return;
 
     // Send Changes to the Open Editors
     const steps = transform.steps.map((step) => JSON.stringify(step.toJSON()));
     await ctx.runMutation(lib.submitSteps, { id: args.id, version, clientId: 'agent', steps });
+
+    // Show What the Agent Wrote
+    const { head } = Selection.near(transform.doc.resolve(position + Fragment.from(content).size), -1);
+    await saveCursor(ctx, { target: record._id, sessionId: 'agent', name: 'Agent', anchor: Math.min(position, head), head, version: version + steps.length }, agentDuration);
 
     // Save Text
     const snapshot = JSON.stringify(transform.doc.toJSON());
