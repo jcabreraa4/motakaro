@@ -37,4 +37,4 @@ export const env = z
     // Sentry
     SENTRY_DSN: z.url().optional() // Production Only
   })
-  .parse(process.env);
+  .parse(Object.fromEntries(Object.entries(process.env).filter(([, value]) => value))); // Empty Ones Use Their Default
