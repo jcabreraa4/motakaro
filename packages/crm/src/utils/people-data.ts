@@ -1,4 +1,5 @@
 import type { Company, Person } from '@workspace/backend/schema';
+import type { ImportField } from '@workspace/crm/utils/read-csv';
 import type { Option } from '@workspace/ui/lib/find-option';
 
 export const peopleStatuses: Option<Person['status']>[] = [
@@ -16,6 +17,18 @@ export const personFields = [
   { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
   { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
 ] as const;
+
+export const personColumns = [
+  { key: 'name', label: 'Name', names: ['first name', 'nombre', 'name', 'full name'] },
+  { key: 'surname', label: 'Surname', names: ['last name', 'surname', 'apellidos', 'apellido'] },
+  { key: 'company', label: 'Company', names: ['company', 'company name', 'empresa', 'compania', 'organization'] },
+  { key: 'website', label: 'Website', names: ['company website', 'website', 'company domain', 'domain', 'web', 'dominio'] },
+  { key: 'role', label: 'Role', names: ['role', 'title', 'job title', 'position', 'headline', 'cargo', 'puesto'] },
+  { key: 'email', label: 'Email', names: ['email', 'work email', 'email address', 'e mail', 'correo', 'mail'] },
+  { key: 'phone', label: 'Phone', names: ['phone', 'phone number', 'mobile', 'telefono', 'movil'] },
+  { key: 'linkedin', label: 'LinkedIn', names: ['linkedin', 'linkedin url', 'person linkedin url', 'profile url'] },
+  { key: 'note', label: 'Note', names: ['note', 'notes', 'nota', 'notas'] }
+] as const satisfies ImportField[];
 
 export type CompanyOption = Pick<Company, '_id' | 'name'>;
 

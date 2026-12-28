@@ -22,13 +22,14 @@ interface RecordSheetProps<Info> {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
   trigger?: React.ReactNode;
+  secondary?: React.ReactNode; // Another Button Over the Main One
   open?: boolean; // Without a Trigger, Needs a New Key in Each Opening to Start Again
   onOpenChange?: (open: boolean) => void;
   children: (info: Info, setInfo: (info: Info) => void) => React.ReactNode;
 }
 
 // Form to Create or Update Any Record, Its Fields Are the Children
-export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, open, onOpenChange, children }: RecordSheetProps<Info>) {
+export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, secondary, open, onOpenChange, children }: RecordSheetProps<Info>) {
   const { label, hint, target, icon: Icon } = actions[action];
 
   const [isOpen, setIsOpen] = useState(false);
@@ -73,6 +74,7 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
         </SheetHeader>
         <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">{children(info, setInfo)}</div>
         <SheetFooter>
+          {secondary}
           {action === 'update' && (
             <Button
               disabled={JSON.stringify(info) === JSON.stringify(original)}

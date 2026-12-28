@@ -1,7 +1,7 @@
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import { formatFields, verifyUnique } from './crm';
+import { findCompany, formatFields, isRepeated, verifyUnique } from './crm';
 import { sharedMutation, sharedQuery } from './functions';
 import { getPage, pageArgs } from './pages';
 import { getSharedRecord, verifySharedRecord } from './records';
@@ -52,6 +52,42 @@ export const create = sharedMutation({
 
     // Create Company
     return await ctx.db.insert('companies', { note: '', starred: false, ...data, updated: Date.now(), organizationId });
+  }
+});
+
+// Many From a File, the Ones That Already Exist Are Skipped
+export const insert = sharedMutation({
+  args: {
+    companies: v.array(
+      v.object({
+        name: v.string(),
+        website: v.optional(v.string()),
+        industry: v.optional(v.string()),
+        size: v.optional(v.string()),
+        country: v.optional(v.string()),
+        phone: v.optional(v.string()),
+        linkedin: v.optional(v.string()),
+        note: v.optional(v.string())
+      })
+    ),
+    organizationId: v.optional(v.id('organizations'))
+  },
+  handler: async (ctx, { companies, ...args }) => {
+    const organizationId = ctx.organization?._id ?? args.organizationId;
+    let created = 0;
+
+    for (const company of companies) {
+      // Check Company
+      const data = formatFields(company);
+      if (!data.name || (await isRepeated(ctx, 'companies', organizationId, data)) || (await findCompany(ctx, organizationId, data))) continue;
+
+      // Create Company
+      await ctx.db.insert('companies', { note: '', starred: false, ...data, updated: Date.now(), organizationId });
+      created++;
+    }
+
+    // Return Count
+    return created;
   }
 });
 

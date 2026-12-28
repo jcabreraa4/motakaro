@@ -6,7 +6,8 @@
   "scripts": {
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\" --ignore-path ../../.prettierignore",
-    "typecheck": "bun check --no-script"
+    "typecheck": "bun check --no-script",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fast-link/next": "catalog:",
@@ -19,16 +20,21 @@
     "date-fns": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
+    "papaparse": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-dropzone": "catalog:",
+    "sonner": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/papaparse": "catalog:",
     "@types/react": "catalog:",
     "@workspace/eslint": "workspace:*",
     "@workspace/typescript": "workspace:*",
     "eslint": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "exports": {
     "./*": [

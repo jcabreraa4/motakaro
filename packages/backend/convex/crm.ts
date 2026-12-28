@@ -1,8 +1,9 @@
 import { ConvexError } from 'convex/values';
 
-import type { Id } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
 import { select } from './pages';
+import { toWords } from './words';
 
 // Records of the CRM Are Never Repeated in the Same Organization
 
@@ -42,10 +43,27 @@ interface UniqueFields {
   linkedin?: string;
 }
 
-export async function verifyUnique<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, { email, website, linkedin }: UniqueFields, id?: Id<Table>) {
+export async function isRepeated<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, { email, website, linkedin }: UniqueFields, id?: Id<Table>) {
   for (const [name, value] of Object.entries({ email, website, linkedin })) {
     if (!value) continue;
     const record = await select(ctx, table, { organizationId, [name]: value } as never).first();
-    if (record && record._id !== id) throw new ConvexError(`${names[table]} already exists.`);
+    if (record && record._id !== id) return true;
   }
+  return false;
+}
+
+export async function verifyUnique<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, fields: UniqueFields, id?: Id<Table>) {
+  if (await isRepeated(ctx, table, organizationId, fields, id)) throw new ConvexError(`${names[table]} already exists.`);
+}
+
+// Files Often Have Only the Name, and Two Companies With the Same One Have Different Websites
+export async function findCompany(ctx: MutationCtx, organizationId: Id<'organizations'> | undefined, { name, website }: { name: string; website?: string }): Promise<Doc<'companies'> | null | undefined> {
+  // Find by Website
+  const company = website && (await select(ctx, 'companies', { organizationId, website }).first());
+  if (company) return company;
+
+  // Find by Name
+  const words = toWords(name);
+  const companies = await select(ctx, 'companies', { organizationId }, 'words', (q) => q.gte('words', words).lt('words', `${words}\uffff`)).take(100);
+  return companies.find((company) => toWords(company.name) === words && (!website || !company.website));
 }

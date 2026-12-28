@@ -3,7 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import { formatFields, verifyUnique } from './crm';
+import { findCompany, formatFields, isRepeated, verifyUnique } from './crm';
 import { internalMutation, sharedMutation, sharedQuery } from './functions';
 import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
 import { getSharedRecord, verifyRecord, verifySharedRecord } from './records';
@@ -76,6 +76,47 @@ export const create = sharedMutation({
 
     // Create Person
     return await ctx.db.insert('people', { surname: '', note: '', status: 'new', starred: false, ...data, updated: Date.now(), organizationId });
+  }
+});
+
+// Many From a File, the Ones That Already Exist Are Skipped
+export const insert = sharedMutation({
+  args: {
+    people: v.array(
+      v.object({
+        name: v.string(),
+        surname: v.optional(v.string()),
+        role: v.optional(v.string()),
+        email: v.optional(v.string()),
+        phone: v.optional(v.string()),
+        linkedin: v.optional(v.string()),
+        company: v.optional(v.string()), // Its Name, Created When It Does Not Exist
+        website: v.optional(v.string()),
+        note: v.optional(v.string())
+      })
+    ),
+    organizationId: v.optional(v.id('organizations'))
+  },
+  handler: async (ctx, { people, ...args }) => {
+    const organizationId = ctx.organization?._id ?? args.organizationId;
+    let created = 0;
+
+    for (const person of people) {
+      // Check Person
+      const { company: name, website, ...data } = formatFields(person);
+      if (!data.name || (await isRepeated(ctx, 'people', organizationId, data))) continue;
+
+      // Obtain Company
+      const company = name && (await findCompany(ctx, organizationId, { name, website }));
+      const companyId = company ? company._id : name ? await ctx.db.insert('companies', { name, website, note: '', starred: false, updated: Date.now(), organizationId }) : undefined;
+
+      // Create Person
+      await ctx.db.insert('people', { surname: '', note: '', status: 'new', starred: false, ...data, companyId, updated: Date.now(), organizationId });
+      created++;
+    }
+
+    // Return Count
+    return created;
   }
 });
 

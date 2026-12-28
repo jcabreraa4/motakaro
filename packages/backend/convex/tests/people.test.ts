@@ -81,6 +81,39 @@ describe('Convex people and companies', () => {
     await expect(admin.query(api.people.get, { id: own.person })).resolves.not.toHaveProperty('email');
   });
 
+  test('creates the people of a file with their companies, without repeating any', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, own, foreign } = await seedPeople(t);
+    const { organizationId: foreignId } = (await t.run((ctx) => ctx.db.get(foreign.person)))!;
+    const client = asClient(t);
+
+    // Insert People
+    const people = [
+      { name: 'Ana', email: 'ANA@acme.com' }, // Already Exists
+      { name: ' Leo ', surname: 'Díaz', email: 'leo@acme.com', company: 'ACME' }, // Company by Its Name
+      { name: 'Leo', email: 'Leo@acme.com' }, // Repeated in the File
+      { name: 'Eva', company: 'Acme Spain', website: 'https://acme.com/team' }, // Company by Its Website
+      { name: 'Iris', company: 'Acme', website: 'acme.es' }, // Another One With the Same Name
+      { name: 'Noa', company: 'Nortia' },
+      { name: 'Max', company: 'nortia ', phone: '' },
+      { name: ' ', email: 'nobody@acme.com' }
+    ];
+    await expect(client.mutation(api.people.insert, { people, organizationId: foreignId })).resolves.toBe(5);
+    await expect(client.mutation(api.people.insert, { people: people.slice(0, 3) })).resolves.toBe(0);
+
+    // Verify People
+    const { page } = await asAdmin(t).query(api.people.browse, { ...firstPage, organizationId });
+    const companies = Object.fromEntries(page.map((person) => [person.name, person.companyId]));
+    expect(page).toHaveLength(6);
+    expect(companies).toMatchObject({ Leo: own.company, Eva: own.company });
+    expect(companies.Noa).toBe(companies.Max);
+    expect(new Set([companies.Iris, companies.Noa, own.company]).size).toBe(3);
+
+    // Insert Companies
+    await expect(client.mutation(api.companies.insert, { companies: [{ name: 'Acme', website: 'www.acme.com' }, { name: 'NORTIA' }, { name: 'Faro', website: 'faro.io', size: '11-50' }, { name: 'Faro' }] })).resolves.toBe(1);
+  });
+
   test('finds people by any of their data, in every order', async () => {
     // Create Backend
     const t = createTestBackend();
