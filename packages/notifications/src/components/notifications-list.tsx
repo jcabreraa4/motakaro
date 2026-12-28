@@ -4,15 +4,17 @@ import { NotificationsIcon } from '@workspace/notifications/components/notificat
 import { NotificationsMenu } from '@workspace/notifications/components/notifications-menu';
 import type { NotificationData } from '@workspace/notifications/utils/notification-data';
 import { ListItem } from '@workspace/ui/components/custom/list-item';
+import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 import { ItemGroup } from '@workspace/ui/components/item';
 
 interface NotificationsListProps<T extends NotificationData> {
   notifications: T[];
+  pages: LoadMoreProps;
   onOpen: (notification: T) => void;
   onUpdate: (notification: T, read: boolean) => void;
 }
 
-export function NotificationsList<T extends NotificationData>({ notifications, onOpen, onUpdate }: NotificationsListProps<T>) {
+export function NotificationsList<T extends NotificationData>({ notifications, pages, onOpen, onUpdate }: NotificationsListProps<T>) {
   return (
     <section className="h-0 flex-1 overflow-y-auto">
       <ItemGroup>
@@ -42,6 +44,7 @@ export function NotificationsList<T extends NotificationData>({ notifications, o
           />
         ))}
       </ItemGroup>
+      <LoadMore {...pages} />
     </section>
   );
 }

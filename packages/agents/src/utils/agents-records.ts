@@ -6,6 +6,7 @@ import type { EveToolPart } from 'eve/react';
 export interface AgentsRecords {
   sections: Record<string, ComponentType<{ id: string }>>;
   names: Record<string, string>; // Of the Ids Inside Other Records
+  Client?: ComponentType<{ id: string }>; // Name of a Client, There Can Be Many to Load Them All
   Excerpt: ComponentType<{ id: string; from: string; to?: string }>; // Text Before the Change
 }
 

@@ -1,14 +1,14 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
-import { useQuery } from 'convex/react';
 import { ListTodoIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { taskStatuses } from '@workspace/tasks/utils/task-data';
 import { Button } from '@workspace/ui/components/button';
+import { findOption } from '@workspace/ui/lib/find-option';
 
 import { TasksCreate } from '@/components/tasks/tasks-create';
 import { TasksTable } from '@/components/tasks/tasks-table';
@@ -22,19 +22,14 @@ export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('status');
 
-  const tasks = useQuery(api.tasks.list, isLoaded ? { organizationId } : 'skip');
-
-  const filtered = tasks?.filter((task) => {
-    const matchesSearch = matchesWords(toWords(task.name, task._id), searchFilter);
-    const matchesStatus = statusFilter === '' || task.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const status = findOption(taskStatuses, statusFilter);
+  const { records: tasks, pages } = usePages(api.tasks.browse, isLoaded ? { organizationId, search: searchFilter.trim(), status } : 'skip');
 
   return (
     <ListSection
       icon={ListTodoIcon}
       title="Tasks"
-      records={filtered}
+      records={tasks}
       search={searchFilter}
       onSearch={setSearchFilter}
       filter={{ options: taskStatuses, value: statusFilter, onValueChange: setStatusFilter }}
@@ -50,7 +45,12 @@ export default function Page() {
         </TasksCreate>
       )}
     >
-      {(tasks) => <TasksTable tasks={tasks} />}
+      {(tasks) => (
+        <TasksTable
+          tasks={tasks}
+          pages={pages}
+        />
+      )}
     </ListSection>
   );
 }

@@ -7,10 +7,8 @@ import { api } from '@workspace/backend/_generated/api';
 import { useNotifications } from '@/hooks/use-notifications';
 
 export function NotificationsRecord({ id }: { id: string }) {
-  const notifications = useQuery(api.notifications.clientList, {});
+  const notification = useQuery(api.notifications.clientGet, { id });
   const { handleOpen } = useNotifications();
-
-  const notification = notifications && (notifications.find((notification) => notification._id === id) ?? null);
 
   return (
     <AgentsLoader record={notification}>

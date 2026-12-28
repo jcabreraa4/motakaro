@@ -11,16 +11,15 @@ import { Spinner } from '@workspace/ui/components/spinner';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface NotificationsPopoverProps<T extends NotificationData> {
-  notifications?: T[] | null;
+  notifications?: T[] | null; // Only the Recent Ones
+  hasUnread?: boolean;
   onOpen: (notification: T) => void;
   onViewAll: () => void;
   className?: string;
 }
 
-export function NotificationsPopover<T extends NotificationData>({ notifications, onOpen, onViewAll, className }: NotificationsPopoverProps<T>) {
+export function NotificationsPopover<T extends NotificationData>({ notifications, hasUnread, onOpen, onViewAll, className }: NotificationsPopoverProps<T>) {
   const [open, setOpen] = useState(false);
-
-  const hasUnread = notifications?.some((notification) => !notification.read);
 
   function handleOpen(notification: T) {
     if (notification.link) setOpen(false);

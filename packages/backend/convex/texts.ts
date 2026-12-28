@@ -7,7 +7,8 @@ import { type TextBlock, fromMarkdown, schema, toBlocks } from '@workspace/tipta
 
 import { components } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/server';
+import { type MutationCtx, type QueryCtx, query } from './_generated/server';
+import { mutation } from './functions';
 import { saveContent, verifyAccess } from './prosemirror';
 
 const { lib } = components.prosemirrorSync;

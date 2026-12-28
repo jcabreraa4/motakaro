@@ -1,9 +1,10 @@
 import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
-import { action, internalMutation, query } from './_generated/server';
+import { action, query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
 import { env } from './env';
+import { internalMutation } from './functions';
 import { membershipsRole } from './schema';
 
 export const list = query({

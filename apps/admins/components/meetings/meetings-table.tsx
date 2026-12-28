@@ -6,9 +6,7 @@ import { HeadsetIcon } from 'lucide-react';
 
 import type { Meeting } from '@workspace/backend/schema';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
-import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
-import { DataTable } from '@workspace/ui/components/custom/data-table';
-import { starredFirst } from '@workspace/ui/lib/starred-first';
+import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
@@ -19,11 +17,9 @@ interface MeetingRow extends Meeting {
   organization?: string;
 }
 
-const isStarred = (meeting: Meeting) => meeting.starred;
-
 const columns = createColumns<MeetingRow>(({ accessor, name, actions }) => [
   name({
-    isStarred,
+    isStarred: (meeting) => meeting.starred,
     getName: (meeting) => meeting.name || 'Untitled Meeting',
     renderIcon: () => <HeadsetIcon />
   }),
@@ -44,18 +40,16 @@ const columns = createColumns<MeetingRow>(({ accessor, name, actions }) => [
   actions((meeting) => <MeetingsMenu meeting={meeting} />)
 ]);
 
-export function MeetingsTable({ meetings }: { meetings: Meeting[] }) {
+export function MeetingsTable({ meetings, pages }: { meetings: Meeting[]; pages: TablePages }) {
   const { push } = useRouter();
   const { base } = useLocation();
   const { getName } = useOrganizations();
 
-  const rows = meetings.map((meeting) => ({ ...meeting, organization: getName(meeting.organizationId) }));
-  const { nextMeetings, pastMeetings } = sortMeetings(rows);
-
   return (
     <DataTable
       columns={columns}
-      records={starredFirst([...nextMeetings, ...pastMeetings], isStarred)}
+      records={meetings.map((meeting) => ({ ...meeting, organization: getName(meeting.organizationId) }))}
+      pages={pages}
       onOpen={({ _id }) => push(`${base}/meetings/${_id}` as Route)}
     />
   );

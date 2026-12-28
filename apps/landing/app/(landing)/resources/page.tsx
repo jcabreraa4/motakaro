@@ -14,7 +14,7 @@ function ResourcesTable({ children }: { children: React.ReactNode }) {
 }
 
 export default function Page() {
-  const resources = useQuery(api.resources.browse);
+  const resources = useQuery(api.resources.list);
 
   return (
     <SectionWrapper className="flex flex-1">

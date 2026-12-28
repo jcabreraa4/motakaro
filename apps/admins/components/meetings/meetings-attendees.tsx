@@ -10,7 +10,7 @@ import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup, ItemMedia } from '@workspace/ui/components/item';
 
 export function MeetingsAttendees({ meeting }: { meeting: Meeting }) {
-  const clients = useQuery(api.clients.list, {});
+  const clients = useQuery(api.clients.list, { emails: meeting.attendees });
 
   return (
     <TitledSection title="Attendees">

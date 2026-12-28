@@ -1,22 +1,20 @@
 import { CopyObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { R2 } from '@convex-dev/r2';
-import { type PaginationResult, paginationOptsValidator } from 'convex/server';
 import { ConvexError, v } from 'convex/values';
-
-import { extractType } from '@workspace/render/utils/extract-type';
 
 import { api, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
-import { type ActionCtx, type MutationCtx, type QueryCtx, action, internalAction, internalMutation, mutation, query } from './_generated/server';
+import { type ActionCtx, type MutationCtx, type QueryCtx, action, internalAction, query } from './_generated/server';
 import { canOpenFile, canOpenTarget } from './access';
 import { attachFile, detachFile, getAttachment } from './attachments';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization, verifyIdentity } from './auth';
 import { buckets } from './buckets';
 import { env } from './env';
+import { internalMutation, mutation } from './functions';
+import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
 import { getUploadError } from './uploads';
-import { keepMatches, toSinglePage, toTerms, toWords } from './words';
 
 // Upload Keys
 
@@ -134,52 +132,23 @@ async function removeFromLibrary(ctx: MutationCtx, id: Id<'multimedia'>) {
   if (file.bucket === 'public') await ctx.scheduler.runAfter(0, internal.multimedia.internalHide, { id, key: file.key });
 }
 
-async function filterLibrary(ctx: QueryCtx, files: Doc<'multimedia'>[]) {
-  const attachments = await Promise.all(files.map((file) => getAttachment(ctx, file._id, 'library')));
-  return files.filter((_, index) => attachments[index]);
-}
-
-async function toPage(result: PaginationResult<Doc<'multimedia'>>) {
-  return { ...result, page: await Promise.all(result.page.map(async (file) => ({ ...file, url: await obtainFileUrl(file) }))) };
+async function toMediaFile(file: Doc<'multimedia'>) {
+  return { ...file, url: await obtainFileUrl(file) };
 }
 
 export const browse = query({
   args: {
-    search: v.string(), // Words of the Name or the Id
+    ...pageArgs,
     kind: v.optional(multimediaKind),
-    organizationId: v.optional(v.id('organizations')),
-    paginationOpts: paginationOptsValidator
+    organizationId: v.optional(v.id('organizations'))
   },
-  handler: async (ctx, { search, kind, organizationId, paginationOpts }) => {
+  handler: async (ctx, { kind, organizationId, ...args }) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    // Return File
-    const id = ctx.db.normalizeId('multimedia', search);
-    if (id) {
-      const file = await ctx.db.get(id);
-      const isMatch = file && file.organizationId === organizationId && (!kind || file.kind === kind) && (await getAttachment(ctx, id, 'library'));
-      return await toPage(toSinglePage(isMatch ? file : null));
-    }
-
-    // Return Matches
-    if (search) {
-      const matches = await ctx.db
-        .query('multimedia')
-        .withSearchIndex('search_words', (q) => {
-          const files = q.search('words', toTerms(search)).eq('organizationId', organizationId);
-          return kind ? files.eq('kind', kind) : files;
-        })
-        .paginate(paginationOpts);
-      const { page, ...rest } = keepMatches(matches, search);
-      return await toPage({ ...rest, page: await filterLibrary(ctx, page) });
-    }
-
     // Return Multimedia
-    const files = ctx.db.query('multimedia');
-    const sorted = kind ? files.withIndex('by_organizationId_kind_starred_updated', (q) => q.eq('organizationId', organizationId).eq('kind', kind)) : files.withIndex('by_organizationId_starred_updated', (q) => q.eq('organizationId', organizationId));
-    const { page, ...rest } = await sorted.order('desc').paginate(paginationOpts);
-    return await toPage({ ...rest, page: await filterLibrary(ctx, page) });
+    const files = await getPage(ctx, 'multimedia', args, { scope: { organizationId }, filter: { kind, library: true } });
+    return await mapPage(files, toMediaFile);
   }
 });
 
@@ -232,12 +201,10 @@ export const create = mutation({
     // Create File
     const id = await ctx.db.insert('multimedia', {
       name: args.name,
-      words: toWords(args.name),
       note: '',
       key: args.key,
       bucket: args.bucket,
       type: args.type,
-      kind: extractType(args.type),
       size: args.size,
       starred: false,
       updated: Date.now(),
@@ -286,7 +253,7 @@ export const update = mutation({
 
     // Update File
     await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name, words: toWords(args.name) } : {}),
+      ...(args.name !== undefined ? { name: args.name } : {}),
       ...(args.note !== undefined ? { note: args.note } : {}),
       ...(args.starred !== undefined ? { starred: args.starred } : {}),
       ...(args.clientVisible !== undefined ? { clientVisible: args.clientVisible } : {}),
@@ -357,42 +324,19 @@ export const download = mutation({
 
 // Client Functions
 
-// Files Out of the Library Are Not Visible
 export const clientBrowse = query({
   args: {
-    search: v.string(), // Words of the Name or the Id
-    kind: v.optional(multimediaKind),
-    paginationOpts: paginationOptsValidator
+    ...pageArgs,
+    kind: v.optional(multimediaKind)
   },
-  handler: async (ctx, { search, kind, paginationOpts }) => {
+  handler: async (ctx, { kind, ...args }) => {
     // Obtain Organization
     const organization = await getClientOrganization(ctx);
-    if (!organization) return await toPage(toSinglePage<Doc<'multimedia'>>(null));
-
-    // Return File
-    const id = ctx.db.normalizeId('multimedia', search);
-    if (id) {
-      const file = await ctx.db.get(id);
-      const isMatch = file && file.organizationId === organization._id && file.clientVisible && (!kind || file.kind === kind);
-      return await toPage(toSinglePage(isMatch ? file : null));
-    }
-
-    // Return Matches
-    if (search) {
-      const matches = await ctx.db
-        .query('multimedia')
-        .withSearchIndex('search_words', (q) => {
-          const files = q.search('words', toTerms(search)).eq('organizationId', organization._id).eq('clientVisible', true);
-          return kind ? files.eq('kind', kind) : files;
-        })
-        .paginate(paginationOpts);
-      return await toPage(keepMatches(matches, search));
-    }
+    if (!organization) return emptyPage;
 
     // Return Multimedia
-    const files = ctx.db.query('multimedia');
-    const visible = kind ? files.withIndex('by_organizationId_clientVisible_kind_clientStarred_updated', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true).eq('kind', kind)) : files.withIndex('by_organizationId_clientVisible_clientStarred_updated', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true));
-    return await toPage(await visible.order('desc').paginate(paginationOpts));
+    const files = await getPage(ctx, 'multimedia', args, { scope: { organizationId: organization._id, clientVisible: true }, filter: { kind }, order: 'clientStarred_updated' });
+    return await mapPage(files, toMediaFile);
   }
 });
 
@@ -464,12 +408,10 @@ export const clientCreate = mutation({
     // Create File
     const id = await ctx.db.insert('multimedia', {
       name: args.name,
-      words: toWords(args.name),
       note: '',
       key: args.key,
       bucket: args.bucket,
       type: args.type,
-      kind: extractType(args.type),
       size: args.size,
       starred: false,
       updated: Date.now(),
@@ -526,7 +468,7 @@ export const clientUpdate = mutation({
 
     // Update File
     await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name, words: toWords(args.name) } : {}),
+      ...(args.name !== undefined ? { name: args.name } : {}),
       ...(args.note !== undefined ? { note: args.note } : {}),
       ...(args.clientStarred !== undefined ? { clientStarred: args.clientStarred } : {}),
       updated: Date.now()

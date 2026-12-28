@@ -22,7 +22,7 @@ interface MeetingsNextProps {
 
 export function MeetingsNext({ meeting, onOpen }: MeetingsNextProps) {
   return (
-    <Card>
+    <Card className="shrink-0">
       <CardHeader>
         <CardDescription>{meeting.status === 'ongoing' ? 'Happening now' : `Next meeting ${formatDistanceToNow(new Date(meeting.start), { addSuffix: true })}`}</CardDescription>
         <CardTitle className="text-xl">{meeting.name || 'Untitled Meeting'}</CardTitle>

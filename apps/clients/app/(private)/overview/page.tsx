@@ -8,6 +8,7 @@ import { useQuery } from 'convex/react';
 import { api } from '@workspace/backend/_generated/api';
 import { OverviewAgenda } from '@workspace/layout/components/overview-agenda';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
+import { useCalendar } from '@workspace/meetings/hooks/use-calendar';
 import { TasksGroup } from '@workspace/tasks/components/tasks-group';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
@@ -20,6 +21,7 @@ export default function Page() {
 
   const client = useQuery(api.clients.clientGet, isLoaded ? {} : 'skip');
   const meetings = useQuery(api.meetings.clientList, isLoaded ? {} : 'skip');
+  const calendar = useCalendar(api.meetings.clientList, isLoaded ? {} : 'skip');
   const tasks = useQuery(api.tasks.clientList, isLoaded ? {} : 'skip');
 
   if (!client || !meetings || !tasks) return <GenericLoader />;
@@ -28,6 +30,7 @@ export default function Page() {
     <OverviewAgenda
       name={client.name}
       meetings={meetings}
+      calendar={calendar}
       tasks={tasks}
       renderMeetings={(shownMeetings) => (
         <MeetingsGroup

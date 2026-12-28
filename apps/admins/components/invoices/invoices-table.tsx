@@ -3,8 +3,7 @@ import { useRouter } from 'next/navigation';
 import { ReceiptTextIcon } from 'lucide-react';
 
 import type { Invoice } from '@workspace/backend/schema';
-import { DataTable } from '@workspace/ui/components/custom/data-table';
-import { starredFirst } from '@workspace/ui/lib/starred-first';
+import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 import { InvoicesMenu } from '@/components/invoices/invoices-menu';
@@ -15,11 +14,9 @@ interface InvoiceRow extends Invoice {
   organization?: string;
 }
 
-const isStarred = (invoice: Invoice) => invoice.starred;
-
 const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, actions }) => [
   name({
-    isStarred,
+    isStarred: (invoice) => invoice.starred,
     getName: (invoice) => invoice.name,
     renderIcon: () => <ReceiptTextIcon />
   }),
@@ -36,16 +33,15 @@ const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, a
   actions((invoice) => <InvoicesMenu invoice={invoice} />)
 ]);
 
-export function InvoicesTable({ invoices }: { invoices: Invoice[] }) {
+export function InvoicesTable({ invoices, pages }: { invoices: Invoice[]; pages: TablePages }) {
   const { push } = useRouter();
   const { getName } = useOrganizations();
-
-  const rows = invoices.map((invoice) => ({ ...invoice, organization: getName(invoice.organizationId) }));
 
   return (
     <DataTable
       columns={columns}
-      records={starredFirst(rows, isStarred)}
+      records={invoices.map((invoice) => ({ ...invoice, organization: getName(invoice.organizationId) }))}
+      pages={pages}
       onOpen={({ _id }) => push(`/motakaro/invoices/${_id}`)}
     />
   );

@@ -2,13 +2,14 @@ import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import { formatDate } from '@workspace/records/utils/dates';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 // They Join Through an Invitation, so They Are Not Created Here
 export const clients = defineSection({
   name: 'client',
   async list({ convex }, { organizationId }) {
-    if (!organizationId) return await convex.query(api.clients.list, {});
+    if (!organizationId) return await listPages((paginationOpts) => convex.query(api.clients.browse, { search: '', paginationOpts }));
     const organization = await convex.query(api.organizations.get, { id: organizationId });
     return organization ? await convex.query(api.memberships.list, { organizationId: organization._id }) : [];
   },

@@ -2,9 +2,10 @@ import { ConvexError, v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
-import { type MutationCtx, type QueryCtx, internalMutation, mutation, query } from './_generated/server';
+import { type MutationCtx, type QueryCtx, query } from './_generated/server';
 import { canOpenThread, verifyOwner } from './access';
 import { copyFiles, detachFiles } from './attachments';
+import { internalMutation, mutation } from './functions';
 
 // Eve Ends Threads After 30 Idle Days
 const maxAge = 30 * 24 * 60 * 60 * 1000;

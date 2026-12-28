@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import { localDay, recordId } from '@workspace/records/utils/fields';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 import { listEverywhere } from '@/agent/lib/records/list-everywhere';
@@ -18,7 +19,7 @@ const fields = z.object({
 
 export const tasks = defineSection({
   name: 'task',
-  list: async (ctx, { organizationId, mine }) => (mine ? await ctx.convex.query(api.tasks.list, { mine }) : await listEverywhere(ctx, organizationId, (organizationId) => ctx.convex.query(api.tasks.list, { organizationId }))),
+  list: async (ctx, { organizationId, mine }) => (mine ? await ctx.convex.query(api.tasks.list, { mine }) : await listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.tasks.browse, { search: '', organizationId, paginationOpts })))),
   get: ({ convex }, id) => convex.query(api.tasks.get, { id }),
   toRow: (task, { names }) => ({
     id: task._id,

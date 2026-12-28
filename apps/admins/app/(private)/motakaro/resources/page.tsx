@@ -24,7 +24,7 @@ export default function Page() {
   const [statusFilter, setStatusFilter] = useParams('published');
 
   const published = statusFilter ? statusFilter === 'true' : undefined;
-  const { records: resources, pages } = usePages(api.resources.list, isLoaded ? { search: searchFilter.trim(), published } : 'skip');
+  const { records: resources, pages } = usePages(api.resources.browse, isLoaded ? { search: searchFilter.trim(), published } : 'skip');
 
   return (
     <ListSection

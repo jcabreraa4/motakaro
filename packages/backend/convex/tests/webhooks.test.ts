@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
 import { createToken } from '../signer';
-import { asAdmin, asClient, createTestBackend, testEnv } from './test.setup';
+import { asAdmin, asClient, createTestBackend, firstPage, testEnv } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // Webhook Helpers
@@ -282,14 +282,14 @@ describe('Convex webhooks', () => {
 
     // Ignore Failed Payment
     expect((await sendClerkEvent(t, payment('failed'))).status).toBe(200);
-    await expect(asAdmin(t).query(api.invoices.list, {})).resolves.toEqual([]);
+    await expect(asAdmin(t).query(api.invoices.browse, firstPage)).resolves.toMatchObject({ page: [] });
 
     // Ignore Repeated Webhook
     expect((await sendClerkEvent(t, payment('paid'))).status).toBe(200);
     expect((await sendClerkEvent(t, payment('paid'))).status).toBe(200);
 
     // Verify Invoice
-    const invoices = await asAdmin(t).query(api.invoices.list, {});
+    const { page: invoices } = await asAdmin(t).query(api.invoices.browse, firstPage);
     expect(invoices).toHaveLength(1);
     expect(invoices[0]).toMatchObject({ name: 'Rollout Plan', amount: 950, clerkId: 'payment_123' });
 

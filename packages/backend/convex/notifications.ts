@@ -1,36 +1,64 @@
 import { ConvexError, v } from 'convex/values';
 
 import type { Id } from './_generated/dataModel';
-import { type MutationCtx, mutation, query } from './_generated/server';
+import { type MutationCtx, type QueryCtx, query } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from './auth';
+import { mutation } from './functions';
+import { emptyPage, getPage, pageArgs, select } from './pages';
+import { notificationsKind } from './schema';
+
+const maxRecent = 8;
+
+const kindFilters = { unread: { read: false }, important: { starred: true } };
+
+function listRecent(ctx: QueryCtx, organizationId?: Id<'organizations'>) {
+  return select(ctx, 'notifications', { organizationId }).order('desc').take(maxRecent);
+}
+
+async function hasUnread(ctx: QueryCtx, organizationId?: Id<'organizations'>) {
+  return !!(await select(ctx, 'notifications', { organizationId, read: false }).first());
+}
 
 async function readNotifications(ctx: MutationCtx, organizationId?: Id<'organizations'>) {
-  // Obtain Notifications
-  const notifications = await ctx.db
-    .query('notifications')
-    .withIndex('by_organizationId', (q) => q.eq('organizationId', organizationId))
-    .collect();
-
-  // Update Notifications
-  const unread = notifications.filter((notification) => !notification.read);
+  const unread = await select(ctx, 'notifications', { organizationId, read: false }).collect();
   await Promise.all(unread.map((notification) => ctx.db.patch(notification._id, { read: true, updated: Date.now() })));
 }
 
-export const list = query({
+export const browse = query({
   args: {
-    limit: v.optional(v.number()),
-    organizationId: v.optional(v.id('organizations'))
+    ...pageArgs,
+    kind: v.optional(notificationsKind)
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { kind, ...args }) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Return Notifications of Motakaro
+    return await getPage(ctx, 'notifications', args, { scope: { organizationId: undefined }, filter: kind && kindFilters[kind], order: '_creationTime' });
+  }
+});
+
+// Only the Recent Ones
+export const list = query({
+  args: {},
+  handler: async (ctx) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
     // Return Notifications
-    const query = ctx.db
-      .query('notifications')
-      .withIndex('by_organizationId', (q) => q.eq('organizationId', args.organizationId))
-      .order('desc');
-    return args.limit ? await query.take(args.limit) : await query.collect();
+    return await listRecent(ctx);
+  }
+});
+
+// Returns If There Are Notifications to Read
+export const check = query({
+  args: {},
+  handler: async (ctx) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Return Unread
+    return await hasUnread(ctx);
   }
 });
 
@@ -70,35 +98,74 @@ export const update = mutation({
 });
 
 export const read = mutation({
-  args: {
-    organizationId: v.optional(v.id('organizations'))
-  },
-  handler: async (ctx, args) => {
+  args: {},
+  handler: async (ctx) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
     // Read Notifications
-    await readNotifications(ctx, args.organizationId);
+    await readNotifications(ctx);
   }
 });
 
 // Client Functions
 
-export const clientList = query({
+export const clientBrowse = query({
   args: {
-    limit: v.optional(v.number())
+    ...pageArgs,
+    kind: v.optional(notificationsKind)
+  },
+  handler: async (ctx, { kind, ...args }) => {
+    // Obtain Organization
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return emptyPage;
+
+    // Return Notifications
+    return await getPage(ctx, 'notifications', args, { scope: { organizationId: organization._id }, filter: kind && kindFilters[kind], order: '_creationTime' });
+  }
+});
+
+// Only the Recent Ones
+export const clientList = query({
+  args: {},
+  handler: async (ctx) => {
+    // Obtain Organization
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return null;
+
+    // Return Notifications
+    return await listRecent(ctx, organization._id);
+  }
+});
+
+// Returns If There Are Notifications to Read
+export const clientCheck = query({
+  args: {},
+  handler: async (ctx) => {
+    // Obtain Organization
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return false;
+
+    // Return Unread
+    return await hasUnread(ctx, organization._id);
+  }
+});
+
+export const clientGet = query({
+  args: {
+    id: v.string()
   },
   handler: async (ctx, args) => {
     // Obtain Organization
     const organization = await getClientOrganization(ctx);
     if (!organization) return null;
 
-    // Return Notifications
-    const query = ctx.db
-      .query('notifications')
-      .withIndex('by_organizationId', (q) => q.eq('organizationId', organization._id))
-      .order('desc');
-    return args.limit ? await query.take(args.limit) : await query.collect();
+    // Obtain Notification
+    const id = ctx.db.normalizeId('notifications', args.id);
+    const notification = id && (await ctx.db.get(id));
+
+    // Return Notification
+    return notification?.organizationId === organization._id ? notification : null;
   }
 });
 

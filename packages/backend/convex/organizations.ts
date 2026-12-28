@@ -2,9 +2,10 @@ import { createClerkClient } from '@clerk/backend';
 import { isClerkAPIResponseError } from '@clerk/backend/errors';
 import { ConvexError, type Infer, v } from 'convex/values';
 
-import { action, internalAction, internalMutation, mutation, query } from './_generated/server';
+import { action, internalAction, query } from './_generated/server';
 import { getClientAuth, verifyAdminAuth } from './auth';
 import { env } from './env';
+import { internalMutation, mutation } from './functions';
 import { createNotification } from './notifier';
 import { organizationsPlan } from './schema';
 

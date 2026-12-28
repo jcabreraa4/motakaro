@@ -13,11 +13,13 @@ export function NotificationsPopover({ className }: { className?: string }) {
   const { isLoaded } = useAuth();
   const { handleOpen } = useNotifications();
 
-  const notifications = useQuery(api.notifications.clientList, isLoaded ? { limit: 8 } : 'skip');
+  const notifications = useQuery(api.notifications.clientList, isLoaded ? {} : 'skip');
+  const hasUnread = useQuery(api.notifications.clientCheck, isLoaded ? {} : 'skip');
 
   return (
     <SharedPopover
       notifications={notifications}
+      hasUnread={hasUnread}
       onOpen={handleOpen}
       onViewAll={() => push('/notifications')}
       className={className}

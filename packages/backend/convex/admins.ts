@@ -1,7 +1,8 @@
 import { ConvexError, v } from 'convex/values';
 
-import { internalMutation, mutation, query } from './_generated/server';
+import { query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
+import { internalMutation, mutation } from './functions';
 import { peopleLocation, peoplePermission } from './schema';
 
 export const list = query({

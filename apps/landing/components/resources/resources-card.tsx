@@ -5,7 +5,7 @@ import HeaderImage from '@workspace/assets/header.webp';
 import type { api } from '@workspace/backend/_generated/api';
 
 interface ResourcesCardProps {
-  resource: FunctionReturnType<typeof api.resources.browse>[number];
+  resource: FunctionReturnType<typeof api.resources.list>[number];
 }
 
 export function ResourcesCard({ resource }: ResourcesCardProps) {

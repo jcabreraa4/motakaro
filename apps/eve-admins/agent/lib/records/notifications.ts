@@ -2,11 +2,12 @@ import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import { formatDate } from '@workspace/records/utils/dates';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 export const notifications = defineSection({
   name: 'notification',
-  list: ({ convex }) => convex.query(api.notifications.list, {}),
+  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.notifications.browse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.notifications.get, { id }),
   toRow: (notification, { timeZone }) => ({
     id: notification._id,

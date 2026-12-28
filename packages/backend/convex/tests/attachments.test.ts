@@ -2,12 +2,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { asAdmin, asClient, createTestBackend } from './test.setup';
+import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // Attachment Fixtures
-
-const firstPage = { search: '', paginationOpts: { numItems: 10, cursor: null } };
 
 async function seedOrganization(t: TestBackend, name: string) {
   return await t.run(async (ctx) => {

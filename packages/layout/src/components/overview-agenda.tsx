@@ -4,6 +4,7 @@ import { format, isSameDay, parseISO } from 'date-fns';
 import { CalendarIcon, XIcon } from 'lucide-react';
 
 import { InsetSection } from '@workspace/layout/components/inset-section';
+import type { MeetingsCalendar } from '@workspace/meetings/hooks/use-calendar';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
 import { sortTasks } from '@workspace/tasks/utils/sort-tasks';
@@ -14,23 +15,29 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 
 interface OverviewAgendaProps<M extends MeetingData, T extends TaskData> {
   name: string;
-  meetings: M[];
-  tasks: T[];
+  meetings: M[]; // Only the Next Ones
+  calendar: MeetingsCalendar<M>;
+  tasks: T[]; // Only the Open Ones
   renderMeetings: (meetings: M[]) => React.ReactNode;
   renderTasks: (tasks: T[]) => React.ReactNode;
 }
 
-export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name, meetings, tasks, renderMeetings, renderTasks }: OverviewAgendaProps<M, T>) {
+export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name, meetings, calendar, tasks, renderMeetings, renderTasks }: OverviewAgendaProps<M, T>) {
   const [day, setDay] = useState<Date>();
 
-  const { openTasks } = sortTasks(tasks);
+  const openTasks = sortTasks(tasks);
   const { nextMeetings } = sortMeetings(meetings);
 
-  const activeMeetings = meetings.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected');
+  const activeMeetings = calendar.meetings.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected');
   const dates = [...activeMeetings.map((meeting) => new Date(meeting.start)), ...openTasks.flatMap((task) => (task.due ? parseISO(task.due) : []))];
 
   const shownMeetings = day ? activeMeetings.filter((meeting) => isSameDay(new Date(meeting.start), day)).sort((a, b) => a.start - b.start) : nextMeetings;
   const shownTasks = day ? openTasks.filter((task) => task.due && isSameDay(parseISO(task.due), day)) : openTasks;
+
+  function handleMonth(month: Date) {
+    setDay(undefined); // Its Meetings Are Not Loaded in Other Months
+    calendar.onMonthChange(month);
+  }
 
   return (
     // Adapts to the Section Width, the Chatbot Can Be Open
@@ -43,6 +50,8 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
           </div>
           <DatesCalendar
             dates={dates}
+            month={calendar.month}
+            onMonthChange={handleMonth}
             selected={day}
             onSelect={setDay}
             className="hidden w-full @3xl:block"

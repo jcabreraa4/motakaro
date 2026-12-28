@@ -22,9 +22,11 @@
     "@tiptap/core": "catalog:",
     "@tiptap/pm": "catalog:",
     "@trigger.dev/convex": "catalog:",
+    "@workspace/meetings": "workspace:*",
     "@workspace/render": "workspace:*",
     "@workspace/tiptap": "workspace:*",
-    "convex": "catalog:"
+    "convex": "catalog:",
+    "convex-helpers": "catalog:"
   },
   "devDependencies": {
     "@edge-runtime/vm": "catalog:",

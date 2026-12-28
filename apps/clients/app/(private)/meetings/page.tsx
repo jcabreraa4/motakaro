@@ -3,13 +3,13 @@
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@clerk/nextjs';
-import { useQuery } from 'convex/react';
 import { CalendarPlusIcon, HeadsetIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { MeetingsAgenda } from '@workspace/meetings/components/meetings-agenda';
+import { useCalendar } from '@workspace/meetings/hooks/use-calendar';
 import { Button } from '@workspace/ui/components/button';
 
 import { MeetingsCreate } from '@/components/meetings/meetings-create';
@@ -22,15 +22,14 @@ export default function Page() {
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const meetings = useQuery(api.meetings.clientList, isLoaded ? {} : 'skip');
-
-  const filtered = meetings?.filter((meeting) => matchesWords(toWords(meeting.name, meeting._id, meeting.organizer, ...meeting.attendees), searchFilter));
+  const { records: meetings, pages } = usePages(api.meetings.clientBrowse, isLoaded ? { search: searchFilter.trim() } : 'skip');
+  const calendar = useCalendar(api.meetings.clientList, isLoaded ? {} : 'skip');
 
   return (
     <ListSection
       icon={HeadsetIcon}
       title="Meetings"
-      records={filtered}
+      records={meetings}
       search={searchFilter}
       onSearch={setSearchFilter}
       renderAction={(variant) => (
@@ -48,6 +47,8 @@ export default function Page() {
       {(meetings) => (
         <MeetingsAgenda
           meetings={meetings}
+          pages={pages}
+          calendar={calendar}
           onOpen={(meeting) => push(`/meetings/${meeting._id}`)}
           renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
         />

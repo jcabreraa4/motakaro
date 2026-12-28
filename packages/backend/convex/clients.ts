@@ -1,31 +1,35 @@
 import { createClerkClient } from '@clerk/backend';
 import { ConvexError, v } from 'convex/values';
 
-import { action, internalMutation, mutation, query } from './_generated/server';
+import { action, query } from './_generated/server';
 import { getClientAuth, getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
 import { env } from './env';
+import { internalMutation, mutation } from './functions';
+import { getPage, pageArgs, select } from './pages';
 import { peopleLocation, peoplePermission } from './schema';
+
+export const browse = query({
+  args: pageArgs,
+  handler: async (ctx, args) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Return Clients
+    return await getPage(ctx, 'clients', args, { order: 'starred' });
+  }
+});
 
 export const list = query({
   args: {
-    filter: v.optional(v.literal('actives'))
+    emails: v.array(v.string())
   },
   handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    // Return Actives
-    if (args.filter) {
-      const threshold = Date.now() - 60000;
-      return await ctx.db
-        .query('clients')
-        .filter((q) => q.gte(q.field('seen'), threshold))
-        .order('desc')
-        .collect();
-    }
-
-    // Return Clients
-    return await ctx.db.query('clients').order('desc').collect();
+    // Return Clients With Those Emails
+    const clients = await Promise.all(args.emails.map((email) => select(ctx, 'clients', { email: email.toLowerCase() }).first()));
+    return clients.filter((client) => client !== null);
   }
 });
 

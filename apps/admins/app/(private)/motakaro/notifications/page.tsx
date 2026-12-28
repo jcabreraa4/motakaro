@@ -5,18 +5,15 @@ import { useQuery } from 'convex/react';
 import { BellIcon, CheckCheckIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { NotificationsList } from '@workspace/notifications/components/notifications-list';
+import { notificationKinds } from '@workspace/notifications/utils/notification-data';
 import { Button } from '@workspace/ui/components/button';
+import { findOption } from '@workspace/ui/lib/find-option';
 
 import { useNotifications } from '@/hooks/use-notifications';
 import { useParams } from '@/hooks/use-params';
-
-const types = [
-  { value: 'unread', label: 'Unread' },
-  { value: 'important', label: 'Important' }
-];
 
 export default function Page() {
   const { isLoaded } = useAuth();
@@ -25,26 +22,22 @@ export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [typeFilter, setTypeFilter] = useParams('filter');
 
-  const notifications = useQuery(api.notifications.list, isLoaded ? {} : 'skip');
-
-  const filtered = notifications?.filter((notification) => {
-    const matchesSearch = matchesWords(toWords(notification.name, notification.content, notification._id), searchFilter);
-    const matchesType = typeFilter === '' || (typeFilter === 'unread' ? !notification.read : notification.starred);
-    return matchesSearch && matchesType;
-  });
+  const kind = findOption(notificationKinds, typeFilter);
+  const { records: notifications, pages } = usePages(api.notifications.browse, isLoaded ? { search: searchFilter.trim(), kind } : 'skip');
+  const hasUnread = useQuery(api.notifications.check, isLoaded ? {} : 'skip');
 
   return (
     <ListSection
       icon={BellIcon}
       title="Notifications"
-      records={filtered}
+      records={notifications}
       search={searchFilter}
       onSearch={setSearchFilter}
-      filter={{ options: types, value: typeFilter, onValueChange: setTypeFilter }}
+      filter={{ options: notificationKinds, value: typeFilter, onValueChange: setTypeFilter }}
       renderAction={(variant) =>
         variant === 'outline' && ( // Only Next to the Search
           <Button
-            disabled={!notifications?.some((notification) => !notification.read)}
+            disabled={!hasUnread}
             variant={variant}
             className="min-w-50"
             onClick={handleRead}
@@ -58,6 +51,7 @@ export default function Page() {
       {(notifications) => (
         <NotificationsList
           notifications={notifications}
+          pages={pages}
           onOpen={handleOpen}
           onUpdate={handleUpdate}
         />

@@ -4,6 +4,7 @@ import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import { api } from '@workspace/backend/_generated/api';
 
 import { AdminsRecord } from '@/components/admins/admins-record';
+import { ClientsName } from '@/components/clients/clients-name';
 import { ClientsRecord } from '@/components/clients/clients-record';
 import { ConversationsRecord } from '@/components/conversations/conversations-record';
 import { DocumentsExcerpt } from '@/components/documents/documents-excerpt';
@@ -36,9 +37,8 @@ const sections: AgentsRecords['sections'] = {
 export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
   const { organizations } = useOrganizations();
   const admins = useQuery(api.admins.list, isLoaded ? {} : 'skip');
-  const clients = useQuery(api.clients.list, isLoaded ? {} : 'skip');
 
-  const people = [...(admins ?? []), ...(clients ?? [])].map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
+  const people = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
   const companies = (organizations ?? []).map(({ _id, name }) => [_id, name]);
-  return { sections, Excerpt: DocumentsExcerpt, names: Object.fromEntries([...people, ...companies]) };
+  return { sections, Excerpt: DocumentsExcerpt, Client: ClientsName, names: Object.fromEntries([...people, ...companies]) };
 }

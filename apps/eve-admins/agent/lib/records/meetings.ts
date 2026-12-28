@@ -1,15 +1,17 @@
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { Id } from '@workspace/backend/_generated/dataModel';
 import { formatDate, parseDate } from '@workspace/records/utils/dates';
 import { localDate, recordId } from '@workspace/records/utils/fields';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 export const meetings = defineSection({
   name: 'meeting',
   async list({ convex }, { organizationId }) {
-    const meetings = await convex.query(api.meetings.list, {});
-    return organizationId === undefined ? meetings : meetings.filter((meeting) => (meeting.organizationId ?? null) === organizationId);
+    const meetings = await listPages((paginationOpts) => convex.query(api.meetings.browse, { search: '', organizationId: (organizationId as Id<'organizations'>) ?? undefined, paginationOpts }));
+    return organizationId === null ? meetings.filter((meeting) => !meeting.organizationId) : meetings;
   },
   get: ({ convex }, id) => convex.query(api.meetings.get, { id }),
   toRow: (meeting, { timeZone, names }) => ({

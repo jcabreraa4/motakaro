@@ -1,8 +1,9 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
+import type { Option } from '@workspace/ui/lib/find-option';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface FilterSelectProps {
-  options: { value: string; label: string }[];
+  options: Option[];
   value: string;
   onValueChange: (value: string) => void;
   disabled?: boolean;

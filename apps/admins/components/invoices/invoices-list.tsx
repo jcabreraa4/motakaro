@@ -13,8 +13,7 @@ import { ItemGroup, ItemMedia } from '@workspace/ui/components/item';
 import { formatCurrency } from '@/utils/format-currency';
 
 export function InvoicesList({ organization }: { organization: Organization }) {
-  const allInvoices = useQuery(api.invoices.list, {});
-  const invoices = allInvoices?.filter((invoice) => invoice.organizationId === organization._id);
+  const invoices = useQuery(api.invoices.list, { organizationId: organization._id });
 
   return (
     <TitledSection title="Invoices">

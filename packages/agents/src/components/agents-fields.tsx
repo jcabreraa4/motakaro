@@ -14,11 +14,11 @@ const labels: Record<string, string> = {
 
 interface AgentsFieldsProps {
   fields: Record<string, unknown>;
-  names: AgentsRecords['names'];
+  records: AgentsRecords;
 }
 
 // What the Agent Wants to Save
-export function AgentsFields({ fields: { markdown, ...fields }, names }: AgentsFieldsProps) {
+export function AgentsFields({ fields: { markdown, ...fields }, records: { names, Client } }: AgentsFieldsProps) {
   function describe(field: string, value: unknown): string {
     if (Array.isArray(value)) return value.map((item) => describe(field, item)).join(', ') || 'None';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
@@ -34,7 +34,7 @@ export function AgentsFields({ fields: { markdown, ...fields }, names }: AgentsF
           key={field}
           label={labels[field] ?? field[0]!.toUpperCase() + field.slice(1)}
         >
-          <span className="wrap-break-word">{describe(field, value)}</span>
+          <span className="wrap-break-word">{field === 'clientId' && Client ? <Client id={String(value)} /> : describe(field, value)}</span>
         </DetailRow>
       ))}
       {typeof markdown === 'string' && markdown && <AgentsExcerpt text={markdown} />}

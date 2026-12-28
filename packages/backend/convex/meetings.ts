@@ -2,10 +2,12 @@ import { ConvexError, type Infer, v } from 'convex/values';
 
 import { api, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { type ActionCtx, type MutationCtx, action, internalMutation, mutation, query } from './_generated/server';
+import { type ActionCtx, type MutationCtx, type QueryCtx, action, query } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientAuth } from './auth';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './calcom';
+import { internalMutation, mutation } from './functions';
 import { createNotification } from './notifier';
+import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
 import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { createToken } from './signer';
 
@@ -34,6 +36,25 @@ const cancelArgs = {
   id: v.id('meetings'),
   reason: v.string()
 };
+
+// Dates of a Month in the Calendar
+const datesRange = v.object({ from: v.number(), to: v.number() });
+
+const nextStatuses = ['scheduled', 'ongoing'] as const;
+
+interface ListArgs {
+  range?: Infer<typeof datesRange>;
+  organizationId?: Id<'organizations'>; // Empty for All
+}
+
+// The Ones of the Range, or Only the Next Ones
+async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) {
+  const scope = organizationId ? { organizationId } : {};
+  if (range) return await select(ctx, 'meetings', scope, 'start', (q) => q.gte('start', range.from).lt('start', range.to)).collect();
+
+  const meetings = await Promise.all(nextStatuses.map((status) => select(ctx, 'meetings', { ...scope, status }).collect()));
+  return meetings.flat();
+}
 
 // Undefined Fields Are Not Sent by Convex
 function toClient(meeting: Meeting): ClientMeeting {
@@ -77,34 +98,38 @@ async function notifyMeeting(ctx: MutationCtx, meeting: Doc<'meetings'>, change:
   });
 }
 
-export const list = query({
+export const browse = query({
   args: {
-    clientId: v.optional(v.id('clients')),
-    organizationId: v.optional(v.id('organizations'))
+    ...pageArgs,
+    status: v.optional(meetingsStatus),
+    organizationId: v.optional(v.id('organizations')) // Empty for All
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { status, organizationId, ...args }) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    // Return Client Meetings
-    if (args.clientId) {
-      const client = await ctx.db.get(args.clientId);
-      if (!client) return [];
-      const meetings = await ctx.db.query('meetings').order('desc').collect();
-      return meetings.filter((meeting) => meeting.attendees.some((email) => email.toLowerCase() === client.email.toLowerCase()));
-    }
-
-    // Return Organization Meetings
-    if (args.organizationId) {
-      return await ctx.db
-        .query('meetings')
-        .withIndex('by_organizationId', (q) => q.eq('organizationId', args.organizationId))
-        .order('desc')
-        .collect();
-    }
-
     // Return Meetings
-    return await ctx.db.query('meetings').order('desc').collect();
+    return await getPage(ctx, 'meetings', args, { scope: organizationId ? { organizationId } : {}, filter: { status }, order: organizationId ? 'position' : 'starred_position' });
+  }
+});
+
+export const list = query({
+  args: {
+    range: v.optional(datesRange),
+    clientId: v.optional(v.id('clients')),
+    organizationId: v.optional(v.id('organizations'))
+  },
+  handler: async (ctx, { clientId, ...args }) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Obtain Meetings
+    const meetings = await listMeetings(ctx, args);
+    if (!clientId) return meetings;
+
+    // Return Client Meetings
+    const client = await ctx.db.get(clientId);
+    return meetings.filter((meeting) => meeting.attendees.some((email) => email.toLowerCase() === client?.email.toLowerCase()));
   }
 });
 
@@ -222,21 +247,30 @@ export const cancel = action({
 
 // Client Functions
 
+export const clientBrowse = query({
+  args: pageArgs,
+  handler: async (ctx, args) => {
+    // Obtain Organization
+    const organization = await getClientOrganization(ctx);
+    if (!organization) return emptyPage;
+
+    // Return Meetings
+    const meetings = await getPage(ctx, 'meetings', args, { scope: { organizationId: organization._id }, order: 'position' });
+    return await mapPage(meetings, toClient);
+  }
+});
+
 export const clientList = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    range: v.optional(datesRange)
+  },
+  handler: async (ctx, { range }) => {
     // Obtain Organization
     const organization = await getClientOrganization(ctx);
     if (!organization) return null;
 
-    // Obtain Meetings
-    const meetings = await ctx.db
-      .query('meetings')
-      .withIndex('by_organizationId', (q) => q.eq('organizationId', organization._id))
-      .order('desc')
-      .collect();
-
     // Return Meetings
+    const meetings = await listMeetings(ctx, { range, organizationId: organization._id });
     return meetings.map(toClient);
   }
 });

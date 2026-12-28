@@ -3,15 +3,19 @@ import { cn } from '@workspace/ui/lib/utils';
 
 interface DatesCalendarProps {
   dates: Date[];
+  month: Date;
+  onMonthChange: (month: Date) => void;
   selected?: Date;
   onSelect: (date?: Date) => void;
   className?: string;
 }
 
-export function DatesCalendar({ dates, selected, onSelect, className }: DatesCalendarProps) {
+export function DatesCalendar({ dates, month, onMonthChange, selected, onSelect, className }: DatesCalendarProps) {
   return (
     <Calendar
       mode="single"
+      month={month}
+      onMonthChange={onMonthChange}
       selected={selected}
       onSelect={onSelect}
       modifiers={{ booked: dates }}

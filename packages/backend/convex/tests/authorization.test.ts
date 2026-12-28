@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { api, internal } from '../_generated/api';
-import { asAdmin, asClient, createTestBackend } from './test.setup';
+import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
 
 // Authorization Tests
 
@@ -66,9 +66,9 @@ describe('Convex authorization', () => {
     const t = createTestBackend();
 
     // Verify Access
-    await expect(t.query(api.invoices.list, {})).rejects.toThrow('Unauthorized');
-    await expect(asClient(t).query(api.invoices.list, {})).rejects.toThrow('Unauthorized');
-    await expect(asAdmin(t).query(api.invoices.list, {})).resolves.toEqual([]);
+    await expect(t.query(api.invoices.browse, firstPage)).rejects.toThrow('Unauthorized');
+    await expect(asClient(t).query(api.invoices.browse, firstPage)).rejects.toThrow('Unauthorized');
+    await expect(asAdmin(t).query(api.invoices.browse, firstPage)).resolves.toMatchObject({ page: [] });
   });
 
   test('saves the location of the person who visits without marking them as updated', async () => {

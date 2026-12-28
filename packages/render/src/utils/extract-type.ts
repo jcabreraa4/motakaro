@@ -1,6 +1,8 @@
+import type { Option } from '@workspace/ui/lib/find-option';
+
 type MediaType = 'image' | 'video' | 'audio' | 'pdf' | 'other';
 
-export const mediaTypes: { value: MediaType; label: string }[] = [
+export const mediaTypes: Option<MediaType>[] = [
   { value: 'image', label: 'Images' },
   { value: 'video', label: 'Videos' },
   { value: 'audio', label: 'Audios' },

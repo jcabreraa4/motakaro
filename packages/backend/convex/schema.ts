@@ -28,11 +28,8 @@ export const multimediaBucket = v.union(v.literal('public'), v.literal('private'
 
 export const multimediaKind = v.union(v.literal('image'), v.literal('video'), v.literal('audio'), v.literal('pdf'), v.literal('other'));
 
-// Documents
-export const documentsSort = v.object({ id: v.union(v.literal('name'), v.literal('_creationTime'), v.literal('updated')), desc: v.boolean() });
-
-// Conversations
-export const conversationsSort = v.object({ id: v.union(v.literal('name'), v.literal('messages'), v.literal('_creationTime'), v.literal('updated')), desc: v.boolean() });
+// Notifications
+export const notificationsKind = v.union(v.literal('unread'), v.literal('important'));
 
 // Attachments
 export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('resources'), v.id('threads'));
@@ -86,8 +83,17 @@ export default defineSchema({
 
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
-    linkedin: v.optional(v.string())
-  }).index('by_clerkId', ['clerkId']),
+    linkedin: v.optional(v.string()),
+
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string())
+  })
+    .index('by_clerkId', ['clerkId'])
+    .index('by_email', ['email'])
+    .index('by_starred', ['starred'])
+    .index('by_updated', ['updated'])
+    .index('by_words', ['words'])
+    .searchIndex('search_words', { searchField: 'words' }),
 
   // Motakaro Organizations
   organizations: defineTable({
@@ -171,11 +177,25 @@ export default defineSchema({
     transcript: v.optional(v.string()),
     recording: v.optional(v.string()),
 
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+    organizationWords: v.optional(v.string()),
+    position: v.optional(v.array(v.number())),
+
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
     .index('by_calcomId', ['calcomId'])
-    .index('by_organizationId', ['organizationId']),
+    .index('by_start', ['start'])
+    .index('by_status', ['status'])
+    .index('by_words', ['words'])
+    .index('by_organizationWords', ['organizationWords'])
+    .index('by_starred_position', ['starred', 'position'])
+    .index('by_organizationId', ['organizationId'])
+    .index('by_organizationId_start', ['organizationId', 'start'])
+    .index('by_organizationId_status', ['organizationId', 'status'])
+    .index('by_organizationId_position', ['organizationId', 'position'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId'] }),
 
   // Organization Notifications
   notifications: defineTable({
@@ -192,11 +212,16 @@ export default defineSchema({
     // Additional Columns
     link: v.optional(v.string()),
 
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
     .index('by_organizationId', ['organizationId'])
-    .index('by_organizationId_link', ['organizationId', 'link']),
+    .index('by_organizationId_link', ['organizationId', 'link'])
+    .index('by_organizationId_read', ['organizationId', 'read'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId'] }),
 
   // Organization Tasks
   tasks: defineTable({
@@ -215,9 +240,25 @@ export default defineSchema({
     // Additional Columns
     due: v.optional(v.string()), // Day Like 2026-12-31, the Same in Every Time Zone
 
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+    assigneeWords: v.optional(v.string()),
+    dueWords: v.optional(v.string()),
+    position: v.optional(v.array(v.number())),
+
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
-  }).index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
+  })
+    .index('by_organizationId_dueWords', ['organizationId', 'dueWords'])
+    .index('by_organizationId_status', ['organizationId', 'status'])
+    .index('by_organizationId_words', ['organizationId', 'words'])
+    .index('by_organizationId_assigneeWords', ['organizationId', 'assigneeWords'])
+    .index('by_organizationId_starred_position', ['organizationId', 'starred', 'position'])
+    .index('by_organizationId_clientVisible_dueWords', ['organizationId', 'clientVisible', 'dueWords'])
+    .index('by_organizationId_clientVisible_status', ['organizationId', 'clientVisible', 'status'])
+    .index('by_organizationId_clientVisible_words', ['organizationId', 'clientVisible', 'words'])
+    .index('by_organizationId_clientVisible_clientStarred_position', ['organizationId', 'clientVisible', 'clientStarred', 'position'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible'] }),
 
   // Task Assignments
   assignments: defineTable({
@@ -247,19 +288,18 @@ export default defineSchema({
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
 
-    // Additional Columns
-    words: v.optional(v.string()), // Name to Search
-    kind: v.optional(multimediaKind), // From the Type to Filter
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+    kind: v.optional(multimediaKind),
+    library: v.optional(v.boolean()), // Not Only Inside a Document or a Thread
 
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
     .index('by_key', ['key'])
     .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
-    .index('by_organizationId_kind_starred_updated', ['organizationId', 'kind', 'starred', 'updated'])
     .index('by_organizationId_clientVisible_clientStarred_updated', ['organizationId', 'clientVisible', 'clientStarred', 'updated'])
-    .index('by_organizationId_clientVisible_kind_clientStarred_updated', ['organizationId', 'clientVisible', 'kind', 'clientStarred', 'updated'])
-    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible', 'kind'] }),
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible'] }),
 
   // Multimedia Attachments
   attachments: defineTable({
@@ -286,8 +326,8 @@ export default defineSchema({
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
 
-    // Additional Columns
-    words: v.optional(v.string()), // Name to Search and Sort
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
 
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
@@ -316,9 +356,21 @@ export default defineSchema({
     // Additional Columns
     clerkId: v.optional(v.string()), // Only in Clerk Payments
 
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+    organizationWords: v.optional(v.string()),
+
     // Relationship Columns
     organizationId: v.id('organizations')
-  }).index('by_clerkId', ['clerkId']),
+  })
+    .index('by_clerkId', ['clerkId'])
+    .index('by_amount', ['amount'])
+    .index('by_starred', ['starred'])
+    .index('by_updated', ['updated'])
+    .index('by_words', ['words'])
+    .index('by_organizationWords', ['organizationWords'])
+    .index('by_organizationId', ['organizationId'])
+    .searchIndex('search_words', { searchField: 'words' }),
 
   // Agent Threads
   threads: defineTable({
@@ -354,8 +406,8 @@ export default defineSchema({
     starred: v.boolean(),
     updated: v.number(), // Last Message
 
-    // Additional Columns
-    words: v.optional(v.string()) // Name and Note to Search and Sort
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string())
   })
     .index('by_chatId', ['chatId'])
     .index('by_updated', ['updated'])
@@ -387,14 +439,13 @@ export default defineSchema({
     starred: v.boolean(),
     updated: v.number(),
 
-    // Additional Columns
-    words: v.optional(v.string()) // Name to Search
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string())
   })
     .index('by_slug', ['slug'])
     .index('by_published', ['published'])
     .index('by_starred_updated', ['starred', 'updated'])
-    .index('by_published_starred_updated', ['published', 'starred', 'updated'])
-    .searchIndex('search_words', { searchField: 'words', filterFields: ['published'] })
+    .searchIndex('search_words', { searchField: 'words' })
 });
 
 // Schema Types
@@ -407,7 +458,7 @@ export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
 export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution' | 'actor'>;
 export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[] };
-export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred'>;
+export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred' | 'assigneeWords'>;
 export type Assignment = Doc<'assignments'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };

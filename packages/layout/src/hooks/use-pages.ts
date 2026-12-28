@@ -18,10 +18,9 @@ export function usePages<Query extends PaginatedQueryReference>(query: Query, ar
     if (isEmpty) loadMore(pageSize);
   }, [isEmpty, loadMore]);
 
-  // Keep the Last Results While the Next Search or Sort Arrives, Never Those of Another List
-  const { search, ...rest } = args as Record<string, unknown>;
-  const scope = JSON.stringify(rest);
-  const [last, setLast] = useState<{ scope: string; results: PaginatedQueryItem<Query>[] }>();
+  // Keep the Last Results While the Next Ones Arrive, Never Those of Another Organization
+  const { search, organizationId: scope } = args as Record<string, unknown>;
+  const [last, setLast] = useState<{ scope: unknown; results: PaginatedQueryItem<Query>[] }>();
   if (!isLoading && (last?.results !== results || last.scope !== scope)) setLast({ scope, results });
 
   const pages: TablePages = {
@@ -31,5 +30,5 @@ export function usePages<Query extends PaginatedQueryReference>(query: Query, ar
     onSort: search ? undefined : setSort
   };
 
-  return { records: isLoading ? (last?.scope === scope ? last.results : undefined) : results, pages };
+  return { records: isLoading ? (last && last.scope === scope ? last.results : undefined) : results, pages };
 }

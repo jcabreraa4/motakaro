@@ -8,6 +8,7 @@ import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { mediaTypes } from '@workspace/render/utils/extract-type';
 import { Button } from '@workspace/ui/components/button';
+import { findOption } from '@workspace/ui/lib/find-option';
 
 import { MultimediaGrid } from '@/components/multimedia/multimedia-grid';
 import { MultimediaUpload } from '@/components/multimedia/multimedia-upload';
@@ -21,7 +22,7 @@ export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [typeFilter, setTypeFilter] = useParams('type');
 
-  const kind = mediaTypes.find(({ value }) => value === typeFilter)?.value;
+  const kind = findOption(mediaTypes, typeFilter);
   const { records: multimedia, pages } = usePages(api.multimedia.browse, isLoaded ? { organizationId, search: searchFilter.trim(), kind } : 'skip');
 
   return (

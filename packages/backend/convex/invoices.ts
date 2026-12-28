@@ -1,17 +1,32 @@
 import { ConvexError, v } from 'convex/values';
 
-import { internalMutation, mutation, query } from './_generated/server';
+import { query } from './_generated/server';
 import { verifyAdminAuth } from './auth';
+import { internalMutation, mutation } from './functions';
 import { createNotification } from './notifier';
+import { getPage, pageArgs, select } from './pages';
 
-export const list = query({
-  args: {},
-  handler: async (ctx) => {
+export const browse = query({
+  args: pageArgs,
+  handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
     // Return Invoices
-    return await ctx.db.query('invoices').order('desc').collect();
+    return await getPage(ctx, 'invoices', args, { order: 'starred' });
+  }
+});
+
+export const list = query({
+  args: {
+    organizationId: v.id('organizations')
+  },
+  handler: async (ctx, { organizationId }) => {
+    // Verify Identity
+    await verifyAdminAuth(ctx);
+
+    // Return Organization Invoices
+    return await select(ctx, 'invoices', { organizationId }).order('desc').collect();
   }
 });
 

@@ -1,29 +1,25 @@
-import { extractType } from '@workspace/render/utils/extract-type';
+import { v } from 'convex/values';
 
-import { internalMutation } from './_generated/server';
-import { toWords } from './words';
+import { internal } from './_generated/api';
+import type { TableNames } from './_generated/dataModel';
+import { derived } from './derived';
+import { internalMutation } from './functions';
 
-// Run Once After the Deploy, for the Records Created Before
-export const internalWords = internalMutation({
-  args: {},
-  handler: async (ctx) => {
-    // Update Documents
-    const documents = await ctx.db.query('documents').collect();
-    await Promise.all(documents.map(({ _id, name }) => ctx.db.patch(_id, { words: toWords(name) })));
+const tables = Object.keys(derived) as TableNames[];
 
-    // Update Multimedia
-    const multimedia = await ctx.db.query('multimedia').collect();
-    await Promise.all(multimedia.map(({ _id, name, type }) => ctx.db.patch(_id, { words: toWords(name), kind: extractType(type) })));
+// Run Once After Adding a Derived Field, Every Record Is Written Again in Parts
+export const internalDerive = internalMutation({
+  args: {
+    index: v.optional(v.number()), // Of the Table
+    cursor: v.optional(v.string())
+  },
+  handler: async (ctx, { index = 0, cursor }) => {
+    // Update Records
+    const { page, isDone, continueCursor } = await ctx.db.query(tables[index]!).paginate({ numItems: 200, cursor: cursor ?? null });
+    for (const record of page) await ctx.db.patch(record._id, {});
 
-    // Update Resources
-    const resources = await ctx.db.query('resources').collect();
-    await Promise.all(resources.map(({ _id, name }) => ctx.db.patch(_id, { words: toWords(name) })));
-
-    // Update Conversations
-    const conversations = await ctx.db.query('conversations').collect();
-    await Promise.all(conversations.map(({ _id, name, note }) => ctx.db.patch(_id, { words: toWords(name, note) })));
-
-    // Return Total
-    return documents.length + multimedia.length + resources.length + conversations.length;
+    // Continue With the Next Ones
+    const next = isDone ? { index: index + 1 } : { index, cursor: continueCursor };
+    if (tables[next.index]) await ctx.scheduler.runAfter(0, internal.migrations.internalDerive, next);
   }
 });

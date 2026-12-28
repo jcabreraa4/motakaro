@@ -46,7 +46,7 @@ export function AgentsPreview({ part, records }: AgentsPreviewProps) {
       )}
       <AgentsFields
         fields={Object.fromEntries(written)}
-        names={records.names}
+        records={records}
       />
     </div>
   );

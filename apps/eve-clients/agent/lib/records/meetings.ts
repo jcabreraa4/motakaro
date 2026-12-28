@@ -3,11 +3,12 @@ import { z } from 'zod';
 import { api } from '@workspace/backend/_generated/api';
 import { formatDate, parseDate } from '@workspace/records/utils/dates';
 import { localDate } from '@workspace/records/utils/fields';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 export const meetings = defineSection({
   name: 'meeting',
-  list: async ({ convex }) => (await convex.query(api.meetings.clientList, {})) ?? [],
+  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.meetings.clientBrowse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.meetings.clientGet, { id }),
   toRow: (meeting, { timeZone }) => ({
     id: meeting._id,

@@ -94,8 +94,8 @@ describe('Convex tasks', () => {
   test('removes the date and the assignees only when they are cleared', async () => {
     // Create Backend
     const t = createTestBackend();
-    const { visible: id, organizationA, adminIds } = await seedTasks(t);
-    const read = async () => (await asAdmin(t).query(api.tasks.list, { organizationId: organizationA })).find((task) => task._id === id);
+    const { visible: id, adminIds } = await seedTasks(t);
+    const read = async () => await asAdmin(t).query(api.tasks.get, { id });
 
     // Verify Update
     await asAdmin(t).mutation(api.tasks.update, { id, status: 'finished' });

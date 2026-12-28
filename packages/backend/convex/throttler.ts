@@ -2,7 +2,7 @@ import { DAY, MINUTE, RateLimiter } from '@convex-dev/rate-limiter';
 import { v } from 'convex/values';
 
 import { components } from './_generated/api';
-import { mutation } from './_generated/server';
+import { mutation } from './functions';
 
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   bucket: { kind: 'token bucket', rate: 6, period: MINUTE, capacity: 3 },

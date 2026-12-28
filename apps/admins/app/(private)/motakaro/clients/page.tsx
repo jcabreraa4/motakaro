@@ -1,12 +1,11 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
-import { useQuery } from 'convex/react';
 import { PlusIcon, UsersIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { Button } from '@workspace/ui/components/button';
 
 import { ClientsInvite } from '@/components/clients/clients-invite';
@@ -18,15 +17,13 @@ export default function Page() {
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const clients = useQuery(api.clients.list, isLoaded ? {} : 'skip');
-
-  const filtered = clients?.filter((client) => matchesWords(toWords(client.name, client.surname, client.email, client._id, client.clerkId), searchFilter));
+  const { records: clients, pages } = usePages(api.clients.browse, isLoaded ? { search: searchFilter.trim() } : 'skip');
 
   return (
     <ListSection
       icon={UsersIcon}
       title="Clients"
-      records={filtered}
+      records={clients}
       search={searchFilter}
       onSearch={setSearchFilter}
       renderAction={(variant) => (
@@ -41,7 +38,12 @@ export default function Page() {
         </ClientsInvite>
       )}
     >
-      {(clients) => <ClientsTable clients={clients} />}
+      {(clients) => (
+        <ClientsTable
+          clients={clients}
+          pages={pages}
+        />
+      )}
     </ListSection>
   );
 }

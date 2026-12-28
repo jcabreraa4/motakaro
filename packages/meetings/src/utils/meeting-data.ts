@@ -1,3 +1,5 @@
+import type { Option } from '@workspace/ui/lib/find-option';
+
 // Shared by Admins and Clients
 export interface MeetingData {
   _id: string;
@@ -15,3 +17,11 @@ export interface MeetingData {
   rescheduling?: string;
   starred?: boolean; // Only in Admins
 }
+
+export const meetingStatuses: Option<MeetingData['status']>[] = [
+  { value: 'scheduled', label: 'Scheduled' },
+  { value: 'ongoing', label: 'Ongoing' },
+  { value: 'finished', label: 'Finished' },
+  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'rejected', label: 'Rejected' }
+];

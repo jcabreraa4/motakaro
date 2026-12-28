@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
-import { asAdmin, asClient, createTestBackend } from './test.setup';
+import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // Tenant Fixtures
@@ -70,8 +70,6 @@ async function seedTenantDocuments(t: TestBackend) {
   });
 }
 
-const paginationOpts = { numItems: 10, cursor: null };
-
 // Tenancy Tests
 
 describe('Convex tenant isolation', () => {
@@ -81,7 +79,7 @@ describe('Convex tenant isolation', () => {
     const { visibleDocument } = await seedTenantDocuments(t);
 
     // Obtain Documents
-    const { page: documents } = await asClient(t).query(api.documents.clientBrowse, { search: '', paginationOpts });
+    const { page: documents } = await asClient(t).query(api.documents.clientBrowse, firstPage);
 
     // Verify Documents
     expect(documents).toHaveLength(1);
@@ -98,7 +96,7 @@ describe('Convex tenant isolation', () => {
     const { visibleDocument, hiddenDocument, foreignDocument } = await seedTenantDocuments(t);
 
     // Search Documents
-    const search = async (search: string) => (await asClient(t).query(api.documents.clientBrowse, { search, paginationOpts })).page;
+    const search = async (search: string) => (await asClient(t).query(api.documents.clientBrowse, { ...firstPage, search })).page;
 
     // Verify Documents
     const [document] = await search('organization');
@@ -120,14 +118,14 @@ describe('Convex tenant isolation', () => {
     await t.run((ctx) => ctx.db.patch(hiddenDocument, { starred: true }));
 
     // Obtain Documents
-    const first = await asAdmin(t).query(api.documents.browse, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: null } });
-    const second = await asAdmin(t).query(api.documents.browse, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: first.continueCursor } });
+    const first = await asAdmin(t).query(api.documents.browse, { ...firstPage, organizationId, paginationOpts: { numItems: 1, cursor: null } });
+    const second = await asAdmin(t).query(api.documents.browse, { ...firstPage, organizationId, paginationOpts: { numItems: 1, cursor: first.continueCursor } });
 
     // Verify Order
     expect([...first.page, ...second.page].map(({ _id }) => _id)).toEqual([hiddenDocument, visibleDocument]);
 
     // Verify Sort
-    const byName = await asAdmin(t).query(api.documents.browse, { search: '', sort: { id: 'name', desc: true }, organizationId, paginationOpts });
+    const byName = await asAdmin(t).query(api.documents.browse, { ...firstPage, sort: { id: 'name', desc: true }, organizationId });
     expect(byName.page.map(({ _id }) => _id)).toEqual([visibleDocument, hiddenDocument]);
   });
 

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { api, internal } from '../_generated/api';
+import { api } from '../_generated/api';
 import { maxUploadSize } from '../uploads';
-import { asAdmin, asClient, createTestBackend } from './test.setup';
+import { asAdmin, asClient, createTestBackend, deriveRecords, firstPage } from './test.setup';
 import type { TestBackend } from './test.setup';
 
 // Multimedia Fixtures
@@ -32,18 +32,16 @@ async function seedTenantMultimedia(t: TestBackend) {
 
 // Multimedia Tests
 
-const paginationOpts = { numItems: 10, cursor: null };
-
 describe('Convex multimedia browse', () => {
   test('finds only the visible files of the organization by words and kind', async () => {
     // Create Backend
     const t = createTestBackend();
     const { organizationA, visibleFile, hiddenFile, foreignFile } = await seedTenantMultimedia(t);
-    await t.mutation(internal.migrations.internalWords, {});
+    await deriveRecords(t);
 
     // Browse Files
-    const clientBrowse = async (search: string, kind?: 'image' | 'pdf') => (await asClient(t).query(api.multimedia.clientBrowse, { search, kind, paginationOpts })).page.map(({ _id }) => _id);
-    const browse = async (search: string, kind?: 'image' | 'pdf') => (await asAdmin(t).query(api.multimedia.browse, { search, kind, organizationId: organizationA, paginationOpts })).page.map(({ _id }) => _id);
+    const clientBrowse = async (search: string, kind?: 'image' | 'pdf') => (await asClient(t).query(api.multimedia.clientBrowse, { ...firstPage, search, kind })).page.map(({ _id }) => _id);
+    const browse = async (search: string, kind?: 'image' | 'pdf') => (await asAdmin(t).query(api.multimedia.browse, { ...firstPage, search, kind, organizationId: organizationA })).page.map(({ _id }) => _id);
 
     // Verify Files
     for (const search of ['', 'PHÓTO', 'png photo']) {

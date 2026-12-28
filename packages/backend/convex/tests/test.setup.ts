@@ -5,6 +5,7 @@ import rateLimiter from '@convex-dev/rate-limiter/test';
 import { convexTest } from 'convex-test';
 import { vi } from 'vitest';
 
+import { internal } from '../_generated/api';
 import schema from '../schema';
 
 // Test Environment
@@ -78,3 +79,16 @@ export function asClient(t: TestBackend, subject = 'client_123', organization = 
     org_id: organization
   });
 }
+
+// Fields of the Records Created Without a Mutation
+
+export async function deriveRecords(t: TestBackend) {
+  vi.useFakeTimers();
+  await t.mutation(internal.migrations.internalDerive, {});
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+  vi.useRealTimers();
+}
+
+// First Part of Any List
+
+export const firstPage = { search: '', paginationOpts: { numItems: 50, cursor: null } };

@@ -10,6 +10,7 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Task } from '@workspace/backend/schema';
 import { OverviewAgenda } from '@workspace/layout/components/overview-agenda';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
+import { useCalendar } from '@workspace/meetings/hooks/use-calendar';
 import { TasksGroup } from '@workspace/tasks/components/tasks-group';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 
@@ -30,6 +31,7 @@ export default function Page() {
   const admin = useQuery(api.admins.get, isLoaded ? {} : 'skip');
   const admins = useQuery(api.admins.list, isReady && !isInternal ? {} : 'skip');
   const meetings = useQuery(api.meetings.list, isReady ? { organizationId } : 'skip');
+  const calendar = useCalendar(api.meetings.list, isReady ? { organizationId } : 'skip');
   const tasks = useQuery(api.tasks.list, isReady ? { organizationId, mine: isInternal } : 'skip');
 
   if (!admin || !meetings || !tasks) return <GenericLoader />;
@@ -44,6 +46,7 @@ export default function Page() {
     <OverviewAgenda
       name={admin.name}
       meetings={meetings}
+      calendar={calendar}
       tasks={tasks}
       renderMeetings={(shownMeetings) => (
         <MeetingsGroup

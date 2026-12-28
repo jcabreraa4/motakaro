@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
-import { asAdmin, asClient, createTestBackend } from './test.setup';
+import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
 
 const day = 24 * 60 * 60 * 1000;
-const firstPage = { search: '', paginationOpts: { numItems: 10, cursor: null } };
 
 afterEach(() => {
   vi.useRealTimers();

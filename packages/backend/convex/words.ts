@@ -1,5 +1,3 @@
-import type { PaginationResult } from 'convex/server';
-
 const maxTerms = 16; // Limit of Convex in Each Search
 
 // Searches and Names Are Compared Without Accents or Capitals
@@ -26,13 +24,4 @@ export function toTerms(search: string) {
     .split(/[^\p{L}\p{N}]+/u)
     .slice(0, maxTerms)
     .join(' ');
-}
-
-// They Also Return the Records With Only Some of the Words
-export function keepMatches<T extends { words?: string }>(result: PaginationResult<T>, search: string): PaginationResult<T> {
-  return { ...result, page: result.page.filter((record) => matchesWords(record.words ?? '', search)) };
-}
-
-export function toSinglePage<T>(record: T | null): PaginationResult<T> {
-  return { page: record ? [record] : [], isDone: true, continueCursor: '' };
 }

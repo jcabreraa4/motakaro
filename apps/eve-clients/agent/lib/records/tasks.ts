@@ -1,12 +1,13 @@
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 // Written by the Motakaro Team
 export const tasks = defineSection({
   name: 'task',
-  list: async ({ convex }) => (await convex.query(api.tasks.clientList, {})) ?? [],
+  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.tasks.clientBrowse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.tasks.clientGet, { id }),
   toRow: (task) => ({
     id: task._id,

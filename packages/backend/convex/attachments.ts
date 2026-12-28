@@ -2,9 +2,10 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { type MutationCtx, type QueryCtx, internalMutation } from './_generated/server';
+import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { canOpenFile } from './access';
 import { buckets } from './buckets';
+import { internalMutation } from './functions';
 
 type Target = Doc<'attachments'>['target'];
 

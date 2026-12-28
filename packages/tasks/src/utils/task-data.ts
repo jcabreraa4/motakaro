@@ -1,3 +1,5 @@
+import type { Option } from '@workspace/ui/lib/find-option';
+
 // Shared by Admins and Clients
 export interface TaskData {
   _id: string;
@@ -7,7 +9,7 @@ export interface TaskData {
   due?: string;
 }
 
-export const taskStatuses = [
+export const taskStatuses: Option<TaskData['status']>[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'ongoing', label: 'Ongoing' },
   { value: 'finished', label: 'Finished' }

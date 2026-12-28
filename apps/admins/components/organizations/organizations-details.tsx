@@ -20,8 +20,8 @@ export const organizationFields = [
 export function OrganizationsDetails({ organization }: { organization: Organization }) {
   const updateOrganization = useMutation(api.organizations.update);
 
-  const invoices = useQuery(api.invoices.list, {});
-  const paid = invoices?.filter((invoice) => invoice.organizationId === organization._id).reduce((total, invoice) => total + invoice.amount, 0);
+  const invoices = useQuery(api.invoices.list, { organizationId: organization._id });
+  const paid = invoices?.reduce((total, invoice) => total + invoice.amount, 0);
 
   function handleUpdate(data: Partial<Pick<Organization, (typeof organizationFields)[number]['key']>>) {
     updateOrganization({ id: organization._id, ...data }).catch(showError);

@@ -1,12 +1,11 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
-import { useQuery } from 'convex/react';
 import { WalletIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 
 import { InvoicesTable } from '@/components/invoices/invoices-table';
 import { useParams } from '@/hooks/use-params';
@@ -16,19 +15,22 @@ export default function Page() {
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const invoices = useQuery(api.invoices.list, isLoaded ? {} : 'skip');
-
-  const filtered = invoices?.filter((invoice) => matchesWords(toWords(invoice.name, invoice._id), searchFilter));
+  const { records: invoices, pages } = usePages(api.invoices.browse, isLoaded ? { search: searchFilter.trim() } : 'skip');
 
   return (
     <ListSection
       icon={WalletIcon}
       title="Invoices"
-      records={filtered}
+      records={invoices}
       search={searchFilter}
       onSearch={setSearchFilter}
     >
-      {(invoices) => <InvoicesTable invoices={invoices} />}
+      {(invoices) => (
+        <InvoicesTable
+          invoices={invoices}
+          pages={pages}
+        />
+      )}
     </ListSection>
   );
 }
