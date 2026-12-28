@@ -7,6 +7,8 @@ import type { TestBackend } from './test.setup';
 
 // Attachment Fixtures
 
+const firstPage = { search: '', paginationOpts: { numItems: 10, cursor: null } };
+
 async function seedOrganization(t: TestBackend, name: string) {
   return await t.run(async (ctx) => {
     const organizationId = await ctx.db.insert('organizations', { clerkId: name, name, slug: name, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 });
@@ -57,7 +59,7 @@ describe('Convex multimedia attachments', () => {
 
     // Remove From Library
     await withAdmin.mutation(api.multimedia.remove, { id });
-    await expect(withAdmin.query(api.multimedia.list, { organizationId })).resolves.toEqual([]);
+    await expect(withAdmin.query(api.multimedia.browse, { ...firstPage, organizationId })).resolves.toMatchObject({ page: [] });
     await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id });
 
     // Remove Documents
@@ -76,7 +78,7 @@ describe('Convex multimedia attachments', () => {
     // Remove Document
     await createEditor(asAdmin(t), visibleDocument)(id);
     await asAdmin(t).mutation(api.documents.remove, { id: visibleDocument });
-    await expect(asAdmin(t).query(api.multimedia.list, { organizationId })).resolves.toMatchObject([{ _id: id }]);
+    await expect(asAdmin(t).query(api.multimedia.browse, { ...firstPage, organizationId })).resolves.toMatchObject({ page: [{ _id: id }] });
   });
 
   test('waits before detaching a file taken out of a document', async () => {
@@ -117,7 +119,7 @@ describe('Convex multimedia attachments', () => {
     await createEditor(asAdmin(t), visibleDocument)(id);
     await expect(withClient.query(api.multimedia.clientOpen, { id })).resolves.toContain('https://');
     await expect(withClient.query(api.multimedia.clientGet, { id })).resolves.toBeNull();
-    await expect(withClient.query(api.multimedia.clientList, {})).resolves.toEqual([]);
+    await expect(withClient.query(api.multimedia.clientBrowse, firstPage)).resolves.toMatchObject({ page: [] });
     await expect(asClient(t, 'client_456', 'org_b').query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
     await expect(t.query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
   });
@@ -164,7 +166,7 @@ describe('Convex multimedia attachments', () => {
     const file = { name: 'photo.png', key: 'thread-file', bucket: 'private', type: 'image/png', size: 100, target } as const;
     await expect(member.mutation(api.multimedia.create, file)).rejects.toThrow('Unauthorized');
     const id = await owner.mutation(api.multimedia.create, file);
-    await expect(owner.query(api.multimedia.list, {})).resolves.toEqual([]);
+    await expect(owner.query(api.multimedia.browse, firstPage)).resolves.toMatchObject({ page: [] });
 
     // Share Thread
     await expect(owner.query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id });
@@ -194,7 +196,7 @@ describe('Convex multimedia attachments', () => {
 
     // Keep File
     await owner.mutation(api.threads.remove, thread);
-    await expect(owner.query(api.multimedia.list, {})).resolves.toMatchObject([{ _id: id }]);
+    await expect(owner.query(api.multimedia.browse, firstPage)).resolves.toMatchObject({ page: [{ _id: id }] });
   });
 
   test('keeps the files of a thread in its branches', async () => {

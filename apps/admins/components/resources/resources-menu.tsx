@@ -3,7 +3,7 @@ import { ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'luc
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Resource } from '@workspace/backend/schema';
+import type { ResourceMetadata } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
@@ -11,7 +11,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/component
 import { ResourcesRemove } from '@/components/resources/resources-remove';
 import { ResourcesUpdate } from '@/components/resources/resources-update';
 
-export function ResourcesMenu({ resource }: { resource: Resource }) {
+export function ResourcesMenu({ resource }: { resource: ResourceMetadata }) {
   const updateResource = useMutation(api.resources.update);
 
   function openExternally() {

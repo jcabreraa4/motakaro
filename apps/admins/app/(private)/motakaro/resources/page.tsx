@@ -10,7 +10,7 @@ import { ListSection } from '@workspace/layout/components/list-section';
 import { Button } from '@workspace/ui/components/button';
 
 import { ResourcesCreate } from '@/components/resources/resources-create';
-import { ResourcesTable } from '@/components/resources/resources-table';
+import { ResourcesGrid } from '@/components/resources/resources-grid';
 import { useParams } from '@/hooks/use-params';
 
 const statuses = [
@@ -52,7 +52,7 @@ export default function Page() {
         </ResourcesCreate>
       )}
     >
-      {(resources) => <ResourcesTable resources={resources} />}
+      {(resources) => <ResourcesGrid resources={resources} />}
     </ListSection>
   );
 }

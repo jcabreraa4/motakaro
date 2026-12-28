@@ -2,11 +2,11 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { useQuery } from 'convex/react';
 import { PenIcon, PrinterIcon, TrashIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Document } from '@workspace/backend/schema';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { EditorToolbar } from '@workspace/tiptap/components/editor-toolbar';
 import { ToolbarButton, ToolbarSeparator } from '@workspace/ui/components/custom/toolbar';
@@ -24,7 +24,7 @@ export function DocumentsToolbar({ document }: { document: Document }) {
 
   const [picking, setPicking] = useState(false); // Loads the Files on the First Opening
 
-  const multimedia = useQuery(api.multimedia.list, picking ? { organizationId: document.organizationId } : 'skip');
+  const { records: multimedia, pages } = usePages(api.multimedia.browse, picking ? { search: '', organizationId: document.organizationId } : 'skip');
   const files = multimedia?.map((file) => ({ ...file, hidden: !!file.organizationId && !file.clientVisible }));
 
   return (
@@ -52,7 +52,7 @@ export function DocumentsToolbar({ document }: { document: Document }) {
         />
       </div>
       <ToolbarSeparator className="hidden lg:flex" />
-      <EditorToolbar media={{ files, onOpen: () => setPicking(true), onUpload: uploadFile, onError: showError }} />
+      <EditorToolbar media={{ files, pages, onOpen: () => setPicking(true), onUpload: uploadFile, onError: showError }} />
     </section>
   );
 }

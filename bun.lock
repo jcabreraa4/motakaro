@@ -281,6 +281,7 @@
         "@tiptap/core": "catalog:",
         "@tiptap/pm": "catalog:",
         "@trigger.dev/convex": "catalog:",
+        "@workspace/render": "workspace:*",
         "@workspace/tiptap": "workspace:*",
         "convex": "catalog:",
       },

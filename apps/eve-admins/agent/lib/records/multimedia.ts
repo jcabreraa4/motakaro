@@ -4,6 +4,7 @@ import { api } from '@workspace/backend/_generated/api';
 import { formatDate } from '@workspace/records/utils/dates';
 import { recordId } from '@workspace/records/utils/fields';
 import { openFile, uploadFile } from '@workspace/records/utils/files';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 import { readFile } from '@/agent/lib/multimedia';
@@ -18,7 +19,7 @@ const fields = z.object({
 
 export const multimedia = defineSection({
   name: 'file',
-  list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => ctx.convex.query(api.multimedia.list, { organizationId })),
+  list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.multimedia.browse, { search: '', organizationId, paginationOpts }))),
   get: ({ convex }, id) => convex.query(api.multimedia.get, { id }),
   toRow: (file, { timeZone, names }) => ({
     id: file._id,

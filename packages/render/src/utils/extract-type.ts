@@ -1,5 +1,13 @@
 type MediaType = 'image' | 'video' | 'audio' | 'pdf' | 'other';
 
+export const mediaTypes: { value: MediaType; label: string }[] = [
+  { value: 'image', label: 'Images' },
+  { value: 'video', label: 'Videos' },
+  { value: 'audio', label: 'Audios' },
+  { value: 'pdf', label: 'Pdfs' },
+  { value: 'other', label: 'Others' }
+];
+
 export function extractType(type: string): MediaType {
   if (type.startsWith('image')) return 'image';
   if (type.startsWith('video')) return 'video';

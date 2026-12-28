@@ -5,6 +5,7 @@ import { type MutationCtx, type QueryCtx, mutation, query } from './_generated/s
 import { verifyAdminAuth } from './auth';
 import { obtainFileUrl } from './multimedia';
 import { removeContent } from './prosemirror';
+import type { Resource, ResourceMetadata } from './schema';
 
 function findSlug(ctx: QueryCtx | MutationCtx, slug: string) {
   return ctx.db
@@ -31,6 +32,11 @@ async function createSlug(ctx: MutationCtx, text: string, id?: Id<'resources'>) 
   }
 }
 
+// The Text Is Only Read in Its Page
+function toMetadata(resource: Resource): ResourceMetadata {
+  return { ...resource, content: undefined } as ResourceMetadata; // Undefined Fields Are Not Sent by Convex
+}
+
 // The Landing Is Public, so It Never Gets the Note
 function obtainPublic({ _id, _creationTime, name, slug, thumbnail }: Doc<'resources'>) {
   return { _id, _creationTime, name, slug, thumbnail };
@@ -43,11 +49,12 @@ export const list = query({
     await verifyAdminAuth(ctx);
 
     // Return Resources
-    return await ctx.db
+    const resources = await ctx.db
       .query('resources')
       .withIndex('by_updated', (q) => q)
       .order('desc')
       .collect();
+    return resources.map(toMetadata);
   }
 });
 

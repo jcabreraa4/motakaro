@@ -5,7 +5,7 @@ import { CopyIcon, LinkIcon, RotateCcwIcon, SaveIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Resource } from '@workspace/backend/schema';
+import type { ResourceMetadata } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
@@ -31,7 +31,7 @@ function CopyLinkButton({ link }: { link: string }) {
 }
 
 interface ResourcesUpdateProps {
-  resource: Resource;
+  resource: ResourceMetadata;
   onSuccess?: () => void;
   children: React.ReactNode;
 }

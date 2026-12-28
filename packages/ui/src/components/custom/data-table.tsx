@@ -1,10 +1,8 @@
-import { useEffect, useRef } from 'react';
-
 import { type ColumnSort, functionalUpdate, useTable } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from 'lucide-react';
 
 import { Button } from '@workspace/ui/components/button';
-import { Spinner } from '@workspace/ui/components/spinner';
+import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@workspace/ui/components/table';
 import { type TableColumn, type TableRecord, features, sortValues } from '@workspace/ui/lib/table-columns';
 import { cn } from '@workspace/ui/lib/utils';
@@ -12,9 +10,7 @@ import { cn } from '@workspace/ui/lib/utils';
 const sortIcons = { asc: ArrowUpIcon, desc: ArrowDownIcon };
 
 // Long Lists That the Backend Sends in Parts, Already Sorted
-export interface TablePages {
-  hasMore: boolean;
-  loadMore: () => void;
+export interface TablePages extends LoadMoreProps {
   sort?: ColumnSort;
   onSort?: (sort?: ColumnSort) => void; // Not Available in Searches
 }
@@ -43,16 +39,6 @@ export function DataTable<T extends TableRecord>({ columns, records, pages, onOp
       onSortingChange: (updater) => pages.onSort?.(functionalUpdate(updater, sorting)[0])
     })
   });
-
-  // Load the Next Records Before Reaching the End
-  const loaderRef = useRef<HTMLDivElement>(null);
-  const { hasMore, loadMore } = pages ?? {};
-  useEffect(() => {
-    if (!loaderRef.current || !loadMore) return;
-    const observer = new IntersectionObserver(([entry]) => entry?.isIntersecting && loadMore(), { root: loaderRef.current.parentElement, rootMargin: '600px' });
-    observer.observe(loaderRef.current);
-    return () => observer.disconnect();
-  }, [hasMore, loadMore]);
 
   return (
     <section className="h-0 flex-1 overflow-auto *:data-[slot=table-container]:overflow-visible">
@@ -107,13 +93,11 @@ export function DataTable<T extends TableRecord>({ columns, records, pages, onOp
           ))}
         </TableBody>
       </Table>
-      {hasMore && (
-        <div
-          ref={loaderRef}
-          className="flex h-14 items-center justify-center"
-        >
-          <Spinner />
-        </div>
+      {pages && (
+        <LoadMore
+          hasMore={pages.hasMore}
+          loadMore={pages.loadMore}
+        />
       )}
     </section>
   );

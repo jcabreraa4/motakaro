@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { api } from '../_generated/api';
+import { api, internal } from '../_generated/api';
 import { maxUploadSize } from '../uploads';
 import { asAdmin, asClient, createTestBackend } from './test.setup';
 import type { TestBackend } from './test.setup';
@@ -31,6 +31,34 @@ async function seedTenantMultimedia(t: TestBackend) {
 }
 
 // Multimedia Tests
+
+const paginationOpts = { numItems: 10, cursor: null };
+
+describe('Convex multimedia browse', () => {
+  test('finds only the visible files of the organization by words and kind', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationA, visibleFile, hiddenFile, foreignFile } = await seedTenantMultimedia(t);
+    await t.mutation(internal.migrations.internalWords, {});
+
+    // Browse Files
+    const clientBrowse = async (search: string, kind?: 'image' | 'pdf') => (await asClient(t).query(api.multimedia.clientBrowse, { search, kind, paginationOpts })).page.map(({ _id }) => _id);
+    const browse = async (search: string, kind?: 'image' | 'pdf') => (await asAdmin(t).query(api.multimedia.browse, { search, kind, organizationId: organizationA, paginationOpts })).page.map(({ _id }) => _id);
+
+    // Verify Files
+    for (const search of ['', 'PHÓTO', 'png photo']) {
+      expect(await clientBrowse(search)).toEqual([visibleFile]);
+      expect(await clientBrowse(search, 'image')).toEqual([visibleFile]);
+      expect(await clientBrowse(search, 'pdf')).toEqual([]);
+      expect((await browse(search)).sort()).toEqual([visibleFile, hiddenFile].sort());
+      expect(await browse(search, 'pdf')).toEqual([]);
+    }
+    expect(await clientBrowse(visibleFile)).toEqual([visibleFile]);
+    expect(await clientBrowse(hiddenFile)).toEqual([]);
+    expect(await clientBrowse(foreignFile)).toEqual([]);
+    expect(await browse(foreignFile)).toEqual([]);
+  });
+});
 
 describe('Convex multimedia isolation', () => {
   // Keep scheduled R2 requests from leaving the test

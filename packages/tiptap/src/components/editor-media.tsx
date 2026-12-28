@@ -4,6 +4,7 @@ import { EyeOffIcon, ImageIcon, PlayIcon, UploadIcon } from 'lucide-react';
 
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 import { Button } from '@workspace/ui/components/button';
+import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/components/popover';
 import { Spinner } from '@workspace/ui/components/spinner';
@@ -17,13 +18,14 @@ export interface EditorMediaFile {
 }
 
 export interface EditorMediaProps {
-  files?: EditorMediaFile[] | null;
+  files?: EditorMediaFile[];
+  pages: LoadMoreProps;
   onOpen: () => void; // Loads the Files on the First Opening
   onUpload: (file: File) => Promise<string>;
   onError: (error: unknown) => void;
 }
 
-export function EditorMedia({ files, onOpen, onUpload, onError }: EditorMediaProps) {
+export function EditorMedia({ files, pages, onOpen, onUpload, onError }: EditorMediaProps) {
   const { insertMedia } = useTiptap();
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -85,7 +87,7 @@ export function EditorMedia({ files, onOpen, onUpload, onError }: EditorMediaPro
           <UploadIcon />
           Upload File
         </Button>
-        {media.length !== 0 && (
+        {(media.length !== 0 || (files && pages.hasMore)) && (
           <div className="grid max-h-53 grid-cols-4 gap-1 overflow-y-auto">
             {media.map(({ _id, name, type, url, hidden }) => (
               <TextTooltip
@@ -119,6 +121,10 @@ export function EditorMedia({ files, onOpen, onUpload, onError }: EditorMediaPro
                 </Button>
               </TextTooltip>
             ))}
+            <LoadMore
+              {...pages}
+              className="col-span-4"
+            />
           </div>
         )}
       </PopoverContent>

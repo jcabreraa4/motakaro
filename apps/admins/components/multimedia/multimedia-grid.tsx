@@ -3,6 +3,8 @@ import type { Route } from 'next';
 import { FastLink } from '@fast-link/next';
 
 import type { MediaFile } from '@workspace/backend/schema';
+import { DataGrid } from '@workspace/ui/components/custom/data-grid';
+import type { LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 
 import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
 import { MultimediaMenu } from '@/components/multimedia/multimedia-menu';
@@ -35,33 +37,13 @@ function MultimediaItem({ file }: { file: MediaFile }) {
   );
 }
 
-export function MultimediaTable({ multimedia }: { multimedia: MediaFile[] }) {
-  const starredFiles = multimedia.filter((file) => file.starred);
-  const nonStarredFiles = multimedia.filter((file) => !file.starred);
-
+export function MultimediaGrid({ multimedia, pages }: { multimedia: MediaFile[]; pages: LoadMoreProps }) {
   return (
-    <section className="@container flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto">
-      {starredFiles.length != 0 && (
-        <div className="grid grid-flow-row grid-cols-1 gap-8 @lg:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
-          {starredFiles.map((file) => (
-            <MultimediaItem
-              key={file._id}
-              file={file}
-            />
-          ))}
-        </div>
-      )}
-      {nonStarredFiles.length != 0 && (
-        <div className="grid grid-flow-row grid-cols-1 gap-8 @lg:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4">
-          {nonStarredFiles.map((file) => (
-            <MultimediaItem
-              key={file._id}
-              file={file}
-            />
-          ))}
-        </div>
-      )}
-      <div className="py-0.5 lg:hidden" />
-    </section>
+    <DataGrid
+      records={multimedia}
+      pages={pages}
+      isStarred={(file) => file.starred}
+      renderItem={(file) => <MultimediaItem file={file} />}
+    />
   );
 }
