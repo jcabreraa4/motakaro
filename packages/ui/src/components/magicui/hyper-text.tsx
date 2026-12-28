@@ -2,7 +2,7 @@
 
 import { type ComponentType, type RefAttributes, useEffect, useRef, useState } from 'react';
 
-import { AnimatePresence, type DOMMotionComponents, type HTMLMotionProps, type MotionProps, motion } from 'motion/react';
+import { AnimatePresence, type DOMMotionComponents, type HTMLMotionProps, type MotionProps, motion, useReducedMotion } from 'motion/react';
 
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -54,6 +54,8 @@ export function HyperText({ children, className, duration = 800, delay = 0, as: 
 
   const [displayText, setDisplayText] = useState<string[]>(() => children.split(''));
   const [isAnimating, setIsAnimating] = useState(false);
+  const isReduced = useReducedMotion();
+  const isScrambling = isAnimating && !isReduced;
   const iterationCount = useRef(0);
   const elementRef = useRef<HTMLElement | null>(null);
 
@@ -96,7 +98,7 @@ export function HyperText({ children, className, duration = 800, delay = 0, as: 
   useEffect(() => {
     let animationFrameId: number | null = null;
 
-    if (isAnimating) {
+    if (isScrambling) {
       const maxIterations = children.length;
       const startTime = performance.now();
 
@@ -106,7 +108,7 @@ export function HyperText({ children, className, duration = 800, delay = 0, as: 
 
         iterationCount.current = progress * maxIterations;
 
-        setDisplayText((currentText) => currentText.map((letter, index) => (letter === ' ' ? letter : index <= iterationCount.current ? (children[index] ?? letter) : (characterSet[getRandomInt(characterSet.length)] ?? letter))));
+        setDisplayText(children.split('').map((letter, index) => (letter === ' ' || index <= iterationCount.current ? letter : (characterSet[getRandomInt(characterSet.length)] ?? letter))));
 
         if (progress < 1) {
           animationFrameId = requestAnimationFrame(animate);
@@ -123,7 +125,7 @@ export function HyperText({ children, className, duration = 800, delay = 0, as: 
         cancelAnimationFrame(animationFrameId);
       }
     };
-  }, [children, duration, isAnimating, characterSet]);
+  }, [children, duration, isScrambling, characterSet]);
 
   return (
     <MotionComponent
@@ -133,7 +135,7 @@ export function HyperText({ children, className, duration = 800, delay = 0, as: 
       {...props}
     >
       <AnimatePresence>
-        {displayText.map((letter, index) => (
+        {(isScrambling ? displayText : children.split('')).map((letter, index) => (
           <motion.span
             key={index}
             className={cn(letter === ' ' && 'w-3')}

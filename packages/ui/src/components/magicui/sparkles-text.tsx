@@ -2,7 +2,7 @@
 
 import { CSSProperties, ReactElement, useEffect, useState } from 'react';
 
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 interface Sparkle {
   id: string;
@@ -85,8 +85,11 @@ interface SparklesTextProps {
 
 export const SparklesText: React.FC<SparklesTextProps> = ({ children, colors = { first: '#007fd8', second: '#007fd8' }, className, sparklesCount = 10, ...props }) => {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
+  const isReduced = useReducedMotion();
 
   useEffect(() => {
+    if (isReduced) return;
+
     const generateStar = (): Sparkle => {
       const starX = `${Math.random() * 100}%`;
       const starY = `${Math.random() * 100}%`;
@@ -119,7 +122,7 @@ export const SparklesText: React.FC<SparklesTextProps> = ({ children, colors = {
     const interval = setInterval(updateStars, 100);
 
     return () => clearInterval(interval);
-  }, [colors.first, colors.second, sparklesCount]);
+  }, [colors.first, colors.second, sparklesCount, isReduced]);
 
   return (
     <div

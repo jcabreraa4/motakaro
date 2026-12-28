@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
-import { motion, useAnimationFrame, useMotionValue, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
+import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'motion/react';
 
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -57,8 +57,11 @@ function ParallaxText({ children, baseVelocity = 100, ...props }: ParallaxProps)
 
   const x = useTransform(baseX, (v) => `${wrap(-100 / repetitions, 0, v)}%`);
 
+  const isReduced = useReducedMotion();
   const directionFactor = React.useRef<number>(1);
   useAnimationFrame((t, delta) => {
+    if (isReduced) return;
+
     let moveBy = directionFactor.current * baseVelocity * (delta / 1000);
 
     if (velocityFactor.get() < 0) {
