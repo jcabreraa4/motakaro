@@ -47,16 +47,10 @@ const items: Item[] = [
 interface TableItemProps {
   text: string;
   isActive?: boolean;
-  onClick?: () => void;
-  className?: string;
 }
 
-function TableItem({ text, isActive, onClick, className }: TableItemProps) {
-  return (
-    <div onClick={onClick}>
-      <Paragraph className={cn('cursor-pointer select-none', isActive && 'text-motakaro', className)}>{text}</Paragraph>
-    </div>
-  );
+function TableItem({ text, isActive }: TableItemProps) {
+  return <Paragraph className={cn('transition select-none hover:text-motakaro', isActive && 'text-motakaro')}>{text}</Paragraph>;
 }
 
 interface TableProps {
@@ -78,10 +72,13 @@ function DesktopTable({ isActive, className }: TableProps) {
           />
         </FastLink>
       ))}
-      <TableItem
-        text="Clients"
-        onClick={() => window.open(clients, '_blank')}
-      />
+      <a
+        href={clients}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <TableItem text="Clients" />
+      </a>
     </div>
   );
 }
@@ -90,18 +87,18 @@ function MobileTable({ isActive, className }: TableProps) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className={cn('relative', className)}>
+    <div className={cn('flex', className)}>
       <Sheet
         open={open}
         onOpenChange={setOpen}
       >
         <SheetTrigger asChild>
           <Button
-            asChild
             size="icon"
             variant="ghost"
+            aria-label="Menu"
           >
-            <MenuIcon />
+            <MenuIcon className="size-9" />
           </Button>
         </SheetTrigger>
         <SheetContent side="left">
@@ -113,21 +110,22 @@ function MobileTable({ isActive, className }: TableProps) {
               <Link
                 key={item.url}
                 href={item.url as Route}
+                onClick={() => setOpen(false)}
               >
                 <TableItem
                   text={item.title}
                   isActive={isActive(item.url)}
-                  onClick={() => setOpen(false)}
                 />
               </Link>
             ))}
-            <TableItem
-              text="Clients"
-              onClick={() => {
-                window.open(clients, '_blank');
-                setOpen(false);
-              }}
-            />
+            <a
+              href={clients}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => setOpen(false)}
+            >
+              <TableItem text="Clients" />
+            </a>
           </div>
         </SheetContent>
       </Sheet>

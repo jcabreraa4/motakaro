@@ -11,11 +11,12 @@ import { toast } from 'sonner';
 import { Motakaro } from '@workspace/branding/components/motakaro';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from '@workspace/ui/components/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Separator } from '@workspace/ui/components/separator';
 
 import { ChatbotInput } from '@/components/chatbot/chatbot-input';
 import { ChatbotMain } from '@/components/chatbot/chatbot-main';
+import { Paragraph } from '@/components/layout/app-heading';
 import { fitChatbotHistory } from '@/utils/chatbot-history';
 
 const initialMessages: UIMessage[] = [
@@ -59,11 +60,11 @@ export function ChatbotDialog() {
     >
       <DialogTrigger asChild>
         <Button
-          variant="blackout"
-          className="fixed right-5 bottom-5 z-50"
+          variant="outline"
+          className="fixed right-5 bottom-5 z-50 shadow-lg"
         >
           <BotIcon />
-          Assistant
+          <Paragraph>Assistant</Paragraph>
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -71,9 +72,12 @@ export function ChatbotDialog() {
         className="flex h-[80vh] w-full flex-col gap-5 px-0 sm:max-w-[80vw]"
       >
         <DialogHeader className="flex h-fit flex-row items-center justify-between px-6">
-          <Motakaro />
+          <DialogTitle>
+            <Motakaro />
+          </DialogTitle>
           <Button
             variant="outline"
+            aria-label="Close"
             onClick={() => setOpen(false)}
           >
             <XIcon />

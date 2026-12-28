@@ -1,6 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@workspace/ui/components/accordion';
+import { HyperText } from '@workspace/ui/components/magicui/hyper-text';
 
-import { Heading3, Paragraph } from '@/components/layout/app-heading';
+import { Heading2, Heading3, Paragraph } from '@/components/layout/app-heading';
 import { SectionContent, SectionInner, SectionWrapper } from '@/components/layout/app-section';
 
 interface Question {
@@ -23,7 +24,7 @@ const questions: Question[] = [
   },
   {
     title: 'How long before I see results?',
-    description: 'It depends on the case, but you will notice progress from the first month. To achieve a steady and predictable flow of customers, is ideal to wait from 3 to 6 months.'
+    description: 'It depends on the case, but you will notice progress from the first month. To achieve a steady and predictable flow of customers, it is ideal to wait from 3 to 6 months.'
   },
   {
     title: 'Will I have to invest a lot of time?',
@@ -36,6 +37,11 @@ export function MainDoubts() {
     <SectionWrapper>
       <SectionInner>
         <SectionContent>
+          <Heading2>
+            <HyperText>Common Questions</HyperText>
+          </Heading2>
+        </SectionContent>
+        <SectionContent>
           <Accordion
             collapsible
             id="faqs"
@@ -47,8 +53,8 @@ export function MainDoubts() {
                 value={index.toString()}
                 className="border-black py-2"
               >
-                <AccordionTrigger>
-                  <Heading3>{question.title}</Heading3>
+                <AccordionTrigger className="items-center">
+                  <Heading3 as="span">{question.title}</Heading3>
                 </AccordionTrigger>
                 <AccordionContent>
                   <Paragraph>{question.description}</Paragraph>

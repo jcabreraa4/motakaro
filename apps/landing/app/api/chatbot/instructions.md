@@ -238,7 +238,7 @@ We nurture and filter prospects that have shown signs of purchase intent to your
 PRICING PLANS
 Rollout Plan
 $950 / month
-•Market Research: Competence and competitive advantage analysis.
+•Market Research: Competitor and competitive advantage analysis.
 •Strategy Creation: Go to market approach and narrative conception.
 •Content Production: Recording, editing and distribution of content.
 •Weekly Reporting: Weekly written and recorded work reports.

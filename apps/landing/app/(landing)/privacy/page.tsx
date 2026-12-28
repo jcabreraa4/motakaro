@@ -44,8 +44,8 @@ export default function Page() {
     <SectionWrapper className="flex flex-1">
       <SectionInner>
         <SectionContent className="flex flex-col gap-5">
-          <Heading2>Privacy Policy</Heading2>
-          <Heading3>Here we explain how we collect, use, and protect your personal information when you interact with our website and services.</Heading3>
+          <Heading2 as="h1">Privacy Policy</Heading2>
+          <Heading3 as="p">Here we explain how we collect, use, and protect your personal information when you interact with our website and services.</Heading3>
         </SectionContent>
         <SectionContent className="flex flex-1 flex-col gap-6 lg:gap-8">
           {sections.map((section, index) => (
@@ -55,14 +55,10 @@ export default function Page() {
             >
               <Separator />
               <div className="flex flex-col gap-3">
-                <Heading3>
+                <Heading3 as="h2">
                   [ {index + 1} ] {section.title}
                 </Heading3>
-                <div>
-                  {section.description.split('\n').map((line, i) => (
-                    <Paragraph key={i}>{line}</Paragraph>
-                  ))}
-                </div>
+                <Paragraph className="whitespace-pre-line">{section.description}</Paragraph>
               </div>
             </div>
           ))}

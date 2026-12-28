@@ -18,14 +18,15 @@ export function AppFooter() {
         <SectionContent className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <Paragraph className="select-none">All Rights Reserved © {new Date().getFullYear()} Motakaro</Paragraph>
           <Paragraph className="hidden select-none lg:inline">|</Paragraph>
-          <FastLink href="/privacy">
-            <Button
-              variant="link"
-              className="w-fit p-0"
-            >
+          <Button
+            asChild
+            variant="link"
+            className="w-fit p-0"
+          >
+            <FastLink href="/privacy">
               <Paragraph>Privacy Policy</Paragraph>
-            </Button>
-          </FastLink>
+            </FastLink>
+          </Button>
         </SectionContent>
       </SectionInner>
     </SectionWrapper>

@@ -20,7 +20,7 @@ export function MainHeader() {
         <SectionContent className="flex flex-col gap-5 lg:flex-row">
           <div className="flex w-full flex-col justify-center gap-6 lg:gap-8">
             <Heading1 className="uppercase">B2B Revenue Systems through Hybrid Demand</Heading1>
-            <Heading3>Powered by a GTM strategy based on targeted LinkedIn ads, generating ICP buying intent signals and triggering automated outbound sequences.</Heading3>
+            <Heading3 as="p">Powered by a GTM strategy based on targeted LinkedIn ads, generating ICP buying intent signals and triggering automated outbound sequences.</Heading3>
             <div className="flex gap-6">
               <ContactLink />
               <PlaybookLink />
@@ -37,6 +37,7 @@ export function MainHeader() {
               />
             ) : (
               <Image
+                preload
                 src={HeaderImage}
                 alt="Header Image"
                 className="pointer-events-none aspect-video w-full rounded-lg border object-cover select-none"
@@ -47,6 +48,7 @@ export function MainHeader() {
         <VelocityScroll>
           {industries.map((industry, index) => (
             <Heading2
+              as="span"
               key={index}
               className="mx-2 cursor-default uppercase transition select-none hover:text-motakaro"
             >

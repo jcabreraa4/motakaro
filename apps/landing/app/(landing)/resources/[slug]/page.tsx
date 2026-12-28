@@ -53,7 +53,7 @@ export default async function Page({ params }: PageProps) {
               Resources
             </FastLink>
           </Button>
-          <Heading2>{name}</Heading2>
+          <Heading2 as="h1">{name}</Heading2>
           {content && <TiptapContent content={content} />}
         </SectionContent>
       </SectionInner>

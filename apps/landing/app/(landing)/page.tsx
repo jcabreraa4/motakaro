@@ -1,3 +1,5 @@
+import { MainApp } from '@/components/main/main-app';
+import { MainClosing } from '@/components/main/main-closing';
 import { MainDoubts } from '@/components/main/main-doubts';
 import { MainHeader } from '@/components/main/main-header';
 import { MainHybrid } from '@/components/main/main-hybrid';
@@ -12,8 +14,10 @@ export default function Page() {
       <MainHybrid />
       <MainReveal />
       <MainService />
+      <MainApp />
       <MainPricing />
       <MainDoubts />
+      <MainClosing />
     </>
   );
 }

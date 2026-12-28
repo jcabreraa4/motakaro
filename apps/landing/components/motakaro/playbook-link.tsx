@@ -6,12 +6,14 @@ import { Paragraph } from '@/components/layout/app-heading';
 
 export function PlaybookLink({ className }: { className?: string }) {
   return (
-    <div className={className}>
+    <Button
+      asChild
+      variant="blackout"
+      className={className}
+    >
       <FastLink href="/playbook">
-        <Button variant="blackout">
-          <Paragraph>Our Playbook</Paragraph>
-        </Button>
+        <Paragraph>Our Playbook</Paragraph>
       </FastLink>
-    </div>
+    </Button>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { ChatStatus, UIMessage } from 'ai';
@@ -18,6 +18,7 @@ interface ChatbotInputProps {
 }
 
 export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
+  const fileRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState('');
   const [files, setFiles] = useState<File[]>([]);
 
@@ -55,7 +56,7 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
       <input
         multiple
         type="file"
-        id="file-input"
+        ref={fileRef}
         className="hidden"
         accept={chatbotLimits.fileTypes.join(',')}
         onChange={(e) => {
@@ -88,7 +89,10 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
                 <AttachmentTitle>{file.name}</AttachmentTitle>
               </AttachmentContent>
               <AttachmentActions>
-                <AttachmentAction onClick={() => setFiles((current) => current.filter((item) => item !== file))}>
+                <AttachmentAction
+                  aria-label="Remove"
+                  onClick={() => setFiles((current) => current.filter((item) => item !== file))}
+                >
                   <XIcon />
                 </AttachmentAction>
               </AttachmentActions>
@@ -99,7 +103,8 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
       <InputGroupTextarea
         value={input}
         className="min-h-12"
-        placeholder="Can I help you with anything?"
+        aria-label="Message"
+        placeholder="Ask about our service..."
         onChange={(e) => setInput(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.shiftKey) {
@@ -113,18 +118,17 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
         className="flex justify-between"
       >
         <InputGroupButton
-          asChild
           size="icon-sm"
           variant="outline"
-          className="cursor-pointer"
+          aria-label="Attach Files"
+          onClick={() => fileRef.current?.click()}
         >
-          <label htmlFor="file-input">
-            <PlusIcon />
-          </label>
+          <PlusIcon />
         </InputGroupButton>
         <InputGroupButton
           size="icon-sm"
           variant="default"
+          aria-label="Send"
           onClick={handleSubmit}
           disabled={disabled}
         >

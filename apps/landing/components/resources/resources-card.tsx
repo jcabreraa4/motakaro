@@ -4,6 +4,8 @@ import type { FunctionReturnType } from 'convex/server';
 import HeaderImage from '@workspace/assets/header.webp';
 import type { api } from '@workspace/backend/_generated/api';
 
+import { Heading3 } from '@/components/layout/app-heading';
+
 interface ResourcesCardProps {
   resource: FunctionReturnType<typeof api.resources.list>[number];
 }
@@ -21,7 +23,12 @@ export function ResourcesCard({ resource }: ResourcesCardProps) {
         alt=""
         className="aspect-video w-full rounded-md border object-cover shadow-lg transition group-hover:brightness-75"
       />
-      <p className="truncate text-xl font-bold group-hover:underline">{name}</p>
+      <Heading3
+        as="h2"
+        className="truncate group-hover:underline"
+      >
+        {name}
+      </Heading3>
     </FastLink>
   );
 }

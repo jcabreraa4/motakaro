@@ -3,6 +3,7 @@ import { type LucideIcon, RocketIcon, SproutIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@workspace/ui/components/card';
 import { DotBackground } from '@workspace/ui/components/magicui/dot-pattern';
 import { HyperText } from '@workspace/ui/components/magicui/hyper-text';
+import { cn } from '@workspace/ui/lib/utils';
 
 import { Heading2, Heading3, Paragraph } from '@/components/layout/app-heading';
 import { SectionContent, SectionInner, SectionWrapper } from '@/components/layout/app-section';
@@ -22,11 +23,11 @@ const plans: Plan[] = [
   {
     name: 'Rollout Plan',
     icon: SproutIcon,
-    price: '$950 / month',
+    price: '$950',
     features: [
       {
         name: 'Market Research',
-        description: 'Competence and competitive advantage analysis.'
+        description: 'Competitor and competitive advantage analysis.'
       },
       {
         name: 'Strategy Creation',
@@ -45,7 +46,7 @@ const plans: Plan[] = [
   {
     name: 'Scaling Plan',
     icon: RocketIcon,
-    price: '$1,750 / month',
+    price: '$1,750',
     features: [
       {
         name: 'All from Rollout',
@@ -80,7 +81,7 @@ export function MainPricing() {
           {plans.map(({ name, price, features, icon: Icon }, index) => (
             <Card
               key={index}
-              className="relative w-full bg-black"
+              className={cn('relative w-full bg-black', index === 1 && 'shadow-lg shadow-motakaro')}
             >
               <CardHeader className="gap-2">
                 <CardTitle className="flex items-center gap-3">
@@ -88,7 +89,13 @@ export function MainPricing() {
                   <Heading3 className="text-motakaro">{name}</Heading3>
                 </CardTitle>
                 <CardDescription>
-                  <Paragraph className="text-white">{price}</Paragraph>
+                  <Heading2
+                    as="span"
+                    className="text-white"
+                  >
+                    {price}
+                  </Heading2>
+                  <Paragraph className="text-white"> / month</Paragraph>
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-8">
@@ -99,12 +106,12 @@ export function MainPricing() {
                   >
                     <Paragraph className="text-white">•</Paragraph>
                     <Paragraph className="text-white">
-                      {feature.name}: {feature.description}
+                      <strong>{feature.name}:</strong> {feature.description}
                     </Paragraph>
                   </div>
                 ))}
               </CardContent>
-              <CardFooter>
+              <CardFooter className="mt-auto">
                 <ContactLink />
               </CardFooter>
               <DotBackground />

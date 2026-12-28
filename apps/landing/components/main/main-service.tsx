@@ -63,7 +63,7 @@ export function MainService() {
                   <Paragraph className="text-white">{description}</Paragraph>
                 </CardDescription>
               </CardHeader>
-              <CardFooter>
+              <CardFooter className="mt-auto">
                 <ContactLink />
               </CardFooter>
               <DotBackground />

@@ -21,6 +21,7 @@ How the code of this repo is written. Before a new section, read one that alread
 ## Interface
 
 - shadcn components first, with few classes.
+- The texts of the landing use `Heading1`, `Heading2`, `Heading3` and `Paragraph`, without their own sizes or weights. A new kind of text gets its own component in `app-heading.tsx`.
 - Each piece has one component:
 
 | Piece             | Component                                                         |

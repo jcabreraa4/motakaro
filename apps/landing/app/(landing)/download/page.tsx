@@ -36,8 +36,8 @@ export default function Page() {
     <SectionWrapper className="flex flex-1">
       <SectionInner>
         <SectionContent className="flex flex-col gap-5">
-          <Heading2>Desktop Download</Heading2>
-          <Heading3>Choose your platform to download the desktop app.</Heading3>
+          <Heading2 as="h1">Desktop Download</Heading2>
+          <Heading3 as="p">Choose your platform to download the desktop app.</Heading3>
         </SectionContent>
         <SectionContent className="flex flex-1 flex-col gap-6 lg:gap-8">
           {sections.map(({ icon: Icon, title, description, link }) => (
@@ -47,7 +47,10 @@ export default function Page() {
             >
               <Separator />
               <div className="flex flex-col gap-3">
-                <Heading3 className="flex items-center gap-2">
+                <Heading3
+                  as="h2"
+                  className="flex items-center gap-2"
+                >
                   <Icon />
                   {title}
                 </Heading3>
@@ -57,7 +60,7 @@ export default function Page() {
                   className="inline-flex w-fit items-center gap-2 underline underline-offset-4"
                 >
                   <DownloadIcon size={16} />
-                  Download
+                  <Paragraph>Download</Paragraph>
                 </a>
               </div>
             </div>
