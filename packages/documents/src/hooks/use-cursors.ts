@@ -11,7 +11,7 @@ const interval = 400;
 
 // Shows the Cursors of the Others, and Sends the Own One While It Moves
 export function useCursors(editor: Editor | null, target: Cursor['target']) {
-  const [sessionId] = useState(() => crypto.randomUUID());
+  const [sessionId] = useState(() => crypto.getRandomValues(new Uint32Array(4)).join('-')); // `randomUUID` Needs HTTPS
 
   const cursors = useQuery(api.cursors.list, { target, sessionId });
   const upsertCursor = useMutation(api.cursors.upsert);
