@@ -1,4 +1,5 @@
-import { useOpenPath } from '@/hooks/use-open-path';
+import { useOpenPath } from '@workspace/agents/hooks/use-open-path';
+
 import { useRecordPath } from '@/hooks/use-record-path';
 
 // Opens a Record From the Chat

@@ -9,13 +9,13 @@ import { FileTextIcon, PlusIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
+import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';
 
 import { DocumentsCreate } from '@/components/documents/documents-create';
 import { DocumentsTable } from '@/components/documents/documents-table';
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
-import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { push } = useRouter();

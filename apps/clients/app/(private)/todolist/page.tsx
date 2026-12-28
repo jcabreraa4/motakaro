@@ -6,11 +6,11 @@ import { ListTodoIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
+import { useParams } from '@workspace/layout/hooks/use-params';
 import { taskStatuses } from '@workspace/tasks/utils/task-data';
 import { findOption } from '@workspace/ui/lib/find-option';
 
 import { TasksTable } from '@/components/tasks/tasks-table';
-import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();

@@ -1,19 +1,12 @@
-import { useState } from 'react';
-
 import { useAction, useMutation } from 'convex/react';
-import { RotateCcwIcon, SaveIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Client, Membership, Organization } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
+import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { Input } from '@workspace/ui/components/input';
+import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Label } from '@workspace/ui/components/label';
 import { Separator } from '@workspace/ui/components/separator';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
-import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
 import { clientFields } from '@/components/clients/clients-details';
@@ -53,64 +46,40 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
 
   const original = getInfo(client);
 
-  const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState(original);
-
-  function handleOpen(value: boolean) {
-    setOpen(value);
-    setInfo(original);
-  }
-
-  async function handleUpdate() {
-    const { name, surname, role, ...data } = info;
-    try {
-      if (name !== original.name || surname !== original.surname) await renameClient({ clerkId: client.clerkId, name, surname });
-      if (organization && role && role !== original.role) await updateMembership({ role, clientClerkId: client.clerkId, organizationClerkId: organization.clerkId });
-      await updateClient({ id: client._id, ...data });
-      setOpen(false);
-      toast.success('Client updated successfully.');
-    } catch (error) {
-      showError(error);
-    }
+  async function handleSave({ name, surname, role, ...info }: typeof original) {
+    if (name !== original.name || surname !== original.surname) await renameClient({ clerkId: client.clerkId, name, surname });
+    if (organization && role && role !== original.role) await updateMembership({ role, clientClerkId: client.clerkId, organizationClerkId: organization.clerkId });
+    await updateClient({ id: client._id, ...info });
   }
 
   return (
-    <Sheet
-      open={open}
-      onOpenChange={handleOpen}
+    <RecordSheet
+      noun="Client"
+      action="update"
+      original={original}
+      onSave={handleSave}
+      trigger={children}
     >
-      <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHeader>
-          <SheetTitle>Update Client</SheetTitle>
-          <SheetDescription className="md:hidden">Update client information.</SheetDescription>
-          <SheetDescription className="hidden md:block">Update selected client&apos;s information.</SheetDescription>
-        </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
+      {(info, setInfo) => (
+        <>
           {nameFields.map(({ key, label, placeholder }) => (
-            <div
+            <TextField
               key={key}
-              className="flex flex-col gap-2"
-            >
-              <Label htmlFor={key}>{label}</Label>
-              <Input
-                id={key}
-                placeholder={placeholder}
-                value={info[key]}
-                onChange={(e) => setInfo({ ...info, [key]: e.target.value })}
-                className={cn(info[key] !== original[key] && 'border-red-500')}
-              />
-            </div>
-          ))}
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label htmlFor="note">Note</Label>
-            <Textarea
-              id="note"
-              value={info.note}
-              onChange={(e) => setInfo({ ...info, note: e.target.value })}
-              className={cn('h-20', info.note !== original.note && 'border-red-500')}
+              label={label}
+              placeholder={placeholder}
+              value={info[key]}
+              onValueChange={(value) => setInfo({ ...info, [key]: value })}
+              isChanged={info[key] !== original[key]}
             />
-          </div>
+          ))}
+          <TextField
+            label="Note"
+            value={info.note}
+            onValueChange={(note) => setInfo({ ...info, note })}
+            isChanged={info.note !== original.note}
+            multiline
+            className="hidden xl:flex"
+          />
           <SwitchField
             label="Starred"
             checked={info.starred}
@@ -130,37 +99,17 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
             </div>
           )}
           {clientFields.map(({ key, label, placeholder }) => (
-            <div
+            <TextField
               key={key}
-              className="flex flex-col gap-2"
-            >
-              <Label htmlFor={key}>{label}</Label>
-              <Input
-                id={key}
-                placeholder={placeholder}
-                value={info[key]}
-                onChange={(e) => setInfo({ ...info, [key]: e.target.value })}
-                className={cn(info[key] !== original[key] && 'border-red-500')}
-              />
-            </div>
+              label={label}
+              placeholder={placeholder}
+              value={info[key]}
+              onValueChange={(value) => setInfo({ ...info, [key]: value })}
+              isChanged={info[key] !== original[key]}
+            />
           ))}
-        </div>
-        <SheetFooter>
-          <Button
-            disabled={JSON.stringify(info) === JSON.stringify(original)}
-            variant="outline"
-            className="hidden xl:flex"
-            onClick={() => setInfo(original)}
-          >
-            <RotateCcwIcon />
-            Clear Changes
-          </Button>
-          <Button onClick={handleUpdate}>
-            <SaveIcon />
-            Update Client
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </>
+      )}
+    </RecordSheet>
   );
 }

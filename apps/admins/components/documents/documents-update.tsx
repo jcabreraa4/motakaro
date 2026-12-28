@@ -1,20 +1,11 @@
-import { useState } from 'react';
-
 import { useMutation } from 'convex/react';
-import { RotateCcwIcon, SaveIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { DocumentMetadata } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
+import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { Input } from '@workspace/ui/components/input';
-import { Label } from '@workspace/ui/components/label';
+import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Separator } from '@workspace/ui/components/separator';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
-import { Textarea } from '@workspace/ui/components/textarea';
-import { cn } from '@workspace/ui/lib/utils';
 
 interface DocumentsUpdateProps {
   document: DocumentMetadata;
@@ -27,61 +18,36 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
 
   const original = { name: document.name, note: document.note, starred: document.starred, clientVisible: document.clientVisible, clientStarred: document.clientStarred };
 
-  const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState(original);
-
-  function handleOpen(value: boolean) {
-    setOpen(value);
-    setInfo(original);
-  }
-
-  function handleUpdate() {
-    updateDocument({ id: document._id, name: info.name, note: info.note, starred: info.starred, clientVisible: info.clientVisible, clientStarred: info.clientStarred })
-      .then(() => {
-        setOpen(false);
-        toast.success('Document updated successfully.');
-        onSuccess?.();
-      })
-      .catch(showError);
-  }
-
   return (
-    <Sheet
-      open={open}
-      onOpenChange={handleOpen}
+    <RecordSheet
+      noun="Document"
+      action="update"
+      original={original}
+      onSave={(info) => updateDocument({ id: document._id, ...info })}
+      onSuccess={onSuccess}
+      trigger={children}
     >
-      <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHeader>
-          <SheetTitle>Update Document</SheetTitle>
-          <SheetDescription className="md:hidden">Update document information.</SheetDescription>
-          <SheetDescription className="hidden md:block">Update selected document&apos;s information.</SheetDescription>
-        </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              placeholder="Untitled Document"
-              value={info.name}
-              onChange={(e) => setInfo({ ...info, name: e.target.value })}
-              className={cn(info.name !== document.name && 'border-red-500')}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="note">Note</Label>
-            <Textarea
-              id="note"
-              value={info.note}
-              onChange={(e) => setInfo({ ...info, note: e.target.value })}
-              className={cn('h-20', info.note !== document.note && 'border-red-500')}
-            />
-          </div>
+      {(info, setInfo) => (
+        <>
+          <TextField
+            label="Name"
+            placeholder="Untitled Document"
+            value={info.name}
+            onValueChange={(name) => setInfo({ ...info, name })}
+            isChanged={info.name !== original.name}
+          />
+          <TextField
+            label="Note"
+            value={info.note}
+            onValueChange={(note) => setInfo({ ...info, note })}
+            isChanged={info.note !== original.note}
+            multiline
+          />
           <SwitchField
             label="Starred"
             checked={info.starred}
             onCheckedChange={(starred) => setInfo({ ...info, starred })}
-            isChanged={info.starred !== document.starred}
+            isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
           {document.organizationId && (
@@ -91,33 +57,18 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
                 label="Clients Visible"
                 checked={info.clientVisible}
                 onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
-                isChanged={info.clientVisible !== document.clientVisible}
+                isChanged={info.clientVisible !== original.clientVisible}
               />
               <SwitchField
                 label="Clients Starred"
                 checked={info.clientStarred}
                 onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
-                isChanged={info.clientStarred !== document.clientStarred}
+                isChanged={info.clientStarred !== original.clientStarred}
               />
             </>
           )}
-        </div>
-        <SheetFooter>
-          <Button
-            disabled={JSON.stringify(info) === JSON.stringify(original)}
-            variant="outline"
-            className="hidden xl:flex"
-            onClick={() => setInfo(original)}
-          >
-            <RotateCcwIcon />
-            Clear Changes
-          </Button>
-          <Button onClick={handleUpdate}>
-            <SaveIcon />
-            Update Document
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </>
+      )}
+    </RecordSheet>
   );
 }

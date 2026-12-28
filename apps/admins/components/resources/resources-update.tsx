@@ -1,34 +1,10 @@
-import { useState } from 'react';
-
 import { useMutation } from 'convex/react';
-import { CopyIcon, LinkIcon, RotateCcwIcon, SaveIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { ResourceMetadata } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
-import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { Input } from '@workspace/ui/components/input';
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
-import { Label } from '@workspace/ui/components/label';
-import { Separator } from '@workspace/ui/components/separator';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
-import { Textarea } from '@workspace/ui/components/textarea';
-import { cn } from '@workspace/ui/lib/utils';
+import { RecordSheet } from '@workspace/layout/components/record-sheet';
 
-import { copyString } from '@/utils/copy-string';
-
-function CopyLinkButton({ link }: { link: string }) {
-  return (
-    <InputGroupButton
-      size="icon-sm"
-      onClick={() => copyString({ text: link, type: 'link' })}
-    >
-      <CopyIcon />
-    </InputGroupButton>
-  );
-}
+import { ResourcesFields } from '@/components/resources/resources-fields';
 
 interface ResourcesUpdateProps {
   resource: ResourceMetadata;
@@ -41,118 +17,22 @@ export function ResourcesUpdate({ resource, onSuccess, children }: ResourcesUpda
 
   const original = { name: resource.name, note: resource.note, starred: resource.starred, slug: resource.slug, thumbnail: resource.thumbnail, published: resource.published };
 
-  const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState(original);
-
-  function handleOpen(value: boolean) {
-    setOpen(value);
-    setInfo(original);
-  }
-
-  function handleUpdate() {
-    updateResource({ id: resource._id, name: info.name, note: info.note, starred: info.starred, slug: info.slug, thumbnail: info.thumbnail, published: info.published })
-      .then(() => {
-        setOpen(false);
-        toast.success('Resource updated successfully.');
-        onSuccess?.();
-      })
-      .catch(showError);
-  }
-
   return (
-    <Sheet
-      open={open}
-      onOpenChange={handleOpen}
+    <RecordSheet
+      noun="Resource"
+      action="update"
+      original={original}
+      onSave={(info) => updateResource({ id: resource._id, ...info })}
+      onSuccess={onSuccess}
+      trigger={children}
     >
-      <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHeader>
-          <SheetTitle>Update Resource</SheetTitle>
-          <SheetDescription className="md:hidden">Update resource information.</SheetDescription>
-          <SheetDescription className="hidden md:block">Update selected resource&apos;s information.</SheetDescription>
-        </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              placeholder="Untitled Resource"
-              value={info.name}
-              onChange={(e) => setInfo({ ...info, name: e.target.value })}
-              className={cn(info.name !== resource.name && 'border-red-500')}
-            />
-          </div>
-          <div className="hidden flex-col gap-2 xl:flex">
-            <Label htmlFor="note">Note</Label>
-            <Textarea
-              id="note"
-              value={info.note}
-              onChange={(e) => setInfo({ ...info, note: e.target.value })}
-              className={cn('h-20', info.note !== resource.note && 'border-red-500')}
-            />
-          </div>
-          <SwitchField
-            label="Starred"
-            checked={info.starred}
-            onCheckedChange={(starred) => setInfo({ ...info, starred })}
-            isChanged={info.starred !== resource.starred}
-            className="hidden xl:flex"
-          />
-          <Separator className="hidden xl:flex" />
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="slug">Slug</Label>
-            <InputGroup className={cn(info.slug !== resource.slug && 'border-red-500')}>
-              <InputGroupInput
-                id="slug"
-                placeholder="From the Name"
-                value={info.slug}
-                onChange={(e) => setInfo({ ...info, slug: e.target.value })}
-              />
-              <InputGroupAddon>/resources/</InputGroupAddon>
-            </InputGroup>
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="thumbnail">Thumbnail</Label>
-            <InputGroup className={cn(info.thumbnail !== resource.thumbnail && 'border-red-500')}>
-              <InputGroupInput
-                id="thumbnail"
-                placeholder="https://www.thumbnail.com"
-                value={info.thumbnail}
-                onChange={(e) => setInfo({ ...info, thumbnail: e.target.value })}
-              />
-              <InputGroupAddon>
-                <LinkIcon />
-              </InputGroupAddon>
-              {info.thumbnail && (
-                <InputGroupAddon align="inline-end">
-                  <CopyLinkButton link={info.thumbnail} />
-                </InputGroupAddon>
-              )}
-            </InputGroup>
-          </div>
-          <SwitchField
-            label="Published"
-            checked={info.published}
-            onCheckedChange={(published) => setInfo({ ...info, published })}
-            isChanged={info.published !== resource.published}
-          />
-        </div>
-        <SheetFooter>
-          <Button
-            disabled={JSON.stringify(info) === JSON.stringify(original)}
-            variant="outline"
-            className="hidden xl:flex"
-            onClick={() => setInfo(original)}
-          >
-            <RotateCcwIcon />
-            Clear Changes
-          </Button>
-          <Button onClick={handleUpdate}>
-            <SaveIcon />
-            Update Resource
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+      {(info, setInfo) => (
+        <ResourcesFields
+          info={info}
+          setInfo={setInfo}
+          original={original}
+        />
+      )}
+    </RecordSheet>
   );
 }

@@ -3,11 +3,10 @@ import type { Task } from '@workspace/backend/schema';
 import { taskStatuses } from '@workspace/tasks/utils/task-data';
 import { DateSelect } from '@workspace/ui/components/custom/date-select';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { Input } from '@workspace/ui/components/input';
+import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Label } from '@workspace/ui/components/label';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
-import { Textarea } from '@workspace/ui/components/textarea';
 import { cn } from '@workspace/ui/lib/utils';
 
 import { AdminsSelect } from '@/components/admins/admins-select';
@@ -30,26 +29,21 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
   }
 
   return (
-    <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="name">Name</Label>
-        <Input
-          id="name"
-          placeholder="Untitled Task"
-          value={info.name}
-          onChange={(e) => setInfo({ ...info, name: e.target.value })}
-          className={cn(getBorder('name'))}
-        />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="note">Note</Label>
-        <Textarea
-          id="note"
-          value={info.note}
-          onChange={(e) => setInfo({ ...info, note: e.target.value })}
-          className={cn('h-20', getBorder('note'))}
-        />
-      </div>
+    <>
+      <TextField
+        label="Name"
+        placeholder="Untitled Task"
+        value={info.name}
+        onValueChange={(name) => setInfo({ ...info, name })}
+        isChanged={info.name !== original.name}
+      />
+      <TextField
+        label="Note"
+        value={info.note}
+        onValueChange={(note) => setInfo({ ...info, note })}
+        isChanged={info.note !== original.note}
+        multiline
+      />
       <SwitchField
         label="Starred"
         checked={info.starred}
@@ -115,6 +109,6 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
           />
         </>
       )}
-    </div>
+    </>
   );
 }

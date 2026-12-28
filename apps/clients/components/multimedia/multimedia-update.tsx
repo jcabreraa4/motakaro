@@ -1,21 +1,11 @@
-import { useState } from 'react';
-
 import { useMutation } from 'convex/react';
-import { InfoIcon, LinkIcon, RotateCcwIcon, SaveIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
+import { RecordSheet } from '@workspace/layout/components/record-sheet';
+import { MultimediaLink } from '@workspace/multimedia/components/multimedia-link';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { Input } from '@workspace/ui/components/input';
-import { Label } from '@workspace/ui/components/label';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
-import { Textarea } from '@workspace/ui/components/textarea';
-import { cn } from '@workspace/ui/lib/utils';
-
-import { copyString } from '@/utils/copy-string';
+import { TextField } from '@workspace/ui/components/custom/text-field';
 
 interface MultimediaUpdateProps {
   file: MediaFile;
@@ -28,98 +18,41 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
 
   const original = { name: file.name, note: file.note, clientStarred: file.clientStarred };
 
-  const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState(original);
-
-  function handleOpen(value: boolean) {
-    setOpen(value);
-    setInfo(original);
-  }
-
-  function handleUpdate() {
-    updateFile({ id: file._id, name: info.name, note: info.note, clientStarred: info.clientStarred })
-      .then(() => {
-        setOpen(false);
-        toast.success('File updated successfully.');
-        onSuccess?.();
-      })
-      .catch(showError);
-  }
-
   return (
-    <Sheet
-      open={open}
-      onOpenChange={handleOpen}
+    <RecordSheet
+      noun="File"
+      action="update"
+      original={original}
+      onSave={(info) => updateFile({ id: file._id, ...info })}
+      onSuccess={onSuccess}
+      trigger={children}
     >
-      <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHeader>
-          <SheetTitle>Update File</SheetTitle>
-          <SheetDescription className="md:hidden">Update file information.</SheetDescription>
-          <SheetDescription className="hidden md:block">Update selected file&apos;s information.</SheetDescription>
-        </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">
-          {file.bucket === 'public' ? (
-            <Button
-              variant="outline"
-              className="truncate"
-              onClick={() => copyString({ text: file.url!, type: 'link' })}
-            >
-              <LinkIcon />
-              <span className="truncate">{file.url!}</span>
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              className="pointer-events-none truncate"
-            >
-              <InfoIcon />
-              <span className="truncate">Private files do not have a persistent link</span>
-            </Button>
-          )}
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="name">Name</Label>
-            <Input
-              id="name"
-              placeholder="Untitled File"
-              value={info.name}
-              onChange={(e) => setInfo({ ...info, name: e.target.value })}
-              className={cn(info.name !== file.name && 'border-red-500')}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="note">Note</Label>
-            <Textarea
-              id="note"
-              value={info.note}
-              onChange={(e) => setInfo({ ...info, note: e.target.value })}
-              className={cn('h-20', info.note !== file.note && 'border-red-500')}
-            />
-          </div>
+      {(info, setInfo) => (
+        <>
+          <MultimediaLink file={file} />
+          <TextField
+            label="Name"
+            placeholder="Untitled File"
+            value={info.name}
+            onValueChange={(name) => setInfo({ ...info, name })}
+            isChanged={info.name !== original.name}
+          />
+          <TextField
+            label="Note"
+            value={info.note}
+            onValueChange={(note) => setInfo({ ...info, note })}
+            isChanged={info.note !== original.note}
+            multiline
+          />
           <SwitchField
             label="Starred"
             checked={info.clientStarred}
             onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
-            isChanged={info.clientStarred !== file.clientStarred}
+            isChanged={info.clientStarred !== original.clientStarred}
             className="hidden xl:flex"
           />
-        </div>
-        <SheetFooter className="gap-3">
-          <Button
-            disabled={JSON.stringify(info) === JSON.stringify(original)}
-            variant="outline"
-            className="hidden xl:flex"
-            onClick={() => setInfo(original)}
-          >
-            <RotateCcwIcon />
-            Clear Changes
-          </Button>
-          <Button onClick={handleUpdate}>
-            <SaveIcon />
-            Update File
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </>
+      )}
+    </RecordSheet>
   );
 }

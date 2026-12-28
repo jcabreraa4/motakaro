@@ -1,8 +1,8 @@
 import { CheckCheckIcon, ExternalLinkIcon, MailIcon } from 'lucide-react';
 
 import type { NotificationData } from '@workspace/notifications/utils/notification-data';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
-import { DropdownMenuItem } from '@workspace/ui/components/dropdown-menu';
 
 interface NotificationsMenuProps {
   notification: NotificationData;
@@ -14,21 +14,17 @@ export function NotificationsMenu({ notification, onOpen, onUpdate }: Notificati
   return (
     <ActionsMenu>
       {notification.link && (
-        <DropdownMenuItem
+        <ActionsItem
+          icon={ExternalLinkIcon}
+          label="Open Link"
           onClick={onOpen}
-          className="cursor-pointer"
-        >
-          <ExternalLinkIcon />
-          Open Link
-        </DropdownMenuItem>
+        />
       )}
-      <DropdownMenuItem
+      <ActionsItem
+        icon={notification.read ? MailIcon : CheckCheckIcon}
+        label={notification.read ? 'Mark as Unread' : 'Mark as Read'}
         onClick={onUpdate}
-        className="cursor-pointer"
-      >
-        {notification.read ? <MailIcon /> : <CheckCheckIcon />}
-        {notification.read ? 'Mark as Unread' : 'Mark as Read'}
-      </DropdownMenuItem>
+      />
     </ActionsMenu>
   );
 }

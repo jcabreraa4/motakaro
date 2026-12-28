@@ -6,9 +6,9 @@ import { WalletIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
+import { useParams } from '@workspace/layout/hooks/use-params';
 
 import { InvoicesTable } from '@/components/invoices/invoices-table';
-import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();

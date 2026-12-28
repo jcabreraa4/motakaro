@@ -1,12 +1,13 @@
 import { useMutation } from 'convex/react';
-import { DownloadIcon, ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { DownloadIcon, PenIcon, TrashIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
+import { ActionsStar } from '@workspace/layout/components/actions-star';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
+import { ActionsOpen } from '@workspace/ui/components/custom/actions-open';
+import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 
 import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
@@ -18,60 +19,33 @@ export function MultimediaMenu({ file }: { file: MediaFile }) {
   const updateFile = useMutation(api.multimedia.update);
   const downloadFile = useDownload();
 
-  function openExternally() {
-    window.open(getPath('multimedia', file), '_blank');
-  }
-
-  function handleUpdate() {
-    updateFile({ id: file._id, starred: !file.starred })
-      .then(() => toast.success(file.starred ? 'File unstarred successfully.' : 'File starred successfully.'))
-      .catch(showError);
-  }
-
   return (
     <ActionsMenu>
       <MultimediaUpdate file={file}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <PenIcon />
-          Update File
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={PenIcon}
+          label="Update File"
+          keepsOpen
+        />
       </MultimediaUpdate>
-      <DropdownMenuItem
-        className="cursor-pointer"
-        onSelect={(e) => {
-          e.preventDefault();
-          handleUpdate();
-        }}
-      >
-        {file.starred ? <StarOffIcon /> : <StarIcon />}
-        {file.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-      </DropdownMenuItem>
-      <DropdownMenuItem
+      <ActionsStar
+        noun="File"
+        isStarred={file.starred}
+        onUpdate={(starred) => updateFile({ id: file._id, starred })}
+      />
+      <ActionsItem
+        icon={DownloadIcon}
+        label="Download File"
         onClick={() => downloadFile(file._id)}
-        className="cursor-pointer"
-      >
-        <DownloadIcon />
-        Download File
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onClick={openExternally}
-        className="cursor-pointer"
-      >
-        <ExternalLinkIcon />
-        Open in a new Tab
-      </DropdownMenuItem>
+      />
+      <ActionsOpen path={getPath('multimedia', file)} />
       <DropdownMenuSeparator />
       <MultimediaRemove id={file._id}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <TrashIcon />
-          Delete File
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={TrashIcon}
+          label="Delete File"
+          keepsOpen
+        />
       </MultimediaRemove>
     </ActionsMenu>
   );

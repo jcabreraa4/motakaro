@@ -1,14 +1,8 @@
-import { useState } from 'react';
-
 import { useMutation } from 'convex/react';
-import { PlusIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
-import { showError } from '@workspace/sentry/utils/show-error';
-import { Button } from '@workspace/ui/components/button';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
+import { RecordSheet } from '@workspace/layout/components/record-sheet';
 
 import { TasksFields, emptyTask } from '@/components/tasks/tasks-fields';
 
@@ -20,43 +14,21 @@ interface TasksCreateProps {
 export function TasksCreate({ organizationId, children }: TasksCreateProps) {
   const createTask = useMutation(api.tasks.create);
 
-  const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState(emptyTask);
-
-  function handleCreate() {
-    createTask({ name: info.name, note: info.note, starred: info.starred, status: info.status, due: info.due || undefined, adminIds: info.adminIds, clientVisible: info.clientVisible, clientStarred: info.clientStarred, organizationId })
-      .then(() => {
-        setOpen(false);
-        toast.success('Task created successfully.');
-        setInfo(emptyTask);
-      })
-      .catch(showError);
-  }
-
   return (
-    <Sheet
-      open={open}
-      onOpenChange={setOpen}
+    <RecordSheet
+      noun="Task"
+      action="create"
+      original={emptyTask}
+      onSave={(info) => createTask({ ...info, due: info.due || undefined, organizationId })}
+      trigger={children}
     >
-      <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <SheetHeader>
-          <SheetTitle>Create Task</SheetTitle>
-          <SheetDescription className="md:hidden">Specify task information.</SheetDescription>
-          <SheetDescription className="hidden md:block">Specify new task&apos;s information.</SheetDescription>
-        </SheetHeader>
+      {(info, setInfo) => (
         <TasksFields
           info={info}
           setInfo={setInfo}
           hasClients={!!organizationId}
         />
-        <SheetFooter>
-          <Button onClick={handleCreate}>
-            <PlusIcon />
-            Create Task
-          </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+      )}
+    </RecordSheet>
   );
 }

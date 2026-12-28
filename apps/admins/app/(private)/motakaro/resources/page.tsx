@@ -6,11 +6,11 @@ import { NewspaperIcon, PlusIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
+import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';
 
 import { ResourcesCreate } from '@/components/resources/resources-create';
 import { ResourcesGrid } from '@/components/resources/resources-grid';
-import { useParams } from '@/hooks/use-params';
 
 const statuses = [
   { value: 'true', label: 'Published' },

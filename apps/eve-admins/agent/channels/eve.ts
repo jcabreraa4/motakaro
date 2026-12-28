@@ -4,12 +4,12 @@ import { defaultEveAuth, eveChannel } from 'eve/channels/eve';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import { copyHistory, threadFile } from '@workspace/records/utils/copy-history';
 import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
 
 import { clerkAuth, cors, requestToken } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
-import { copyHistory, threadFile } from '@/agent/lib/history';
 import { getPermission } from '@/agent/lib/permission';
 
 // Shared Threads Are Open to the Whole Team

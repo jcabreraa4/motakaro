@@ -1,0 +1,14 @@
+{
+  "extends": "@workspace/typescript/react.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": {
+      "@workspace/backend/*": ["../../packages/backend/convex/*"],
+      "@workspace/multimedia/*": ["./src/*"],
+      "@workspace/render/*": ["../../packages/render/src/*"],
+      "@workspace/ui/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": [".", "../assets"],
+  "exclude": ["node_modules", "dist"]
+}

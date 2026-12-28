@@ -3,12 +3,12 @@ import type { Route } from 'next';
 import { FastLink } from '@fast-link/next';
 
 import type { MediaFile } from '@workspace/backend/schema';
+import { MultimediaInfo } from '@workspace/multimedia/components/multimedia-info';
+import { MultimediaPreview } from '@workspace/multimedia/components/multimedia-preview';
 import { DataGrid } from '@workspace/ui/components/custom/data-grid';
 import type { LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 
-import { MultimediaInfo } from '@/components/multimedia/multimedia-info';
 import { MultimediaMenu } from '@/components/multimedia/multimedia-menu';
-import { MultimediaPreview } from '@/components/multimedia/multimedia-preview';
 import { useLocation } from '@/hooks/use-location';
 
 function MultimediaItem({ file }: { file: MediaFile }) {

@@ -1,8 +1,8 @@
 import { TrashIcon } from 'lucide-react';
 
 import type { Invitation, Organization } from '@workspace/backend/schema';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
-import { DropdownMenuItem } from '@workspace/ui/components/dropdown-menu';
 
 import { InvitationsRemove } from '@/components/invitations/invitations-remove';
 
@@ -18,13 +18,11 @@ export function InvitationsMenu({ invitation, organization }: InvitationsMenuPro
         invitation={invitation}
         organization={organization}
       >
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <TrashIcon />
-          Remove Invitation
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={TrashIcon}
+          label="Remove Invitation"
+          keepsOpen
+        />
       </InvitationsRemove>
     </ActionsMenu>
   );

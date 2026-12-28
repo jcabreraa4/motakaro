@@ -5,6 +5,7 @@ import { useMutation, useQuery } from 'convex/react';
 
 import { AgentsMain } from '@workspace/agents/components/agents-main';
 import { useAgentsSession } from '@workspace/agents/hooks/use-agents-session';
+import { useOpenPath } from '@workspace/agents/hooks/use-open-path';
 import { speakText } from '@workspace/agents/utils/speak-text';
 import { transcribeAudio } from '@workspace/agents/utils/transcribe-audio';
 import { api } from '@workspace/backend/_generated/api';
@@ -12,7 +13,6 @@ import type { Id } from '@workspace/backend/_generated/dataModel';
 
 import { env } from '@/env';
 import { useAgentsRecords } from '@/hooks/use-agents-records';
-import { useOpenPath } from '@/hooks/use-open-path';
 
 const baseUrl = env.NEXT_PUBLIC_EVE_URL;
 

@@ -1,12 +1,14 @@
 import { useMutation } from 'convex/react';
-import { CircleCheckIcon, CircleDashedIcon, PenIcon, StarIcon, StarOffIcon, TrashIcon } from 'lucide-react';
+import { CircleCheckIcon, CircleDashedIcon, PenIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Task } from '@workspace/backend/schema';
+import { ActionsStar } from '@workspace/layout/components/actions-star';
 import { showError } from '@workspace/sentry/utils/show-error';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
+import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 
 import { TasksRemove } from '@/components/tasks/tasks-remove';
 
@@ -26,47 +28,30 @@ export function TasksMenu({ task, onUpdate }: TasksMenuProps) {
       .catch(showError);
   }
 
-  function handleStarred() {
-    updateTask({ id: task._id, starred: !task.starred })
-      .then(() => toast.success(task.starred ? 'Task unstarred successfully.' : 'Task starred successfully.'))
-      .catch(showError);
-  }
-
   return (
     <ActionsMenu>
-      <DropdownMenuItem
+      <ActionsItem
+        icon={isFinished ? CircleDashedIcon : CircleCheckIcon}
+        label={isFinished ? 'Mark as Pending' : 'Mark as Finished'}
         onClick={handleStatus}
-        className="cursor-pointer"
-      >
-        {isFinished ? <CircleDashedIcon /> : <CircleCheckIcon />}
-        {isFinished ? 'Mark as Pending' : 'Mark as Finished'}
-      </DropdownMenuItem>
-      <DropdownMenuItem
+      />
+      <ActionsItem
+        icon={PenIcon}
+        label="Update Task"
         onClick={onUpdate}
-        className="cursor-pointer"
-      >
-        <PenIcon />
-        Update Task
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className="cursor-pointer"
-        onSelect={(e) => {
-          e.preventDefault();
-          handleStarred();
-        }}
-      >
-        {task.starred ? <StarOffIcon /> : <StarIcon />}
-        {task.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-      </DropdownMenuItem>
+      />
+      <ActionsStar
+        noun="Task"
+        isStarred={task.starred}
+        onUpdate={(starred) => updateTask({ id: task._id, starred })}
+      />
       <DropdownMenuSeparator />
       <TasksRemove id={task._id}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <TrashIcon />
-          Delete Task
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={TrashIcon}
+          label="Delete Task"
+          keepsOpen
+        />
       </TasksRemove>
     </ActionsMenu>
   );

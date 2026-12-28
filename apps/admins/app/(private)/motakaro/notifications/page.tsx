@@ -7,13 +7,13 @@ import { BellIcon, CheckCheckIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
+import { useParams } from '@workspace/layout/hooks/use-params';
 import { NotificationsList } from '@workspace/notifications/components/notifications-list';
 import { notificationKinds } from '@workspace/notifications/utils/notification-data';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
 
 import { useNotifications } from '@/hooks/use-notifications';
-import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();

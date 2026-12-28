@@ -6,13 +6,13 @@ import { ImageIcon, PlusIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
+import { useParams } from '@workspace/layout/hooks/use-params';
 import { mediaTypes } from '@workspace/render/utils/extract-type';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
 
 import { MultimediaGrid } from '@/components/multimedia/multimedia-grid';
 import { MultimediaUpload } from '@/components/multimedia/multimedia-upload';
-import { useParams } from '@/hooks/use-params';
 
 export default function Page() {
   const { isLoaded } = useAuth();

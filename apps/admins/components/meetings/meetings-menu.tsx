@@ -1,13 +1,14 @@
 import { useMutation } from 'convex/react';
-import { CalendarClockIcon, CalendarXIcon, ExternalLinkIcon, PenIcon, StarIcon, StarOffIcon, VideoIcon } from 'lucide-react';
-import { toast } from 'sonner';
+import { CalendarClockIcon, CalendarXIcon, PenIcon, VideoIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Meeting } from '@workspace/backend/schema';
+import { ActionsStar } from '@workspace/layout/components/actions-star';
 import { isNext } from '@workspace/meetings/utils/is-next';
-import { showError } from '@workspace/sentry/utils/show-error';
+import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
-import { DropdownMenuItem, DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
+import { ActionsOpen } from '@workspace/ui/components/custom/actions-open';
+import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 
 import { MeetingsCancel } from '@/components/meetings/meetings-cancel';
 import { MeetingsReschedule } from '@/components/meetings/meetings-reschedule';
@@ -18,73 +19,44 @@ export function MeetingsMenu({ meeting }: { meeting: Meeting }) {
   const { base } = useLocation();
   const updateMeeting = useMutation(api.meetings.update);
 
-  function openExternally() {
-    window.open(`${base}/meetings/${meeting._id}`, '_blank');
-  }
-
-  function handleUpdate() {
-    updateMeeting({ id: meeting._id, starred: !meeting.starred })
-      .then(() => toast.success(meeting.starred ? 'Meeting unstarred successfully.' : 'Meeting starred successfully.'))
-      .catch(showError);
-  }
-
   return (
     <ActionsMenu>
       {meeting.link && isNext(meeting) && (
-        <DropdownMenuItem
+        <ActionsItem
+          icon={VideoIcon}
+          label="Join Meeting"
           onClick={() => window.open(meeting.link, '_blank')}
-          className="cursor-pointer"
-        >
-          <VideoIcon />
-          Join Meeting
-        </DropdownMenuItem>
+        />
       )}
       <MeetingsUpdate meeting={meeting}>
-        <DropdownMenuItem
-          className="cursor-pointer"
-          onSelect={(e) => e.preventDefault()}
-        >
-          <PenIcon />
-          Update Meeting
-        </DropdownMenuItem>
+        <ActionsItem
+          icon={PenIcon}
+          label="Update Meeting"
+          keepsOpen
+        />
       </MeetingsUpdate>
-      <DropdownMenuItem
-        className="cursor-pointer"
-        onSelect={(e) => {
-          e.preventDefault();
-          handleUpdate();
-        }}
-      >
-        {meeting.starred ? <StarOffIcon /> : <StarIcon />}
-        {meeting.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onClick={openExternally}
-        className="cursor-pointer"
-      >
-        <ExternalLinkIcon />
-        Open in a new Tab
-      </DropdownMenuItem>
+      <ActionsStar
+        noun="Meeting"
+        isStarred={meeting.starred}
+        onUpdate={(starred) => updateMeeting({ id: meeting._id, starred })}
+      />
+      <ActionsOpen path={`${base}/meetings/${meeting._id}`} />
       {isNext(meeting) && (
         <>
           <DropdownMenuSeparator />
           <MeetingsReschedule meeting={meeting}>
-            <DropdownMenuItem
-              className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
-            >
-              <CalendarClockIcon />
-              Reschedule Meeting
-            </DropdownMenuItem>
+            <ActionsItem
+              icon={CalendarClockIcon}
+              label="Reschedule Meeting"
+              keepsOpen
+            />
           </MeetingsReschedule>
           <MeetingsCancel meeting={meeting}>
-            <DropdownMenuItem
-              className="cursor-pointer"
-              onSelect={(e) => e.preventDefault()}
-            >
-              <CalendarXIcon />
-              Cancel Meeting
-            </DropdownMenuItem>
+            <ActionsItem
+              icon={CalendarXIcon}
+              label="Cancel Meeting"
+              keepsOpen
+            />
           </MeetingsCancel>
         </>
       )}

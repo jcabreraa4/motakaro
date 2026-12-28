@@ -4,12 +4,12 @@ import { Building2Icon, PlusIcon } from 'lucide-react';
 
 import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';
 
 import { OrganizationsCreate } from '@/components/organizations/organizations-create';
 import { OrganizationsTable } from '@/components/organizations/organizations-table';
 import { useOrganizations } from '@/hooks/use-organizations';
-import { useParams } from '@/hooks/use-params';
 
 const statuses = [
   { value: 'active', label: 'Actives' },

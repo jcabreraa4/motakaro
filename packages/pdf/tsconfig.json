@@ -1,8 +1,6 @@
 {
   "extends": "@workspace/typescript/react.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
     "paths": {
       "@workspace/pdf/*": ["./src/*"]
     }

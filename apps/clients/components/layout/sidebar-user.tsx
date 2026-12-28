@@ -12,6 +12,7 @@ import { BellIcon, BuildingIcon, ChevronsUpDown, CircleUserIcon, LogOutIcon, Moo
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
+import { usePresence } from '@workspace/layout/hooks/use-presence';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
@@ -63,13 +64,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
     setUser(userId ? { id: userId, organization: orgId } : null);
   }, [userId, orgId]);
 
-  // Indicate Presence
-  useEffect(() => {
-    if (!isLoaded) return;
-    updateClient({});
-    const interval = setInterval(() => updateClient({}), 50000);
-    return () => clearInterval(interval);
-  }, [isLoaded, updateClient]);
+  usePresence(updateClient);
 
   const displayName = client ? `${client.name} ${client.surname}` : name;
   const displayEmail = client?.email ?? email;

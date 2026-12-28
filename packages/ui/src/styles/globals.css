@@ -9,9 +9,12 @@
 @source '../../../agents/src/**/*.{ts,tsx}'; /* packages/agents */
 @source '../../../auth/src/**/*.{ts,tsx}'; /* packages/auth */
 @source '../../../branding/src/**/*.{ts,tsx}'; /* packages/branding */
+@source '../../../documents/src/**/*.{ts,tsx}'; /* packages/documents */
 @source '../../../layout/src/**/*.{ts,tsx}'; /* packages/layout */
 @source '../../../meetings/src/**/*.{ts,tsx}'; /* packages/meetings */
+@source '../../../multimedia/src/**/*.{ts,tsx}'; /* packages/multimedia */
 @source '../../../notifications/src/**/*.{ts,tsx}'; /* packages/notifications */
+@source '../../../overview/src/**/*.{ts,tsx}'; /* packages/overview */
 @source '../../../render/src/**/*.{ts,tsx}'; /* packages/render */
 @source '../../../tasks/src/**/*.{ts,tsx}'; /* packages/tasks */
 @source '../../../tiptap/src/**/*.{ts,tsx}'; /* packages/tiptap */

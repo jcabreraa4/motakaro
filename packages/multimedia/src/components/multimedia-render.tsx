@@ -11,13 +11,14 @@ import { extractType } from '@workspace/render/utils/extract-type';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 
-import { useDownload } from '@/hooks/use-download';
-
 const RenderPdf = dynamic(() => import('@workspace/render/components/render-pdf').then((m) => m.RenderPdf), { ssr: false });
 
-export function MultimediaRender({ file }: { file: MediaFile }) {
-  const downloadFile = useDownload();
+interface MultimediaRenderProps {
+  file: MediaFile;
+  onDownload: () => void;
+}
 
+export function MultimediaRender({ file, onDownload }: MultimediaRenderProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const type = failedUrl === file.url ? 'other' : extractType(file.type);
 
@@ -47,7 +48,7 @@ export function MultimediaRender({ file }: { file: MediaFile }) {
           title="No Preview Available"
           description="Download the file to open it."
         >
-          <Button onClick={() => downloadFile(file._id)}>
+          <Button onClick={onDownload}>
             <DownloadIcon />
             Download File
           </Button>

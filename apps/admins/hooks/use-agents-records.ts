@@ -2,12 +2,12 @@ import { useQuery } from 'convex/react';
 
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import { api } from '@workspace/backend/_generated/api';
+import { DocumentsExcerpt } from '@workspace/documents/components/documents-excerpt';
 
 import { AdminsRecord } from '@/components/admins/admins-record';
 import { ClientsName } from '@/components/clients/clients-name';
 import { ClientsRecord } from '@/components/clients/clients-record';
 import { ConversationsRecord } from '@/components/conversations/conversations-record';
-import { DocumentsExcerpt } from '@/components/documents/documents-excerpt';
 import { DocumentsRecord } from '@/components/documents/documents-record';
 import { InvitationsRecord } from '@/components/invitations/invitations-record';
 import { InvoicesRecord } from '@/components/invoices/invoices-record';
