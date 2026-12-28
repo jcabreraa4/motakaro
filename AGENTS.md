@@ -1,3 +1,78 @@
+# Motakaro
+
+The platform of a B2B agency. `admins` is for its team, `clients` for the organizations that work with it and `landing` for visitors. `eve-admins` and `eve-clients` are the agents of the first two apps. All of them share one Convex backend.
+
+This file has what applies everywhere. Each app and package adds only its own rules in its `AGENTS.md`, and `CLAUDE.md` only imports it.
+
+## Principles
+
+- **Simple first.** The code that anyone understands at first sight wins, even when it takes more lines.
+- **Abstractions are earned.** One is worth it when it removes real repetition, reads well and fails in the typecheck when it is used wrong. Otherwise use the native way of the library.
+- **One way for each thing.** Before a new section, read an equivalent one, like Documents or Todolist, and copy its structure. When a pattern changes, change it everywhere at once.
+- **Twin apps.** `admins` and `clients` look and work alike, and so do their agents. What is improved in one is improved in the other, unless only the agency needs it.
+- **What exists stays.** Removing something that people see or use needs an explicit yes.
+- **Few tools, used deeply.** A new service or dependency needs an explicit yes, and a reason why the ones we have are not enough.
+
+## Concepts
+
+- **Admin**: Person of the Motakaro team.
+- **Client**: Person of an organization, always "Client" in the interface. All the people of an organization can do the same, except the billing.
+- **Organization**: Company that works with the agency. Its records have its `organizationId`, and the ones without it belong to Motakaro itself.
+- **Record**: Row of any section, such as a task, a document or a meeting.
+
+## Structure
+
+- `apps` have the pages and what only one app needs. What both apps use goes in a package of its topic, like `packages/meetings`.
+- Pieces without a topic go in `packages/ui`, and the ones that need Convex, Clerk or Sentry in `packages/layout`.
+- A package never depends on an app, and `ui` and `layout` never depend on a topic.
+- Apps and packages have the same folders: `components`, `hooks` and `utils`.
+- A new package also goes in `transpilePackages` and `tsconfig.json` of its apps, and in the sources of `packages/ui/src/styles/globals.css`.
+
+## Code
+
+- Files are named by section and action: `tasks-table.tsx`, `tasks-update.tsx`, `tasks-remove.tsx`.
+- Handlers start with `handle`, booleans with `is`, `has` or `can`, and props that are called back with `on`.
+- Comments have three or four words in Title Case and go straight to the point. They name the steps of a function, `// Verify Task`, or say what is not obvious, `// Convex Drops Undefined Fields`. The code copied from shadcn, pdfcn or Magic UI keeps its own.
+- Development is also opened over HTTP from other devices, where the browser APIs that need HTTPS do not exist, like `crypto.randomUUID`.
+
+## Interface
+
+- shadcn components first, with few classes. Each piece has one component:
+
+| Piece             | Component                                                         |
+| ----------------- | ----------------------------------------------------------------- |
+| Page of a list    | `ListSection` with `usePages`                                     |
+| Table or grid     | `DataTable` or `DataGrid`                                         |
+| Page of a record  | `RecordPage`, and `RecordSection` when it has details             |
+| Create and update | `RecordSheet` with `TextField` and `SwitchField`                  |
+| Delete            | `RemoveDialog`                                                    |
+| Menu of a row     | `ActionsMenu` with `ActionsItem`, `ActionsStar` and `ActionsOpen` |
+| Status            | `StatusBadge`                                                     |
+| Tooltip           | `TextTooltip` with one word, never `title`                        |
+
+- Sheets go name, note, starred, a separator and the fields that only that record has. Starred is hidden on mobile, and the note too when there are many fields. Changed fields have a red border.
+- Toolbars are only for what is edited or viewed as a file. Other records use `RecordSection`.
+- The interface is black, white and grey. The blue of Motakaro is an accent for what is active, unread or public, always with its classes, like `text-motakaro`.
+- Statuses go from white to black as they advance: `outline`, `secondary`, `motakaro`, `green` and `default`. Red is for leaving the process for the worse, like cancelled or lost.
+
+## Texts
+
+- One name per concept, the same in the code, the interface and the agents.
+- Records without a name are "Untitled Document", and other placeholders are examples.
+- Toasts have about three words and end with a period: "Document updated successfully." Unexpected errors go through `showError`.
+
+## Environment Variables
+
+- Each one is declared in the `env.ts` and the `.env.example` of its app, and in `turbo.json` when an agent reads it.
+- `.env.local` has the same variables as `.env.example`, in the same order and with the ones of Vercel at the end. An empty one uses its default.
+- Each place has its own keys, different in development and production.
+- Production needs them before the push, since a missing one stops the deploy.
+
+## Before a Commit
+
+- `bun run format`, `bun run lint`, `bun run typecheck` and `bun run test`.
+- Before pushing, also `bunx tsc --noEmit` in the three Next apps. A push to `main` goes to production when the tests pass.
+
 <!-- AGENT SKILLS START -->
 
 ## Agent Skills
@@ -5,7 +80,3 @@
 This project has agent skills installed in `.agents/skills/`. Check them before implementing any changes.
 
 <!-- AGENT SKILLS END -->
-
-## Conventions
-
-Read `CONVENTIONS.md` before writing code, and `packages/backend/README.md` before changing the backend.

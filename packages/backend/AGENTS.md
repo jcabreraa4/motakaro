@@ -1,3 +1,55 @@
+# Packages > Backend
+
+The database and the server of all the apps, in Convex.
+
+## Structure
+
+- Each section has its file in `convex`, with the functions of the admins, the ones of the clients and the internal ones, in that order.
+- Each service that sends events has its file in `convex/http`.
+- What the sections share has one place:
+
+| Need                                 | File                          |
+| ------------------------------------ | ----------------------------- |
+| Know who calls                       | `functions.ts`                |
+| Read a record by its id              | `records.ts`                  |
+| Know who opens a file or a thread    | `access.ts`                   |
+| List in parts, with search and order | `pages.ts`                    |
+| Fields that come from other fields   | `derived.ts`                  |
+| Notify the team or an organization   | `notifier.ts`                 |
+| Check the signature of an event      | `signer.ts`                   |
+| Short processes with AI              | `workflows.ts` and `steps.ts` |
+
+## Functions
+
+- They are one lowercase verb: `browse`, `list`, `get`, `create`, `remove`, `update`. The ones of the clients app start with `client`, and the ones only for the server with `internal`.
+- `browse` arrives in parts, with its search, filters and order, for the tables and grids. It always uses `getPage`.
+- `list` is short and complete, for the other parts of the apps, like the next meetings or the open tasks.
+- Mutations always come from `functions.ts`. From anywhere else they would leave the derived fields behind, so ESLint does not allow it.
+
+## Access
+
+- `adminQuery`, `adminMutation` and `adminAction` check that an admin calls, and `clientQuery`, `clientMutation` and `clientAction` that a client does. The first two of the clients also give their `organization`.
+- `sharedQuery`, `sharedMutation` and `sharedAction` are for what both apps do alike, like the CRM. In the first two `ctx.organization` is the one of the client and empty for admins, and records are read with `getSharedRecord` and `verifySharedRecord`.
+- A plain `query` is only for what those do not cover, like the public pages of the landing, and checks the access by itself. If it is open to visitors or clients, it goes in the list of `authorization.test.ts`.
+- In `records.ts`, `get` returns null and `verify` fails. The ones of clients check their organization and if the record is visible.
+- Clients only see the records with `clientVisible`, when the table has it. The fields that are only for the team, like the note of a task, are removed in the `toClient` of the section.
+
+## Data
+
+- Queries use `withIndex`, so TypeScript checks that the index exists.
+- A new column that sorts a table needs its indexes, and goes in the list of `pages.test.ts`.
+- Files belong to where they are used, with one attachment for each place, and are removed with the last one. Texts link them as `/api/multimedia/<id>`, since the private links expire.
+- The backend is deployed before the apps, so for a while the old ones use the new backend. New fields are optional, and what the apps still use is removed in a later deploy.
+
+## Services
+
+- Each service has its client in its own file, like `clerk.ts` or `zernio.ts`, and what comes from it is saved with its id, like `clerkId`.
+- The service owns its data: changes are sent to it from an action, and the event that comes back saves them here.
+- Events are checked with their signature, and can arrive twice, late or in another order.
+- What a person waits for is returned. What takes longer is saved in its record with a status, like `people.enrich`, and expires if the answer never comes.
+- Short processes with AI are one action in `workflows.ts` that combines the steps of `steps.ts`. When the next step is not known before, it is work for the agents.
+- A new environment variable also goes in `tests/test.setup.ts`.
+
 <!-- BEGIN:convex-agent-rules -->
 
 ## This is NOT the Convex you know

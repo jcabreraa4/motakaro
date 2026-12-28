@@ -11,9 +11,8 @@ on:
       # Docs and Metadata
       - 'README.md'
       - 'LICENSE'
-      - 'AGENTS.md'
-      - 'CLAUDE.md'
-      - 'CONVENTIONS.md'
+      - '**/AGENTS.md'
+      - '**/CLAUDE.md'
       - 'skills-lock.json'
       - 'knip.json'
       - 'docs/**'
@@ -32,9 +31,8 @@ on:
       # Docs and Metadata
       - 'README.md'
       - 'LICENSE'
-      - 'AGENTS.md'
-      - 'CLAUDE.md'
-      - 'CONVENTIONS.md'
+      - '**/AGENTS.md'
+      - '**/CLAUDE.md'
       - 'skills-lock.json'
       - 'knip.json'
       - 'docs/**'
