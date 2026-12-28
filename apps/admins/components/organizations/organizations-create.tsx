@@ -1,10 +1,8 @@
 import { useAction } from 'convex/react';
-import { ConvexError } from 'convex/values';
-import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { showError } from '@workspace/sentry/utils/show-error';
+import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 
 // Lowercase Letters, Digits and Hyphens
@@ -17,12 +15,6 @@ function getSlug(name: string) {
     .replace(/^-|-$/g, '');
 }
 
-// Expected Errors Explain What Happened
-function handleError(error: unknown) {
-  if (error instanceof ConvexError && typeof error.data === 'string') toast.error(error.data);
-  else showError(error);
-}
-
 export function OrganizationsCreate({ children }: { children: React.ReactNode }) {
   const createOrganization = useAction(api.organizations.create);
 
@@ -33,7 +25,7 @@ export function OrganizationsCreate({ children }: { children: React.ReactNode })
       original={{ name: '', slug: '' }}
       isValid={(info) => !!info.name.trim() && !!info.slug}
       onSave={(info) => createOrganization({ name: info.name.trim(), slug: info.slug })}
-      onError={handleError}
+      onError={showConvexError}
       trigger={children}
     >
       {(info, setInfo) => (

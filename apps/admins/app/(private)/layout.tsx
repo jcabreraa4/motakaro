@@ -10,6 +10,7 @@ import { AgentsInset } from '@/components/layout/agents-inset';
 import { AppOnboard } from '@/components/layout/app-onboard';
 import { InsetHeader } from '@/components/layout/inset-header';
 import { SidebarMain } from '@/components/layout/sidebar-main';
+import { CrmProvider } from '@/components/providers/crm-provider';
 import { saveLocation } from '@/server/save-location';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
@@ -28,13 +29,15 @@ export default async function Layout({ children }: { children: React.ReactNode }
       defaultOpen={defaultOpen}
       className="h-svh overflow-hidden"
     >
-      <SidebarMain />
-      <SidebarInset className="overflow-hidden">
-        <InsetHeader />
-        <div className="h-full overflow-hidden">{children}</div>
-      </SidebarInset>
-      <AgentsInset />
-      <AppOnboard />
+      <CrmProvider>
+        <SidebarMain />
+        <SidebarInset className="overflow-hidden">
+          <InsetHeader />
+          <div className="h-full overflow-hidden">{children}</div>
+        </SidebarInset>
+        <AgentsInset />
+        <AppOnboard />
+      </CrmProvider>
     </SidebarProvider>
   );
 }

@@ -9,6 +9,7 @@
  */
 
 import type * as access from "../access.js";
+import type * as accounts from "../accounts.js";
 import type * as admins from "../admins.js";
 import type * as attachments from "../attachments.js";
 import type * as auth from "../auth.js";
@@ -16,7 +17,9 @@ import type * as buckets from "../buckets.js";
 import type * as calcom from "../calcom.js";
 import type * as clerk from "../clerk.js";
 import type * as clients from "../clients.js";
+import type * as companies from "../companies.js";
 import type * as conversations from "../conversations.js";
+import type * as crm from "../crm.js";
 import type * as crons from "../crons.js";
 import type * as cursors from "../cursors.js";
 import type * as derived from "../derived.js";
@@ -26,6 +29,7 @@ import type * as functions from "../functions.js";
 import type * as http from "../http.js";
 import type * as http_calcom from "../http/calcom.js";
 import type * as http_clerk from "../http/clerk.js";
+import type * as http_zernio from "../http/zernio.js";
 import type * as invitations from "../invitations.js";
 import type * as invoices from "../invoices.js";
 import type * as meetings from "../meetings.js";
@@ -36,6 +40,8 @@ import type * as notifications from "../notifications.js";
 import type * as notifier from "../notifier.js";
 import type * as organizations from "../organizations.js";
 import type * as pages from "../pages.js";
+import type * as people from "../people.js";
+import type * as posts from "../posts.js";
 import type * as prosemirror from "../prosemirror.js";
 import type * as recordings from "../recordings.js";
 import type * as records from "../records.js";
@@ -47,6 +53,7 @@ import type * as threads from "../threads.js";
 import type * as throttler from "../throttler.js";
 import type * as uploads from "../uploads.js";
 import type * as words from "../words.js";
+import type * as zernio from "../zernio.js";
 
 import type {
   ApiFromModules,
@@ -56,6 +63,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   access: typeof access;
+  accounts: typeof accounts;
   admins: typeof admins;
   attachments: typeof attachments;
   auth: typeof auth;
@@ -63,7 +71,9 @@ declare const fullApi: ApiFromModules<{
   calcom: typeof calcom;
   clerk: typeof clerk;
   clients: typeof clients;
+  companies: typeof companies;
   conversations: typeof conversations;
+  crm: typeof crm;
   crons: typeof crons;
   cursors: typeof cursors;
   derived: typeof derived;
@@ -73,6 +83,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "http/calcom": typeof http_calcom;
   "http/clerk": typeof http_clerk;
+  "http/zernio": typeof http_zernio;
   invitations: typeof invitations;
   invoices: typeof invoices;
   meetings: typeof meetings;
@@ -83,6 +94,8 @@ declare const fullApi: ApiFromModules<{
   notifier: typeof notifier;
   organizations: typeof organizations;
   pages: typeof pages;
+  people: typeof people;
+  posts: typeof posts;
   prosemirror: typeof prosemirror;
   recordings: typeof recordings;
   records: typeof records;
@@ -94,6 +107,7 @@ declare const fullApi: ApiFromModules<{
   throttler: typeof throttler;
   uploads: typeof uploads;
   words: typeof words;
+  zernio: typeof zernio;
 }>;
 
 /**

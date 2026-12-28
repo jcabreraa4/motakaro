@@ -4,7 +4,7 @@ import { CalendarPlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { type LoadSlots, MeetingsScheduler } from '@workspace/meetings/components/meetings-scheduler';
-import { showMeetingError } from '@workspace/meetings/utils/show-meeting-error';
+import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Input } from '@workspace/ui/components/input';
@@ -55,7 +55,7 @@ export function CreateDialog({ loadSlots, onCreate, disabled, fields, children }
         toast.success('Meeting booked successfully.');
       })
       .catch((error) => {
-        showMeetingError(error);
+        showConvexError(error);
         setStart(undefined);
         setAttempt((attempt) => attempt + 1);
       });

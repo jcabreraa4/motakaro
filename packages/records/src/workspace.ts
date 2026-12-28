@@ -30,11 +30,13 @@ export interface Row {
 export interface Filters {
   organizationId?: string | null; // Null in the Internal Records of Motakaro
   mine?: boolean;
+  search?: string;
 }
 
 // Methods Accept Any Section in the Same List
 export interface Section<T extends RecordData = RecordData, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
+  hasSearch?: boolean; // Done by the Backend, for the Ones With Thousands
   hasSharedNote?: boolean; // The Clients Also See It
   list(ctx: RecordsContext, filters: Filters): Promise<T[]>;
   get(access: Access, id: string): Promise<T | null | undefined>;

@@ -5,14 +5,15 @@ import { EditorColor } from '@workspace/tiptap/components/editor-color';
 import { EditorHighlight } from '@workspace/tiptap/components/editor-highlight';
 import { EditorLink } from '@workspace/tiptap/components/editor-link';
 import { EditorLists } from '@workspace/tiptap/components/editor-lists';
-import { EditorMedia, type EditorMediaProps } from '@workspace/tiptap/components/editor-media';
+import { EditorMedia } from '@workspace/tiptap/components/editor-media';
 import { EditorSize } from '@workspace/tiptap/components/editor-size';
 import { EditorSpacing } from '@workspace/tiptap/components/editor-spacing';
 import { EditorTable } from '@workspace/tiptap/components/editor-table';
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
+import type { PickerMedia } from '@workspace/ui/components/custom/media-picker';
 import { ToolbarButton, ToolbarSeparator } from '@workspace/ui/components/custom/toolbar';
 
-export function EditorToolbar({ media }: { media: EditorMediaProps }) {
+export function EditorToolbar({ media }: { media: PickerMedia }) {
   const { actions, format } = useTiptap();
 
   return (

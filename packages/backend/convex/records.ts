@@ -11,8 +11,10 @@ type Organization = Doc<'organizations'>;
 
 // Shown in the Errors
 const names = {
+  accounts: 'Account',
   admins: 'Admin',
   clients: 'Client',
+  companies: 'Company',
   conversations: 'Conversation',
   documents: 'Document',
   invitations: 'Invitation',
@@ -22,13 +24,15 @@ const names = {
   multimedia: 'File',
   notifications: 'Notification',
   organizations: 'Organization',
+  people: 'Person',
+  posts: 'Post',
   resources: 'Resource',
   tasks: 'Task'
 };
 
 type RecordTable = keyof typeof names;
 type ClerkTable = 'admins' | 'clients' | 'invitations' | 'invoices' | 'organizations';
-type ClientTable = 'documents' | 'meetings' | 'multimedia' | 'notifications' | 'tasks';
+type ClientTable = 'accounts' | 'companies' | 'documents' | 'meetings' | 'multimedia' | 'notifications' | 'people' | 'posts' | 'tasks';
 
 function verifyFound<Table extends RecordTable>(table: Table, record: Doc<Table> | null) {
   if (!record) throw new ConvexError(`${names[table]} not found`);
@@ -75,4 +79,20 @@ export async function verifyClientRecord<Table extends ClientTable>(ctx: AnyCtx 
   const record = await verifyRecord(ctx, table, id);
   if (!isVisible(record, ctx.organization)) throw new ConvexError('Unauthorized');
   return record;
+}
+
+// In the Functions of Both Apps, Admins Have No Organization and Open Everything
+
+type SharedCtx = AnyCtx & { organization?: Organization };
+
+function isClient<Ctx extends SharedCtx>(ctx: Ctx): ctx is Ctx & { organization: Organization } {
+  return !!ctx.organization;
+}
+
+export async function getSharedRecord<Table extends ClientTable>(ctx: SharedCtx, table: Table, id: string) {
+  return isClient(ctx) ? await getClientRecord(ctx, table, id) : await getRecord(ctx, table, id);
+}
+
+export async function verifySharedRecord<Table extends ClientTable>(ctx: SharedCtx, table: Table, id: string) {
+  return isClient(ctx) ? await verifyClientRecord(ctx, table, id) : await verifyRecord(ctx, table, id);
 }

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 import { type LoadSlots, MeetingsScheduler } from '@workspace/meetings/components/meetings-scheduler';
 import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
-import { showMeetingError } from '@workspace/meetings/utils/show-meeting-error';
+import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Input } from '@workspace/ui/components/input';
@@ -41,7 +41,7 @@ export function RescheduleDialog({ meeting, loadSlots, onReschedule, children }:
         toast.success('Meeting rescheduled successfully.');
       })
       .catch((error) => {
-        showMeetingError(error);
+        showConvexError(error);
         setStart(undefined);
         setAttempt((attempt) => attempt + 1);
       });

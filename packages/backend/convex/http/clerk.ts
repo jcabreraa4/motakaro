@@ -6,10 +6,10 @@ import { httpAction } from '../_generated/server';
 import { clerk } from '../clerk';
 import { env } from '../env';
 import { membershipsRole, organizationsPlan } from '../schema';
+import { verifyWebhook } from '../signer';
 
 type MembershipsRole = Infer<typeof membershipsRole>;
 type OrganizationsPlan = Infer<typeof organizationsPlan>;
-type ClerkWebhookType = 'admins' | 'clients';
 
 // The First Email Is Not Always the Primary One
 function obtainEmail(user: UserJSON) {
@@ -21,7 +21,7 @@ function obtainEmail(user: UserJSON) {
 
 export const clerkAdmins = httpAction(async (ctx, request) => {
   // Verify Request
-  const event = await validateRequest({ request, webhook: 'admins' });
+  const event = await verifyWebhook<WebhookEvent>(request, 'svix', env.CLERK_ADMINS_WEBHOOK_SECRET);
   if (!event) return new Response('Error occurred', { status: 400 });
 
   // User Events
@@ -49,7 +49,7 @@ export const clerkAdmins = httpAction(async (ctx, request) => {
 
 export const clerkClients = httpAction(async (ctx, request) => {
   // Verify Request
-  const event = await validateRequest({ request, webhook: 'clients' });
+  const event = await verifyWebhook<WebhookEvent>(request, 'svix', env.CLERK_CLIENTS_WEBHOOK_SECRET);
   if (!event) return new Response('Error occurred', { status: 400 });
 
   // User Events
@@ -176,44 +176,3 @@ export const clerkClients = httpAction(async (ctx, request) => {
   // Return Success
   return new Response(null, { status: 200 });
 });
-
-// Clerk Request Validator (Svix Signature, Web Crypto)
-
-interface ValidateRequestProps {
-  request: Request;
-  webhook: ClerkWebhookType;
-}
-
-async function validateRequest({ request, webhook }: ValidateRequestProps): Promise<WebhookEvent | null> {
-  try {
-    // Obtain Payload
-    const payload = await request.text();
-
-    // Verify Headers
-    const svixId = request.headers.get('svix-id');
-    const svixTimestamp = request.headers.get('svix-timestamp');
-    const svixSignature = request.headers.get('svix-signature');
-    if (!svixId || !svixTimestamp || !svixSignature) return null;
-
-    // Check Timestamp (5 Min)
-    const diff = Math.abs(Date.now() / 1000 - Number(svixTimestamp));
-    if (!(diff <= 300)) return null;
-
-    // Obtain Secret
-    const secret = webhook === 'admins' ? env.CLERK_ADMINS_WEBHOOK_SECRET : env.CLERK_CLIENTS_WEBHOOK_SECRET;
-    const raw = Uint8Array.from(atob(secret.replace('whsec_', '')), (c) => c.charCodeAt(0));
-    const key = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-
-    // Compute Signature
-    const signed = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${svixId}.${svixTimestamp}.${payload}`));
-    const expected = btoa(String.fromCharCode(...new Uint8Array(signed)));
-
-    // Compare Signatures
-    const received = svixSignature.split(' ').map((s) => s.split(',')[1]);
-    if (!received.includes(expected)) return null;
-
-    return JSON.parse(payload) as WebhookEvent;
-  } catch {
-    return null;
-  }
-}

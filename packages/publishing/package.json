@@ -1,0 +1,43 @@
+{
+  "name": "@workspace/publishing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\" --ignore-path ../../.prettierignore",
+    "typecheck": "bun check --no-script"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "catalog:",
+    "@fast-link/next": "catalog:",
+    "@workspace/agents": "workspace:*",
+    "@workspace/backend": "workspace:*",
+    "@workspace/layout": "workspace:*",
+    "@workspace/multimedia": "workspace:*",
+    "@workspace/render": "workspace:*",
+    "@workspace/sentry": "workspace:*",
+    "@workspace/ui": "workspace:*",
+    "convex": "catalog:",
+    "date-fns": "catalog:",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "sonner": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@workspace/eslint": "workspace:*",
+    "@workspace/typescript": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx"
+    ]
+  }
+}

@@ -24,12 +24,12 @@ export function listRecords(workspace: Workspace) {
       // Obtain Records
       const section = getSection(workspace, name);
       const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
-      const records = await section.list(ctx, filters);
+      const records = await section.list(ctx, { ...filters, search });
 
       // Filter Records
       const rows = records
         .map((record) => section.toRow(record, ctx))
-        .filter((row) => !search || matchesWords(toWords(Object.values(row).flat().join(' ')), search))
+        .filter((row) => !search || section.hasSearch || matchesWords(toWords(Object.values(row).flat().join(' ')), search))
         .filter((row) => !from || (!!row.date && row.date >= from))
         .filter((row) => !to || (!!row.date && row.date.slice(0, 10) <= to));
 

@@ -2,7 +2,12 @@ import { useQuery } from 'convex/react';
 
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import { api } from '@workspace/backend/_generated/api';
+import { CompaniesName } from '@workspace/crm/components/companies-name';
+import { CompaniesRecord } from '@workspace/crm/components/companies-record';
+import { PeopleRecord } from '@workspace/crm/components/people-record';
 import { DocumentsExcerpt } from '@workspace/documents/components/documents-excerpt';
+import { AccountsName } from '@workspace/publishing/components/accounts-name';
+import { AccountsRecord } from '@workspace/publishing/components/accounts-record';
 
 import { AdminsRecord } from '@/components/admins/admins-record';
 import { ClientsName } from '@/components/clients/clients-name';
@@ -12,9 +17,12 @@ import { DocumentsRecord } from '@/components/documents/documents-record';
 import { InvitationsRecord } from '@/components/invitations/invitations-record';
 import { InvoicesRecord } from '@/components/invoices/invoices-record';
 import { MeetingsRecord } from '@/components/meetings/meetings-record';
+import { MultimediaName } from '@/components/multimedia/multimedia-name';
 import { MultimediaRecord } from '@/components/multimedia/multimedia-record';
 import { NotificationsRecord } from '@/components/notifications/notifications-record';
 import { OrganizationsRecord } from '@/components/organizations/organizations-record';
+import { PostsApproval } from '@/components/posts/posts-approval';
+import { PostsRecord } from '@/components/posts/posts-record';
 import { ResourcesRecord } from '@/components/resources/resources-record';
 import { TasksRecord } from '@/components/tasks/tasks-record';
 import { useOrganizations } from '@/hooks/use-organizations';
@@ -24,9 +32,13 @@ const sections: AgentsRecords['sections'] = {
   tasks: TasksRecord,
   documents: DocumentsRecord,
   multimedia: MultimediaRecord,
+  posts: PostsRecord,
+  accounts: AccountsRecord,
   resources: ResourcesRecord,
   clients: ClientsRecord,
   organizations: OrganizationsRecord,
+  people: PeopleRecord,
+  companies: CompaniesRecord,
   invitations: InvitationsRecord,
   invoices: InvoicesRecord,
   conversations: ConversationsRecord,
@@ -38,7 +50,7 @@ export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
   const { organizations } = useOrganizations();
   const admins = useQuery(api.admins.list, isLoaded ? {} : 'skip');
 
-  const people = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
-  const companies = (organizations ?? []).map(({ _id, name }) => [_id, name]);
-  return { sections, Excerpt: DocumentsExcerpt, Client: ClientsName, names: Object.fromEntries([...people, ...companies]) };
+  const adminNames = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
+  const organizationNames = (organizations ?? []).map(({ _id, name }) => [_id, name]);
+  return { sections, previews: { posts: PostsApproval }, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companyId: CompaniesName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
 }

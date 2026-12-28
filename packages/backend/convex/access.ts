@@ -20,7 +20,7 @@ export async function canOpenThread(ctx: QueryCtx | MutationCtx, thread: Doc<'th
 }
 
 // Clients Only Open What Is Visible to Them
-async function canOpenRecord(ctx: QueryCtx | MutationCtx, record: Doc<'documents'> | Doc<'meetings'> | Doc<'multimedia'> | Doc<'resources'> | null) {
+async function canOpenRecord(ctx: QueryCtx | MutationCtx, record: Doc<'documents'> | Doc<'meetings'> | Doc<'multimedia'> | Doc<'posts'> | Doc<'resources'> | null) {
   const { issuer } = await verifyIdentity(ctx);
   if (issuer === 'admins') return true;
   if (!record) return false;
@@ -32,7 +32,7 @@ export async function canOpenTarget(ctx: QueryCtx | MutationCtx, target: Doc<'at
   // Check Library
   if (target === 'library') return await canOpenRecord(ctx, file);
 
-  // Check Thread, Document, Meeting or Resource
+  // Check Thread or Record
   const record = await ctx.db.get(target);
   if (!record) return false;
   return 'sessionId' in record ? await canOpenThread(ctx, record) : await canOpenRecord(ctx, record);

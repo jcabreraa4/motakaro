@@ -3,9 +3,9 @@ import { type Infer, v } from 'convex/values';
 
 import { Doc, Id } from './_generated/dataModel';
 
-// People
-export const peopleLocation = v.object({ city: v.string(), country: v.string(), latitude: v.number(), longitude: v.number() });
-export const peoplePermission = v.union(v.literal('read'), v.literal('ask'), v.literal('full')); // Of Their Agent
+// Admins and Clients
+export const usersLocation = v.object({ city: v.string(), country: v.string(), latitude: v.number(), longitude: v.number() });
+export const usersPermission = v.union(v.literal('read'), v.literal('ask'), v.literal('full')); // Of Their Agent
 
 // Organizations
 export const organizationsPlan = v.union(v.literal('inactive'), v.literal('rollout'), v.literal('scaling'));
@@ -20,6 +20,9 @@ export const meetingsActor = v.union(v.literal('admins'), v.literal('clients'));
 // Tasks
 export const tasksStatus = v.union(v.literal('pending'), v.literal('ongoing'), v.literal('finished'));
 
+// People
+export const peopleStatus = v.union(v.literal('new'), v.literal('contacted'), v.literal('interested'), v.literal('meeting'), v.literal('won'), v.literal('lost'));
+
 // Messages
 export const messagesRole = v.union(v.literal('user'), v.literal('assistant'));
 
@@ -31,8 +34,22 @@ export const multimediaKind = v.union(v.literal('image'), v.literal('video'), v.
 // Notifications
 export const notificationsKind = v.union(v.literal('unread'), v.literal('important'));
 
+// Accounts
+export const accountsPlatform = v.union(v.literal('linkedin'), v.literal('twitter'));
+export const accountsStatus = v.union(v.literal('connected'), v.literal('disconnected'));
+
+// Posts
+export const postsStatus = v.union(v.literal('draft'), v.literal('scheduled'), v.literal('publishing'), v.literal('published'), v.literal('failed'));
+
+export const postsResult = v.object({
+  accountId: v.id('accounts'),
+  published: v.boolean(),
+  url: v.optional(v.string()),
+  error: v.optional(v.string())
+});
+
 // Attachments
-export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('meetings'), v.id('resources'), v.id('threads'));
+export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('meetings'), v.id('posts'), v.id('resources'), v.id('threads'));
 
 // Cursors
 export const cursorsTarget = v.union(v.id('documents'), v.id('resources'));
@@ -56,8 +73,8 @@ export default defineSchema({
     // Additional Columns
     seen: v.optional(v.number()),
     note: v.optional(v.string()),
-    location: v.optional(peopleLocation), // City of Their Last Visit
-    permission: v.optional(peoplePermission),
+    location: v.optional(usersLocation), // City of Their Last Visit
+    permission: v.optional(usersPermission),
 
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
@@ -81,8 +98,8 @@ export default defineSchema({
     // Additional Columns
     seen: v.optional(v.number()),
     note: v.optional(v.string()),
-    location: v.optional(peopleLocation), // City of Their Last Visit
-    permission: v.optional(peoplePermission),
+    location: v.optional(usersLocation), // City of Their Last Visit
+    permission: v.optional(usersPermission),
 
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
@@ -344,6 +361,128 @@ export default defineSchema({
     .index('by_organizationId_clientVisible_clientStarred_updated', ['organizationId', 'clientVisible', 'clientStarred', 'updated'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible'] }),
 
+  // Organization People, the Leads of the CRM
+  people: defineTable({
+    // Primary Columns
+    name: v.string(),
+    surname: v.string(),
+    note: v.string(),
+
+    status: peopleStatus,
+
+    starred: v.boolean(),
+    updated: v.number(),
+
+    // Additional Columns
+    role: v.optional(v.string()),
+    email: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    linkedin: v.optional(v.string()),
+
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+    companyWords: v.optional(v.string()),
+
+    // Relationship Columns
+    companyId: v.optional(v.id('companies')),
+    organizationId: v.optional(v.id('organizations'))
+  })
+    .index('by_organizationId', ['organizationId'])
+    .index('by_organizationId_email', ['organizationId', 'email'])
+    .index('by_organizationId_linkedin', ['organizationId', 'linkedin'])
+    .index('by_organizationId_words', ['organizationId', 'words'])
+    .index('by_organizationId_companyWords', ['organizationId', 'companyWords'])
+    .index('by_organizationId_status', ['organizationId', 'status'])
+    .index('by_organizationId_updated', ['organizationId', 'updated'])
+    .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
+    .index('by_companyId_starred_updated', ['companyId', 'starred', 'updated'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'companyId'] }),
+
+  // Organization Companies, Where the People Work
+  companies: defineTable({
+    // Primary Columns
+    name: v.string(),
+    note: v.string(),
+
+    starred: v.boolean(),
+    updated: v.number(),
+
+    // Additional Columns
+    website: v.optional(v.string()), // Only the Domain
+    linkedin: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    industry: v.optional(v.string()),
+    size: v.optional(v.string()),
+    country: v.optional(v.string()),
+
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+
+    // Relationship Columns
+    organizationId: v.optional(v.id('organizations'))
+  })
+    .index('by_organizationId', ['organizationId'])
+    .index('by_organizationId_website', ['organizationId', 'website'])
+    .index('by_organizationId_industry', ['organizationId', 'industry'])
+    .index('by_organizationId_linkedin', ['organizationId', 'linkedin'])
+    .index('by_organizationId_words', ['organizationId', 'words'])
+    .index('by_organizationId_updated', ['organizationId', 'updated'])
+    .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId'] }),
+
+  // Organization Social Accounts
+  accounts: defineTable({
+    // Primary Columns
+    zernioId: v.string(),
+    platform: accountsPlatform,
+    name: v.string(),
+    username: v.string(),
+    avatar: v.string(),
+    status: accountsStatus,
+
+    updated: v.number(),
+
+    // Relationship Columns
+    organizationId: v.optional(v.id('organizations'))
+  })
+    .index('by_zernioId', ['zernioId'])
+    .index('by_organizationId', ['organizationId']),
+
+  // Organization Posts
+  posts: defineTable({
+    // Primary Columns
+    name: v.string(),
+    note: v.string(),
+
+    content: v.string(),
+    status: postsStatus,
+    results: v.array(postsResult), // One for Each Account That Finished
+
+    starred: v.boolean(),
+    updated: v.number(),
+
+    clientVisible: v.boolean(),
+
+    // Additional Columns
+    date: v.optional(v.number()), // When It Is Published
+    twitterContent: v.optional(v.string()), // Shorter Text for X
+
+    // Derived Columns, From `derived.ts`
+    words: v.optional(v.string()),
+
+    // Relationship Columns
+    accountIds: v.array(v.id('accounts')),
+    fileIds: v.array(v.id('multimedia')), // In Their Order
+    organizationId: v.optional(v.id('organizations'))
+  })
+    .index('by_organizationId_words', ['organizationId', 'words'])
+    .index('by_organizationId_status', ['organizationId', 'status'])
+    .index('by_organizationId_date', ['organizationId', 'date'])
+    .index('by_organizationId_updated', ['organizationId', 'updated'])
+    .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
+    .index('by_organizationId_clientVisible_date', ['organizationId', 'clientVisible', 'date'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible'] }),
+
   // Organization Invoices
   invoices: defineTable({
     // Primary Columns
@@ -467,7 +606,7 @@ export default defineSchema({
 // Schema Types
 export type Admin = Doc<'admins'>;
 export type Client = Doc<'clients'>;
-export type Permission = Infer<typeof peoplePermission>;
+export type Permission = Infer<typeof usersPermission>;
 export type Organization = Doc<'organizations'>;
 export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
@@ -482,6 +621,12 @@ export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
 export type DocumentMetadata = Omit<Document, 'content'>;
 export type Cursor = Doc<'cursors'>;
+export type Person = Doc<'people'> & { company?: string }; // Its Name
+export type Company = Doc<'companies'>;
+export type Account = Doc<'accounts'>;
+export type Post = Doc<'posts'>;
+export type PostData = Post & { accounts: Account[]; files: (Pick<Doc<'multimedia'>, '_id' | 'name' | 'type'> & { url: string })[] };
+export type ClientPost = Omit<PostData, 'note' | 'starred'>;
 export type Invoice = Doc<'invoices'>;
 export type Thread = Doc<'threads'>;
 export type Conversation = Doc<'conversations'>;

@@ -29,6 +29,8 @@ export function AgentsPreview({ part, records }: AgentsPreviewProps) {
   const { section, ...fields } = record ?? { section: input.section!, reason, markdown: change?.markdown };
   const written = Object.entries(fields).filter(([, value]) => value !== undefined && (id || String(value))); // Empty Ones Only Matter in Changes
 
+  const Preview = records.previews?.[section];
+
   return (
     <div className="flex basis-full flex-col gap-2">
       {id && (
@@ -37,6 +39,7 @@ export function AgentsPreview({ part, records }: AgentsPreviewProps) {
           refs={[{ section, id }]}
         />
       )}
+      {id && Preview && <Preview id={id} />}
       {id && change?.from && (
         <records.Excerpt
           id={id}

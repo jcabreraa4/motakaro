@@ -5,8 +5,9 @@ import type { EveToolPart } from 'eve/react';
 // How Each App Shows Its Records
 export interface AgentsRecords {
   sections: Record<string, ComponentType<{ id: string }>>;
+  previews?: Record<string, ComponentType<{ id: string }>>; // Before an Approval, When the Card Is Not Enough
   names: Record<string, string>; // Of the Ids Inside Other Records
-  Client?: ComponentType<{ id: string }>; // Name of a Client, There Can Be Many to Load Them All
+  fieldNames: Record<string, ComponentType<{ id: string }>>; // By Field, for the Ones With Too Many to Load Them All
   Excerpt: ComponentType<{ id: string; from: string; to?: string }>; // Text Before the Change
 }
 

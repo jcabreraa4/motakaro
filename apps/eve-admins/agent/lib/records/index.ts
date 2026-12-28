@@ -7,8 +7,10 @@ import type { Workspace } from '@workspace/records/workspace';
 
 import { runConvex } from '@/agent/lib/convex';
 import { getPermission } from '@/agent/lib/permission';
+import { accounts } from '@/agent/lib/records/accounts';
 import { admins } from '@/agent/lib/records/admins';
 import { clients } from '@/agent/lib/records/clients';
+import { companies } from '@/agent/lib/records/companies';
 import { conversations } from '@/agent/lib/records/conversations';
 import { documents } from '@/agent/lib/records/documents';
 import { invitations } from '@/agent/lib/records/invitations';
@@ -17,12 +19,14 @@ import { meetings } from '@/agent/lib/records/meetings';
 import { multimedia } from '@/agent/lib/records/multimedia';
 import { notifications } from '@/agent/lib/records/notifications';
 import { organizations } from '@/agent/lib/records/organizations';
+import { people } from '@/agent/lib/records/people';
+import { posts } from '@/agent/lib/records/posts';
 import { resources } from '@/agent/lib/records/resources';
 import { tasks } from '@/agent/lib/records/tasks';
 
 // Sections of the App That the Agent Can Use
 export const workspace: Workspace = {
-  sections: { meetings, tasks, documents, multimedia, resources, clients, organizations, invitations, invoices, conversations, notifications, admins },
+  sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, resources, clients, organizations, invitations, invoices, conversations, notifications, admins },
   filters: {
     organizationId: recordId('organizations').nullable().optional().describe('Null for the internal records of Motakaro, or omit it for all of them. Resources, conversations and notifications are only internal'),
     mine: z.boolean().optional().describe('Only the open tasks assigned to the user')

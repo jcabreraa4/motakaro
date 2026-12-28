@@ -6,7 +6,7 @@ import { clerk } from './clerk';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation, mutation } from './functions';
 import { getPage, pageArgs, select } from './pages';
 import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
-import { peopleLocation, peoplePermission } from './schema';
+import { usersLocation, usersPermission } from './schema';
 
 export const browse = adminQuery({
   args: pageArgs,
@@ -107,7 +107,7 @@ export const clientGet = query({
 export const clientUpdate = mutation({
   args: {
     onboarded: v.optional(v.boolean()),
-    permission: v.optional(peoplePermission),
+    permission: v.optional(usersPermission),
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
     linkedin: v.optional(v.string())
@@ -130,7 +130,7 @@ export const clientUpdate = mutation({
 
 export const clientLocate = mutation({
   args: {
-    location: peopleLocation
+    location: usersLocation
   },
   handler: async (ctx, args) => {
     // Verify Identity

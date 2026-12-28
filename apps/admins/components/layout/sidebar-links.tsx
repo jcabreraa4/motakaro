@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { BotIcon, Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
+import { BotIcon, Building2Icon, BuildingIcon, ChartColumnBigIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, SendIcon, Share2Icon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -62,7 +62,37 @@ const internalSections: Section[] = [
     ]
   },
   {
+    title: 'Publishing',
+    items: [
+      {
+        title: 'Posts',
+        url: '/posts',
+        icon: SendIcon
+      },
+      {
+        title: 'Accounts',
+        url: '/accounts',
+        icon: Share2Icon
+      }
+    ]
+  },
+  {
     title: 'Database',
+    items: [
+      {
+        title: 'People',
+        url: '/people',
+        icon: ContactRoundIcon
+      },
+      {
+        title: 'Companies',
+        url: '/companies',
+        icon: BuildingIcon
+      }
+    ]
+  },
+  {
+    title: 'Management',
     items: [
       {
         title: 'Clients',
@@ -141,17 +171,32 @@ const organizationSections: Section[] = [
     ]
   },
   {
+    title: 'Publishing',
+    items: [
+      {
+        title: 'Posts',
+        url: '/posts',
+        icon: SendIcon
+      },
+      {
+        title: 'Accounts',
+        url: '/accounts',
+        icon: Share2Icon
+      }
+    ]
+  },
+  {
     title: 'Database',
     items: [
       {
         title: 'People',
         url: '/people',
-        icon: UsersIcon
+        icon: ContactRoundIcon
       },
       {
         title: 'Companies',
         url: '/companies',
-        icon: Building2Icon
+        icon: BuildingIcon
       }
     ]
   }

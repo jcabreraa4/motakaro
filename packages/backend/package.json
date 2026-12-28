@@ -27,6 +27,7 @@
     "@workspace/render": "workspace:*",
     "@workspace/tiptap": "workspace:*",
     "@workspace/trigger": "workspace:*",
+    "@zernio/node": "catalog:",
     "convex": "catalog:",
     "convex-helpers": "catalog:"
   },

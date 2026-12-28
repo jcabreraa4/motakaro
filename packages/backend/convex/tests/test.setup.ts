@@ -23,6 +23,10 @@ export const testEnv = {
   CALCOM_API_KEY: 'calcom_test_key',
   CALCOM_WEBHOOK_SECRET: 'calcom_test_secret',
 
+  // Zernio
+  ZERNIO_API_KEY: 'zernio_test_key',
+  ZERNIO_WEBHOOK_SECRET: 'whsec_emVybmlvX3Rlc3Q=',
+
   // Resend
   RESEND_API_KEY: 'resend_test_key',
 

@@ -57,6 +57,14 @@ describe('list records', () => {
     expect(await list({ search: 'acme reunion' })).toEqual({ total: 1, ids: 'a' });
   });
 
+  it('leaves the search to the backend when there can be thousands', async () => {
+    const list = vi.fn(async () => records);
+    const people = defineSection({ ...tasks, hasSearch: true, list });
+    const { total } = (await listRecords({ ...workspace, sections: { people } }).execute({ section: 'people', search: '600123456' } as never, ctx)) as { total: number };
+    expect(total).toBe(3);
+    expect(list).toHaveBeenCalledWith(expect.anything(), { search: '600123456' });
+  });
+
   it('includes the last day and starts by the closest one', async () => {
     expect(await list({ from: '2026-12-28', to: '2026-12-30' })).toEqual({ total: 2, ids: 'ab' });
     expect(await list({ to: '2026-12-28' })).toEqual({ total: 1, ids: 'a' });

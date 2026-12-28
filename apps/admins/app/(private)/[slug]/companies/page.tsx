@@ -1,5 +1,11 @@
-import { UnderConstruction } from '@/components/layout/under-construction';
+'use client';
+
+import { CompaniesSection } from '@workspace/crm/components/companies-section';
+
+import { useOrganizations } from '@/hooks/use-organizations';
 
 export default function Page() {
-  return <UnderConstruction />;
+  const { organizationId } = useOrganizations();
+
+  return <CompaniesSection organizationId={organizationId} />;
 }

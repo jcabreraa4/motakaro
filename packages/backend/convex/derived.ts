@@ -17,6 +17,12 @@ async function getOrganizationWords(ctx: QueryCtx, id?: Id<'organizations'>) {
   return toWords(organization?.name) || lastWords;
 }
 
+// Phones Are Found Without Spaces, With the Country Code or Without It
+function toDigits(phone = '') {
+  const digits = phone.replace(/\D/g, '');
+  return [digits, digits.slice(-10), digits.slice(-9)];
+}
+
 async function getAssigneeWords(ctx: QueryCtx, taskId: Id<'tasks'>) {
   const assignments = await select(ctx, 'assignments', { taskId }).collect();
   const admins = await Promise.all(assignments.map(({ adminId }) => ctx.db.get(adminId)));
@@ -25,9 +31,11 @@ async function getAssigneeWords(ctx: QueryCtx, taskId: Id<'tasks'>) {
 
 // Fields That Each Table Keeps to Search, Filter and Sort, `functions.ts` Updates Them in Every Write
 export const derived: { [Table in TableNames]?: Derive<Table> } = {
+  companies: ({ name, website, industry, country }) => ({ words: toWords(name, website, industry, country) }),
   clients: ({ name, surname, email, clerkId }) => ({ words: toWords(name, surname, email, clerkId) }),
   conversations: ({ name, note }) => ({ words: toWords(name, note) }),
   documents: ({ name }) => ({ words: toWords(name) }),
+  posts: ({ name, content }) => ({ words: toWords(name, content) }),
   resources: ({ name }) => ({ words: toWords(name) }),
   notifications: ({ name, content }) => ({ words: toWords(name, content) }),
   invoices: async ({ name, organizationId }, ctx) => {
@@ -40,6 +48,13 @@ export const derived: { [Table in TableNames]?: Derive<Table> } = {
       words: toWords(name, organizer, ...attendees, organizationWords),
       organizationWords,
       position: isNext({ status }) ? [1, -start] : [0, start] // Next Ones From the Closest, Then the Past Ones
+    };
+  },
+  people: async ({ name, surname, role, email, phone, companyId }, ctx) => {
+    const company = companyId && (await ctx.db.get(companyId));
+    return {
+      words: toWords(name, surname, role, email, phone, ...toDigits(phone), company?.name),
+      companyWords: toWords(company?.name) || lastWords
     };
   },
   tasks: async ({ _id, name, status, due, updated }, ctx) => ({

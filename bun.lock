@@ -34,6 +34,7 @@
         "@workspace/auth": "workspace:*",
         "@workspace/backend": "workspace:*",
         "@workspace/branding": "workspace:*",
+        "@workspace/crm": "workspace:*",
         "@workspace/documents": "workspace:*",
         "@workspace/layout": "workspace:*",
         "@workspace/meetings": "workspace:*",
@@ -41,6 +42,7 @@
         "@workspace/notifications": "workspace:*",
         "@workspace/overview": "workspace:*",
         "@workspace/pdf": "workspace:*",
+        "@workspace/publishing": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/sentry": "workspace:*",
         "@workspace/tasks": "workspace:*",
@@ -90,12 +92,14 @@
         "@workspace/auth": "workspace:*",
         "@workspace/backend": "workspace:*",
         "@workspace/branding": "workspace:*",
+        "@workspace/crm": "workspace:*",
         "@workspace/documents": "workspace:*",
         "@workspace/layout": "workspace:*",
         "@workspace/meetings": "workspace:*",
         "@workspace/multimedia": "workspace:*",
         "@workspace/notifications": "workspace:*",
         "@workspace/overview": "workspace:*",
+        "@workspace/publishing": "workspace:*",
         "@workspace/render": "workspace:*",
         "@workspace/sentry": "workspace:*",
         "@workspace/tasks": "workspace:*",
@@ -287,6 +291,7 @@
         "@workspace/render": "workspace:*",
         "@workspace/tiptap": "workspace:*",
         "@workspace/trigger": "workspace:*",
+        "@zernio/node": "catalog:",
         "convex": "catalog:",
         "convex-helpers": "catalog:",
       },
@@ -311,6 +316,32 @@
         "react-dom": "catalog:",
       },
       "devDependencies": {
+        "@types/react": "catalog:",
+        "@workspace/eslint": "workspace:*",
+        "@workspace/typescript": "workspace:*",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/crm": {
+      "name": "@workspace/crm",
+      "version": "0.1.0",
+      "dependencies": {
+        "@fast-link/next": "catalog:",
+        "@workspace/agents": "workspace:*",
+        "@workspace/backend": "workspace:*",
+        "@workspace/layout": "workspace:*",
+        "@workspace/sentry": "workspace:*",
+        "@workspace/ui": "workspace:*",
+        "convex": "catalog:",
+        "date-fns": "catalog:",
+        "lucide-react": "catalog:",
+        "next": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+      },
+      "devDependencies": {
+        "@types/node": "catalog:",
         "@types/react": "catalog:",
         "@workspace/eslint": "workspace:*",
         "@workspace/typescript": "workspace:*",
@@ -488,6 +519,36 @@
         "typescript": "catalog:",
       },
     },
+    "packages/publishing": {
+      "name": "@workspace/publishing",
+      "version": "0.1.0",
+      "dependencies": {
+        "@clerk/nextjs": "catalog:",
+        "@fast-link/next": "catalog:",
+        "@workspace/agents": "workspace:*",
+        "@workspace/backend": "workspace:*",
+        "@workspace/layout": "workspace:*",
+        "@workspace/multimedia": "workspace:*",
+        "@workspace/render": "workspace:*",
+        "@workspace/sentry": "workspace:*",
+        "@workspace/ui": "workspace:*",
+        "convex": "catalog:",
+        "date-fns": "catalog:",
+        "lucide-react": "catalog:",
+        "next": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "sonner": "catalog:",
+      },
+      "devDependencies": {
+        "@types/node": "catalog:",
+        "@types/react": "catalog:",
+        "@workspace/eslint": "workspace:*",
+        "@workspace/typescript": "workspace:*",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/records": {
       "name": "@workspace/records",
       "version": "0.1.0",
@@ -532,6 +593,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@sentry/nextjs": "catalog:",
+        "convex": "catalog:",
         "sonner": "catalog:",
       },
       "devDependencies": {
@@ -710,6 +772,7 @@
     "@vercel/analytics": "^2.0.1",
     "@vercel/connect": "3.0.7",
     "@vercel/speed-insights": "^2.0.0",
+    "@zernio/node": "^0.4.553",
     "ai": "^7.1.18",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
@@ -2161,6 +2224,8 @@
 
     "@workspace/branding": ["@workspace/branding@workspace:packages/branding"],
 
+    "@workspace/crm": ["@workspace/crm@workspace:packages/crm"],
+
     "@workspace/documents": ["@workspace/documents@workspace:packages/documents"],
 
     "@workspace/eslint": ["@workspace/eslint@workspace:packages/eslint"],
@@ -2176,6 +2241,8 @@
     "@workspace/overview": ["@workspace/overview@workspace:packages/overview"],
 
     "@workspace/pdf": ["@workspace/pdf@workspace:packages/pdf"],
+
+    "@workspace/publishing": ["@workspace/publishing@workspace:packages/publishing"],
 
     "@workspace/records": ["@workspace/records@workspace:packages/records"],
 
@@ -2196,6 +2263,8 @@
     "@xtuc/ieee754": ["@xtuc/ieee754@1.2.0", "", {}, "sha512-DX8nKgqcGwsc0eJSqYt5lwP4DH5FlHnmuWWBRy7X0NcaGR0ZtuyeESgMwTYVEtxmsNGY+qit4QYT/MIYTOTPeA=="],
 
     "@xtuc/long": ["@xtuc/long@4.2.2", "", {}, "sha512-NuHqBY1PB/D8xU6s/thBgOAiAP7HOYDQ32+BFZILJ8ivkUkAHQnWfn6WhL79Owj1qmUnoN/YPhktdIoucipkAQ=="],
+
+    "@zernio/node": ["@zernio/node@0.4.553", "", {}, "sha512-KLCN22ua1YO59FALrwBbRlsGTekWkaF9YHagT0+Vko3zJSOvGmc0NvPKMHwPo+sNZHqE6Ihs42k/u/2t+YwIVw=="],
 
     "abbrev": ["abbrev@3.0.1", "", {}, "sha512-AO2ac6pjRB3SJmGJo+v5/aK6Omggp6fsLrs6wN9bd35ulu4cCwaAU9+7ZhXjeqHVkaHThLuzH0nZr0YpCDhygg=="],
 

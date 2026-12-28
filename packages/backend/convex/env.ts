@@ -19,6 +19,10 @@ export const env = {
   CALCOM_API_KEY: getKey('CALCOM_API_KEY'),
   CALCOM_WEBHOOK_SECRET: getKey('CALCOM_WEBHOOK_SECRET'),
 
+  // Zernio
+  ZERNIO_API_KEY: getKey('ZERNIO_API_KEY'),
+  ZERNIO_WEBHOOK_SECRET: getKey('ZERNIO_WEBHOOK_SECRET'),
+
   // Resend
   RESEND_API_KEY: getKey('RESEND_API_KEY'),
 

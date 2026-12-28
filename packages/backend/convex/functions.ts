@@ -2,8 +2,8 @@ import { customAction, customCtx, customMutation, customQuery } from 'convex-hel
 import { Triggers } from 'convex-helpers/server/triggers';
 
 import type { DataModel, TableNames } from './_generated/dataModel';
-import { action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
-import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization } from './auth';
+import { type MutationCtx, type QueryCtx, action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
+import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization, verifyIdentity } from './auth';
 import { derived, getChanges } from './derived';
 import { select } from './pages';
 
@@ -80,4 +80,27 @@ export const clientMutation = customMutation(
 export const clientAction = customAction(
   action,
   customCtx(async (ctx) => ({ identity: await verifyClientAuth(ctx) }))
+);
+
+// Functions of Both Apps, Where Clients Have an Organization and Only Reach What Belongs to It
+
+export async function getAccess(ctx: QueryCtx | MutationCtx) {
+  const { issuer } = await verifyIdentity(ctx);
+  return { organization: issuer === 'clients' ? await verifyClientOrganization(ctx) : undefined };
+}
+
+export const sharedQuery = customQuery(query, customCtx(getAccess));
+
+export const sharedMutation = customMutation(
+  rawMutation,
+  customCtx(async (ctx) => ({ ...triggers.wrapDB(ctx), ...(await getAccess(ctx)) }))
+);
+
+// Without Database, so What They Use Is Checked by the Functions They Call
+export const sharedAction = customAction(
+  action,
+  customCtx(async (ctx) => {
+    await verifyIdentity(ctx);
+    return {};
+  })
 );

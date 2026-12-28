@@ -26,7 +26,7 @@ const maxRows = 1000; // Read in Each Part When There Are Few Matches
 const maxBytes = 4 * 1024 * 1024; // Documents Can Be Long
 
 // Columns Sorted by Another Field
-const fields: Record<string, string> = { name: 'words', organization: 'organizationWords', assignees: 'assigneeWords', due: 'dueWords' };
+const fields: Record<string, string> = { name: 'words', organization: 'organizationWords', company: 'companyWords', assignees: 'assigneeWords', due: 'dueWords' };
 
 export const emptyPage = { page: [], isDone: true, continueCursor: '' };
 

@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, internalMutation } from './functions';
 import { getClerkRecord, verifyClerkRecord } from './records';
-import { peopleLocation, peoplePermission } from './schema';
+import { usersLocation, usersPermission } from './schema';
 
 export const list = adminQuery({
   args: {
@@ -35,7 +35,7 @@ export const get = adminQuery({
 export const update = adminMutation({
   args: {
     onboarded: v.optional(v.boolean()),
-    permission: v.optional(peoplePermission),
+    permission: v.optional(usersPermission),
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
     linkedin: v.optional(v.string())
@@ -55,7 +55,7 @@ export const update = adminMutation({
 
 export const locate = adminMutation({
   args: {
-    location: peopleLocation
+    location: usersLocation
   },
   handler: async (ctx, args) => {
     // Obtain Admin

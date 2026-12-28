@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { Building2Icon, ChartColumnBigIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, UsersIcon } from 'lucide-react';
+import { BuildingIcon, ChartColumnBigIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, SendIcon, Share2Icon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -61,17 +61,32 @@ const sections: Section[] = [
     ]
   },
   {
+    title: 'Publishing',
+    items: [
+      {
+        title: 'Posts',
+        url: '/posts',
+        icon: SendIcon
+      },
+      {
+        title: 'Accounts',
+        url: '/accounts',
+        icon: Share2Icon
+      }
+    ]
+  },
+  {
     title: 'Database',
     items: [
       {
         title: 'People',
         url: '/people',
-        icon: UsersIcon
+        icon: ContactRoundIcon
       },
       {
         title: 'Companies',
         url: '/companies',
-        icon: Building2Icon
+        icon: BuildingIcon
       }
     ]
   }
