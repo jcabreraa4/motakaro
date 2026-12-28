@@ -196,6 +196,9 @@ describe('Convex search of emails and phones', () => {
     await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Already searching.');
     expect(fullenrich).toHaveBeenCalledTimes(1);
 
+    await expect(admin.action(api.people.enrich, { id: own.person, fields: ['email'] })).rejects.toThrow('They already have it.');
+    expect(fullenrich).toHaveBeenCalledTimes(1);
+
     // Verify Result
     const result = { contact_info: { most_probable_work_email: { email: 'Leo@Acme.com', status: 'DELIVERABLE' } }, profile: { employment: { current: { title: 'Founder', company: { name: 'Other' } } } } };
     expect((await sendResult(t, id, result, 'FINISHED', 'wrong')).status).toBe(401);
@@ -227,7 +230,7 @@ describe('Convex search of emails and phones', () => {
 
     // Verify Errors
     fullenrich.mockImplementationOnce(() => new Response('No credits', { status: 402 }));
-    await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('402');
+    await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Not enough credits.');
     expect(await getStatus()).toBe('failed');
 
     // Verify a Result That Never Arrives

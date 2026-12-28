@@ -21,6 +21,10 @@ const labels: Record<string, string> = {
   twitterContent: 'Text for X'
 };
 
+function capitalize(text: string) {
+  return text[0]!.toUpperCase() + text.slice(1);
+}
+
 interface AgentsFieldsProps {
   fields: Record<string, unknown>;
   records: AgentsRecords;
@@ -32,8 +36,8 @@ export function AgentsFields({ fields: { markdown, ...fields }, records: { names
     if (Array.isArray(value)) return value.map((item) => describe(field, item)).join(', ') || 'None';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     if (value === null || value === '') return 'None';
-    if (value === 'now') return 'Now';
     if (field === 'start' || field === 'publishAt') return format(new Date(String(value).replace(' ', 'T')), 'EEE, MMM dd · HH:mm');
+    if (field === 'status') return capitalize(String(value));
     return names[String(value)] ?? String(value);
   }
 
@@ -46,7 +50,7 @@ export function AgentsFields({ fields: { markdown, ...fields }, records: { names
         return (
           <DetailRow
             key={field}
-            label={labels[field] ?? field[0]!.toUpperCase() + field.slice(1)}
+            label={labels[field] ?? capitalize(field)}
           >
             <span className="wrap-break-word whitespace-pre-line">
               {Name && ids.length

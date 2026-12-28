@@ -2,7 +2,6 @@ import type { Interaction, UseEveAgentReturn } from 'eve/react';
 
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from '@workspace/ui/components/item';
 import { Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoiceDescription, QuestionnaireChoices, QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireSubmit, QuestionnaireTitle } from '@workspace/ui/components/questionnaire';
 
 type Answer = { optionId: string } | { text: string };
@@ -26,46 +25,41 @@ function RequestQuestion({ request, disabled, onAnswer }: RequestProps) {
   }
 
   return (
-    <Item
-      variant="outline"
-      asChild
-    >
-      <fieldset disabled={disabled}>
-        <Questionnaire
-          defaultItem="answer"
-          items={[{ name: 'answer', required: true, choices: options.map((option) => ({ value: option.id })) }]}
-          onSubmit={handleSubmit}
+    <fieldset disabled={disabled}>
+      <Questionnaire
+        defaultItem="answer"
+        items={[{ name: 'answer', required: true, choices: options.map((option) => ({ value: option.id })) }]}
+        onSubmit={handleSubmit}
+      >
+        <QuestionnaireItem
+          name="answer"
+          required
         >
-          <QuestionnaireItem
-            name="answer"
-            required
-          >
-            <QuestionnaireTitle className="text-sm">{request.prompt}</QuestionnaireTitle>
-            <QuestionnaireChoices>
-              {options.map((option) => (
-                <QuestionnaireChoice
-                  key={option.id}
-                  value={option.id}
-                >
-                  {option.label}
-                  {option.description && <QuestionnaireChoiceDescription>{option.description}</QuestionnaireChoiceDescription>}
-                </QuestionnaireChoice>
-              ))}
-              {(request.allowFreeform || options.length === 0) && (
-                <QuestionnaireInput
-                  aria-label="Answer"
-                  placeholder="Write an answer..."
-                />
-              )}
-            </QuestionnaireChoices>
-            <QuestionnaireError />
-          </QuestionnaireItem>
-          <QuestionnaireActions>
-            <QuestionnaireSubmit size="sm">Answer</QuestionnaireSubmit>
-          </QuestionnaireActions>
-        </Questionnaire>
-      </fieldset>
-    </Item>
+          <QuestionnaireTitle className="text-sm">{request.prompt}</QuestionnaireTitle>
+          <QuestionnaireChoices>
+            {options.map((option) => (
+              <QuestionnaireChoice
+                key={option.id}
+                value={option.id}
+              >
+                {option.label}
+                {option.description && <QuestionnaireChoiceDescription>{option.description}</QuestionnaireChoiceDescription>}
+              </QuestionnaireChoice>
+            ))}
+            {(request.allowFreeform || options.length === 0) && (
+              <QuestionnaireInput
+                aria-label="Answer"
+                placeholder="Write an answer..."
+              />
+            )}
+          </QuestionnaireChoices>
+          <QuestionnaireError />
+        </QuestionnaireItem>
+        <QuestionnaireActions>
+          <QuestionnaireSubmit size="sm">Answer</QuestionnaireSubmit>
+        </QuestionnaireActions>
+      </Questionnaire>
+    </fieldset>
   );
 }
 
@@ -74,14 +68,12 @@ function RequestConfirm({ request, disabled, preview, onAnswer }: RequestProps) 
   const url = request.signIn?.url ?? request.link?.url;
 
   return (
-    <Item variant="outline">
-      <ItemContent>
-        {request.title && <ItemTitle>{request.title}</ItemTitle>}
-        <ItemDescription className="line-clamp-none whitespace-pre-line">{request.signIn?.instructions ?? request.prompt}</ItemDescription>
-        {request.signIn?.userCode && <ItemTitle className="font-mono">{request.signIn.userCode}</ItemTitle>}
-      </ItemContent>
+    <div className="flex flex-col gap-3 text-sm">
+      {request.title && <p className="font-medium">{request.title}</p>}
+      <p className="whitespace-pre-line">{request.signIn?.instructions ?? request.prompt}</p>
+      {request.signIn?.userCode && <p className="font-mono font-medium">{request.signIn.userCode}</p>}
       {preview}
-      <ItemActions className="basis-full">
+      <div className="flex gap-2">
         {url && (
           <Button
             size="sm"
@@ -100,15 +92,15 @@ function RequestConfirm({ request, disabled, preview, onAnswer }: RequestProps) 
           <Button
             key={option.id}
             size="sm"
-            variant={option.style === 'primary' ? 'default' : option.style === 'danger' ? 'destructive' : 'outline'}
+            variant={option.style === 'primary' ? 'default' : 'outline'}
             disabled={disabled}
             onClick={() => onAnswer({ optionId: option.id })}
           >
             {option.label}
           </Button>
         ))}
-      </ItemActions>
-    </Item>
+      </div>
+    </div>
   );
 }
 

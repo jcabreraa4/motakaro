@@ -50,6 +50,10 @@ export const posts = defineSection({
         .describe('Only when they ask to publish or schedule it, and null cancels the scheduled one. Changes in the text, the files or the accounts of a scheduled post return it to a draft, so send its date again')
     }),
     isSensitive: ({ publishAt }) => publishAt !== undefined,
+    toPrompt({ publishAt }) {
+      if (publishAt === null) return 'Cancel this scheduled post?';
+      return publishAt && (publishAt === 'now' ? 'Publish this post now?' : 'Schedule this post?');
+    },
     async run({ convex, timeZone }, post, { publishAt, ...data }) {
       // Check Date
       const date = publishAt && publishAt !== 'now' ? parseDate(publishAt, timeZone) : undefined;

@@ -10,15 +10,15 @@ import { AgentsReasoning } from '@workspace/agents/components/agents-reasoning';
 import { AgentsRecords } from '@workspace/agents/components/agents-records';
 import { AgentsRequest } from '@workspace/agents/components/agents-request';
 import { AgentsSources } from '@workspace/agents/components/agents-sources';
+import { AgentsSteps } from '@workspace/agents/components/agents-steps';
 import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
 import type { AgentsRecords as Records } from '@workspace/agents/utils/agents-records';
-import { groupParts, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
+import { groupParts, isActive, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
 import type { Author } from '@workspace/agents/utils/message-author';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
-import { Trace } from '@workspace/ui/components/trace';
 
 interface AgentsPartProps {
   agent: UseEveAgentReturn;
@@ -155,7 +155,7 @@ function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBran
     <Message className="px-3 md:px-4">
       <MessageContent className="gap-4">
         {author && message.parts.length > 0 && <MessageHeader className="px-0">In response to {author.name}</MessageHeader>}
-        {groupParts(message.parts).map((group, index) => {
+        {groupParts(message.parts).map((group, index, groups) => {
           const parts = group.parts.map((part, partIndex) => (
             <AgentsPart
               key={partIndex}
@@ -166,7 +166,17 @@ function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBran
               onSave={onSave}
             />
           ));
-          if (group.steps) return <Trace key={index}>{parts}</Trace>;
+          if (group.steps) {
+            return (
+              <AgentsSteps
+                key={index}
+                running={streaming && index === groups.length - 1}
+                waiting={!isActive(group.parts.at(-1))}
+              >
+                {parts}
+              </AgentsSteps>
+            );
+          }
           return group.refs.length > 0 ? (
             <AgentsRecords
               key={index}

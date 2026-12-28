@@ -20,13 +20,21 @@ export function isMedia(part: EveMessagePart) {
   return part.state === 'completed' && 'id' in (part.output as object); // Without It When Interrupted
 }
 
+// Still Working, Not Waiting for the Next Step
+export function isActive(part?: EveMessagePart) {
+  if (part?.type === 'tool') return !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state);
+  return part?.type === 'reasoning' && part.state === 'streaming';
+}
+
 function isHidden(part: EveMessagePart) {
   if (part.type === 'text') return !part.text.trim();
   if (part.type === 'tool') return part.hidden || part.kind === 'control';
   return part.type === 'data';
 }
 
+// Subagents Have Their Own Steps and Results
 function isStep(part: EveMessagePart) {
+  if (part.type === 'tool' && part.kind === 'agent') return false;
   return part.type !== 'text' && part.type !== 'file' && !isMedia(part) && !openRequest(part);
 }
 
@@ -45,9 +53,11 @@ function lastRefs(parts: readonly EveMessagePart[]) {
 export function groupParts(parts: readonly EveMessagePart[]) {
   const groups: PartsGroup[] = [];
   const allRefs = lastRefs(parts);
+  const request = parts.findIndex(openRequest);
 
   for (const [index, part] of parts.entries()) {
     if (isHidden(part) && !openRequest(part)) continue;
+    if (part.type === 'reasoning' && request !== -1 && index > request) continue; // Nothing Goes Under the Buttons
     const refs = allRefs[index]!;
     const steps = isStep(part) && refs.length === 0;
     const last = groups.at(-1);

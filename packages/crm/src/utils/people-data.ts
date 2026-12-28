@@ -30,6 +30,14 @@ export const personColumns = [
   { key: 'note', label: 'Note', names: ['note', 'notes', 'nota', 'notas'] }
 ] as const satisfies ImportField[];
 
+// What FullEnrich Finds
+export const contactOptions = [
+  { field: 'email', label: 'Email' },
+  { field: 'phone', label: 'Phone' }
+] as const;
+
+export type ContactField = (typeof contactOptions)[number]['field'];
+
 export type CompanyOption = Pick<Company, '_id' | 'name'>;
 
 export function getPersonName({ name, surname }: Pick<Person, 'name' | 'surname'>) {

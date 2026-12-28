@@ -27,7 +27,7 @@ const tasks = defineSection({
   get: async (_, id) => records.find((record) => record._id === id),
   toRow: ({ _id, name, date }) => ({ id: _id, name, date }),
   create: { input: z.object({ name: z.string(), clientVisible: z.boolean().optional() }), run: async () => 'd' },
-  update: { input: z.object({ name: z.string(), note: z.string(), starred: z.boolean() }).partial(), isSensitive: ({ name }) => name === 'Secret', run: update },
+  update: { input: z.object({ name: z.string(), note: z.string(), starred: z.boolean() }).partial(), isSensitive: ({ name }) => name === 'Secret', toPrompt: ({ name }) => (name === 'Secret' ? 'Keep this secret?' : undefined), run: update },
   remove: async () => {}
 });
 
@@ -99,6 +99,12 @@ describe('approvals', () => {
     expect(await askUpdate('b', { starred: true })).toBe('not-applicable');
     expect(await askUpdate('a', { clientVisible: true })).toBe('user-approval');
     expect(await askUpdate('a', { name: 'Secret' })).toBe('user-approval');
+  });
+
+  it('asks with the words of the section when it has them', () => {
+    const { prompt } = updateRecord(workspace).approval as unknown as { prompt: (ctx: object) => string };
+    expect(prompt({ input: { id: 'a', record: { section: 'tasks', name: 'New' } } })).toBe('Update this task?');
+    expect(prompt({ input: { id: 'a', record: { section: 'tasks', name: 'Secret' } } })).toBe('Keep this secret?');
   });
 
   it('asks to change a note only when a client sees it', async () => {

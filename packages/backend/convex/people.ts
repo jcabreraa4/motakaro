@@ -4,7 +4,7 @@ import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
 import { formatFields, isRepeated, obtainCompany, verifyUnique } from './crm';
-import { type EnrichContact, obtainCredits, startEnrichment } from './fullenrich';
+import { type EnrichContact, startEnrichment } from './fullenrich';
 import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
 import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
 import { getRecord, getSharedRecord, verifyRecord, verifySharedRecord } from './records';
@@ -22,6 +22,8 @@ const fields = {
   phone: v.optional(v.string()),
   linkedin: v.optional(v.string())
 };
+
+const enrichFields = v.array(v.union(v.literal('email'), v.literal('phone')));
 
 async function toPerson(ctx: QueryCtx, person: Doc<'people'>): Promise<Person> {
   const company = person.companyId && (await ctx.db.get(person.companyId));
@@ -158,22 +160,14 @@ export const update = sharedMutation({
 
 // Admin Functions, Since the Credits Are of Motakaro
 
-export const credits = adminAction({
-  args: {},
-  handler: async () => {
-    // Return Credits
-    return await obtainCredits();
-  }
-});
-
 export const enrich = adminAction({
   args: {
     id: v.id('people'),
-    fields: v.array(v.union(v.literal('email'), v.literal('phone')))
+    fields: enrichFields
   },
   handler: async (ctx, { id, fields }) => {
     // Start Search
-    const contact: EnrichContact = await ctx.runMutation(internal.people.internalSearch, { id });
+    const contact: EnrichContact = await ctx.runMutation(internal.people.internalSearch, { id, fields });
     try {
       await startEnrichment(id, contact, fields);
     } catch (error) {
@@ -187,19 +181,21 @@ export const enrich = adminAction({
 
 export const internalSearch = internalMutation({
   args: {
-    id: v.id('people')
+    id: v.id('people'),
+    fields: enrichFields
   },
-  handler: async (ctx, args): Promise<EnrichContact> => {
+  handler: async (ctx, { id, fields }): Promise<EnrichContact> => {
     // Verify Person
-    const person = await verifyRecord(ctx, 'people', args.id);
+    const person = await verifyRecord(ctx, 'people', id);
     const company = person.companyId && (await ctx.db.get(person.companyId));
     if (person.enrichment?.status === 'searching') throw new ConvexError('Already searching.');
+    if (fields.some((field) => person[field])) throw new ConvexError('They already have it.');
     if (!person.linkedin && !(person.surname && company)) throw new ConvexError('Add their LinkedIn first.');
 
     // Update Person
     const date = Date.now();
-    await ctx.db.patch(args.id, { enrichment: { status: 'searching', date } });
-    await ctx.scheduler.runAfter(maxSearch, internal.people.internalExpire, { id: args.id, date });
+    await ctx.db.patch(id, { enrichment: { status: 'searching', date } });
+    await ctx.scheduler.runAfter(maxSearch, internal.people.internalExpire, { id, date });
 
     // Return Contact
     return { first_name: person.name, last_name: person.surname || undefined, company_name: company?.name, domain: company?.website, linkedin_url: person.linkedin };

@@ -28,7 +28,11 @@ export function updateRecord(workspace: Workspace) {
         const record = await getRecord(section, access, toolInput.id);
         return workspace.isShared(record) || workspace.isShared(data) ? 'user-approval' : 'not-applicable';
       }),
-      prompt: ({ input }) => `Update this ${getSection(workspace, input.record.section).name}?`
+      prompt: ({ input }) => {
+        const { section: name, ...data } = input.record;
+        const section = getSection(workspace, name);
+        return section.update?.toPrompt?.(data) ?? `Update this ${section.name}?`;
+      }
     },
     async execute({ id, record: { section: name, ...data } }, toolCtx) {
       if (Object.keys(data).length === 0) throw new Error('No changes given');

@@ -1,7 +1,7 @@
+import { ConvexError } from 'convex/values';
+
 import { env as deployment } from './_generated/server';
 import { env } from './env';
-
-const apiUrl = 'https://app.fullenrich.com/api/v2';
 
 // Only Charged When They Are Found, 1 Credit for an Email and 10 for a Phone
 const enrichFields = { email: 'contact.work_emails', phone: 'contact.phones' };
@@ -26,26 +26,17 @@ export interface EnrichResult {
   }[];
 }
 
-async function request<Result>(path: string, body?: object): Promise<Result> {
-  const response = await fetch(`${apiUrl}${path}`, {
-    method: body ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${env.FULLENRICH_API_KEY}`, 'Content-Type': 'application/json' },
-    body: body && JSON.stringify(body)
-  });
-  if (!response.ok) throw new Error(`FullEnrich failed with ${response.status}: ${await response.text()}`);
-  return (await response.json()) as Result;
-}
-
 // The Result Arrives Through the Webhook
 export async function startEnrichment(personId: string, contact: EnrichContact, fields: EnrichField[]) {
-  await request('/contact/enrich/bulk', {
-    name: 'Motakaro',
-    webhook_url: `${deployment.CONVEX_SITE_URL}/fullenrich-sync`,
-    data: [{ ...contact, enrich_fields: fields.map((field) => enrichFields[field]), custom: { person_id: personId } }]
+  const response = await fetch('https://app.fullenrich.com/api/v2/contact/enrich/bulk', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.FULLENRICH_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Motakaro',
+      webhook_url: `${deployment.CONVEX_SITE_URL}/fullenrich-sync`,
+      data: [{ ...contact, enrich_fields: fields.map((field) => enrichFields[field]), custom: { person_id: personId } }]
+    })
   });
-}
-
-export async function obtainCredits() {
-  const { balance } = await request<{ balance: number }>('/account/credits');
-  return balance;
+  if (response.status === 402) throw new ConvexError('Not enough credits.');
+  if (!response.ok) throw new Error(`FullEnrich failed with ${response.status}: ${await response.text()}`);
 }

@@ -50,6 +50,7 @@ export interface Section<T extends RecordData = RecordData, C extends z.ZodObjec
   update?: {
     input: U;
     isSensitive?(data: z.infer<U>): boolean;
+    toPrompt?(data: z.infer<U>): string | undefined; // When It Does More Than Changing Fields
     run(ctx: RecordsContext, record: T, data: z.infer<U>): Promise<string | void | null>; // Returns a Status When It Takes a While
   };
   remove?(ctx: RecordsContext, record: T, reason: string): Promise<unknown>;
