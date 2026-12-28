@@ -26,6 +26,9 @@ export const env = {
   // FullEnrich
   FULLENRICH_API_KEY: getKey('FULLENRICH_API_KEY'),
 
+  // OpenRouter
+  OPENROUTER_API_KEY: getKey('OPENROUTER_API_KEY'),
+
   // Resend
   RESEND_API_KEY: getKey('RESEND_API_KEY'),
 

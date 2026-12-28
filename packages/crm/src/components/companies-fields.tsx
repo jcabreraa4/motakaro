@@ -1,3 +1,4 @@
+import { NoteField } from '@workspace/crm/components/note-field';
 import { companyFields } from '@workspace/crm/utils/companies-data';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
@@ -9,12 +10,16 @@ export type CompanyInfo = typeof emptyCompany;
 
 interface CompaniesFieldsProps {
   info: CompanyInfo;
-  setInfo: (info: CompanyInfo) => void;
-  original?: CompanyInfo; // Marks the Changes
+  setInfo: React.Dispatch<React.SetStateAction<CompanyInfo>>;
+  original?: CompanyInfo; // Only in Update
 }
 
 // Shared by Create and Update
-export function CompaniesFields({ info, setInfo, original = info }: CompaniesFieldsProps) {
+export function CompaniesFields({ info, setInfo, original }: CompaniesFieldsProps) {
+  function isChanged(field: keyof CompanyInfo) {
+    return !!original && info[field] !== original[field];
+  }
+
   return (
     <>
       <TextField
@@ -22,21 +27,19 @@ export function CompaniesFields({ info, setInfo, original = info }: CompaniesFie
         placeholder="Untitled Company"
         value={info.name}
         onValueChange={(name) => setInfo({ ...info, name })}
-        isChanged={info.name !== original.name}
+        isChanged={isChanged('name')}
       />
-      <TextField
-        label="Note"
+      <NoteField
         value={info.note}
-        onValueChange={(note) => setInfo({ ...info, note })}
-        isChanged={info.note !== original.note}
-        multiline
-        className="hidden xl:flex"
+        onValueChange={(note) => setInfo((info) => ({ ...info, note }))} // The Summary Arrives Later
+        isChanged={isChanged('note')}
+        website={original && info.website}
       />
       <SwitchField
         label="Starred"
         checked={info.starred}
         onCheckedChange={(starred) => setInfo({ ...info, starred })}
-        isChanged={info.starred !== original.starred}
+        isChanged={isChanged('starred')}
         className="hidden xl:flex"
       />
       <Separator className="hidden xl:flex" />
@@ -47,7 +50,7 @@ export function CompaniesFields({ info, setInfo, original = info }: CompaniesFie
           placeholder={placeholder}
           value={info[key]}
           onValueChange={(value) => setInfo({ ...info, [key]: value })}
-          isChanged={info[key] !== original[key]}
+          isChanged={isChanged(key)}
         />
       ))}
     </>

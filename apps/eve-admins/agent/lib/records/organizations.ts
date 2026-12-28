@@ -13,6 +13,7 @@ export const organizations = defineSection({
     slug: organization.slug,
     plan: organization.plan,
     website: organization.website,
+    industry: organization.industry,
     language: organization.language,
     phone: organization.phone,
     linkedin: organization.linkedin,
@@ -39,6 +40,7 @@ export const organizations = defineSection({
       .object({
         name: z.string(),
         website: z.string(),
+        industry: z.string(),
         language: z.string(),
         phone: z.string(),
         linkedin: z.string(),

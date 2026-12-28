@@ -25,7 +25,7 @@ interface RecordSheetProps<Info> {
   secondary?: React.ReactNode; // Another Button Over the Main One
   open?: boolean; // Without a Trigger, Needs a New Key in Each Opening to Start Again
   onOpenChange?: (open: boolean) => void;
-  children: (info: Info, setInfo: (info: Info) => void) => React.ReactNode;
+  children: (info: Info, setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode;
 }
 
 // Form to Create or Update Any Record, Its Fields Are the Children

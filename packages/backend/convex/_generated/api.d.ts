@@ -49,12 +49,14 @@ import type * as recordings from "../recordings.js";
 import type * as records from "../records.js";
 import type * as resources from "../resources.js";
 import type * as signer from "../signer.js";
+import type * as steps from "../steps.js";
 import type * as tasks from "../tasks.js";
 import type * as texts from "../texts.js";
 import type * as threads from "../threads.js";
 import type * as throttler from "../throttler.js";
 import type * as uploads from "../uploads.js";
 import type * as words from "../words.js";
+import type * as workflows from "../workflows.js";
 import type * as zernio from "../zernio.js";
 
 import type {
@@ -105,12 +107,14 @@ declare const fullApi: ApiFromModules<{
   records: typeof records;
   resources: typeof resources;
   signer: typeof signer;
+  steps: typeof steps;
   tasks: typeof tasks;
   texts: typeof texts;
   threads: typeof threads;
   throttler: typeof throttler;
   uploads: typeof uploads;
   words: typeof words;
+  workflows: typeof workflows;
   zernio: typeof zernio;
 }>;
 

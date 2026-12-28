@@ -2,6 +2,7 @@ import { useAction, useMutation } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
+import { NoteField } from '@workspace/crm/components/note-field';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
@@ -15,6 +16,7 @@ function getInfo(organization: Organization) {
     note: organization.note ?? '',
     starred: organization.starred,
     website: organization.website ?? '',
+    industry: organization.industry ?? '',
     language: organization.language ?? '',
     phone: organization.phone ?? '',
     twitter: organization.twitter ?? '',
@@ -56,13 +58,11 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
             onValueChange={(name) => setInfo({ ...info, name })}
             isChanged={info.name !== original.name}
           />
-          <TextField
-            label="Note"
+          <NoteField
             value={info.note}
-            onValueChange={(note) => setInfo({ ...info, note })}
+            onValueChange={(note) => setInfo((info) => ({ ...info, note }))} // The Summary Arrives Later
             isChanged={info.note !== original.note}
-            multiline
-            className="hidden xl:flex"
+            website={info.website}
           />
           <SwitchField
             label="Starred"

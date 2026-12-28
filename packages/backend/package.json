@@ -20,6 +20,7 @@
     "@convex-dev/rate-limiter": "catalog:",
     "@convex-dev/resend": "catalog:",
     "@firecrawl/firecrawl-convex": "catalog:",
+    "@openrouter/ai-sdk-provider": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/pm": "catalog:",
     "@trigger.dev/convex": "catalog:",
@@ -28,8 +29,10 @@
     "@workspace/tiptap": "workspace:*",
     "@workspace/trigger": "workspace:*",
     "@zernio/node": "catalog:",
+    "ai": "catalog:",
     "convex": "catalog:",
-    "convex-helpers": "catalog:"
+    "convex-helpers": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@edge-runtime/vm": "catalog:",

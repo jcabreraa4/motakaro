@@ -74,6 +74,7 @@ export const update = adminMutation({
     note: v.optional(v.string()),
     starred: v.optional(v.boolean()),
     website: v.optional(v.string()),
+    industry: v.optional(v.string()),
     language: v.optional(v.string()),
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),

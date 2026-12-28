@@ -11,6 +11,7 @@ import { formatCurrency } from '@/utils/format-currency';
 
 export const organizationFields = [
   { key: 'website', label: 'Website', placeholder: 'https://www.website.com' },
+  { key: 'industry', label: 'Industry', placeholder: 'Software' },
   { key: 'language', label: 'Language', placeholder: 'English' },
   { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
   { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },

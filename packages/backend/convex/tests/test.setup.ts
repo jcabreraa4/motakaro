@@ -30,6 +30,9 @@ export const testEnv = {
   // FullEnrich
   FULLENRICH_API_KEY: 'fullenrich_test_key',
 
+  // OpenRouter
+  OPENROUTER_API_KEY: 'openrouter_test_key',
+
   // Resend
   RESEND_API_KEY: 'resend_test_key',
 

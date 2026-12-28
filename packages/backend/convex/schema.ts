@@ -139,6 +139,7 @@ export default defineSchema({
     note: v.optional(v.string()),
 
     website: v.optional(v.string()),
+    industry: v.optional(v.string()),
     language: v.optional(v.string()),
 
     phone: v.optional(v.string()),
