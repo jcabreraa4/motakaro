@@ -1,3 +1,4 @@
+import { type PaginationResult, paginationOptsValidator } from 'convex/server';
 import { ConvexError, v } from 'convex/values';
 
 import { mutation, query } from './_generated/server';
@@ -5,31 +6,49 @@ import { getClientOrganization, verifyAdminAuth, verifyClientOrganization } from
 import { removeContent } from './prosemirror';
 import type { Document, DocumentMetadata } from './schema';
 
-// Undefined Fields Are Not Sent by Convex
-function toMetadata(document: Document): DocumentMetadata {
-  const metadata = { ...document, content: undefined };
-  return metadata;
+// The Text Is Only Read in Its Page
+function toPage(result: PaginationResult<Document>): PaginationResult<DocumentMetadata> {
+  return { ...result, page: result.page.map((document) => ({ ...document, content: undefined })) }; // Undefined Fields Are Not Sent by Convex
 }
 
+function toSinglePage(document: Document | null): PaginationResult<DocumentMetadata> {
+  return toPage({ page: document ? [document] : [], isDone: true, continueCursor: '' });
+}
+
+// Starred Go First, Unless There Is a Search
 export const list = query({
   args: {
-    fields: v.optional(v.literal('metadata')),
-    limit: v.optional(v.number()),
-    organizationId: v.optional(v.id('organizations'))
+    search: v.string(), // Words of the Name or the Id
+    organizationId: v.optional(v.id('organizations')),
+    paginationOpts: paginationOptsValidator
   },
   handler: async (ctx, args) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
-    // Obtain Documents
-    const query = ctx.db
-      .query('documents')
-      .withIndex('by_organizationId_updated', (q) => q.eq('organizationId', args.organizationId))
-      .order('desc');
-    const documents = args.limit ? await query.take(args.limit) : await query.collect();
+    // Return Document
+    const id = ctx.db.normalizeId('documents', args.search);
+    if (id) {
+      const document = await ctx.db.get(id);
+      return toSinglePage(document && document.organizationId === args.organizationId ? document : null);
+    }
+
+    // Return Matches
+    if (args.search) {
+      const matches = await ctx.db
+        .query('documents')
+        .withSearchIndex('search_name', (q) => q.search('name', args.search).eq('organizationId', args.organizationId))
+        .paginate(args.paginationOpts);
+      return toPage(matches);
+    }
 
     // Return Documents
-    return args.fields ? documents.map(toMetadata) : documents;
+    const documents = await ctx.db
+      .query('documents')
+      .withIndex('by_organizationId_starred_updated', (q) => q.eq('organizationId', args.organizationId))
+      .order('desc')
+      .paginate(args.paginationOpts);
+    return toPage(documents);
   }
 });
 
@@ -122,22 +141,37 @@ export const update = mutation({
 
 export const clientList = query({
   args: {
-    fields: v.optional(v.literal('metadata'))
+    search: v.string(), // Words of the Name or the Id
+    paginationOpts: paginationOptsValidator
   },
   handler: async (ctx, args) => {
     // Obtain Organization
     const organization = await getClientOrganization(ctx);
-    if (!organization) return null;
+    if (!organization) return toSinglePage(null);
 
-    // Obtain Documents
-    const documents = await ctx.db
-      .query('documents')
-      .withIndex('by_organizationId_clientVisible', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true))
-      .order('desc')
-      .collect();
+    // Return Document
+    const id = ctx.db.normalizeId('documents', args.search);
+    if (id) {
+      const document = await ctx.db.get(id);
+      return toSinglePage(document && document.organizationId === organization._id && document.clientVisible ? document : null);
+    }
+
+    // Return Matches
+    if (args.search) {
+      const matches = await ctx.db
+        .query('documents')
+        .withSearchIndex('search_name', (q) => q.search('name', args.search).eq('organizationId', organization._id).eq('clientVisible', true))
+        .paginate(args.paginationOpts);
+      return toPage(matches);
+    }
 
     // Return Documents
-    return args.fields ? documents.map(toMetadata) : documents;
+    const documents = await ctx.db
+      .query('documents')
+      .withIndex('by_organizationId_clientVisible_clientStarred_updated', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true))
+      .order('desc')
+      .paginate(args.paginationOpts);
+    return toPage(documents);
   }
 });
 

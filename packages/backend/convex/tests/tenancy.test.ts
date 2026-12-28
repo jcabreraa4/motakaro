@@ -67,6 +67,8 @@ async function seedTenantDocuments(t: TestBackend) {
   });
 }
 
+const paginationOpts = { numItems: 10, cursor: null };
+
 // Tenancy Tests
 
 describe('Convex tenant isolation', () => {
@@ -76,31 +78,48 @@ describe('Convex tenant isolation', () => {
     const { visibleDocument } = await seedTenantDocuments(t);
 
     // Obtain Documents
-    const documents = await asClient(t).query(api.documents.clientList, {});
+    const { page: documents } = await asClient(t).query(api.documents.clientList, { search: '', paginationOpts });
 
     // Verify Documents
     expect(documents).toHaveLength(1);
-    expect(documents?.[0]).toMatchObject({
+    expect(documents[0]).toMatchObject({
       _id: visibleDocument,
       name: 'Visible to organization A',
       clientVisible: true
     });
   });
 
-  test('returns documents without content only when metadata is requested', async () => {
+  test('searches only what the client can see, without its content', async () => {
     // Create Backend
     const t = createTestBackend();
-    const { visibleDocument } = await seedTenantDocuments(t);
+    const { visibleDocument, hiddenDocument, foreignDocument } = await seedTenantDocuments(t);
 
-    // Obtain Documents
-    const complete = await asClient(t).query(api.documents.clientList, {});
-    const metadata = await asClient(t).query(api.documents.clientList, { fields: 'metadata' });
+    // Search Documents
+    const search = async (search: string) => (await asClient(t).query(api.documents.clientList, { search, paginationOpts })).page;
 
     // Verify Documents
-    expect(complete?.[0]).toHaveProperty('content', 'Visible content');
-    expect(metadata).toHaveLength(1);
-    expect(metadata?.[0]).toMatchObject({ _id: visibleDocument, name: 'Visible to organization A' });
-    expect(metadata?.[0]).not.toHaveProperty('content');
+    const [document] = await search('organization');
+    expect(document).toMatchObject({ _id: visibleDocument });
+    expect(document).not.toHaveProperty('content');
+    expect(await search('organization')).toHaveLength(1);
+    expect(await search('Hidden')).toHaveLength(0);
+    expect(await search(visibleDocument)).toHaveLength(1);
+    expect(await search(hiddenDocument)).toHaveLength(0);
+    expect(await search(foreignDocument)).toHaveLength(0);
+  });
+
+  test('lists the starred documents first, in parts', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { visibleDocument, hiddenDocument, organizationA: organizationId } = await seedTenantDocuments(t);
+    await t.run((ctx) => ctx.db.patch(hiddenDocument, { starred: true }));
+
+    // Obtain Documents
+    const first = await asAdmin(t).query(api.documents.list, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: null } });
+    const second = await asAdmin(t).query(api.documents.list, { search: '', organizationId, paginationOpts: { numItems: 1, cursor: first.continueCursor } });
+
+    // Verify Order
+    expect([...first.page, ...second.page].map(({ _id }) => _id)).toEqual([hiddenDocument, visibleDocument]);
   });
 
   test('does not return a document owned by another organization', async () => {

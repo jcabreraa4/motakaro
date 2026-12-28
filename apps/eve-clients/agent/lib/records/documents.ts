@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import { formatDate } from '@workspace/records/utils/dates';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 const fields = z.object({
@@ -12,7 +13,7 @@ const fields = z.object({
 
 export const documents = defineSection({
   name: 'document',
-  list: async ({ convex }) => (await convex.query(api.documents.clientList, { fields: 'metadata' })) ?? [],
+  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.documents.clientList, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.documents.clientGet, { id }),
   toRow: (document, { timeZone }) => ({
     id: document._id,

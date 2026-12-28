@@ -3,11 +3,11 @@
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@clerk/nextjs';
-import { useQuery } from 'convex/react';
 import { FileTextIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { InsetSection } from '@workspace/layout/components/inset-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { Button } from '@workspace/ui/components/button';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
@@ -23,15 +23,13 @@ export default function Page() {
 
   const [searchFilter, setSearchFilter] = useParams('search');
 
-  const documents = useQuery(api.documents.clientList, isLoaded ? { fields: 'metadata' } : 'skip');
-
-  const filtered = documents?.filter((document) => searchFilter === '' || document.name.toLowerCase().includes(searchFilter.toLowerCase()) || document._id.toLowerCase().includes(searchFilter.toLowerCase()));
+  const { records: documents, hasMore, loadMore } = usePages(api.documents.clientList, isLoaded ? { search: searchFilter.trim() } : 'skip');
 
   return (
     <InsetSection className="flex flex-col gap-3 md:gap-4">
       <section className="flex flex-col gap-3 lg:flex-row lg:gap-4">
         <SearchInput
-          disabled={!documents || documents.length === 0}
+          disabled={!searchFilter && !documents?.length}
           value={searchFilter}
           onValueChange={setSearchFilter}
         />
@@ -47,7 +45,7 @@ export default function Page() {
       </section>
       {!documents ? (
         <GenericLoader />
-      ) : documents.length === 0 ? (
+      ) : documents.length === 0 && !searchFilter ? (
         <EmptySection
           icon={FileTextIcon}
           title="No Documents Available"
@@ -60,14 +58,18 @@ export default function Page() {
             </Button>
           </DocumentsCreate>
         </EmptySection>
-      ) : filtered?.length === 0 ? (
+      ) : documents.length === 0 ? (
         <EmptySection
           icon={FileTextIcon}
           title="No Documents Found"
           description="No documents match your search criteria."
         />
       ) : (
-        <DocumentsTable documents={filtered || []} />
+        <DocumentsTable
+          documents={documents}
+          hasMore={hasMore}
+          loadMore={loadMore}
+        />
       )}
     </InsetSection>
   );

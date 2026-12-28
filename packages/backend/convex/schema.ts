@@ -274,8 +274,9 @@ export default defineSchema({
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
-    .index('by_organizationId_updated', ['organizationId', 'updated'])
-    .index('by_organizationId_clientVisible', ['organizationId', 'clientVisible']),
+    .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
+    .index('by_organizationId_clientVisible_clientStarred_updated', ['organizationId', 'clientVisible', 'clientStarred', 'updated'])
+    .searchIndex('search_name', { searchField: 'name', filterFields: ['organizationId', 'clientVisible'] }),
 
   // Organization Invoices
   invoices: defineTable({

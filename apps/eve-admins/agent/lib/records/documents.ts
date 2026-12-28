@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { api } from '@workspace/backend/_generated/api';
 import { formatDate } from '@workspace/records/utils/dates';
 import { recordId } from '@workspace/records/utils/fields';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
 import { listEverywhere } from '@/agent/lib/records/list-everywhere';
@@ -16,7 +17,7 @@ const fields = z.object({
 
 export const documents = defineSection({
   name: 'document',
-  list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => ctx.convex.query(api.documents.list, { fields: 'metadata', organizationId })),
+  list: (ctx, { organizationId }) => listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.documents.list, { search: '', organizationId, paginationOpts }))),
   get: ({ convex }, id) => convex.query(api.documents.get, { id }),
   toRow: (document, { timeZone, names }) => ({
     id: document._id,
