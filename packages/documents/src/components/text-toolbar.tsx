@@ -7,7 +7,7 @@ interface TextToolbarProps extends React.ComponentProps<typeof EditorToolbar> {
   children: React.ReactNode; // Buttons of the Record
 }
 
-// For the Documents and the Resources, Which Are Written the Same Way
+// Documents and Resources
 export function TextToolbar({ media, children }: TextToolbarProps) {
   return (
     <section className="flex w-full items-center overflow-x-auto overflow-y-hidden print:hidden">

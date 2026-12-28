@@ -26,7 +26,7 @@ export function AgentsSubagent({ agent, part, streaming, records, onSave }: Agen
   const tools = subagentTools(agent, part);
   const report = part.error?.message ?? part.output;
 
-  // Open While Working, Unless the User Toggled It
+  // Open While Working
   return (
     <>
       <TraceCollapsible

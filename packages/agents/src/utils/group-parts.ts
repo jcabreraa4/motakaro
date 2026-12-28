@@ -8,19 +8,19 @@ interface PartsGroup {
   refs: RecordRef[]; // Records Shown Together
 }
 
-// Waiting for the User to Answer
+// Waiting for an Answer
 export function openRequest(part: EveMessagePart) {
   const interaction = part.type === 'interaction' ? part : part.type === 'tool' ? part.interaction : undefined;
   return interaction?.status === 'open' ? interaction : undefined;
 }
 
-// Generated Images, Videos and Audios Are Part of the Answer
+// Media Is an Answer
 export function isMedia(part: EveMessagePart) {
   if (part.type !== 'tool' || !['generate_image', 'generate_video', 'generate_audio', 'generate_music'].includes(part.name)) return false;
   return part.state === 'completed' && 'id' in (part.output as object); // Without It When Interrupted
 }
 
-// Still Working, Not Waiting for the Next Step
+// Still Working
 export function isActive(part?: EveMessagePart) {
   if (part?.type === 'tool') return !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state);
   return part?.type === 'reasoning' && part.state === 'streaming';
@@ -32,13 +32,13 @@ function isHidden(part: EveMessagePart) {
   return part.type === 'data';
 }
 
-// Subagents Have Their Own Steps and Results
+// Subagents Go Apart
 function isStep(part: EveMessagePart) {
   if (part.type === 'tool' && part.kind === 'agent') return false;
   return part.type !== 'text' && part.type !== 'file' && !isMedia(part) && !openRequest(part);
 }
 
-// Records That Change Again Are Only Shown the Last Time
+// Only the Last Change
 function lastRefs(parts: readonly EveMessagePart[]) {
   const shown = new Set<string>();
   const refs = parts.map((part) => (part.type === 'tool' && !openRequest(part) ? recordRefs(part) : []));
@@ -49,7 +49,7 @@ function lastRefs(parts: readonly EveMessagePart[]) {
   }, []);
 }
 
-// Consecutive Steps and Records Are Shown Together
+// Join Consecutive Ones
 export function groupParts(parts: readonly EveMessagePart[]) {
   const groups: PartsGroup[] = [];
   const allRefs = lastRefs(parts);

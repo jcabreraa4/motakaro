@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     maxOutputTokens: chatbotLimits.outputTokens
   });
 
-  // Save Conversation, Even When the Visitor Leaves
+  // Save Conversation
   after(async () => saveConversation({ id, messages, answer: await result.text }));
 
   // Return Response

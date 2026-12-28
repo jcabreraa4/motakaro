@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
-const maxLength = 50_000; // Same as the Pages That Open by Themselves
+const maxLength = 50_000; // Same as Direct Pages
 
 const result = z.object({
   data: z.object({ markdown: z.string().min(1) })
 });
 
-// Each Page Costs Credits, and the Ones of LinkedIn up to Ten Times More
+// Each Page Costs Credits
 export async function scrapePage(key: string, url: string, signal: AbortSignal) {
   const response = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',

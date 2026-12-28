@@ -33,7 +33,7 @@ export function listRecords(workspace: Workspace) {
         .filter((row) => !from || (!!row.date && row.date >= from))
         .filter((row) => !to || (!!row.date && row.date.slice(0, 10) <= to));
 
-      // Return Records, the Closest Ones First
+      // Return Closest First
       const sorted = rows.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') * (from ? 1 : -1));
       return { total: rows.length, records: sorted.slice(0, maxRows) };
     }

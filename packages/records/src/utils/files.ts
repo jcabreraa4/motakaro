@@ -3,7 +3,7 @@ import type { ToolContext } from 'eve/tools';
 
 import { api } from '@workspace/backend/_generated/api';
 
-const maxSize = 20 * 1024 * 1024; // The Agent Can Not Open Bigger Ones
+const maxSize = 20 * 1024 * 1024; // Limit of the Agent
 
 const types: Record<string, string> = {
   png: 'image/png',
@@ -44,7 +44,7 @@ export async function readAttachment(path: string, { getSandbox }: Pick<ToolCont
   return { name, type: getFileType(name), data };
 }
 
-// Returns the Key to Create the File
+// Return File Key
 export async function uploadFile(convex: ConvexHttpClient, file: { type: string; data: Uint8Array }) {
   const { key, url } = await convex.mutation(api.multimedia.sharedPrivateUpload, {});
   const response = await fetch(url, { method: 'PUT', headers: { 'content-type': file.type }, body: Buffer.from(file.data) });
@@ -53,7 +53,7 @@ export async function uploadFile(convex: ConvexHttpClient, file: { type: string;
   return key;
 }
 
-// Copies a File of the Library to the Sandbox, Where the Other Tools Open It
+// Copy to the Sandbox
 export async function openFile({ getSandbox }: Pick<ToolContext, 'getSandbox'>, file: { _id: string; name: string; type: string; size: number; url: string }) {
   if (file.size > maxSize || file.type.startsWith('video/')) return { path: null, reason: 'Videos and files over 20 MB can not be opened' };
 

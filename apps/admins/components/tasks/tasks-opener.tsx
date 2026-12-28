@@ -9,7 +9,7 @@ interface TasksOpenerProps {
   children: (onOpen: (task: Task) => void) => React.ReactNode;
 }
 
-// Opens the Update Sheet From a List of Tasks
+// Opens the Update Sheet
 export function TasksOpener({ tasks, children }: TasksOpenerProps) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState({ id: '', opening: 0 });

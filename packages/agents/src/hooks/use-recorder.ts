@@ -7,7 +7,7 @@ import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { recordAudio } from '@workspace/agents/utils/record-audio';
 import { showError } from '@workspace/sentry/utils/show-error';
 
-// Vercel Rejects Bodies Over 4.5 MB
+// Vercel Allows 4.5 MB
 const maxTime = 5 * 60 * 1000;
 
 const silence = Array<number>(200).fill(0);
@@ -38,7 +38,7 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
     let finished = false;
     let preview = Promise.resolve('');
 
-    // Preview Parts in Order While Recording
+    // Preview Parts in Order
     async function previewPart(previous: Promise<string>, audio: Blob) {
       const written = await previous;
       if (finished) return written;
@@ -79,13 +79,13 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
       setStatus('idle');
       toast.error('Microphone not available.');
 
-      // Without Permission or Microphone Is Expected
+      // Expected Errors
       const { name } = error as Error;
       if (name !== 'NotAllowedError' && name !== 'NotFoundError') captureException(error);
     }
   }
 
-  // Replace the Preview With the Whole Recording
+  // Replace the Preview
   async function stop() {
     const stopAudio = stopRef.current;
     if (!stopAudio) return false;

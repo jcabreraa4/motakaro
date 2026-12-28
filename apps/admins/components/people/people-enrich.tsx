@@ -14,7 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from '@workspace/ui/components/toggle-gr
 
 const messages = { missing: 'Nothing was found.', failed: 'The search failed.' };
 
-// Finds the Email and Phone That the Person Does Not Have
+// Finds Missing Contact Data
 export function PeopleEnrich({ person }: { person: Person }) {
   const enrichPerson = useAction(api.people.enrich);
 

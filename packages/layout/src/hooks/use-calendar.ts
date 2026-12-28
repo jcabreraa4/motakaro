@@ -10,7 +10,7 @@ export interface MonthCalendar<T> {
   records: T[];
 }
 
-// Only the Records of the Month That the Calendar Shows
+// Records of the Shown Month
 export function useCalendar<Query extends FunctionReference<'query'>>(query: Query, args: Omit<FunctionArgs<Query>, 'range'> | 'skip') {
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
 

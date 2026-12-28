@@ -1,6 +1,6 @@
 const audioBitsPerSecond = 32000;
 
-// Measured in Levels, One Every 100 ms
+// One Level per 100 ms
 const levelTime = 100;
 const minPart = 30;
 const minPause = 8;
@@ -17,7 +17,7 @@ function startRecorder(stream: MediaStream, onAudio: (audio: Blob) => void) {
   return recorder;
 }
 
-// Records Everything, and Also in Parts Cut When the Speaker Pauses
+// Whole Audio and Parts
 export function recordAudio(stream: MediaStream, { onPart, onLevel }: RecordOptions) {
   const audio = new Promise<Blob>((resolve) => startRecorder(stream, resolve));
   let recorder = startRecorder(stream, onPart);
@@ -33,7 +33,7 @@ export function recordAudio(stream: MediaStream, { onPart, onLevel }: RecordOpti
     const level = Math.sqrt(samples.reduce((total, sample) => total + sample ** 2, 0) / samples.length);
     onLevel(level);
 
-    // Pauses Are Quiet Compared to the Loudest Moment
+    // Pauses Are Relatively Quiet
     const peak = Math.max(part.peak, level);
     part = { length: part.length + 1, pause: level < peak / 5 ? part.pause + 1 : 0, peak };
     if (part.length < minPart || part.pause < minPause || peak < 0.02) return;

@@ -15,7 +15,7 @@ const fields = z.object({
   published: z.boolean().describe('Everyone sees it in the landing')
 });
 
-// The Landing Only Shows Public Images
+// Needs a Public Image
 const isPrivate = ({ thumbnail }: { thumbnail?: string }) => !!thumbnail && !thumbnail.startsWith('http');
 
 async function publishThumbnail({ convex }: RecordsContext, thumbnail?: string) {

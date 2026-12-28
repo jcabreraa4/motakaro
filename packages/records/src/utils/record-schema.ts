@@ -7,7 +7,7 @@ export interface RecordInput {
   [field: string]: unknown;
 }
 
-// Each Section Has Its Own Fields
+// Fields per Section
 export function recordSchema(workspace: Workspace, action: 'create' | 'update') {
   const [first, ...rest] = Object.entries(workspace.sections).flatMap(([name, section]) => {
     const input = section[action]?.input;

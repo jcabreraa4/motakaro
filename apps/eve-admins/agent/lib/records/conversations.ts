@@ -5,7 +5,7 @@ import { formatDate } from '@workspace/records/utils/dates';
 import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
-// Written by the Visitors of the Landing
+// Written by Visitors
 export const conversations = defineSection({
   name: 'conversation',
   list: ({ convex }) => listPages((paginationOpts) => convex.query(api.conversations.browse, { search: '', paginationOpts })),

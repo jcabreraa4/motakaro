@@ -10,7 +10,7 @@ interface Destination {
 }
 
 interface Pages {
-  sections: Record<string, string | null>; // Of the Records That Open in Each Page
+  sections: Record<string, string | null>; // Section of Each Page
   input?: z.ZodRawShape; // Only in Admins
   getBase?(ctx: Pick<RecordsContext, 'convex'>, destination: Destination): Promise<string>;
 }
@@ -34,7 +34,7 @@ export function openPage(workspace: Workspace, { sections, input, getBase }: Pag
       if (id && !section) throw new Error('These records have no page of their own, omit the id');
       const record = id && section ? await getRecord(getSection(workspace, section), access, id) : undefined;
 
-      // Move Only the Person Who Asked, Others May Have the Thread Open
+      // Move Only Who Asked
       const base = await getBase?.(access, { page, record, ...rest });
       const path = [base ?? '', page, ...(id ? [id] : [])].join('/');
       ctx.emitData('page', { path, userId: String(ctx.session.auth.current?.attributes.userId) });

@@ -10,7 +10,7 @@ import { RenderPoster } from '@workspace/render/components/render-poster';
 import { DataGrid } from '@workspace/ui/components/custom/data-grid';
 import type { LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 
-// Its First File, or Its Text
+// First File or Text
 function PostsThumbnail({ post }: { post: ClientPost }) {
   const [file] = post.files;
 

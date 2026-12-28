@@ -8,7 +8,7 @@ import { fromMarkdown, schema } from '../markdown';
 
 const doc = schema.node('doc', null, fromMarkdown('First paragraph.\n\nSecond paragraph.'));
 
-// Changes in the Order of the Server
+// In Server Order
 type Changes = { step: Step; editor: string }[];
 
 class TestEditor {
@@ -108,7 +108,7 @@ describe('cursors', () => {
         if (random(2)) editor.send();
       }
 
-      // The Mark Is the Place Where the Cursor Must Be
+      // Mark Is the Cursor
       grace.send();
       ada.send();
       const head = 1 + random(12);

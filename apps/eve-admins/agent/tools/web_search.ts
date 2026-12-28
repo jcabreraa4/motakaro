@@ -16,7 +16,7 @@ export default defineTool({
     start: ({ query }) => `Search ${query}`
   },
   async execute({ query }, ctx) {
-    // OpenRouter Always Answers, but Only the Pages Matter
+    // Only the Pages Matter
     const { sources } = await generateText({
       model: openrouter(env.OPENROUTER_MODEL, { plugins: [{ id: 'web', max_results: 5 }] }),
       prompt: query,

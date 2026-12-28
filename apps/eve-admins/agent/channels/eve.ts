@@ -12,7 +12,7 @@ import { clerkAuth, cors, requestToken } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
 import { getPermission } from '@/agent/lib/permission';
 
-// Shared Threads Are Open to the Whole Team
+// Own or Shared
 async function canOpenThread(request: Request, sessionId: string) {
   const token = await requestToken(request);
   if (!token) return false;
@@ -23,7 +23,7 @@ async function canOpenThread(request: Request, sessionId: string) {
 
 const messageContext = z.object({
   page: z.string().max(200).optional(), // Open in the App
-  branch: z.object({ sessionId: z.string(), messageId: z.string() }).optional() // Only in the First Message of a Branch
+  branch: z.object({ sessionId: z.string(), messageId: z.string() }).optional() // First Message of a Branch
 });
 
 export default eveChannel({
@@ -44,7 +44,7 @@ export default eveChannel({
     const clientContext = describeTurn(readTimeZone(auth?.attributes.timeZone), permission, page);
     if (!branch) return { auth, clientContext };
 
-    // Continue a Copy of the Thread
+    // Continue a Copy
     if (!(await canOpenThread(ctx.eve.request, branch.sessionId))) throw new HttpError(404);
     return { auth, clientContext, history: await copyHistory(branch.sessionId, branch.messageId) };
   },

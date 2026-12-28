@@ -30,7 +30,7 @@ export default defineTool({
     const sources = await Promise.all(files.map((file) => readFile(file.source, ctx)));
     const attachments = sources.map(({ name, data }) => ({ filename: name, content: Buffer.from(data).toString('base64') }));
 
-    // Send Email, the Key Avoids Sending It Twice
+    // Send Email Once
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json', 'idempotency-key': `${ctx.session.id}/${ctx.callId}` },

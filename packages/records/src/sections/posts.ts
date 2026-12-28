@@ -4,9 +4,9 @@ import { formatDate } from '@workspace/records/utils/dates';
 import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
-const maxExcerpt = 200; // The Whole Text Is in Read
+const maxExcerpt = 200; // Whole Text in Read
 
-// Shared by Both Agents, Clients Only Read the Visible Ones
+// Shared by Both Agents
 export const posts = defineSection({
   name: 'post',
   hasSearch: true,

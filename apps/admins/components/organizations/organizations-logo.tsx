@@ -20,7 +20,7 @@ export function OrganizationsLogo({ organization }: { organization: Organization
 
   async function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    e.target.value = ''; // Allow Choosing the Same File Again
+    e.target.value = ''; // Allow the Same File
     if (!file) return;
 
     if (file.size > maxSize) {

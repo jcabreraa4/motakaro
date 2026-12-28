@@ -7,7 +7,7 @@ import { showError } from '@workspace/sentry/utils/show-error';
 
 import { formatCurrency } from '@/utils/format-currency';
 
-// Generates the PDF in the Browser
+// Generated in the Browser
 export function useInvoice(invoice: Invoice | null, organization?: Organization) {
   const [url, setUrl] = useState<string | null>(null);
 

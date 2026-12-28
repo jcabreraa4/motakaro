@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 
 import { Badge } from '@workspace/ui/components/badge';
 
-// From White to Black as It Advances: `outline`, `secondary`, `motakaro`, `green`, `default`, and `destructive` When It Fails
+// From White to Black
 export function StatusBadge({ status, variant }: { status: string; variant: ComponentProps<typeof Badge>['variant'] }) {
   return (
     <Badge

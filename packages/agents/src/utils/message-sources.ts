@@ -7,7 +7,7 @@ interface Source {
   url: string;
 }
 
-// Pages Found by the Agent and Its Subagents, Without Repeating
+// Unique Pages
 export function messageSources(agent: UseEveAgentReturn, parts: readonly EveMessagePart[]) {
   const tools = parts.flatMap((part) => (part.type !== 'tool' ? [] : part.kind === 'agent' ? subagentTools(agent, part) : part));
   const searches = tools.filter((tool) => tool.name === 'web_search' && tool.state === 'completed');

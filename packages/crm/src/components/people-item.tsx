@@ -8,7 +8,7 @@ import { PeopleStatus } from '@workspace/crm/components/people-status';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
 import { getPersonName } from '@workspace/crm/utils/people-data';
 
-// In the Lists and in the Chat
+// In Lists and Chat
 export function PeopleItem({ person }: { person: Person }) {
   const getPath = useCrmPath();
   const openPath = useOpenPath();

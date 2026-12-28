@@ -19,7 +19,7 @@ export function DocumentsToolbar({ document }: { document: Document }) {
 
   const uploadFile = useUpload();
 
-  const [picking, setPicking] = useState(false); // Loads the Files on the First Opening
+  const [picking, setPicking] = useState(false); // Load on First Opening
 
   const { records: files, pages } = usePages(api.multimedia.clientBrowse, picking ? { search: '' } : 'skip');
 

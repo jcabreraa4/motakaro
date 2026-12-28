@@ -16,7 +16,7 @@ interface AgentsRecordProps {
   onOpen?: () => void;
 }
 
-// Record of the App Inside the Chat
+// Record Inside the Chat
 export function AgentsRecord({ icon: Icon, image, title, description, isStarred, actions, onOpen }: AgentsRecordProps) {
   return (
     <ListItem

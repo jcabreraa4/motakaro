@@ -46,7 +46,7 @@ const columns = createColumns<Organization>(({ accessor, name, created, updated,
   actions((organization) => <OrganizationsMenu organization={organization} />)
 ]);
 
-// Complete, Since the Sidebar Already Loads All of Them
+// Already Loaded by Sidebar
 export function OrganizationsTable({ organizations }: { organizations: Organization[] }) {
   const { push } = useRouter();
 

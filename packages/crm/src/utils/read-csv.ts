@@ -8,7 +8,7 @@ export interface CsvFile {
   rows: Record<string, string>[];
 }
 
-// Excel Does Not Always Write in UTF-8
+// Excel Can Use Windows-1252
 function decode(buffer: ArrayBuffer) {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
@@ -25,10 +25,10 @@ export async function readCsv(file: File): Promise<CsvFile> {
 export interface ImportField {
   key: string;
   label: string;
-  names: string[]; // Of Its Column in Other Tools, in English and Spanish
+  names: string[]; // Names in Other Tools
 }
 
-// Each Column Goes to One Field, the Exact Names First
+// Exact Names First
 export function matchColumns(fields: readonly ImportField[], columns: string[]) {
   const format = (text: string) =>
     toWords(text)

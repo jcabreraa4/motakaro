@@ -31,7 +31,7 @@ const tasks = defineSection({
   remove: async () => {}
 });
 
-// Its Clients Also See the Note
+// Clients See the Note
 const documents = defineSection({ ...tasks, name: 'document', hasSharedNote: true });
 
 const invoices = defineSection({ name: 'invoice', list: async () => [], get: async () => null, toRow: ({ _id }) => ({ id: _id }) });

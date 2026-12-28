@@ -30,7 +30,7 @@ interface AgentsFieldsProps {
   records: AgentsRecords;
 }
 
-// What the Agent Wants to Save
+// Fields to Save
 export function AgentsFields({ fields: { markdown, ...fields }, records: { names, fieldNames } }: AgentsFieldsProps) {
   function describe(field: string, value: unknown): string {
     if (Array.isArray(value)) return value.map((item) => describe(field, item)).join(', ') || 'None';

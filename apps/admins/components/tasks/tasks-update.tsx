@@ -12,7 +12,7 @@ interface TasksUpdateProps {
   onOpenChange: (open: boolean) => void;
 }
 
-// Opened From the Row and From Its Menu
+// From Row or Menu
 export function TasksUpdate({ task, open, onOpenChange }: TasksUpdateProps) {
   const updateTask = useMutation(api.tasks.update);
 

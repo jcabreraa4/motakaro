@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { transcribeAudio } from '@/agent/lib/transcription';
 
-// Other Names of the Same Formats
+// Format Aliases
 const formats: Record<string, string> = { mp4: 'm4a', oga: 'ogg', opus: 'ogg' };
 
 export default defineTool({

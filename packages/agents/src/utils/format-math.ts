@@ -1,7 +1,7 @@
-// Code Stays as It Is, Also While It Is Being Written
+// Never Inside Code
 const codePattern = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/;
 
-// One Letter, or a Formula With Commands or Powers, Never a Price
+// Formulas, Never Prices
 const mathPattern = /(?<![\\$])\$([a-z]|(?![\s\d])[^$\n]*[\\^][^$\n]*(?<!\s))\$(?![$\d])/gi;
 
 // Formulas Always Use Two Dollars

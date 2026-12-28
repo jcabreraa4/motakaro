@@ -1,6 +1,6 @@
 import type { PaginationOptions, PaginationResult } from 'convex/server';
 
-// Reads a Long List in Parts, as Convex Limits What Each Query Returns
+// Reads Every Page
 export async function listPages<T>(getPage: (paginationOpts: PaginationOptions) => Promise<PaginationResult<T>>) {
   const records: T[] = [];
   let cursor: string | null = null;

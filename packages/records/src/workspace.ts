@@ -4,11 +4,11 @@ import type { z } from 'zod';
 
 import type { Permission } from '@workspace/backend/schema';
 
-// Works as the Person Who Writes, in Their Time Zone
+// Acts as the Person
 interface Access {
   convex: ConvexHttpClient;
   timeZone: string;
-  names: Record<string, string>; // Of the Records That Others Belong To
+  names: Record<string, string>; // Names of Related Records
 }
 
 export type RecordsContext = Access & Pick<ToolContext, 'session' | 'getSandbox'>;
@@ -20,7 +20,7 @@ export interface RecordData {
   published?: boolean;
 }
 
-// What the Agent Reads, the Date Is Used to Filter and Sort
+// What the Agent Reads
 export interface Row {
   id: string;
   date?: string;
@@ -28,15 +28,15 @@ export interface Row {
 }
 
 export interface Filters {
-  organizationId?: string | null; // Null in the Internal Records of Motakaro
+  organizationId?: string | null; // Null in Motakaro
   mine?: boolean;
   search?: string;
 }
 
-// Methods Accept Any Section in the Same List
+// Methods Accept Any Section
 export interface Section<T extends RecordData = RecordData, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
-  hasSearch?: boolean; // Done by the Backend, for the Ones With Thousands
+  hasSearch?: boolean; // Searched by the Backend
   hasSharedNote?: boolean; // The Clients Also See It
   list(ctx: RecordsContext, filters: Filters): Promise<T[]>;
   get(access: Access, id: string): Promise<T | null | undefined>;
@@ -45,13 +45,13 @@ export interface Section<T extends RecordData = RecordData, C extends z.ZodObjec
   create?: {
     input: C;
     isSensitive?(data: z.infer<C>): boolean;
-    run(ctx: RecordsContext, data: z.infer<C>): Promise<string | void>; // Returns the Id When There Is One
+    run(ctx: RecordsContext, data: z.infer<C>): Promise<string | void>; // Returns the Id
   };
   update?: {
     input: U;
     isSensitive?(data: z.infer<U>): boolean;
-    toPrompt?(data: z.infer<U>): string | undefined; // When It Does More Than Changing Fields
-    run(ctx: RecordsContext, record: T, data: z.infer<U>): Promise<string | void | null>; // Returns a Status When It Takes a While
+    toPrompt?(data: z.infer<U>): string | undefined; // Explains Special Changes
+    run(ctx: RecordsContext, record: T, data: z.infer<U>): Promise<string | void | null>; // Returns a Status When Slow
   };
   remove?(ctx: RecordsContext, record: T, reason: string): Promise<unknown>;
 }
@@ -60,11 +60,11 @@ export interface Workspace {
   sections: Record<string, Section>;
   filters?: z.ZodRawShape; // Only in Admins
   open(ctx: Pick<ToolContext, 'session'>): Promise<Access>;
-  getPermission(ctx: Pick<ToolContext, 'session'>): Promise<Permission>; // The Current One, Also in Running Tasks
+  getPermission(ctx: Pick<ToolContext, 'session'>): Promise<Permission>; // Always the Current One
   isShared(record: Partial<RecordData>): boolean; // Its Changes Reach Someone Else
 }
 
-// Keeps the Types of the Record and Its Inputs
+// Keeps the Types
 export function defineSection<T extends RecordData, C extends z.ZodObject, U extends z.ZodObject>(section: Section<T, C, U>) {
   return section;
 }

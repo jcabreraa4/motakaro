@@ -21,7 +21,7 @@ interface VideoOptions {
   image?: string | null;
 }
 
-// Videos Take Minutes, so OpenRouter Returns a Job, and the Key Avoids Paying Twice
+// Key Avoids Paying Twice
 export async function createJob({ key, prompt, ratio, seconds, image }: VideoOptions) {
   const response = await fetch(baseUrl, {
     method: 'POST',

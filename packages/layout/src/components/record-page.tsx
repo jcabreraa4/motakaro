@@ -24,7 +24,7 @@ interface RecordPageProps<Query extends FunctionReference<'query'>, Item = NonNu
   children: (record: Item) => React.ReactNode;
 }
 
-// Page of Every Record, With Its Name in the Header
+// Page of Every Record
 export function RecordPage<Query extends FunctionReference<'query'>>(props: RecordPageProps<Query>) {
   const { isLoaded } = useAuth();
   if (!isLoaded) return <GenericLoader />;

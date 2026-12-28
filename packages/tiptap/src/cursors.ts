@@ -4,7 +4,7 @@ import { Mapping, type StepMap } from '@tiptap/pm/transform';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { getVersion, sendableSteps } from 'prosemirror-collab';
 
-// Positions Only Make Sense in the Version of the Text Where They Were Taken
+// Positions Belong to a Version
 export interface Cursor {
   id: string;
   name: string;
@@ -14,7 +14,7 @@ export interface Cursor {
 }
 
 interface CursorsState {
-  maps: StepMap[]; // One for Each Version Since the Editor Opened
+  maps: StepMap[]; // One per Version
   latest: Cursor[];
   shown: Cursor[];
 }
@@ -29,7 +29,7 @@ function getColor(name: string) {
   return colors[sum % colors.length]!;
 }
 
-// Changes That the Server Has Just Confirmed, First the Own Ones and Then the Rest
+// Own Changes, Then the Rest
 function getConfirmed(transaction: Transaction, oldState: EditorState, newState: EditorState) {
   const total = getVersion(newState) - getVersion(oldState);
   if (total === 0) return [];
@@ -39,7 +39,7 @@ function getConfirmed(transaction: Transaction, oldState: EditorState, newState:
   return [...own, ...transaction.mapping.maps.slice(rebased, rebased + total - own.length)];
 }
 
-// Where the Cursors Are Now, After the Changes Made Since They Were Sent
+// Current Cursor Positions
 export function findCursors(state: EditorState) {
   const { maps, shown } = cursorsKey.getState(state)!;
   const waiting = (sendableSteps(state)?.steps ?? []).map((step) => step.getMap());
@@ -71,7 +71,7 @@ export const cursorsPlugin = () =>
         return {
           maps: [...maps, ...getConfirmed(transaction, oldState, newState)].slice(-maxMaps),
           latest: cursors,
-          // The Ones Ahead of This Text Stay Where They Were Until It Arrives
+          // Wait for Newer Text
           shown: cursors.flatMap((cursor) => (cursor.version <= getVersion(newState) ? cursor : (shown.find(({ id }) => id === cursor.id) ?? [])))
         };
       }
@@ -87,10 +87,10 @@ export const cursorsPlugin = () =>
     }
   });
 
-// Shows Where the Others Are Writing
+// Cursors of the Others
 export const Cursors = Extension.create({
   name: 'cursors',
-  priority: 1, // After the Sync, Which Knows the Version
+  priority: 1, // After the Sync
   addProseMirrorPlugins: () => [cursorsPlugin()]
 });
 
@@ -98,12 +98,12 @@ export function showCursors({ state, view }: Editor, cursors: Cursor[]) {
   view.dispatch(state.tr.setMeta(cursorsKey, cursors));
 }
 
-// Changes of the Others Also Move the Own Cursor, but They Already Know It
+// Ignore Changes of Others
 export function isOwnMove(transaction: Transaction) {
   return (transaction.docChanged || transaction.selectionSet) && transaction.getMeta('rebased') === undefined;
 }
 
-// Without Position Until the Server Has the Whole Text
+// Null Until Synced
 export function readCursor({ state }: Editor) {
   if (sendableSteps(state)) return null;
   const { anchor, head } = state.selection;

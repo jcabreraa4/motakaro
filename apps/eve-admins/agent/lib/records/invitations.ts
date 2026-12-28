@@ -11,7 +11,7 @@ async function findClerkId({ convex }: RecordsContext, id: string) {
   return organization.clerkId;
 }
 
-// Pending Ones, the Accepted Are Clients
+// Only Pending Ones
 export const invitations = defineSection({
   name: 'invitation',
   async list({ convex }, { organizationId }) {

@@ -13,7 +13,7 @@ export async function generateMusic(prompt: string, signal?: AbortSignal) {
   });
   if (!response.ok) throw new Error(`Music failed with ${response.status}`);
 
-  // Songs Only Come as a Stream, in One or More Pieces
+  // Songs Come as a Stream
   const lines = (await response.text()).split('\n').filter((line) => line.startsWith('data: {'));
   const chunks = lines.map((line) => JSON.parse(line.slice(6)) as MusicChunk);
   const song = Buffer.concat(chunks.map(({ choices }) => Buffer.from(choices?.[0]?.delta.audio?.data ?? '', 'base64')));

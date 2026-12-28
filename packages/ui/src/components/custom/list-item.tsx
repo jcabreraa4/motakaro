@@ -8,7 +8,7 @@ interface ListItemProps {
   title: string;
   description?: React.ReactNode;
   actions?: React.ReactNode;
-  trigger?: React.ReactElement<{ className?: string }>; // Link or Button That Opens the Record
+  trigger?: React.ReactElement<{ className?: string }>; // Opens the Record
   className?: string;
 }
 

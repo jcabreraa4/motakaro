@@ -30,7 +30,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
   const url = `/api/multimedia/${output.id}`;
   const style = { aspectRatio: input.ratio?.replace(':', '/') };
 
-  // Without Cache, Since the Copy of the Page Can Not Be Read
+  // Cached Copy Is Unreadable
   async function handleAttach() {
     const response = await fetch(url, { cache: 'no-store' });
     if (!response.ok) throw new Error(`File not loaded with ${response.status}`);

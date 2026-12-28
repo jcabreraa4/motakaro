@@ -1,4 +1,4 @@
-// Eve Turns the Recording Into Text
+// Audio to Text
 export async function transcribeAudio(baseUrl: string, token: string, audio: Blob) {
   const response = await fetch(`${baseUrl}/eve/v1/transcribe/audio`, {
     method: 'POST',

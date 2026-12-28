@@ -12,7 +12,7 @@ interface InlineFieldProps {
   onSave: (value: string) => void;
 }
 
-// Looks Like Text, Saves on Blur
+// Saves on Blur
 export function InlineField({ label, value = '', placeholder, required, multiline, className, onSave }: InlineFieldProps) {
   const Component = multiline ? Textarea : Input;
 

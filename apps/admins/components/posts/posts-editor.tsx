@@ -14,7 +14,7 @@ const limits = { linkedin: 3000, twitter: 280 };
 type PostContent = Partial<Pick<PostData, 'content' | 'twitterContent' | 'accountIds' | 'fileIds'>>;
 
 export function PostsEditor({ post }: { post: PostData }) {
-  // Shown at Once, so Quick Changes Do Not Replace Each Other
+  // Optimistic Update
   const updatePost = useMutation(api.posts.update).withOptimisticUpdate((store, { id, ...content }) => {
     const current = store.getQuery(api.posts.get, { id });
     if (current) store.setQuery(api.posts.get, { id }, { ...current, ...content });
@@ -25,7 +25,7 @@ export function PostsEditor({ post }: { post: PostData }) {
 
   function handleUpdate(content: PostContent) {
     updatePost({ id: post._id, ...content })
-      .then(() => post.status === 'scheduled' && toast.info('Schedule it again.')) // Changes Go Back to a Draft
+      .then(() => post.status === 'scheduled' && toast.info('Schedule it again.')) // Changes Return to Draft
       .catch(showConvexError);
   }
 

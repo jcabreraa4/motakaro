@@ -23,7 +23,7 @@ export function messageDelivery(agent: UseEveAgentReturn, message: EveMessage) {
   return turnId ? deliveries(agent.view).find((item) => item.turnId === turnId && item.parts) : undefined;
 }
 
-// Messages Without a Turn Are Still Being Sent by You
+// No Turn, Still Sending
 function messageSender(agent: UseEveAgentReturn, message: EveMessage, userId?: string | null) {
   if (message.metadata?.imported) return;
   if (!message.metadata?.turnId) return userId;
@@ -35,7 +35,7 @@ export function messageAuthor(agent: UseEveAgentReturn, message: EveMessage, use
   return sender && members ? findAuthor(sender, members) : undefined;
 }
 
-// Answers Only Name Their Author When Several Members Write
+// Only With Several Authors
 export function severalAuthors(agent: UseEveAgentReturn) {
   const senders = deliveries(agent.view).flatMap((item) => (item.parts && item.principal ? item.principal.id : []));
   return new Set(senders).size > 1;

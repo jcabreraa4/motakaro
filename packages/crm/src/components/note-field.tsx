@@ -14,10 +14,10 @@ interface NoteFieldProps {
   value: string;
   onValueChange: (value: string) => void;
   isChanged: boolean;
-  website?: string; // Without It There Is Nothing to Read
+  website?: string; // Needed to Summarize
 }
 
-// Note of a Company, Written From Its Website While It Is Empty
+// Note With AI Summary
 export function NoteField({ value, onValueChange, isChanged, website }: NoteFieldProps) {
   const summarize = useAction(api.workflows.summarize);
 

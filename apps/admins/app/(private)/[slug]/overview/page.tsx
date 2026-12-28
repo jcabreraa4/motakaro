@@ -26,7 +26,7 @@ export default function Page() {
   const { base, isInternal } = useLocation();
   const { organizations, organizationId } = useOrganizations();
 
-  // Motakaro Shows All Meetings and the Tasks of the Admin
+  // Motakaro Shows Everything
   const isReady = isLoaded && (isInternal || organizationId);
   const admin = useQuery(api.admins.get, isLoaded ? {} : 'skip');
   const admins = useQuery(api.admins.list, isReady && !isInternal ? {} : 'skip');

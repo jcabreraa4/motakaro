@@ -46,7 +46,7 @@ export async function requestToken(request: Request) {
   return session?.getToken({ template: 'convex' });
 }
 
-// The Session Follows the Organization That Is Open in the App
+// Follows the Open Organization
 export async function sessionToken(sessionId: string, orgId: string) {
   const { jwt } = await clerk.sessions.getToken(sessionId, 'convex');
   if (decodeJwt(jwt).payload.org_id !== orgId) throw new Error('The user opened another organization');

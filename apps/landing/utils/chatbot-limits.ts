@@ -1,10 +1,10 @@
-// Chatbot Limits, shared by the dialog and the API route
+// Chatbot Limits
 
 export const chatbotLimits = {
   // Conversation
   messages: 30,
   totalText: 200_000,
-  bodySize: 4 * 1024 * 1024, // Vercel rejects bodies over 4.5 MB
+  bodySize: 4 * 1024 * 1024, // Vercel Allows 4.5 MB
 
   // User Messages
   userText: 4_000,

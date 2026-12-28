@@ -24,7 +24,7 @@ export function listPeople({ convex }: RecordsContext, search = '', organization
   return listPages((paginationOpts) => convex.query(api.people.browse, { search, organizationId, paginationOpts }));
 }
 
-// Shared by Both Agents, Admins Also Chooses the Organization
+// Shared by Both Agents
 export const people = defineSection({
   name: 'person',
   hasSearch: true,

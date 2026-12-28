@@ -9,7 +9,7 @@ interface DocumentsExcerptProps {
   to?: string;
 }
 
-// Blocks That the Agent Wants to Replace
+// Blocks to Replace
 export function DocumentsExcerpt({ id, from, to = from }: DocumentsExcerptProps) {
   const blocks = useQuery(api.texts.read, { id }) ?? [];
   const start = blocks.findIndex((block) => block.id === from);

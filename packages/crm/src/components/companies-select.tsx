@@ -19,15 +19,15 @@ interface CompaniesSelectProps {
   className?: string;
 }
 
-// There Can Be Thousands, so the Search Is Done by the Backend
+// Searched by the Backend
 export function CompaniesSelect({ id, organizationId, value, onValueChange, className }: CompaniesSelectProps) {
   const createCompany = useMutation(api.companies.create);
 
-  const container = useRef<HTMLDivElement>(null); // Keeps the List Inside the Sheet
+  const container = useRef<HTMLDivElement>(null); // Keep Inside the Sheet
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(value?.name ?? '');
 
-  const search = text === value?.name ? '' : text.trim(); // The Selected One Shows All of Them
+  const search = text === value?.name ? '' : text.trim(); // Show All When Selected
   const { records: companies } = usePages(api.companies.browse, open ? { organizationId, search } : 'skip');
   const canCreate = !!search && !!companies && !companies.some(({ name }) => name.toLowerCase() === search.toLowerCase());
 

@@ -9,16 +9,16 @@ import { SearchInput } from '@workspace/ui/components/custom/search-input';
 interface ListSectionProps<T> {
   icon: LucideIcon;
   title: string; // Plural Name of the Records
-  noun?: string; // When the Texts Need Another One
+  noun?: string; // Replaces the Title
   records?: T[]; // Already Filtered, Undefined While Loading
   search: string;
   onSearch: (search: string) => void;
   filter?: Omit<React.ComponentProps<typeof FilterSelect>, 'disabled' | 'className'>;
-  renderAction?: (variant: 'outline' | 'default') => React.ReactNode; // Next to the Search, and When There Is Nothing Yet
+  renderAction?: (variant: 'outline' | 'default') => React.ReactNode; // In Toolbar and Empty State
   children: (records: T[]) => React.ReactNode;
 }
 
-// Page of Every List, With Its Search and Its Filter
+// Page of Every List
 export function ListSection<T>({ icon, title, noun = title.toLowerCase(), records, search, onSearch, filter, renderAction, children }: ListSectionProps<T>) {
   const isFiltered = !!search || !!filter?.value;
   const disabled = !isFiltered && !records?.length;

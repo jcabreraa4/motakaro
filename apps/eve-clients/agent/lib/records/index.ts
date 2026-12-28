@@ -13,10 +13,10 @@ import { multimedia } from '@/agent/lib/records/multimedia';
 import { notifications } from '@/agent/lib/records/notifications';
 import { tasks } from '@/agent/lib/records/tasks';
 
-// Sections of the App That the Agent Can Use
+// Sections of the Agent
 export const workspace: Workspace = {
   sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, notifications },
   open: async (ctx) => ({ convex: await runConvex(ctx), timeZone: readTimeZone(ctx.session.auth.current?.attributes.timeZone), names: {} }),
   getPermission: async (ctx) => getPermission(await runConvex(ctx)),
-  isShared: () => false // Everything Is Already Shared With Motakaro
+  isShared: () => false // Motakaro Sees Everything
 };

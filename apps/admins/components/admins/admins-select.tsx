@@ -19,7 +19,7 @@ export function AdminsSelect({ id, value, onValueChange, className }: AdminsSele
 
   const selected = admins?.filter((admin) => value.includes(admin._id));
 
-  // Keeps the Order of the List
+  // Keep List Order
   function handleSelect(id: Id<'admins'>, checked: boolean) {
     const ids = admins?.map((admin) => admin._id) ?? [];
     onValueChange(ids.filter((adminId) => (adminId === id ? checked : value.includes(adminId))));

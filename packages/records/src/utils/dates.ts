@@ -1,7 +1,7 @@
 import { TZDate } from '@date-fns/tz';
 import { format } from 'date-fns';
 
-// The Agent Reads and Writes Dates as the User Sees Them
+// Dates as the User Sees
 export const datePattern = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
 export const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -14,7 +14,7 @@ export function parseDate(date: string, timeZone: string) {
   return new TZDate(year!, month! - 1, day!, hours ?? 0, minutes ?? 0, timeZone).getTime();
 }
 
-// Sent by the Browser, so It May Not Exist
+// Sent by the Browser
 export function readTimeZone(timeZone: unknown) {
   try {
     return new Intl.DateTimeFormat('en-US', { timeZone: String(timeZone) }).resolvedOptions().timeZone;

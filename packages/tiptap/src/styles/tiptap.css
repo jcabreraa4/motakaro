@@ -303,9 +303,9 @@
   }
 }
 
-/* Print Only the Text, in as Many Pages as Needed */
+/* Print Only the Text */
 @media print {
-  /* Without Margin, Browsers Do Not Add the Website Information */
+  /* Hides Browser Headers */
   @page {
     margin: 0;
   }

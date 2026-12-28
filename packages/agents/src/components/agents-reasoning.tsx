@@ -20,7 +20,7 @@ export function AgentsReasoning({ text, running }: AgentsReasoningProps) {
 
   if (!text) return line;
 
-  // Open While Thinking, Unless the User Toggled It
+  // Open While Thinking
   return (
     <TraceCollapsible
       open={open ?? running}

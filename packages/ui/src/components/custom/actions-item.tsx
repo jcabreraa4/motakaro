@@ -5,7 +5,7 @@ import { DropdownMenuItem } from '@workspace/ui/components/dropdown-menu';
 interface ActionsItemProps extends Omit<React.ComponentProps<typeof DropdownMenuItem>, 'children' | 'onSelect'> {
   icon: LucideIcon;
   label: string;
-  keepsOpen?: boolean; // The Menu Stays, for the Ones That Open Something Over It
+  keepsOpen?: boolean; // Keeps the Menu Open
 }
 
 export function ActionsItem({ icon: Icon, label, keepsOpen, ...props }: ActionsItemProps) {

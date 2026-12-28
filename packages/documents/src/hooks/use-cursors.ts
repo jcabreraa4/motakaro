@@ -9,7 +9,7 @@ import { isOwnMove, readCursor, showCursors } from '@workspace/tiptap/cursors';
 
 const interval = 400;
 
-// Shows the Cursors of the Others, and Sends the Own One While It Moves
+// Live Cursors
 export function useCursors(editor: Editor | null, target: Cursor['target']) {
   const [sessionId] = useState(() => crypto.getRandomValues(new Uint32Array(4)).join('-')); // `randomUUID` Needs HTTPS
 

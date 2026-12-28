@@ -6,7 +6,7 @@ interface TextTooltipProps {
   children: React.ReactNode;
 }
 
-// Used Instead of the Native Title of the Browser
+// Replaces the Native Title
 export function TextTooltip({ text, side, children }: TextTooltipProps) {
   if (!text) return children;
 
@@ -14,7 +14,7 @@ export function TextTooltip({ text, side, children }: TextTooltipProps) {
     <Tooltip>
       <TooltipTrigger
         asChild
-        onFocus={(e) => !e.currentTarget.matches(':focus-visible') && e.preventDefault()} // Stays Closed When a Dialog Returns the Focus
+        onFocus={(e) => !e.currentTarget.matches(':focus-visible') && e.preventDefault()} // Ignore Returned Focus
       >
         {children}
       </TooltipTrigger>

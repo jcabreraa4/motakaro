@@ -1,4 +1,4 @@
-// Read a File as a Data URL
+// File to Data URL
 export function readFile(file: File) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

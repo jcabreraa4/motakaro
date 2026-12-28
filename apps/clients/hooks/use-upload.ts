@@ -4,7 +4,7 @@ import { useMutation } from 'convex/react';
 import { api } from '@workspace/backend/_generated/api';
 import { getUploadError } from '@workspace/backend/uploads';
 
-// Saves a File in the Library
+// Save in the Library
 export function useUpload() {
   const createFile = useMutation(api.multimedia.clientCreate);
   const uploadFile = useUploadFile({ generateUploadUrl: api.multimedia.sharedPrivateUpload, syncMetadata: api.multimedia.sharedPrivateSync });

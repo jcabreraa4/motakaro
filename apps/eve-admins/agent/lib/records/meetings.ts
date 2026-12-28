@@ -44,7 +44,7 @@ export const meetings = defineSection({
       guests: z.array(z.email()).describe('Other people to invite'),
       message: z.string().describe('The attendees read it')
     }),
-    isSensitive: () => true, // Cal.com Sends an Email to the Attendees
+    isSensitive: () => true, // Cal.com Emails the Attendees
     async run({ convex, timeZone }, { start, ...data }) {
       await convex.action(api.meetings.create, { ...data, start: parseDate(start, timeZone), timeZone });
     }
@@ -57,12 +57,12 @@ export const meetings = defineSection({
       start: localDate.optional().describe('Only to move it, one of the times of find_times'),
       reason: z.string().optional().describe('Why it moves, the attendees read it')
     }),
-    isSensitive: ({ start, organizationId }) => !!start || organizationId !== undefined, // Its Clients See It or Stop Seeing It
+    isSensitive: ({ start, organizationId }) => !!start || organizationId !== undefined, // Changes Who Sees It
     async run({ convex, timeZone }, meeting, { start, reason, ...data }) {
       if (Object.keys(data).length) await convex.mutation(api.meetings.update, { id: meeting._id, ...data });
       if (!start) return;
 
-      // Cal.com Sends the New Date Later
+      // New Date Arrives Later
       await convex.action(api.meetings.reschedule, { id: meeting._id, start: parseDate(start, timeZone), reason: reason ?? '' });
       return `Moved to ${start}, the card changes in a few seconds`;
     }

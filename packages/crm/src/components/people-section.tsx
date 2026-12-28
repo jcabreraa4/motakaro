@@ -11,7 +11,7 @@ import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
 
-// The Organization Is Only Needed in Admins
+// Organization Only in Admins
 export function PeopleSection({ organizationId }: { organizationId?: Id<'organizations'> }) {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('status');

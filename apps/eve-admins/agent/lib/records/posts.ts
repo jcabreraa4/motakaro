@@ -27,7 +27,7 @@ export const posts = defineSection({
   list: (ctx, { organizationId, search = '' }) => listEverywhere(ctx, organizationId, (organizationId) => listPages((paginationOpts) => ctx.convex.query(api.posts.browse, { search, organizationId, paginationOpts }))),
   async get({ convex }, id) {
     const post = await convex.query(api.posts.get, { id });
-    return post && { ...post, published: post.status !== 'draft' && post.status !== 'failed' }; // Changes in a Scheduled One Stop It
+    return post && { ...post, published: post.status !== 'draft' && post.status !== 'failed' }; // Changes Unschedule It
   },
   toRow: (post: PostData, ctx) => ({
     ...shared.toRow(post, ctx),

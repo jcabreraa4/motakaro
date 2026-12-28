@@ -10,7 +10,7 @@ interface SaveConversationProps {
   answer: string;
 }
 
-// Files Are Never Stored, Only the Text
+// Store Only Text
 export async function saveConversation({ id, messages, answer }: SaveConversationProps) {
   // Obtain Question
   const parts = messages.at(-1)?.parts ?? [];

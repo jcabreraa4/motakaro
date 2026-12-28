@@ -86,7 +86,7 @@ export function useTiptap() {
     set: (href: string) => tiptap?.chain().focus().extendMarkRange('link').setLink({ href }).run()
   };
 
-  // Leaves the Cursor Below, so Typing Does Not Replace the File
+  // Leave Cursor Below
   function insertMedia({ id, type }: InsertMediaProps) {
     const media = { type: type.startsWith('image') ? 'imageResize' : 'video', attrs: { src: `/api/multimedia/${id}` } };
     tiptap

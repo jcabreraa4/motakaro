@@ -9,7 +9,7 @@ import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';
 
-// The Organization Is Only Needed in Admins
+// Organization Only in Admins
 export function CompaniesSection({ organizationId }: { organizationId?: Id<'organizations'> }) {
   const [searchFilter, setSearchFilter] = useParams('search');
 

@@ -25,7 +25,7 @@ export const meetings = defineSection({
       guests: z.array(z.email()).describe('Other people to invite'),
       message: z.string().describe('What they want to talk about, the Motakaro team reads it')
     }),
-    isSensitive: () => true, // Cal.com Sends an Email to the Attendees
+    isSensitive: () => true, // Cal.com Emails the Attendees
     async run({ convex, timeZone }, { start, ...data }) {
       await convex.action(api.meetings.clientCreate, { ...data, start: parseDate(start, timeZone), timeZone });
     }
@@ -38,7 +38,7 @@ export const meetings = defineSection({
     isSensitive: () => true,
     async run({ convex, timeZone }, meeting, { start, reason }) {
       await convex.action(api.meetings.clientReschedule, { id: meeting._id, start: parseDate(start, timeZone), reason });
-      return `Moved to ${start}, the card changes in a few seconds`; // Cal.com Sends the New Date Later
+      return `Moved to ${start}, the card changes in a few seconds`; // New Date Arrives Later
     }
   },
   remove: ({ convex }, meeting, reason) => convex.action(api.meetings.clientCancel, { id: meeting._id, reason })

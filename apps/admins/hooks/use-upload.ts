@@ -5,7 +5,7 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import { getUploadError } from '@workspace/backend/uploads';
 
-// Saves a File in the Library
+// Save in the Library
 export function useUpload(organizationId?: Id<'organizations'>) {
   const createFile = useMutation(api.multimedia.create);
   const uploadFile = useUploadFile({ generateUploadUrl: api.multimedia.sharedPrivateUpload, syncMetadata: api.multimedia.sharedPrivateSync });

@@ -9,7 +9,7 @@ interface DataGridProps<T> {
   renderItem: (record: T) => React.ReactNode;
 }
 
-// Starred Go First, in Their Own Rows
+// Starred Go First
 export function DataGrid<T extends { _id: string }>({ records, pages, isStarred, renderItem }: DataGridProps<T>) {
   const groups = [records.filter(isStarred), records.filter((record) => !isStarred(record))].filter((group) => group.length);
 

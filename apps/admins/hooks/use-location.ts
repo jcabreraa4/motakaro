@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 export function useLocation() {
   const pathname = usePathname();
 
-  // First Path Is Motakaro or an Organization
+  // Motakaro or Organization First
   const [slug, ...routes] = pathname.split('/').filter(Boolean);
   const isInternal = slug === 'motakaro';
   const base = `/${slug}`;

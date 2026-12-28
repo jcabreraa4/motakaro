@@ -1,8 +1,8 @@
-// Show Tools as Text Instead of JSON
+// Text Instead of JSON
 export function toolText(value: unknown): string {
   if (typeof value !== 'object' || value === null) return String(value);
 
-  // Pages and Files Come With Their Content
+  // Only the Content
   if ('content' in value && typeof value.content === 'string') return value.content;
 
   return Object.entries(value)

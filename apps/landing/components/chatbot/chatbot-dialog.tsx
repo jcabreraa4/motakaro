@@ -40,7 +40,7 @@ export function ChatbotDialog() {
       // Obtain Status
       const code = APICallError.isInstance(error) ? error.statusCode : undefined;
 
-      // Remove Message, or every later request would be rejected too
+      // Remove Rejected Message
       if (code === 400 || code === 413) {
         setMessages((current) => (current.at(-1)?.role === 'user' ? current.slice(0, -1) : current));
         toast.error('Your message could not be accepted. Try a shorter one or fewer files.');

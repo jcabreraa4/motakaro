@@ -16,7 +16,7 @@ export interface MeetingData {
   rejection?: string;
   rescheduling?: string;
   transcript?: string;
-  recordings?: string[]; // Only in the Page of the Meeting
+  recordings?: string[]; // Only on Its Page
   starred?: boolean; // Only in Admins
 }
 

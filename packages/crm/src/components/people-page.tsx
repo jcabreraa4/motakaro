@@ -19,7 +19,7 @@ interface PeoplePageProps {
   path: string;
   canOpen?: (person: Person) => boolean;
   renderActions?: (person: Person) => React.ReactNode;
-  children?: (person: Person) => React.ReactNode; // Sections That Only One App Has
+  children?: (person: Person) => React.ReactNode; // Sections of One App
 }
 
 export function PeoplePage({ preloaded, path, canOpen, renderActions, children }: PeoplePageProps) {

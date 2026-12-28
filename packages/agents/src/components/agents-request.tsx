@@ -13,7 +13,7 @@ interface RequestProps {
   onAnswer: (answer: Answer) => void;
 }
 
-// Pick an Option or Write an Answer
+// Option or Written Answer
 function RequestQuestion({ request, disabled, onAnswer }: RequestProps) {
   const options = request.options ?? [];
 

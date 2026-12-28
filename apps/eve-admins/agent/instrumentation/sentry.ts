@@ -4,7 +4,7 @@ import { defineInstrumentation } from 'eve/instrumentation';
 import { env } from '@/env';
 
 export default defineInstrumentation({
-  // Error Details Count as Outputs, Conversations Are Never Sent
+  // Never Send Conversations
   tracePolicy: () => ({ emit: true, recordInputs: false, recordOutputs: true }),
   setup: () => {
     Sentry.init({ dsn: env.SENTRY_DSN, sendDefaultPii: false });

@@ -9,7 +9,7 @@ export const schema: Schema = getSchema(extensions);
 const manager = new MarkdownManager({ extensions });
 
 export interface TextBlock {
-  id: string; // Changes With the Content, so It Is Never the Wrong One
+  id: string; // Changes With the Content
   text: string;
 }
 
@@ -19,7 +19,7 @@ function hashNode(node: JSONContent) {
   return hash.toString(36);
 }
 
-// Paragraphs, Titles, Lists, Tables and Files of a Text
+// Top Level Blocks
 export function toBlocks(content: JSONContent): TextBlock[] {
   const counts = new Map<string, number>();
 

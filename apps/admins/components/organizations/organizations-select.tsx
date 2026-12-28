@@ -13,7 +13,7 @@ interface OrganizationsSelectProps {
 export function OrganizationsSelect({ id, value, onValueChange }: OrganizationsSelectProps) {
   const { organizations = [] } = useOrganizations();
 
-  const container = useRef<HTMLDivElement>(null); // Keeps the List Inside the Sheet
+  const container = useRef<HTMLDivElement>(null); // Keep Inside the Sheet
 
   return (
     <div ref={container}>

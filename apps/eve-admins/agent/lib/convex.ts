@@ -10,7 +10,7 @@ export function createConvex(token: string) {
   return convex;
 }
 
-// Tools Act as the Person Who Wrote the Message
+// Acts as the Person
 export async function runConvex({ session }: Pick<ToolContext, 'session'>) {
   const sessionId = session.auth.current?.attributes.sessionId;
   if (typeof sessionId !== 'string') throw new Error('Unauthorized');

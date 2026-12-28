@@ -55,7 +55,7 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
     e.target.value = '';
   }
 
-  // Office Apps Copy Text With a Picture of It, so Text Goes First
+  // Text Before Pictures
   function handlePaste(e: ClipboardEvent<HTMLTextAreaElement>) {
     const pasted = Array.from(e.clipboardData.files);
     if (pasted.length === 0 || e.clipboardData.getData('text/plain')) return;
@@ -100,7 +100,7 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
     return start();
   }
 
-  // Keep What Was Written Before Recording
+  // Keep Previous Text
   function handleText(text: string) {
     setInput(`${writtenRef.current} ${text}`.trim());
   }

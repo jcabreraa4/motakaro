@@ -4,7 +4,7 @@ import { api } from '@workspace/backend/_generated/api';
 
 import { runConvex } from '@/server/run-convex';
 
-// Vercel Locates Visitors by Their IP, Which Is Never Stored
+// Location From Vercel
 export async function saveLocation() {
   // Obtain Location
   const headersList = await headers();

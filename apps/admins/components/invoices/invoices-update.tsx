@@ -11,7 +11,7 @@ interface InvoicesUpdateProps {
   children: React.ReactNode;
 }
 
-// Name and Amount Come From the Payment, so They Can Not Be Changed
+// Payment Fields Are Fixed
 export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
   const updateInvoice = useMutation(api.invoices.update);
 

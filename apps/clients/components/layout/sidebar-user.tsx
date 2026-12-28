@@ -59,7 +59,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
   const client = useQuery(api.clients.clientGet, isLoaded ? {} : 'skip');
   const updateClient = useMutation(api.clients.clientUpdate);
 
-  // Name the Person in Sentry by ID Only
+  // Only the ID
   useEffect(() => {
     setUser(userId ? { id: userId, organization: orgId } : null);
   }, [userId, orgId]);

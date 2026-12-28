@@ -1,4 +1,4 @@
-// Eve Turns the Text Into a Recording
+// Text to Audio
 export async function speakText(baseUrl: string, token: string, text: string) {
   const response = await fetch(`${baseUrl}/eve/v1/speak/text`, {
     method: 'POST',

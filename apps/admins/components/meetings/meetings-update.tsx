@@ -16,7 +16,7 @@ interface MeetingsUpdateProps {
   children: React.ReactNode;
 }
 
-// Name and Date Come From Cal.com, so They Can Not Be Changed Here
+// Cal.com Fields Are Fixed
 export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
   const updateMeeting = useMutation(api.meetings.update);
 

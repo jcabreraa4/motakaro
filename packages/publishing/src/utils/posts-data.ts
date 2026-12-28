@@ -11,7 +11,7 @@ export const postsStatuses: Option<Post['status']>[] = [
   { value: 'failed', label: 'Failed' }
 ];
 
-// X Can Have a Shorter Text
+// Shorter Text for X
 export function getPostText(post: Pick<Post, 'content' | 'twitterContent'>, platform?: Account['platform']) {
   return (platform === 'twitter' && post.twitterContent) || post.content;
 }
@@ -20,7 +20,7 @@ export function getPostPlatforms(post: Pick<ClientPost, 'accounts'>) {
   return [...new Set(post.accounts.map(({ platform }) => platform))];
 }
 
-// Drafts Can Keep the Date They Had
+// Drafts Can Have Dates
 export function getPostDate(post: Pick<ClientPost, 'status' | 'date'>) {
   return post.date && post.status !== 'draft' ? format(new Date(post.date), 'MMM dd, yyyy, HH:mm') : undefined;
 }

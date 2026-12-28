@@ -14,7 +14,7 @@ interface AccountsConnectProps {
   children: React.ReactElement<{ disabled?: boolean; onClick?: () => void }>;
 }
 
-// The Person Signs In on Another Tab, and the Account Appears Here by Itself
+// Signs In on Another Tab
 export function AccountsConnect({ platform, organizationId, children }: AccountsConnectProps) {
   const connectAccount = useAction(api.accounts.connect);
 

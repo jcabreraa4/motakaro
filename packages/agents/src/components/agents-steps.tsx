@@ -7,7 +7,7 @@ interface AgentsStepsProps {
   children: React.ReactNode[];
 }
 
-// Only the Current One While It Works, and Then All of Them in One Line
+// Current One, Then All
 export function AgentsSteps({ running, waiting, children }: AgentsStepsProps) {
   if (running && waiting) {
     return (

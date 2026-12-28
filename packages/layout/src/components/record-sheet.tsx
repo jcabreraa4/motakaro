@@ -22,13 +22,13 @@ interface RecordSheetProps<Info> {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
   trigger?: React.ReactNode;
-  secondary?: React.ReactNode; // Another Button Over the Main One
-  open?: boolean; // Without a Trigger, Needs a New Key in Each Opening to Start Again
+  secondary?: React.ReactNode; // Second Button
+  open?: boolean; // Needs a New Key
   onOpenChange?: (open: boolean) => void;
   children: (info: Info, setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode;
 }
 
-// Form to Create or Update Any Record, Its Fields Are the Children
+// Creates or Updates Records
 export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, secondary, open, onOpenChange, children }: RecordSheetProps<Info>) {
   const { label, hint, target, icon: Icon } = actions[action];
 
@@ -38,7 +38,7 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
 
   function handleOpen(value: boolean) {
     (onOpenChange ?? setIsOpen)(value);
-    if (action === 'update' && value) setInfo(original); // Drafts of New Records Are Kept
+    if (action === 'update' && value) setInfo(original); // Keep New Drafts
   }
 
   async function handleSave() {

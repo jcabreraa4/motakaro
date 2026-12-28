@@ -8,7 +8,7 @@ interface PostsTextProps {
   title: string;
   value?: string;
   placeholder: string;
-  limit: number; // The Exact Rules Are Checked Before Publishing
+  limit: number; // Approximate Limits
   onUpdate: (value: string) => void;
 }
 

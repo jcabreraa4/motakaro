@@ -6,7 +6,7 @@ interface AgentsExcerptProps {
   isRemoved?: boolean;
 }
 
-// Part of a Document That Changes
+// Changed Part
 export function AgentsExcerpt({ text, isRemoved }: AgentsExcerptProps) {
   return (
     <AgentsText

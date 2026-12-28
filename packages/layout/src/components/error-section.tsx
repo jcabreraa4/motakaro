@@ -12,7 +12,7 @@ interface ErrorSectionProps {
   reset: () => void;
 }
 
-// Only Takes the Place of the Page, the Sidebar Stays
+// Keeps the Sidebar
 export function ErrorSection({ error, reset }: ErrorSectionProps) {
   useEffect(() => {
     captureException(error);

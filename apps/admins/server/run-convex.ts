@@ -13,7 +13,7 @@ export async function runConvex() {
   const token = await getToken({ template: 'convex' });
   if (!token) throw new Error('Unauthorized');
 
-  // One client per call, so auth is never shared between requests
+  // One Client per Request
   const convex = new ConvexHttpClient(env.NEXT_PUBLIC_CONVEX_URL);
   convex.setAuth(token);
 

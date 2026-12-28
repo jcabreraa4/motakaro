@@ -8,11 +8,11 @@ import type { PickerMedia } from '@workspace/ui/components/custom/media-picker';
 
 import { useUpload } from '@/hooks/use-upload';
 
-// The Files of Motakaro or of an Organization, to Choose One
+// Files to Choose
 export function useMedia(organizationId?: Id<'organizations'>): PickerMedia {
   const uploadFile = useUpload(organizationId);
 
-  const [picking, setPicking] = useState(false); // Loads the Files on the First Opening
+  const [picking, setPicking] = useState(false); // Load on First Opening
 
   const { records: multimedia, pages } = usePages(api.multimedia.browse, picking ? { search: '', organizationId } : 'skip');
   const files = multimedia?.map((file) => ({ ...file, hidden: !!organizationId && !file.clientVisible }));

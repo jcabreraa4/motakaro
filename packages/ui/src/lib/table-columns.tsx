@@ -71,7 +71,7 @@ function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper
   };
 }
 
-// Defined Once Outside the Components, so Their Cells Keep Their State
+// Define Outside Components
 export function createColumns<T extends TableRecord>(getColumns: (helper: ReturnType<typeof createHelper<T>>) => TableColumn<T>[]) {
   return getColumns(createHelper(createColumnHelper<TableFeatures, T>()));
 }

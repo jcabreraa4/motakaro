@@ -76,7 +76,7 @@ export function UploadDialog({ onCreate, onSuccess, children }: UploadDialogProp
   async function uploadItem({ url, file, isPublic }: UploadItem) {
     updateItem(url, { state: 'uploading', loaded: 0, error: undefined });
     try {
-      // Browsers leave the type of unknown files empty
+      // Unknown Types Are Empty
       const type = file.type || 'application/octet-stream';
       const uploadFile = isPublic ? uploadPublic : uploadPrivate;
       const key = await uploadFile(new File([file], file.name, { type }), {

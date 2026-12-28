@@ -17,7 +17,7 @@ const nameFields = [
   { key: 'surname', label: 'Surname', placeholder: 'Doe' }
 ] as const;
 
-// The Role Only Exists Inside an Organization
+// Only Inside an Organization
 type ClientWithRole = Client & Partial<Pick<Membership, 'role'>>;
 
 function getInfo(client: ClientWithRole) {

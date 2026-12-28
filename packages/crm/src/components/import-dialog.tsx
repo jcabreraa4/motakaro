@@ -25,7 +25,7 @@ interface ImportDialogProps<Key extends string> {
   onImport: (records: ({ name: string } & Partial<Record<Key, string>>)[]) => Promise<number>; // Returns How Many Are New
 }
 
-// Creates Records From a File, After Choosing What Each Column Is
+// Creates Records From CSV
 export function ImportDialog<Key extends string>({ title, fields, open, onOpenChange, onImport }: ImportDialogProps<Key>) {
   const [file, setFile] = useState<CsvFile>();
   const [columns, setColumns] = useState<Record<string, string>>({}); // By Field
@@ -64,7 +64,7 @@ export function ImportDialog<Key extends string>({ title, fields, open, onOpenCh
       )
     );
 
-    // Import in Parts, the Ones Already Saved Are Skipped When Trying Again
+    // Import in Parts
     try {
       let created = 0;
       for (let index = 0; index < rows.length; index += batchSize) {

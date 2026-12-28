@@ -5,14 +5,14 @@ import { captureException } from '@sentry/nextjs';
 
 const interval = 50 * 1000;
 
-// Says That the Person Is Connected While the App Is Open
+// Marks the Person as Connected
 export function usePresence(update: (args: Record<string, never>) => Promise<unknown>) {
   const { userId } = useAuth();
 
   useEffect(() => {
     if (!userId) return;
 
-    // Only the First Error Is Reported, or a Forgotten Tab Would Send One Every Time
+    // Report Only First Error
     let isReported = false;
     function handleUpdate() {
       update({}).catch((error) => {

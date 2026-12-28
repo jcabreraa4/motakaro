@@ -1,9 +1,9 @@
-// Shared by the Browser and the Server
+// Browser and Server
 export const sentryOptions = {
-  // One in Ten Requests Is Measured
+  // One in Ten Requests
   tracesSampleRate: 0.1,
-  // Files Redirect to R2, Which Rejects the Headers of Sentry
+  // R2 Rejects Sentry Headers
   tracePropagationTargets: [/^\/(?!api\/multimedia\/)/],
-  // Never Send IPs, Cookies or Headers
+  // Never Send Personal Data
   sendDefaultPii: false
 };

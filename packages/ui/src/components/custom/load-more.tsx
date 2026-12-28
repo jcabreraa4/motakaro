@@ -8,7 +8,7 @@ export interface LoadMoreProps {
   loadMore: () => void;
 }
 
-// Loads the Next Records Before Reaching the End, the Parent Is What Scrolls
+// Loads Before the End
 export function LoadMore({ hasMore, loadMore, className }: LoadMoreProps & { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 

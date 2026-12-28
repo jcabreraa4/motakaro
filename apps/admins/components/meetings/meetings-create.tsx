@@ -21,7 +21,7 @@ export function MeetingsCreate({ children }: { children: React.ReactNode }) {
 
   const [info, setInfo] = useState(emptyInfo);
 
-  // Motakaro Has to Choose the Organization
+  // Motakaro Chooses the Organization
   const organization = activeOrganization ?? organizations?.find((organization) => organization.clerkId === info.organizationClerkId);
 
   async function handleCreate(booking: BookingData) {

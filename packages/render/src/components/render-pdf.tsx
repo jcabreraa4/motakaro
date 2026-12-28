@@ -55,7 +55,7 @@ export function RenderPdf({ src, fill, className, onError }: RenderPdfProps) {
   );
 }
 
-// Draws the Page Only While It Is Near the Screen, so Long Documents Stay Fast
+// Draw Only Near the Screen
 function RenderPage({ pageNumber }: { pageNumber: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);

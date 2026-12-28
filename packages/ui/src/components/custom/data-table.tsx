@@ -9,7 +9,7 @@ import { cn } from '@workspace/ui/lib/utils';
 
 const sortIcons = { asc: ArrowUpIcon, desc: ArrowDownIcon };
 
-// Long Lists That the Backend Sends in Parts, Already Sorted
+// Sorted by the Backend
 export interface TablePages extends LoadMoreProps {
   sort?: ColumnSort;
   onSort?: (sort?: ColumnSort) => void; // Not Available in Searches
@@ -18,7 +18,7 @@ export interface TablePages extends LoadMoreProps {
 interface DataTableProps<T extends TableRecord> {
   columns: TableColumn<T>[];
   records: T[];
-  pages?: TablePages; // The Rest Are Complete and Sorted Here
+  pages?: TablePages; // Sorted Here by Default
   onOpen?: (record: T) => void;
 }
 

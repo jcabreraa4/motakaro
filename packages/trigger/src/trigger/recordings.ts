@@ -21,7 +21,7 @@ export interface SavedRecording {
 
 const type = 'video/mp4';
 
-// Cal.com Removes Its Recordings After 30 Days. They Go Through the Disk, Since They Do Not Fit in Memory
+// Too Large for Memory
 export const saveRecording = task({
   id: 'save-recording',
   maxDuration: 1800,

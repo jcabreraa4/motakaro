@@ -19,9 +19,9 @@ export default clerkMiddleware(async (auth, req) => {
 
 export const config = {
   matcher: [
-    // Skip Next.js internals, Sentry and all static files, unless found in search params
+    // Skip Internals and Static Files
     '/((?!_next|monitoring$|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run for API routes
+    // Always Run for API Routes
     '/(api|trpc)(.*)'
   ]
 };

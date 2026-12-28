@@ -5,7 +5,7 @@ import { useMath } from '@workspace/agents/hooks/use-math';
 import { formatMath } from '@workspace/agents/utils/format-math';
 import { cn } from '@workspace/ui/lib/utils';
 
-// Plain Tags Get Their Style From Typeset
+// Styled by Typeset
 const components: Components = {
   ul: 'ul',
   ol: 'ol',

@@ -9,7 +9,7 @@ const markdown = z.string().min(1).describe('Only the new blocks. Images go alon
 const from = z.string().describe('Id of the first block');
 const to = z.string().optional().describe('Id of the last block, when there are several');
 
-// Texts That Are Already Written Never Change by Mistake
+// Never Overwrite by Mistake
 const change = z.discriminatedUnion('action', [z.strictObject({ action: z.literal('add'), markdown, before: z.string().optional().describe('Id of the block that goes after, or omit it to write at the end') }), z.strictObject({ action: z.literal('replace'), markdown, from, to }), z.strictObject({ action: z.literal('delete'), from, to })]);
 
 const prompts = { add: 'Add this text?', replace: 'Replace this text?', delete: 'Delete this text?' };

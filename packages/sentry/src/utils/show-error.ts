@@ -8,7 +8,7 @@ export function showError(error: unknown) {
   toast.error('Something went wrong.');
 }
 
-// Expected Errors of Convex Explain What Happened
+// Convex Errors Explain Themselves
 export function showConvexError(error: unknown) {
   if (error instanceof ConvexError && typeof error.data === 'string') toast.error(error.data);
   else showError(error);

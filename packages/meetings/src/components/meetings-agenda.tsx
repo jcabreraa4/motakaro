@@ -31,12 +31,12 @@ export function MeetingsAgenda<T extends MeetingData>({ meetings, pages, calenda
   const bookedDates = calendar.records.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected').map((meeting) => new Date(meeting.start));
 
   function handleMonth(month: Date) {
-    setDay(undefined); // Its Meetings Are Not Loaded in Other Months
+    setDay(undefined); // Other Months Are Not Loaded
     calendar.onMonthChange(month);
   }
 
   return (
-    // Adapts to the Section Width, the Chatbot Can Be Open
+    // Adapts to Section Width
     <section className="@container min-h-0 flex-1">
       <div className="flex h-full">
         <aside className="hidden w-92 shrink-0 overflow-y-auto border-r pr-6 @3xl:block">

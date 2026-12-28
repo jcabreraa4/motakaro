@@ -2,7 +2,7 @@ import type { SessionHistoryMessage } from 'eve/channels';
 import { type EveMessagePart, type SessionStreamEvent, conversationOf } from 'eve/client';
 import { sessions } from 'eve/server';
 
-// Attached Files Stay in Their Thread, Only the Name Is Copied
+// Copy Only File Names
 export const threadFile = 'thread:file';
 
 function copyPart(part: EveMessagePart) {
@@ -18,7 +18,7 @@ function copyPart(part: EveMessagePart) {
   }
 }
 
-// Conversation of a Thread Until One of Its Messages
+// Thread Until a Message
 export async function copyHistory(sessionId: string, messageId: string) {
   // Obtain Messages
   const events: SessionStreamEvent[] = [];

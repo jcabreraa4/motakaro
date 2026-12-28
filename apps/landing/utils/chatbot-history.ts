@@ -2,11 +2,11 @@ import type { UIMessage } from 'ai';
 
 import { chatbotLimits } from '@/utils/chatbot-limits';
 
-// Chatbot History, trimmed so that older messages never get a new one rejected
+// History Within the Limits
 
 const droppedNote = '[Earlier attachment removed]';
 
-// Attachments as base64, leaving the rest of the body for text
+// Attachments as Base64
 const filesBudget = chatbotLimits.filesSize * 1.5;
 
 function textLength(parts: UIMessage['parts']) {
@@ -19,12 +19,12 @@ export function fitChatbotHistory(messages: UIMessage[]) {
   let textLeft = chatbotLimits.totalText;
   let bytesLeft = chatbotLimits.bodySize - JSON.stringify({ messages: [] }).length;
 
-  // Newest messages take the budgets first
+  // Newest Messages First
   for (const message of messages.slice(-chatbotLimits.messages).reverse()) {
     let parts: UIMessage['parts'];
 
     if (message.role === 'assistant') {
-      // Only the text is needed by the model
+      // Keep Only Text
       const text = message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
       parts = text ? [{ type: 'text', text: text.slice(0, chatbotLimits.assistantText) }] : [];
     } else {
@@ -36,7 +36,7 @@ export function fitChatbotHistory(messages: UIMessage[]) {
         return true;
       });
 
-      // Leave Note, which also keeps a message with only files valid
+      // Leave Note
       if (parts.length < message.parts.length) {
         const content = parts.filter((part) => part.type !== 'text' || part.text.trim());
         const fits = textLength(content) + droppedNote.length <= chatbotLimits.userText;
@@ -44,7 +44,7 @@ export function fitChatbotHistory(messages: UIMessage[]) {
       }
     }
 
-    // Stop at the oldest message that fits, counting its comma
+    // Stop When Full
     const fitted = { ...message, parts };
     textLeft -= textLength(parts);
     bytesLeft -= new TextEncoder().encode(JSON.stringify(fitted)).length + 1;

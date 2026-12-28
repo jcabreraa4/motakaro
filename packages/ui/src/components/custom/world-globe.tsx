@@ -4,7 +4,7 @@ import type { StyleSpecification } from 'maplibre-gl';
 
 import { Map, type MapProps } from '@workspace/ui/components/map';
 
-// Natural Earth Countries, Public Domain and Without Attribution
+// Natural Earth, Public Domain
 const countries = new URL('@workspace/assets/countries.json', import.meta.url).toString();
 
 function getStyle(water: string, land: string, border: string): StyleSpecification {

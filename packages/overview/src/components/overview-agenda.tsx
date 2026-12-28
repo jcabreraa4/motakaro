@@ -35,12 +35,12 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
   const shownTasks = day ? openTasks.filter((task) => task.due && isSameDay(parseISO(task.due), day)) : openTasks;
 
   function handleMonth(month: Date) {
-    setDay(undefined); // Its Meetings Are Not Loaded in Other Months
+    setDay(undefined); // Other Months Are Not Loaded
     calendar.onMonthChange(month);
   }
 
   return (
-    // Adapts to the Section Width, the Chatbot Can Be Open
+    // Adapts to Section Width
     <InsetSection className="@container p-0 md:p-0">
       <div className="flex h-full flex-col @3xl:flex-row">
         <aside className="shrink-0 space-y-6 overflow-y-auto p-3 pb-0 md:p-4 md:pb-0 @3xl:w-96 @3xl:border-r @3xl:p-6">

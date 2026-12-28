@@ -12,7 +12,7 @@ export function messageKey({ id, metadata }: EveMessage) {
   return metadata?.historyId ? `copy:${metadata.historyId}` : id;
 }
 
-// Shown Until Eve Sends Its Own Copy, Which Has No Reasoning
+// Shown Until Eve Answers
 function copyMessage({ id, role, parts }: EveMessage): EveMessage {
   return { id: `copy:${id}`, role, parts: parts.filter((part) => part.type !== 'reasoning'), metadata: { status: 'complete', imported: true, historyId: id } };
 }

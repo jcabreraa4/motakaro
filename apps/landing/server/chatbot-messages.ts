@@ -3,11 +3,11 @@ import { z } from 'zod';
 
 import { chatbotLimits } from '@/utils/chatbot-limits';
 
-// Unknown keys are stripped, so clients cannot send provider options
+// Removes Unknown Keys
 
 const textPart = z.object({ type: z.literal('text'), text: z.string() });
 
-// Only inline files, a remote url would be fetched by the server or the provider
+// Never Remote Urls
 const filePart = z
   .object({
     type: z.literal('file'),
@@ -17,7 +17,7 @@ const filePart = z
   })
   .refine((part) => part.url.startsWith(`data:${part.mediaType};base64,`));
 
-// Sent back by the chat history, but not needed by the model
+// Not Needed by the Model
 const ignoredPart = z.object({ type: z.enum(['step-start', 'reasoning']) });
 
 function textLength(parts: { type: string; text?: string }[]) {

@@ -3,7 +3,7 @@ import { type WebFetchToolOutput, webFetch } from 'eve/tools/web_fetch';
 
 import { scrapePage } from '@workspace/records/utils/firecrawl';
 
-// Pages That Do Not Exist Are Not Tried Again
+// Never Retry Missing Pages
 const isBlocked = (content: string) => /^Request failed with status code: (?!404|410)/.test(content);
 
 export function fetchPage(firecrawlKey: string) {

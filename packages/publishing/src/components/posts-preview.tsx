@@ -8,7 +8,7 @@ import { Button } from '@workspace/ui/components/button';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { cn } from '@workspace/ui/lib/utils';
 
-// As It Is Seen in One Account, With How It Went
+// Preview of One Account
 function PostsCard({ post, account }: { post: ClientPost; account?: Account }) {
   const text = getPostText(post, account?.platform);
   const result = post.results.find(({ accountId }) => accountId === account?._id);

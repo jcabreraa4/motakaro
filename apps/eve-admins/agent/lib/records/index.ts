@@ -24,7 +24,7 @@ import { posts } from '@/agent/lib/records/posts';
 import { resources } from '@/agent/lib/records/resources';
 import { tasks } from '@/agent/lib/records/tasks';
 
-// Sections of the App That the Agent Can Use
+// Sections of the Agent
 export const workspace: Workspace = {
   sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, resources, clients, organizations, invitations, invoices, conversations, notifications, admins },
   filters: {

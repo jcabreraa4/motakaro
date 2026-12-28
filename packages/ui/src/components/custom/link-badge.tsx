@@ -5,7 +5,7 @@ interface LinkBadgeProps {
   href: string;
 }
 
-// Opens on Its Own, Also Inside a Row That Opens Its Record
+// Opens Without the Row
 export function LinkBadge({ text, href }: LinkBadgeProps) {
   if (!text) return <span className="text-muted-foreground">None</span>;
 

@@ -2,12 +2,12 @@ import type { ComponentType } from 'react';
 
 import type { EveToolPart } from 'eve/react';
 
-// How Each App Shows Its Records
+// Records of Each App
 export interface AgentsRecords {
   sections: Record<string, ComponentType<{ id: string }>>;
-  previews?: Record<string, ComponentType<{ id: string }>>; // Before an Approval, When the Card Is Not Enough
-  names: Record<string, string>; // Of the Ids Inside Other Records
-  fieldNames: Record<string, ComponentType<{ id: string }>>; // By Field, for the Ones With Too Many to Load Them All
+  previews?: Record<string, ComponentType<{ id: string }>>; // Shown Before an Approval
+  names: Record<string, string>; // Names of Other Ids
+  fieldNames: Record<string, ComponentType<{ id: string }>>; // Loaded One by One
   Excerpt: ComponentType<{ id: string; from: string; to?: string }>; // Text Before the Change
 }
 
@@ -18,7 +18,7 @@ export interface RecordRef {
 
 const changeTools = ['create_record', 'update_record', 'write_text'];
 
-// Records That the Tool Leaves in the Chat
+// Records in the Chat
 export function recordRefs(part: EveToolPart): RecordRef[] {
   if (part.state !== 'completed') return [];
 
@@ -27,7 +27,7 @@ export function recordRefs(part: EveToolPart): RecordRef[] {
     return ids.map((id) => ({ section, id }));
   }
 
-  // Some Are Created Later by Another Service, so They Have No Id Yet
+  // Some Have No Id Yet
   if (!changeTools.includes(part.name)) return [];
   const { section, id } = part.output as Partial<RecordRef>;
   return section && id ? [{ section, id }] : [];

@@ -22,7 +22,7 @@ export function listCompanies({ convex }: RecordsContext, search = '', organizat
   return listPages((paginationOpts) => convex.query(api.companies.browse, { search, organizationId, paginationOpts }));
 }
 
-// Shared by Both Agents, Admins Also Chooses the Organization
+// Shared by Both Agents
 export const companies = defineSection({
   name: 'company',
   hasSearch: true,

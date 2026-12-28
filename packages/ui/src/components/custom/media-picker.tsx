@@ -12,14 +12,14 @@ export interface PickerFile {
   name: string;
   type: string;
   url: string;
-  hidden?: boolean; // Not in the Library of the Clients
+  hidden?: boolean; // Only in Admins
 }
 
-// The Files of Multimedia, Each App Gives Its Own
+// Files of Each App
 export interface PickerMedia {
   files?: PickerFile[];
   pages: LoadMoreProps;
-  onOpen: () => void; // Loads the Files on the First Opening
+  onOpen: () => void; // Load on First Opening
   onUpload: (file: File) => Promise<string>;
   onError: (error: unknown) => void;
 }
@@ -30,7 +30,7 @@ interface MediaPickerProps extends PickerMedia {
   renderTrigger: (uploading: boolean) => React.ReactNode;
 }
 
-// Uploads a File or Takes One From Multimedia
+// Upload or Choose
 export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen, onUpload, onError, onSelect, renderTrigger }: MediaPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -66,7 +66,7 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
       <PopoverTrigger asChild>{renderTrigger(uploading)}</PopoverTrigger>
       <PopoverContent
         align="start"
-        onCloseAutoFocus={(e) => e.preventDefault()} // Keeps the Focus in the Document
+        onCloseAutoFocus={(e) => e.preventDefault()} // Keep Document Focus
         className="gap-1 p-1"
       >
         <input

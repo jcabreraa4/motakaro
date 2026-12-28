@@ -16,7 +16,7 @@ interface AgentsPermissionProps {
   onPermission: (permission: Permission) => Promise<unknown>;
 }
 
-// What the Agent Does Without Asking
+// Allowed Without Asking
 export function AgentsPermission({ permission = 'ask', onPermission }: AgentsPermissionProps) {
   const { label, icon: Icon } = permissions[permission];
 

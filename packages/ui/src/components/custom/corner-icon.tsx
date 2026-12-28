@@ -8,7 +8,7 @@ interface CornerIconProps {
   className?: string;
 }
 
-// Sits on the Corner of an Icon or Avatar, the Parent Is Relative
+// Needs a Relative Parent
 export function CornerIcon({ icon: Icon, label, className }: CornerIconProps) {
   return (
     <Icon

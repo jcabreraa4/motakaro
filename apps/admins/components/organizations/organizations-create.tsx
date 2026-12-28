@@ -34,7 +34,7 @@ export function OrganizationsCreate({ children }: { children: React.ReactNode })
             label="Name"
             placeholder="Untitled Organization"
             value={info.name}
-            onValueChange={(name) => setInfo({ name, slug: info.slug === getSlug(info.name) ? getSlug(name) : info.slug })} // Slug Follows the Name Until Edited
+            onValueChange={(name) => setInfo({ name, slug: info.slug === getSlug(info.name) ? getSlug(name) : info.slug })} // Follow Name Until Edited
           />
           <TextField
             label="Slug"

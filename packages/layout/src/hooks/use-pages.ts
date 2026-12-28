@@ -7,7 +7,7 @@ import type { TablePages } from '@workspace/ui/components/custom/data-table';
 
 const pageSize = 50;
 
-// Long Lists That Arrive in Parts, Undefined Until the First One
+// Lists That Arrive in Parts
 export function usePages<Query extends PaginatedQueryReference>(query: Query, args: Omit<PaginatedQueryArgs<Query>, 'sort'> | 'skip') {
   const { isLoaded } = useAuth();
 
@@ -21,7 +21,7 @@ export function usePages<Query extends PaginatedQueryReference>(query: Query, ar
     if (isEmpty) loadMore(pageSize);
   }, [isEmpty, loadMore]);
 
-  // Keep the Last Results While the Next Ones Arrive, Except When the Page Is of Another Organization
+  // Keep Last Results While Loading
   const { search, organizationId } = args as Record<string, unknown>;
   const [last, setLast] = useState<{ organizationId: unknown; results: PaginatedQueryItem<Query>[] }>();
   if (!isLoading && (last?.results !== results || last.organizationId !== organizationId)) setLast({ organizationId, results });

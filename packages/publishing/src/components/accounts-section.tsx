@@ -13,7 +13,7 @@ import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
 
-// The Organization Is Only Needed in Admins
+// Organization Only in Admins
 export function AccountsSection({ organizationId }: { organizationId?: Id<'organizations'> }) {
   const { isLoaded } = useAuth();
   const accounts = useQuery(api.accounts.list, isLoaded ? { organizationId } : 'skip');

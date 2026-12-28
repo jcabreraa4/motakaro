@@ -33,7 +33,7 @@ export default withSentryConfig(nextConfig, {
   project: 'motakaro-landing',
   silent: !process.env.CI,
   widenClientFileUpload: true,
-  tunnelRoute: '/monitoring', // Ad Blockers Stop Requests to Sentry
+  tunnelRoute: '/monitoring', // Avoids Ad Blockers
   webpack: {
     treeshake: {
       removeDebugLogging: true

@@ -22,7 +22,7 @@ const Image = ImageResize.extend({
     return {
       ...attributes,
       src: sourceAttribute,
-      // Styles Also Apply Without the Editor, as in the Landing
+      // Styles Without the Editor
       containerStyle: { ...attributes.containerStyle, renderHTML: ({ containerStyle: style }: Style) => ({ containerstyle: style, style }) },
       wrapperStyle: { ...attributes.wrapperStyle, renderHTML: ({ wrapperStyle }: Style) => ({ wrapperstyle: wrapperStyle }) }
     };

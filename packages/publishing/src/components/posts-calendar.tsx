@@ -39,11 +39,11 @@ interface PostsCalendarProps {
 }
 
 export function PostsCalendar({ calendar: { month, onMonthChange, records }, path }: PostsCalendarProps) {
-  const posts = records.filter(({ status }) => status !== 'draft'); // Drafts Can Keep the Date They Had
+  const posts = records.filter(({ status }) => status !== 'draft'); // Drafts Can Have Dates
   const days = eachDayOfInterval({ start: startOfWeek(month), end: endOfWeek(endOfMonth(month)) }).map((date) => ({ date, posts: posts.filter((post) => isSameDay(new Date(post.date!), date)) }));
 
   return (
-    // Adapts to the Section Width, the Chatbot Can Be Open
+    // Adapts to Section Width
     <InsetSection className="@container flex flex-col gap-3 overflow-y-auto">
       <div className="flex items-center gap-1">
         <h2 className="flex-1 truncate text-lg font-semibold">{format(month, 'MMMM yyyy')}</h2>

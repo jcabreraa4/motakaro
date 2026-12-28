@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { showError } from '@workspace/sentry/utils/show-error';
 
-// Only One Answer Is Read at a Time
+// One at a Time
 const current = { stop: () => {} };
 
 export function useSpeech(onSpeak: (text: string) => Promise<Blob>) {
@@ -19,7 +19,7 @@ export function useSpeech(onSpeak: (text: string) => Promise<Blob>) {
     current.stop();
     current.stop = stop;
 
-    // Opened on Click, Since Safari Blocks Later Sounds
+    // Safari Needs a Click
     const context = new AudioContext();
     contextRef.current = context;
     setStatus('loading');

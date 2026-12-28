@@ -14,7 +14,7 @@ interface DocumentsEditorProps {
   id: Cursor['target'];
 }
 
-// Also Writes the Text of the Resources
+// Documents and Resources
 export function DocumentsEditor({ id }: DocumentsEditorProps) {
   const { setTiptap } = useTiptap();
 

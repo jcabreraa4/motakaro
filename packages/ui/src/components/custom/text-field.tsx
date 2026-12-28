@@ -13,7 +13,7 @@ interface TextFieldProps {
   isChanged?: boolean; // Marks the Changes
   multiline?: boolean;
   disabled?: boolean;
-  action?: React.ReactNode; // At the End of the Label
+  action?: React.ReactNode; // End of the Label
   className?: string;
 }
 

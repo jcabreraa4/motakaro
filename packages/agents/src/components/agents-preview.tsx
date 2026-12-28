@@ -26,13 +26,13 @@ interface AgentsPreviewProps {
   records: Records;
 }
 
-// Shows the Real Record, Not What the Agent Says About It
+// Shows the Real Record
 export function AgentsPreview({ part, records }: AgentsPreviewProps) {
   if (!recordTools.includes(part.name)) return null;
 
   const { id, record, reason, change, ...input } = part.input as RecordInput;
   const { section, ...fields } = record ?? { section: input.section!, reason, markdown: change?.markdown };
-  const written = Object.entries(fields).filter(([field, value]) => value !== undefined && !isAsked(field, value) && (id || String(value))); // Empty Ones Only Matter in Changes
+  const written = Object.entries(fields).filter(([field, value]) => value !== undefined && !isAsked(field, value) && (id || String(value))); // Empty Only in Changes
 
   const Preview = records.previews?.[section];
 

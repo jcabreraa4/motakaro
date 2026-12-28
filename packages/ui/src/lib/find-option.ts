@@ -3,7 +3,7 @@ export interface Option<T extends string = string> {
   label: string;
 }
 
-// The Url Can Have Any Text
+// Ignores Unknown Values
 export function findOption<T extends string>(options: Option<T>[], value: string) {
   return options.find((option) => option.value === value)?.value;
 }

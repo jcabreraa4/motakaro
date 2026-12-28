@@ -7,7 +7,7 @@ import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
 
-// Only for the Leads of Motakaro, the Ones of the Clients Do Not Meet With the Team
+// Only Leads of Motakaro
 export function PeopleMeetings({ email }: { email: string }) {
   const { push } = useRouter();
 

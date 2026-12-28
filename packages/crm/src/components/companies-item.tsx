@@ -6,7 +6,7 @@ import type { Company } from '@workspace/backend/schema';
 import { CompaniesMenu } from '@workspace/crm/components/companies-menu';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
 
-// In the Lists and in the Chat
+// In Lists and Chat
 export function CompaniesItem({ company }: { company: Company }) {
   const getPath = useCrmPath();
   const openPath = useOpenPath();

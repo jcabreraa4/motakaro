@@ -5,7 +5,7 @@ import { formatDate } from '@workspace/records/utils/dates';
 import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
-// They Join Through an Invitation, so They Are Not Created Here
+// Created Through Invitations
 export const clients = defineSection({
   name: 'client',
   async list({ convex }, { organizationId }) {
