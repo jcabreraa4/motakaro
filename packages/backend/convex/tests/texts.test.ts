@@ -45,7 +45,7 @@ describe('Convex texts', () => {
     await write({ markdown: 'Second **paragraph**.', before: last!.id });
     expect(await texts()).toEqual(['# Proposal', 'First paragraph.', 'Second **paragraph**.', 'Last paragraph.']);
 
-    // Verify Replace, the Other Blocks Keep Their Id
+    // Verify Replace
     await write({ markdown: '## Prices', from: first!.id });
     expect(await texts()).toEqual(['# Proposal', '## Prices', 'Second **paragraph**.', 'Last paragraph.']);
 

@@ -11,7 +11,7 @@ import { verifyWebhook } from '../signer';
 type MembershipsRole = Infer<typeof membershipsRole>;
 type OrganizationsPlan = Infer<typeof organizationsPlan>;
 
-// The First Email Is Not Always the Primary One
+// Find Primary Email
 function obtainEmail(user: UserJSON) {
   const email = user.email_addresses.find((email) => email.id === user.primary_email_address_id);
   return (email ?? user.email_addresses[0]!).email_address;
@@ -143,14 +143,14 @@ export const clerkClients = httpAction(async (ctx, request) => {
     const clerkId = event.data.payer?.organization_id;
     if (!clerkId) return new Response(null, { status: 200 });
 
-    // Ignore Downgrades, Only a Cancellation Goes Back to the Free Plan
+    // Ignore Downgrades
     const { subscriptionItems } = await clerk.billing.getOrganizationBillingSubscription(clerkId);
     if (!subscriptionItems.some((item) => item.plan?.slug === 'inactive')) return new Response(null, { status: 200 });
 
     // Notify Cancellation
     await ctx.runMutation(internal.organizations.internalCancel, { clerkId });
   } else if (event.type === 'paymentAttempt.updated' && event.data.status === 'failed' && event.data.charge_type === 'recurring') {
-    // The Checkout Already Shows Its Own Failures
+    // Checkout Shows Failures
     const organizationClerkId = event.data.payer.organization_id;
     if (!organizationClerkId) return new Response(null, { status: 200 });
 
@@ -168,7 +168,7 @@ export const clerkClients = httpAction(async (ctx, request) => {
     await ctx.runMutation(internal.invoices.internalCreate, {
       clerkId: event.data.id,
       name: `${event.data.subscription_items[0]?.plan?.name ?? 'Subscription'} Plan`,
-      amount: event.data.totals.grand_total.amount / 100, // Clerk sends cents
+      amount: event.data.totals.grand_total.amount / 100, // Clerk Sends Cents
       organizationClerkId
     });
   }

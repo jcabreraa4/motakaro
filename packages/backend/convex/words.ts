@@ -1,6 +1,6 @@
-const maxTerms = 16; // Limit of Convex in Each Search
+const maxTerms = 16; // Convex Search Limit
 
-// Searches and Names Are Compared Without Accents or Capitals
+// Without Accents or Capitals
 export function toWords(...texts: (string | undefined)[]) {
   return texts
     .filter(Boolean)
@@ -11,14 +11,14 @@ export function toWords(...texts: (string | undefined)[]) {
     .trim();
 }
 
-// Every Word Has to Appear, in Any Order
+// Every Word, Any Order
 export function matchesWords(words: string, search: string) {
   return toWords(search)
     .split(/\s+/)
     .every((word) => words.includes(word));
 }
 
-// What the Search Indexes of Convex Receive
+// Terms for Convex
 export function toTerms(search: string) {
   return toWords(search)
     .split(/[^\p{L}\p{N}]+/u)

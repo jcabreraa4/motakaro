@@ -27,7 +27,7 @@ describe('Convex people and companies', () => {
     const { organizationId, own, foreign, internal } = await seedPeople(t);
     const client = asClient(t);
 
-    // Verify Reads, Asking for Another Organization Changes Nothing
+    // Verify Reads
     const people = async (args = {}) => (await client.query(api.people.browse, { ...firstPage, ...args })).page.map(({ _id }) => _id);
     const companies = async (args = {}) => (await client.query(api.companies.browse, { ...firstPage, ...args })).page.map(({ _id }) => _id);
     const { organizationId: foreignId } = (await t.run((ctx) => ctx.db.get(foreign.person)))!;
@@ -94,7 +94,7 @@ describe('Convex people and companies', () => {
       { name: ' Leo ', surname: 'Díaz', email: 'leo@acme.com', company: 'ACME' }, // Company by Its Name
       { name: 'Leo', email: 'Leo@acme.com' }, // Repeated in the File
       { name: 'Eva', company: 'Acme Spain', website: 'https://acme.com/team' }, // Company by Its Website
-      { name: 'Iris', company: 'Acme', website: 'acme.es' }, // Another One With the Same Name
+      { name: 'Iris', company: 'Acme', website: 'acme.es' }, // Same Name
       { name: 'Noa', company: 'Nortia' },
       { name: 'Max', company: 'nortia ', phone: '' },
       { name: ' ', email: 'nobody@acme.com' }
@@ -190,7 +190,7 @@ describe('Convex search of emails and phones', () => {
     const id = await admin.mutation(api.people.create, { name: 'Leo', surname: 'Gil', role: 'CEO', companyId: own.company, organizationId });
     const get = () => admin.query(api.people.get, { id });
 
-    // Verify Search, Never Twice at the Same Time
+    // Verify Single Search
     await admin.action(api.people.enrich, { id, fields: ['email'] });
     expect(fullenrich.mock.calls[0]![1].data).toEqual([{ first_name: 'Leo', last_name: 'Gil', company_name: 'Acme', domain: 'acme.com', enrich_fields: ['contact.work_emails'], custom: { person_id: id } }]);
     await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Already searching.');
@@ -219,7 +219,7 @@ describe('Convex search of emails and phones', () => {
     await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Add their LinkedIn first.');
     await admin.mutation(api.people.update, { id, linkedin: 'linkedin.com/in/leo' });
 
-    // Verify Results, the Email of Another Person Is Not Repeated
+    // Verify Results
     await admin.action(api.people.enrich, { id, fields: ['email'] });
     await sendResult(t, id, { contact_info: { most_probable_work_email: { email: 'leo@acme.com', status: 'INVALID' } } });
     expect(await getStatus()).toBe('missing');
@@ -233,7 +233,7 @@ describe('Convex search of emails and phones', () => {
     await expect(admin.action(api.people.enrich, { id, fields: ['email'] })).rejects.toThrow('Not enough credits.');
     expect(await getStatus()).toBe('failed');
 
-    // Verify a Result That Never Arrives
+    // Verify Missing Result
     await admin.action(api.people.enrich, { id, fields: ['email'] });
     expect(await getStatus()).toBe('searching');
     await t.finishAllScheduledFunctions(vi.runAllTimers);

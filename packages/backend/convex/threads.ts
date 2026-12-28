@@ -7,7 +7,7 @@ import { canOpenThread, verifyOwner } from './access';
 import { copyFiles, detachFiles } from './attachments';
 import { internalMutation, mutation } from './functions';
 
-// Eve Ends Threads After 30 Idle Days
+// Eve Limit
 const maxAge = 30 * 24 * 60 * 60 * 1000;
 
 async function findThread(ctx: QueryCtx | MutationCtx, sessionId: string) {
@@ -28,7 +28,7 @@ async function findThread(ctx: QueryCtx | MutationCtx, sessionId: string) {
   return { ...thread, owned: thread.userId === userId };
 }
 
-// Only the Owner Manages a Thread
+// Only for Its Owner
 async function findOwned(ctx: MutationCtx, sessionId: string) {
   const thread = await findThread(ctx, sessionId);
   if (!thread) throw new ConvexError('Thread not found');
@@ -68,7 +68,7 @@ export const list = query({
   }
 });
 
-// Eve Asks Before Opening a Thread to Someone Else
+// Asked by Eve
 export const get = query({
   args: {
     sessionId: v.string()

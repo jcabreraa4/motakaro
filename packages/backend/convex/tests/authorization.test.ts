@@ -13,7 +13,7 @@ interface PublicFunction {
 
 const modules = import.meta.glob<Record<string, PublicFunction | undefined>>(['../*.ts', '!../convex.config.ts'], { eager: true });
 
-// Functions That Do Anything Else Than Rejecting the Person, Those of the Clients App Aside
+// Functions That Accept the Person
 async function listOpen(person: Pick<TestBackend, 'run'>) {
   const open: string[] = [];
   for (const [path, module] of Object.entries(modules)) {
@@ -29,7 +29,7 @@ async function listOpen(person: Pick<TestBackend, 'run'>) {
 // Authorization Tests
 
 describe('Convex authorization', () => {
-  // A New Function Without Protection Appears Here, Add It to the List Only When That Is the Intention
+  // New Open Functions Fail Here
   test('closes every function to visitors and clients, except the ones made for them', async () => {
     // Create Backend
     const t = createTestBackend();

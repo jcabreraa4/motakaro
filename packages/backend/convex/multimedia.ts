@@ -21,7 +21,7 @@ import { getUploadError } from './uploads';
 
 const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-// Client keys are issued as `<organizationId>/<uuid>`, admin keys as `<uuid>`
+// Clients Have a Prefix
 async function obtainKeyPrefix(ctx: QueryCtx | MutationCtx) {
   // Verify Identity
   const { issuer } = await verifyIdentity(ctx);
@@ -78,8 +78,7 @@ function verifyUploadLimits(file: { name: string; type: string; size: number }) 
 
 const urlWindow = 12 * 60 * 60;
 
-// Signed from the start of the current window, so queries that run again return the same url
-// and do not reload a playing video. Every url is valid for at least one more window
+// Same Url per Window
 export async function obtainFileUrl(file: Doc<'multimedia'>) {
   // Return Public Url
   if (file.bucket === 'public') return `https://${env.R2_PUBLIC_DOMAIN}/${file.key}`;
@@ -90,7 +89,7 @@ export async function obtainFileUrl(file: Doc<'multimedia'>) {
   return await getSignedUrl(buckets.private.client, command, { signingDate, expiresIn: urlWindow * 2 });
 }
 
-// Signed for both buckets, since browsers only download files from other origins when the response asks for it
+// Signed to Force Download
 async function obtainDownloadUrl(file: Doc<'multimedia'>) {
   const bucket = buckets[file.bucket];
   const name = encodeURIComponent(file.name || 'Untitled File').replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
@@ -98,19 +97,19 @@ async function obtainDownloadUrl(file: Doc<'multimedia'>) {
   return await getSignedUrl(bucket.client, command, { expiresIn: 60 * 60 });
 }
 
-// Signed and Fetched, Since the S3 Client Can Not Read Xml Responses in Convex
+// Convex Can Not Parse XML
 async function copyObject(source: R2, target: R2, key: string) {
   const copySource = `${source.config.bucket}/${key}`;
   const command = new CopyObjectCommand({ Bucket: target.config.bucket, Key: key, CopySource: copySource });
   const url = await getSignedUrl(target.client, command, { unhoistableHeaders: new Set(['x-amz-copy-source']) });
   const response = await fetch(url, { method: 'PUT', headers: { 'x-amz-copy-source': copySource } });
 
-  // Copies Can Also Fail With a Successful Status
+  // Errors Can Return 200
   const body = await response.text();
   if (!response.ok || !body.includes('<CopyObjectResult')) throw new ConvexError('File not copied');
 }
 
-// Copies the File to the Other Bucket Before Removing It From the Current One
+// Copy Before Removing
 async function moveFile(ctx: ActionCtx, id: Id<'multimedia'>, key: string, bucket: Doc<'multimedia'>['bucket']) {
   const source = bucket === 'private' ? buckets.public : buckets.private;
   await copyObject(source, buckets[bucket], key);
@@ -239,7 +238,7 @@ export const update = adminMutation({
   }
 });
 
-// Returns If the File Was Not in the Library Yet
+// True When Added
 export const save = adminMutation({
   args: {
     id: v.id('multimedia')
@@ -274,7 +273,7 @@ export const move = adminAction({
   }
 });
 
-// A mutation, so the url is never served from the query cache
+// Mutation to Avoid Cache
 export const download = adminMutation({
   args: {
     id: v.id('multimedia')
@@ -323,7 +322,7 @@ export const clientGet = clientQuery({
   }
 });
 
-// Url of a File in the Library or in a Document
+// Library or Document File
 export const clientOpen = clientQuery({
   args: {
     id: v.string()
@@ -404,7 +403,7 @@ export const clientUpdate = clientMutation({
   }
 });
 
-// A mutation, so the url is never served from the query cache
+// Mutation to Avoid Cache
 export const clientDownload = clientMutation({
   args: {
     id: v.id('multimedia')
@@ -428,7 +427,7 @@ export const internalMove = internalMutation({
   handler: async (ctx, args) => {
     // Obtain File
     const file = await verifyRecord(ctx, 'multimedia', args.id);
-    if (file.bucket === args.bucket) return; // If already moved, race condition
+    if (file.bucket === args.bucket) return; // Already Moved
 
     // Update File
     await ctx.db.patch(args.id, { bucket: args.bucket, updated: Date.now() });

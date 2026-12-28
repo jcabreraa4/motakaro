@@ -6,7 +6,7 @@ import type { MutationCtx, QueryCtx } from './_generated/server';
 import { formatFields, isRepeated, obtainCompany, verifyUnique } from './crm';
 import { type EnrichContact, startEnrichment } from './fullenrich';
 import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
-import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
+import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { getRecord, getSharedRecord, verifyRecord, verifySharedRecord } from './records';
 import { type Person, peopleStatus } from './schema';
 
@@ -30,7 +30,7 @@ async function toPerson(ctx: QueryCtx, person: Doc<'people'>): Promise<Person> {
   return { ...person, company: company?.name };
 }
 
-// Both Belong to the Same Organization
+// Same Organization
 async function verifyCompany(ctx: MutationCtx, companyId: Id<'companies'>, organizationId?: Id<'organizations'>) {
   const company = await verifyRecord(ctx, 'companies', companyId);
   if (company.organizationId !== organizationId) throw new ConvexError('Unauthorized');
@@ -84,7 +84,7 @@ export const create = sharedMutation({
   }
 });
 
-// Many From a File, the Ones That Already Exist Are Skipped
+// Skips Existing Ones
 export const insert = sharedMutation({
   args: {
     people: v.array(
@@ -95,7 +95,7 @@ export const insert = sharedMutation({
         email: v.optional(v.string()),
         phone: v.optional(v.string()),
         linkedin: v.optional(v.string()),
-        company: v.optional(v.string()), // Its Name, Created When It Does Not Exist
+        company: v.optional(v.string()), // Created When Missing
         website: v.optional(v.string()),
         note: v.optional(v.string())
       })
@@ -158,7 +158,7 @@ export const update = sharedMutation({
   }
 });
 
-// Admin Functions, Since the Credits Are of Motakaro
+// Admin Functions
 
 export const enrich = adminAction({
   args: {
@@ -202,7 +202,7 @@ export const internalSearch = internalMutation({
   }
 });
 
-// Only Writes What the Person Did Not Have
+// Fills Only Empty Fields
 export const internalFinish = internalMutation({
   args: {
     id: v.string(),
@@ -219,7 +219,7 @@ export const internalFinish = internalMutation({
     const person = await getRecord(ctx, 'people', id);
     if (!person) return; // Removed or From Another Place
 
-    // Obtain New Fields, Never the Email or LinkedIn of Another Person
+    // Obtain New Fields
     const { organizationId } = person;
     const data: Partial<typeof args> = {};
     for (const [field, value] of Object.entries(formatFields(args)) as [keyof typeof args, string | undefined][]) {
@@ -246,7 +246,7 @@ export const internalExpire = internalMutation({
   }
 });
 
-// A Company Changed Its Name or Was Removed, Its People Are Written in Parts
+// Updates People of a Company
 export const internalSync = internalMutation({
   args: {
     companyId: v.id('companies'),
@@ -255,7 +255,10 @@ export const internalSync = internalMutation({
   handler: async (ctx, { companyId, cursor }) => {
     // Update People
     const company = await ctx.db.get(companyId);
-    const { page, isDone, continueCursor } = await select(ctx, 'people', { companyId }, 'starred_updated').paginate({ numItems: 200, cursor: cursor ?? null });
+    const { page, isDone, continueCursor } = await ctx.db
+      .query('people')
+      .withIndex('by_companyId_starred_updated', (q) => q.eq('companyId', companyId))
+      .paginate({ numItems: 200, cursor: cursor ?? null });
     for (const person of page) await ctx.db.patch(person._id, company ? {} : { companyId: undefined });
 
     // Continue With the Next Ones

@@ -62,7 +62,7 @@ async function sendEvent(t: TestBackend, type: string, id: string, secret = test
   return await t.fetch('/zernio-sync', { method: 'POST', headers, body });
 }
 
-// Result of Each Account in Zernio
+// Results per Account
 function mockResult(externalId: string, results: Record<string, string | null>) {
   const platforms = Object.entries(results).map(([accountId, error]) => ({ accountId, status: error ? 'failed' : 'published', platformPostUrl: error ? null : `https://example.com/${accountId}`, error: error ? { message: error } : null }));
   zernio.mockImplementation((path) => (path === 'GET /posts/zernio_post' ? { externalId, platforms } : { valid: true, issues: [], destinations: [] }));

@@ -29,7 +29,7 @@ export const get = adminQuery({
   }
 });
 
-// Clerk Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const create = adminAction({
   args: {
     organizationClerkId: v.string(),
@@ -87,7 +87,7 @@ export const internalRemove = internalMutation({
   handler: async (ctx, args) => {
     // Obtain Invitation
     const invitation = await getClerkRecord(ctx, 'invitations', args.clerkId);
-    if (!invitation) return; // If invitation or organization already deleted, race condition
+    if (!invitation) return; // Invitation or Organization Already Removed
 
     // Remove Invitation
     await ctx.db.delete(invitation._id);

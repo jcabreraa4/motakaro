@@ -55,8 +55,8 @@ describe('Convex pages', () => {
     for (const id of ['name', 'status', 'due']) await expect(asClient(t).query(api.tasks.clientBrowse, { ...firstPage, sort: { id, desc: false } })).resolves.toHaveProperty('page');
 
     // Verify Default Orders
-    for (const { browse } of [api.resources, api.multimedia, api.notifications]) await expect(asAdmin(t).query(browse, firstPage)).resolves.toMatchObject({ page: [] });
-    for (const { clientBrowse } of [api.meetings, api.multimedia, api.notifications]) await expect(asClient(t).query(clientBrowse, firstPage)).resolves.toHaveProperty('page');
+    for (const { browse } of [api.resources, api.multimedia, api.notifications, api.posts, api.people, api.companies]) await expect(asAdmin(t).query(browse, firstPage)).resolves.toMatchObject({ page: [] });
+    for (const { clientBrowse } of [api.meetings, api.multimedia, api.notifications, api.posts]) await expect(asClient(t).query(clientBrowse, firstPage)).resolves.toHaveProperty('page');
     await expect(asAdmin(t).query(api.invoices.list, { organizationId })).resolves.toHaveLength(1);
   });
 

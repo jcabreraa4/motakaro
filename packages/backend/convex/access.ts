@@ -5,7 +5,7 @@ import type { MutationCtx, QueryCtx } from './_generated/server';
 import { verifyClientOrganization, verifyIdentity } from './auth';
 import { isVisible } from './records';
 
-// Threads Belong to One Person in One Organization, Admins Have None
+// Person and Organization
 export async function verifyOwner(ctx: QueryCtx | MutationCtx) {
   const { identity, issuer } = await verifyIdentity(ctx);
   const orgId = (identity.org_id as string) || undefined;
@@ -13,13 +13,13 @@ export async function verifyOwner(ctx: QueryCtx | MutationCtx) {
   return { userId: identity.subject, orgId };
 }
 
-// Shared Threads Are Open to the Whole Organization
+// Own or Shared
 export async function canOpenThread(ctx: QueryCtx | MutationCtx, thread: Doc<'threads'>) {
   const { userId, orgId } = await verifyOwner(ctx);
   return !thread.removed && thread.orgId === orgId && (thread.userId === userId || !!thread.shared);
 }
 
-// Clients Only Open What Is Visible to Them
+// Clients Need Visibility
 async function canOpenRecord(ctx: QueryCtx | MutationCtx, record: Doc<'documents'> | Doc<'meetings'> | Doc<'multimedia'> | Doc<'posts'> | Doc<'resources'> | null) {
   const { issuer } = await verifyIdentity(ctx);
   if (issuer === 'admins') return true;
@@ -38,7 +38,7 @@ export async function canOpenTarget(ctx: QueryCtx | MutationCtx, target: Doc<'at
   return 'sessionId' in record ? await canOpenThread(ctx, record) : await canOpenRecord(ctx, record);
 }
 
-// Files Open Wherever They Are Used
+// Open Where Used
 export async function canOpenFile(ctx: QueryCtx | MutationCtx, file: Doc<'multimedia'>) {
   const attachments = await ctx.db
     .query('attachments')

@@ -6,7 +6,7 @@ import { type ActionCtx, type MutationCtx, type QueryCtx } from './_generated/se
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './calcom';
 import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
-import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
+import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { listRecordings } from './recordings';
 import { getClientRecord, getRecord, verifyMeeting, verifyRecord } from './records';
 import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
@@ -38,37 +38,48 @@ const cancelArgs = {
   reason: v.string()
 };
 
-// Dates of a Month in the Calendar
+// Dates of a Month
 const datesRange = v.object({ from: v.number(), to: v.number() });
 
 const nextStatuses = ['scheduled', 'ongoing'] as const;
 
-interface ListArgs {
-  range?: Infer<typeof datesRange>;
-  organizationId?: Id<'organizations'>; // Empty for All
+// Every Organization by Default
+
+async function listRange(ctx: QueryCtx, { from, to }: Infer<typeof datesRange>, organizationId?: Id<'organizations'>) {
+  const query = ctx.db.query('meetings');
+  if (!organizationId) return await query.withIndex('by_start', (q) => q.gte('start', from).lt('start', to)).collect();
+  return await query.withIndex('by_organizationId_start', (q) => q.eq('organizationId', organizationId).gte('start', from).lt('start', to)).collect();
 }
 
-// The Ones of the Range, or Only the Next Ones
-async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) {
-  const scope = organizationId ? { organizationId } : {};
-  if (range) return await select(ctx, 'meetings', scope, 'start', (q) => q.gte('start', range.from).lt('start', range.to)).collect();
+async function listStatus(ctx: QueryCtx, status: Meeting['status'], organizationId?: Id<'organizations'>) {
+  const query = ctx.db.query('meetings');
+  if (!organizationId) return await query.withIndex('by_status', (q) => q.eq('status', status)).collect();
+  return await query.withIndex('by_organizationId_status', (q) => q.eq('organizationId', organizationId).eq('status', status)).collect();
+}
 
-  const meetings = await Promise.all(nextStatuses.map((status) => select(ctx, 'meetings', { ...scope, status }).collect()));
+interface ListArgs {
+  range?: Infer<typeof datesRange>; // Empty for the Next Ones
+  organizationId?: Id<'organizations'>;
+}
+
+async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) {
+  if (range) return await listRange(ctx, range, organizationId);
+  const meetings = await Promise.all(nextStatuses.map((status) => listStatus(ctx, status, organizationId)));
   return meetings.flat();
 }
 
-// Transcripts Are Long, Only the Page of the Meeting Has Them
+// Transcripts Are Too Long
 function toItem(meeting: Meeting): Meeting {
   return { ...meeting, transcript: undefined };
 }
 
-// Undefined Fields Are Not Sent by Convex
+// Convex Drops Undefined Fields
 function toClient(meeting: Meeting): ClientMeeting {
   const visible = { ...meeting, note: undefined, starred: undefined, attribution: undefined, actor: undefined }; // Internal Fields
   return visible;
 }
 
-// Cal.com Does Not Say Who Makes a Change
+// Remember Who Changes It
 async function changeMeeting(ctx: ActionCtx, id: Id<'meetings'>, actor: Infer<typeof meetingsActor>, change: () => Promise<void>) {
   await ctx.runMutation(internal.meetings.internalMark, { id, actor });
   try {
@@ -141,7 +152,14 @@ export const get = adminQuery({
   },
   handler: async (ctx, args) => {
     // Obtain Meeting
-    const meeting = args.id ? await getRecord(ctx, 'meetings', args.id) : args.calcomId ? await select(ctx, 'meetings', { calcomId: args.calcomId }).first() : null;
+    const meeting = args.id
+      ? await getRecord(ctx, 'meetings', args.id)
+      : args.calcomId
+        ? await ctx.db
+            .query('meetings')
+            .withIndex('by_calcomId', (q) => q.eq('calcomId', args.calcomId!))
+            .first()
+        : null;
 
     // Return Meeting
     return meeting && { ...meeting, recordings: await listRecordings(ctx, meeting._id) };
@@ -180,7 +198,7 @@ export const slots = adminAction({
   }
 });
 
-// Cal.com Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const create = adminAction({
   args: {
     ...createArgs,
@@ -272,7 +290,7 @@ export const clientSlots = clientAction({
   }
 });
 
-// Cal.com Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const clientCreate = clientAction({
   args: createArgs,
   handler: async (ctx, args) => {
@@ -398,6 +416,6 @@ export const internalUpdate = internalMutation({
 
     // Notify Meeting
     await ctx.db.patch(meeting._id, { actor: undefined });
-    await notifyMeeting(ctx, (await ctx.db.get(meeting._id))!, change, meeting.actor ?? 'clients'); // Clients Can Also Use the Links of Their Emails
+    await notifyMeeting(ctx, (await ctx.db.get(meeting._id))!, change, meeting.actor ?? 'clients'); // Clients Can Use Email Links
   }
 });

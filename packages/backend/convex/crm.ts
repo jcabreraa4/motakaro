@@ -2,16 +2,15 @@ import { ConvexError } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx } from './_generated/server';
-import { select } from './pages';
 import { toWords } from './words';
 
-// Records of the CRM Are Never Repeated in the Same Organization
+// Unique per Organization
 
 const names = { people: 'Person', companies: 'Company' };
 
 type CrmTable = keyof typeof names;
 
-// The Same Data Is Always Written the Same Way
+// Normalized Formats
 const formats: Record<string, (text: string) => string> = {
   email: (text) => text.toLowerCase(),
   website: (text) =>
@@ -26,7 +25,7 @@ const formats: Record<string, (text: string) => string> = {
   }
 };
 
-const required = ['name', 'surname', 'note']; // The Other Texts Are Removed When They Are Empty
+const required = ['name', 'surname', 'note']; // Others Removed When Empty
 
 export function formatFields<Fields extends object>(fields: Fields) {
   const entries = Object.entries(fields).map(([name, value]) => {
@@ -38,33 +37,53 @@ export function formatFields<Fields extends object>(fields: Fields) {
 }
 
 interface UniqueFields {
-  email?: string;
-  website?: string;
+  email?: string; // Only in People
+  website?: string; // Only in Companies
   linkedin?: string;
 }
 
 export async function isRepeated<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, { email, website, linkedin }: UniqueFields, id?: Id<Table>) {
-  for (const [name, value] of Object.entries({ email, website, linkedin })) {
-    if (!value) continue;
-    const record = await select(ctx, table, { organizationId, [name]: value } as never).first();
-    if (record && record._id !== id) return true;
-  }
-  return false;
+  const records = await Promise.all([
+    email &&
+      ctx.db
+        .query('people')
+        .withIndex('by_organizationId_email', (q) => q.eq('organizationId', organizationId).eq('email', email))
+        .first(),
+    website &&
+      ctx.db
+        .query('companies')
+        .withIndex('by_organizationId_website', (q) => q.eq('organizationId', organizationId).eq('website', website))
+        .first(),
+    linkedin &&
+      ctx.db
+        .query(table as CrmTable)
+        .withIndex('by_organizationId_linkedin', (q) => q.eq('organizationId', organizationId).eq('linkedin', linkedin))
+        .first()
+  ]);
+  return records.some((record) => record && record._id !== id);
 }
 
 export async function verifyUnique<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, fields: UniqueFields, id?: Id<Table>) {
   if (await isRepeated(ctx, table, organizationId, fields, id)) throw new ConvexError(`${names[table]} already exists.`);
 }
 
-// Two Companies With the Same Name Have Different Websites
+// Same Name, Different Website
 export async function findCompany(ctx: MutationCtx, organizationId: Id<'organizations'> | undefined, { name, website }: { name: string; website?: string }): Promise<Doc<'companies'> | null | undefined> {
   // Find by Website
-  const company = website && (await select(ctx, 'companies', { organizationId, website }).first());
+  const company =
+    website &&
+    (await ctx.db
+      .query('companies')
+      .withIndex('by_organizationId_website', (q) => q.eq('organizationId', organizationId).eq('website', website))
+      .first());
   if (company) return company;
 
   // Find by Name
   const words = toWords(name);
-  const companies = await select(ctx, 'companies', { organizationId }, 'words', (q) => q.gte('words', words).lt('words', `${words}\uffff`)).take(100);
+  const companies = await ctx.db
+    .query('companies')
+    .withIndex('by_organizationId_words', (q) => q.eq('organizationId', organizationId).gte('words', words).lt('words', `${words}\uffff`))
+    .take(100);
   return companies.find((company) => toWords(company.name) === words && (!website || !company.website));
 }
 

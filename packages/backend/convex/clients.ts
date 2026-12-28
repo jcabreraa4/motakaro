@@ -4,7 +4,7 @@ import { query } from './_generated/server';
 import { getClientAuth, verifyClientAuth } from './auth';
 import { clerk } from './clerk';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation, mutation } from './functions';
-import { getPage, pageArgs, select } from './pages';
+import { getPage, pageArgs } from './pages';
 import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 import { usersLocation, usersPermission } from './schema';
 
@@ -22,7 +22,14 @@ export const list = adminQuery({
   },
   handler: async (ctx, args) => {
     // Return Clients With Those Emails
-    const clients = await Promise.all(args.emails.map((email) => select(ctx, 'clients', { email: email.toLowerCase() }).first()));
+    const clients = await Promise.all(
+      args.emails.map((email) =>
+        ctx.db
+          .query('clients')
+          .withIndex('by_email', (q) => q.eq('email', email.toLowerCase()))
+          .first()
+      )
+    );
     return clients.filter((client) => client !== null);
   }
 });
@@ -60,7 +67,7 @@ export const update = adminMutation({
   }
 });
 
-// Clerk Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const rename = adminAction({
   args: {
     clerkId: v.string(),
@@ -78,10 +85,14 @@ export const rename = adminAction({
 export const clientList = clientQuery({
   args: {},
   handler: async (ctx) => {
-    if (!ctx.organization) return null;
+    const { organization } = ctx;
+    if (!organization) return null;
 
     // Obtain Memberships
-    const memberships = await select(ctx, 'memberships', { organizationId: ctx.organization._id }).collect();
+    const memberships = await ctx.db
+      .query('memberships')
+      .withIndex('by_organizationId', (q) => q.eq('organizationId', organization._id))
+      .collect();
 
     // Return Clients
     const clients = await Promise.all(memberships.map((membership) => ctx.db.get(membership.clientId)));
@@ -138,7 +149,7 @@ export const clientLocate = mutation({
 
     // Obtain Client
     const client = await getClerkRecord(ctx, 'clients', identity.subject);
-    if (!client) return; // Not Created by the Webhook Yet
+    if (!client) return; // Webhook Still Pending
 
     // Update Location
     if (client.location?.city === args.location.city && client.location.country === args.location.country) return;

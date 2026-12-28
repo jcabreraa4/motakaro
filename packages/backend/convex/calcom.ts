@@ -5,7 +5,7 @@ import type { meetingsActor } from './schema';
 
 type MeetingsActor = Infer<typeof meetingsActor>;
 
-// Event Type for Clients, the Landing Uses Its Own
+// Event Type for Clients
 const event = { username: 'jcabreraa4', eventTypeSlug: 'clients' };
 
 async function callApi(path: string, version: string, body?: object) {
@@ -25,7 +25,7 @@ async function callApi(path: string, version: string, body?: object) {
 interface SlotsParams {
   start: number;
   end: number;
-  calcomId?: string; // Frees Its Own Time When Rescheduling
+  calcomId?: string; // Frees Its Own Time
 }
 
 export async function listSlots({ start, end, calcomId }: SlotsParams): Promise<number[]> {

@@ -9,7 +9,7 @@ import { internalMutation } from './functions';
 
 type Target = Doc<'attachments'>['target'];
 
-// Edits Can Be Undone, so Files Wait Before Leaving a Text
+// Time to Undo Edits
 const undoDuration = 24 * 60 * 60 * 1000;
 
 // File Attachments
@@ -29,7 +29,7 @@ export async function attachFile(ctx: MutationCtx, multimediaId: Id<'multimedia'
   await ctx.db.insert('attachments', { target, multimediaId, updated: Date.now() });
 }
 
-// Files Are Removed With Their Last Attachment
+// Removed With Last Attachment
 export async function detachFile(ctx: MutationCtx, multimediaId: Id<'multimedia'>, target: Target) {
   // Remove Attachment
   const attachment = await getAttachment(ctx, multimediaId, target);

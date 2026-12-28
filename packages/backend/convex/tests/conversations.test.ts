@@ -90,7 +90,7 @@ describe('Convex conversations', () => {
     expect(conversations.map(({ name }) => name).sort()).toEqual(['Favorite', 'Recent']);
     expect(await t.run((ctx) => ctx.db.query('messages').collect())).toEqual([]);
 
-    // Verify Note Does Not Extend It
+    // Verify Same Expiration
     const recent = conversations.find(({ name }) => name === 'Recent')!;
     await asAdmin(t).mutation(api.conversations.update, { id: recent._id, note: 'Good lead' });
     expect(await t.run((ctx) => ctx.db.get(recent._id))).toMatchObject({ note: 'Good lead', updated: recent.updated });

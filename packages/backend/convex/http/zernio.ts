@@ -16,7 +16,7 @@ export const zernioSync = httpAction(async (ctx, request) => {
   const event = await verifyWebhook<ZernioEvent>(request, 'webhook', env.ZERNIO_WEBHOOK_SECRET);
   if (!event) return new Response('Invalid signature', { status: 401 });
 
-  // Events Can Arrive Late or Cut, so the Current Data Is Read Again
+  // Events Can Be Outdated
   const { id } = event.data.object;
 
   // Account Events

@@ -10,15 +10,17 @@ import { attachFile } from './attachments';
 import { buckets } from './buckets';
 import { internalMutation } from './functions';
 import { obtainFileUrl } from './multimedia';
-import { select } from './pages';
 import { verifyMeeting, verifyRecord } from './records';
 
-// Videos Are Too Large for Convex, so Trigger Copies Them
+// Too Large for Convex
 const trigger: Trigger = new Trigger(components.trigger, { onComplete: internal.recordings.internalCreate });
 
-// A Meeting Has Several When It Is Stopped and Recorded Again
+// Several per Meeting
 export async function listRecordings(ctx: QueryCtx, meetingId: Id<'meetings'>) {
-  const attachments = await select(ctx, 'attachments', { target: meetingId }).collect();
+  const attachments = await ctx.db
+    .query('attachments')
+    .withIndex('by_target', (q) => q.eq('target', meetingId))
+    .collect();
   const files = await Promise.all(attachments.map(({ multimediaId }) => ctx.db.get(multimediaId)));
   return await Promise.all(files.filter((file) => file !== null).map(obtainFileUrl));
 }

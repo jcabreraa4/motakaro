@@ -10,12 +10,12 @@ import { getRecord, verifyRecord } from './records';
 
 // Conversations Limits
 
-const conversationsDuration = 90 * 24 * 60 * 60 * 1000; // The Privacy Policy Says the Same
+const conversationsDuration = 90 * 24 * 60 * 60 * 1000; // Same as Privacy Policy
 const maxMessages = 100;
 const maxQuestion = 4_000;
 const maxAnswer = 32_000;
 
-// Shared by All the Visitors, Since the Landing Has No Session
+// Shared by All Visitors
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   conversations: { kind: 'token bucket', rate: 60, period: MINUTE }
 });
@@ -117,7 +117,7 @@ export const update = adminMutation({
   }
 });
 
-// Runs Once a Day, the Favorites Are Kept
+// Daily, Keeps Favorites
 export const internalClean = internalMutation({
   args: {},
   handler: async (ctx) => {

@@ -5,10 +5,10 @@ import type { DataModel, Doc, TableNames } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { matchesWords, toTerms } from './words';
 
-// Lists Have Two Shapes, `browse` Arrives in Parts for What Has No Limit and `list` Is Short and Complete
+// Pages of `browse`
 
 export const pageArgs = {
-  search: v.string(), // Words of the Record or Its Id
+  search: v.string(), // Words or Id
   sort: v.optional(v.object({ id: v.string(), desc: v.boolean() })), // Column, Searches Go by Relevance
   paginationOpts: paginationOptsValidator
 };
@@ -22,7 +22,7 @@ interface PageOptions<Table extends TableNames> {
   order?: string; // Without a Sort
 }
 
-const maxRows = 1000; // Read in Each Part When There Are Few Matches
+const maxRows = 1000; // Read per Page
 const maxBytes = 4 * 1024 * 1024; // Documents Can Be Long
 
 // Columns Sorted by Another Field
@@ -30,11 +30,9 @@ const fields: Record<string, string> = { name: 'words', organization: 'organizat
 
 export const emptyPage = { page: [], isDone: true, continueCursor: '' };
 
-// The Names of the Indexes Are Built Here, so Convex Checks Them and Not TypeScript
+// Indexes Checked in `pages.test.ts`
 interface IndexRange {
   eq: (name: string, value: unknown) => IndexRange;
-  gte: (name: string, value: unknown) => IndexRange;
-  lt: (name: string, value: unknown) => IndexRange;
 }
 
 interface IndexedTable {
@@ -50,13 +48,6 @@ function applyScope(query: IndexRange, scope: object) {
   return Object.entries(scope).reduce((query, [name, value]) => query.eq(name, value), query);
 }
 
-// Records of a Scope in the Order of a Field, the Name of the Index Has Both
-export function select<Table extends TableNames>(ctx: QueryCtx, table: Table, scope: Partial<Doc<Table>>, field = '_creationTime', range = (query: IndexRange) => query) {
-  const names = [...Object.keys(scope), field].filter((name) => name !== '_creationTime');
-  const index = `by_${names.join('_') || 'creation_time'}`;
-  return getTable(ctx, table).withIndex(index, (query) => range(applyScope(query, scope))) as Query<NamedTableInfo<DataModel, Table>>;
-}
-
 export async function getPage<Table extends BrowsedTable>(ctx: QueryCtx, table: Table, { search, sort, paginationOpts }: PageArgs, { scope = {}, filter = {}, order = 'starred_updated' }: PageOptions<Table> = {}): Promise<PaginationResult<Doc<Table>>> {
   const filters = Object.entries(filter).filter(([, value]) => value !== undefined);
   const isMatch = (record: Doc<Table>, entries: [string, unknown][]) => entries.every(([name, value]) => record[name as keyof Doc<Table>] === value);
@@ -68,7 +59,7 @@ export async function getPage<Table extends BrowsedTable>(ctx: QueryCtx, table: 
     return record && isMatch(record, [...Object.entries(scope), ...filters]) ? { ...emptyPage, page: [record] } : emptyPage;
   }
 
-  // Return Matches, the Index Also Finds Records With Only Some of the Words
+  // Return Matches
   if (search) {
     const matches = getTable(ctx, table).withSearchIndex('search_words', (query) => applyScope(query.search('words', toTerms(search)), scope)) as OrderedQuery<NamedTableInfo<DataModel, Table>>;
     const { page, ...result } = await matches.paginate(paginationOpts);
@@ -76,7 +67,10 @@ export async function getPage<Table extends BrowsedTable>(ctx: QueryCtx, table: 
   }
 
   // Return Records
-  const records = select(ctx, table, scope, sort ? (fields[sort.id] ?? sort.id) : order).order(sort?.desc === false ? 'asc' : 'desc');
+  const names = [...Object.keys(scope), sort ? (fields[sort.id] ?? sort.id) : order].filter((name) => name !== '_creationTime');
+  const index = `by_${names.join('_') || 'creation_time'}`;
+  const query = getTable(ctx, table).withIndex(index, (query) => applyScope(query, scope)) as Query<NamedTableInfo<DataModel, Table>>;
+  const records = query.order(sort?.desc === false ? 'asc' : 'desc');
   const filtered = filters.length ? records.filter((q) => q.and(...filters.map(([name, value]) => q.eq(q.field(name as never), value as never)))) : records;
   return await filtered.paginate({ ...paginationOpts, maximumRowsRead: maxRows, maximumBytesRead: maxBytes });
 }

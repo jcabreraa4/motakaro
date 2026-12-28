@@ -3,7 +3,7 @@ import { v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { emptyPage, getPage, pageArgs, select } from './pages';
+import { emptyPage, getPage, pageArgs } from './pages';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { notificationsKind } from './schema';
 
@@ -12,15 +12,25 @@ const maxRecent = 8;
 const kindFilters = { unread: { read: false }, important: { starred: true } };
 
 function listRecent(ctx: QueryCtx, organizationId?: Id<'organizations'>) {
-  return select(ctx, 'notifications', { organizationId }).order('desc').take(maxRecent);
+  return ctx.db
+    .query('notifications')
+    .withIndex('by_organizationId', (q) => q.eq('organizationId', organizationId))
+    .order('desc')
+    .take(maxRecent);
 }
 
 async function hasUnread(ctx: QueryCtx, organizationId?: Id<'organizations'>) {
-  return !!(await select(ctx, 'notifications', { organizationId, read: false }).first());
+  return !!(await ctx.db
+    .query('notifications')
+    .withIndex('by_organizationId_read', (q) => q.eq('organizationId', organizationId).eq('read', false))
+    .first());
 }
 
 async function readNotifications(ctx: MutationCtx, organizationId?: Id<'organizations'>) {
-  const unread = await select(ctx, 'notifications', { organizationId, read: false }).collect();
+  const unread = await ctx.db
+    .query('notifications')
+    .withIndex('by_organizationId_read', (q) => q.eq('organizationId', organizationId).eq('read', false))
+    .collect();
   await Promise.all(unread.map((notification) => ctx.db.patch(notification._id, { read: true, updated: Date.now() })));
 }
 
@@ -44,7 +54,7 @@ export const list = adminQuery({
   }
 });
 
-// Returns If There Are Notifications to Read
+// True When Some Are Unread
 export const check = adminQuery({
   args: {},
   handler: async (ctx) => {
@@ -111,7 +121,7 @@ export const clientList = clientQuery({
   }
 });
 
-// Returns If There Are Notifications to Read
+// True When Some Are Unread
 export const clientCheck = clientQuery({
   args: {},
   handler: async (ctx) => {

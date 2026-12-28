@@ -17,7 +17,7 @@ const { lib } = components.prosemirrorSync;
 
 const emptyParagraph = schema.node('paragraph');
 
-// Texts of the Documents and the Resources
+// Document or Resource
 async function findRecord(ctx: QueryCtx | MutationCtx, id: string): Promise<Doc<'documents'> | Doc<'resources'>> {
   await verifyAccess(ctx, id);
 
@@ -27,7 +27,7 @@ async function findRecord(ctx: QueryCtx | MutationCtx, id: string): Promise<Doc<
   return record;
 }
 
-// Includes What Someone Is Writing Right Now
+// Includes Unsaved Changes
 async function loadText(ctx: QueryCtx | MutationCtx, id: string) {
   const snapshot = await ctx.runQuery(lib.getSnapshot, { id });
   if (snapshot.content === null) return null; // Never Opened
@@ -52,13 +52,13 @@ function findBlock(blocks: TextBlock[], id: string) {
   return index;
 }
 
-// Blocks Replaced by the New Ones
+// Replaced Blocks
 function findRange(doc: Node, { before, from, to }: { before?: string; from?: string; to?: string }) {
   const blocks = toBlocks(doc.toJSON() as JSONContent);
   if (from) return { start: findBlock(blocks, from), end: findBlock(blocks, to ?? from) + 1 };
   if (before) return { start: findBlock(blocks, before), end: findBlock(blocks, before) };
 
-  // The Editor Starts With an Empty Paragraph
+  // Starts With Empty Paragraph
   const isEmpty = doc.childCount === 1 && doc.firstChild!.isTextblock && !doc.firstChild!.childCount;
   return { start: isEmpty ? 0 : doc.childCount, end: doc.childCount };
 }
@@ -81,7 +81,7 @@ export const read = query({
   }
 });
 
-// Goes at the End Unless a Place Is Given, and an Empty Text Removes the Range
+// At the End by Default
 export const write = mutation({
   args: {
     id: v.string(),
@@ -114,7 +114,7 @@ export const write = mutation({
     const transform = new Transform(doc).replaceWith(position, findPosition(doc, end), content);
     if (!transform.docChanged) return;
 
-    // Send Changes to the Open Editors
+    // Update Open Editors
     const steps = transform.steps.map((step) => JSON.stringify(step.toJSON()));
     await ctx.runMutation(lib.submitSteps, { id: args.id, version, clientId: 'agent', steps });
 

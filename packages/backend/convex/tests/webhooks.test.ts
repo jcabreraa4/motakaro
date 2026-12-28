@@ -51,7 +51,7 @@ async function sendCalcomEvent(t: TestBackend, triggerEvent: string, payload: ob
   return await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(body) }, body });
 }
 
-// Newest Last, With the Clerk ID of the Organization
+// Newest Last
 async function listNotifications(t: TestBackend) {
   return await t.run(async (ctx) => {
     const notifications = await ctx.db.query('notifications').collect();
@@ -309,7 +309,7 @@ describe('Convex webhooks', () => {
     const send = async (type: string, data: object) => expect((await sendClerkEvent(t, { type, data })).status).toBe(200);
     const list = () => t.run((ctx) => ctx.db.query('memberships').collect());
 
-    // Create Organization, Its Members Cannot Delete It
+    // Create Organization
     const organization = { id: 'org_a', name: 'Acme', slug: 'acme' };
     const membership = { role: 'org:member', organization, public_user_data: { user_id: 'client_123' } };
     await send('user.created', { id: 'client_123', email_addresses: [{ id: 'email', email_address: 'client@example.com' }] });
@@ -416,7 +416,7 @@ describe('Convex webhooks', () => {
     const booking = (uid: string, day: string, metadata = {}) => ({ uid, title: 'Call', startTime: `2026-12-${day}T10:00:00.000Z`, endTime: `2026-12-${day}T10:30:00.000Z`, organizer: { email: 'admin@example.com' }, attendees: [{ email: 'lead@example.com' }], metadata });
     const obtainId = async (calcomId: string) => (await asAdmin(t).query(api.meetings.get, { calcomId }))!._id;
 
-    // Verify Bookings, a Website Booking Cannot Pass as One of Motakaro
+    // Verify Bookings
     await sendCalcomEvent(t, 'BOOKING_CREATED', booking('landing', '20', { actor: 'admins' }));
     await sendCalcomEvent(t, 'BOOKING_CREATED', booking('client', '21', { organization, actor: 'clients' }));
     await sendCalcomEvent(t, 'BOOKING_CREATED', booking('admin', '22', { organization, actor: 'admins' }));
@@ -428,14 +428,14 @@ describe('Convex webhooks', () => {
       { name: 'Meeting Booked', content: 'Motakaro booked a meeting for Dec 22.', starred: false, link: `/meetings/${admin}`, to: 'org_a' }
     ]);
 
-    // Verify Moves, Only the Last One Stays
+    // Verify Moves
     await asAdmin(t).action(api.meetings.reschedule, { id: client!, start: 1, reason: '' });
     await sendCalcomEvent(t, 'BOOKING_RESCHEDULED', { ...booking('client_2', '23'), rescheduleUid: 'client' });
     await asAdmin(t).action(api.meetings.reschedule, { id: client!, start: 1, reason: '' });
     await sendCalcomEvent(t, 'BOOKING_RESCHEDULED', { ...booking('client_3', '24'), rescheduleUid: 'client_2' });
     expect((await listNotifications(t)).slice(3)).toEqual([{ name: 'Meeting Moved', content: 'Motakaro moved a meeting to Dec 24.', starred: false, link: `/meetings/${client}`, to: 'org_a' }]);
 
-    // Forget Motakaro When Cal.com Fails, Then the Client Cancels From the Email
+    // Forget Motakaro After Failures
     vi.stubGlobal('fetch', async () => Response.json({}, { status: 500 }));
     await expect(asAdmin(t).action(api.meetings.cancel, { id: client!, reason: '' })).rejects.toThrow();
     vi.unstubAllGlobals();
@@ -458,7 +458,7 @@ describe('Convex webhooks', () => {
       await sendPlan('canceled', 'scaling');
     };
 
-    // Send Webhooks, Only Some Are Worth a Notification
+    // Send Webhooks
     await sendPlan('active', 'inactive');
     await sendPlan('active', 'rollout');
     await sendPlan('active', 'rollout');

@@ -3,6 +3,7 @@ import { ConvexError } from 'convex/values';
 
 import { ActionCtx, MutationCtx, QueryCtx } from './_generated/server';
 import { env } from './env';
+import { verifyClerkRecord } from './records';
 
 export const adminsIssuer = env.CLERK_ADMINS_JWT_DOMAIN;
 export const clientsIssuer = env.CLERK_CLIENTS_JWT_DOMAIN;
@@ -63,14 +64,8 @@ async function obtainOrganization(ctx: QueryCtx | MutationCtx, identity: UserIde
   const clerkId = identity.org_id as string;
   if (!clerkId) throw new ConvexError('Organization not found');
 
-  const organization = await ctx.db
-    .query('organizations')
-    .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
-    .first();
-  if (!organization) throw new ConvexError('Organization not found');
-
   // Return Organization
-  return organization;
+  return await verifyClerkRecord(ctx, 'organizations', clerkId);
 }
 
 export async function getClientOrganization(ctx: QueryCtx | MutationCtx) {

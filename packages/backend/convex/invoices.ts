@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
-import { getPage, pageArgs, select } from './pages';
+import { getPage, pageArgs } from './pages';
 import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 
 export const browse = adminQuery({
@@ -19,7 +19,11 @@ export const list = adminQuery({
   },
   handler: async (ctx, { organizationId }) => {
     // Return Organization Invoices
-    return await select(ctx, 'invoices', { organizationId }).order('desc').collect();
+    return await ctx.db
+      .query('invoices')
+      .withIndex('by_organizationId', (q) => q.eq('organizationId', organizationId))
+      .order('desc')
+      .collect();
   }
 });
 
@@ -63,7 +67,7 @@ export const internalCreate = internalMutation({
 
     // Obtain Invoice
     const invoice = await getClerkRecord(ctx, 'invoices', args.clerkId);
-    if (invoice) return; // If webhook already received, Clerk retries
+    if (invoice) return; // Already Received, Since Clerk Retries
 
     // Create Invoice
     await ctx.db.insert('invoices', {

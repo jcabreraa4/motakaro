@@ -29,7 +29,7 @@ export const list = adminQuery({
   }
 });
 
-// Clerk Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const update = adminAction({
   args: {
     role: membershipsRole,
@@ -100,11 +100,11 @@ export const internalRemove = internalMutation({
   handler: async (ctx, args) => {
     // Obtain Client
     const client = await getClerkRecord(ctx, 'clients', args.clientClerkId);
-    if (!client) return; // If client already deleted, race condition
+    if (!client) return; // Client Already Removed
 
     // Obtain Organization
     const organization = await getClerkRecord(ctx, 'organizations', args.organizationClerkId);
-    if (!organization) return; // If organization already deleted, race condition
+    if (!organization) return; // Organization Already Removed
 
     // Obtain Membership
     const membership = await ctx.db

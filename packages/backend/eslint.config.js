@@ -3,7 +3,7 @@ import { config } from '@workspace/eslint/base';
 export default [
   ...config,
   {
-    // Raw Mutations Would Forget the Derived Fields
+    // Keeps Derived Fields Updated
     files: ['convex/**/*.ts'],
     ignores: ['convex/functions.ts'],
     rules: {

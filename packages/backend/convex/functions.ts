@@ -5,11 +5,10 @@ import type { DataModel, TableNames } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
 import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization, verifyIdentity } from './auth';
 import { derived, getChanges } from './derived';
-import { select } from './pages';
 
 const triggers = new Triggers<DataModel>();
 
-// Update the Derived Fields of the Record
+// Update Derived Fields
 for (const table of Object.keys(derived) as TableNames[]) {
   triggers.register(table, async (ctx, { id, newDoc }) => {
     if (!newDoc) return;
@@ -18,19 +17,25 @@ for (const table of Object.keys(derived) as TableNames[]) {
   });
 }
 
-// Records That Depend on Another One Are Written Again
+// Update Dependent Records
 
 triggers.register('organizations', async (ctx, { id, oldDoc, newDoc }) => {
   if (!oldDoc || !newDoc || oldDoc.name === newDoc.name) return;
   for (const table of ['invoices', 'meetings'] as const) {
-    const records = await select(ctx, table, { organizationId: id }).collect();
+    const records = await ctx.db
+      .query(table)
+      .withIndex('by_organizationId', (q) => q.eq('organizationId', id))
+      .collect();
     for (const record of records) await ctx.db.patch(record._id, {});
   }
 });
 
 triggers.register('admins', async (ctx, { id, oldDoc, newDoc }) => {
   if (!oldDoc || !newDoc || (oldDoc.name === newDoc.name && oldDoc.surname === newDoc.surname)) return;
-  const assignments = await select(ctx, 'assignments', { adminId: id }).collect();
+  const assignments = await ctx.db
+    .query('assignments')
+    .withIndex('by_adminId', (q) => q.eq('adminId', id))
+    .collect();
   for (const { taskId } of assignments) await ctx.db.patch(taskId, {});
 });
 
@@ -44,7 +49,7 @@ triggers.register('attachments', async (ctx, { oldDoc, newDoc }) => {
   if (target === 'library' && (await ctx.db.get(multimediaId))) await ctx.db.patch(multimediaId, {});
 });
 
-// Every Mutation Uses These Ones, so No Write Forgets the Fields
+// Base Mutations
 export const mutation = customMutation(rawMutation, customCtx(triggers.wrapDB));
 export const internalMutation = customMutation(rawInternalMutation, customCtx(triggers.wrapDB));
 
@@ -65,7 +70,7 @@ export const adminAction = customAction(
   customCtx(async (ctx) => ({ identity: await verifyAdminAuth(ctx) }))
 );
 
-// Functions of the Clients App, Without a Session the Queries Have No Organization
+// Functions of the Clients App
 
 export const clientQuery = customQuery(
   query,
@@ -82,7 +87,7 @@ export const clientAction = customAction(
   customCtx(async (ctx) => ({ identity: await verifyClientAuth(ctx) }))
 );
 
-// Functions of Both Apps, Where Clients Have an Organization and Only Reach What Belongs to It
+// Functions of Both Apps
 
 export async function getAccess(ctx: QueryCtx | MutationCtx) {
   const { issuer } = await verifyIdentity(ctx);
@@ -96,7 +101,7 @@ export const sharedMutation = customMutation(
   customCtx(async (ctx) => ({ ...triggers.wrapDB(ctx), ...(await getAccess(ctx)) }))
 );
 
-// Without Database, so What They Use Is Checked by the Functions They Call
+// Only Checks the Session
 export const sharedAction = customAction(
   action,
   customCtx(async (ctx) => {

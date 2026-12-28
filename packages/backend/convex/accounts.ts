@@ -4,12 +4,11 @@ import { api, internal } from './_generated/api';
 import { env, internalQuery } from './_generated/server';
 import { getAccess, internalMutation, sharedAction, sharedQuery } from './functions';
 import { createNotification } from './notifier';
-import { select } from './pages';
 import { getSharedRecord, verifyRecord } from './records';
 import { type Account, accountsPlatform } from './schema';
 import { zernio } from './zernio';
 
-// Each Organization Has Its Profile in Zernio, and Motakaro One in Each Deployment, Since They Share the Workspace
+// One Profile per Organization
 const motakaro = `motakaro-${env.CONVEX_SITE_URL}`;
 
 export const list = sharedQuery({
@@ -18,7 +17,10 @@ export const list = sharedQuery({
   },
   handler: async (ctx, { organizationId }) => {
     // Return Accounts
-    return await select(ctx, 'accounts', { organizationId: ctx.organization?._id ?? organizationId }).collect();
+    return await ctx.db
+      .query('accounts')
+      .withIndex('by_organizationId', (q) => q.eq('organizationId', ctx.organization?._id ?? organizationId))
+      .collect();
   }
 });
 
@@ -32,7 +34,7 @@ export const get = sharedQuery({
   }
 });
 
-// Returns the Page Where the Person Signs In, It Never Gives Us the Password
+// Return Sign In Page
 export const connect = sharedAction({
   args: {
     platform: accountsPlatform,
@@ -48,7 +50,7 @@ export const connect = sharedAction({
     const { authUrl } = await zernio.connections.createConnection({
       body: { platform, profileId: profile.id, scopes: ['posting', 'analytics', 'comments'], welcome: true, brandName: 'Motakaro' }
     });
-    return authUrl ?? null; // Null When It Is Already Connected
+    return authUrl ?? null; // Null When Connected
   }
 });
 
@@ -92,7 +94,7 @@ export const internalUpsert = internalMutation({
     name: v.string(),
     username: v.string(),
     avatar: v.string(),
-    owner: v.string() // Organization of the Profile, or Motakaro
+    owner: v.string() // Organization or Motakaro
   },
   handler: async (ctx, { owner, ...args }) => {
     // Obtain Organization
@@ -101,7 +103,10 @@ export const internalUpsert = internalMutation({
     if (!organization && owner !== motakaro) return; // From Another Place
 
     // Upsert Account
-    const account = await select(ctx, 'accounts', { zernioId: args.zernioId }).first();
+    const account = await ctx.db
+      .query('accounts')
+      .withIndex('by_zernioId', (q) => q.eq('zernioId', args.zernioId))
+      .first();
     const fields = { ...args, status: 'connected' as const, updated: Date.now(), organizationId: organization?._id };
     if (account) await ctx.db.patch(account._id, fields);
     else await ctx.db.insert('accounts', fields);
@@ -114,8 +119,11 @@ export const internalDisconnect = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Account
-    const account = await select(ctx, 'accounts', args).first();
-    if (!account || account.status === 'disconnected') return; // If already removed from the app
+    const account = await ctx.db
+      .query('accounts')
+      .withIndex('by_zernioId', (q) => q.eq('zernioId', args.zernioId))
+      .first();
+    if (!account || account.status === 'disconnected') return; // Already Removed From the App
 
     // Update Account
     await ctx.db.patch(account._id, { status: 'disconnected', updated: Date.now() });
@@ -133,6 +141,6 @@ export const internalRemove = internalMutation({
   },
   handler: async (ctx, args) => {
     // Remove Account
-    if (await ctx.db.get(args.id)) await ctx.db.delete(args.id); // If already removed, race condition
+    if (await ctx.db.get(args.id)) await ctx.db.delete(args.id); // Unless Already Removed
   }
 });

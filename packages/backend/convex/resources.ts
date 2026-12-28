@@ -16,7 +16,7 @@ function findSlug(ctx: QueryCtx | MutationCtx, slug: string) {
     .first();
 }
 
-// Address of the Page in the Landing, With a Number When Taken
+// Numbered When Taken
 async function createSlug(ctx: MutationCtx, text: string, id?: Id<'resources'>) {
   const base =
     text
@@ -34,13 +34,13 @@ async function createSlug(ctx: MutationCtx, text: string, id?: Id<'resources'>) 
   }
 }
 
-// The Text Is Only Read in Its Page
+// Text Only on Its Page
 function toMetadata(resource: Resource): ResourceMetadata {
-  const metadata = { ...resource, content: undefined }; // Undefined Fields Are Not Sent by Convex
+  const metadata = { ...resource, content: undefined }; // Convex Drops Undefined Fields
   return metadata;
 }
 
-// The Landing Is Public, so It Never Gets the Note
+// Never Send the Note
 function obtainPublic({ _id, _creationTime, name, slug, thumbnail }: Doc<'resources'>) {
   return { _id, _creationTime, name, slug, thumbnail };
 }
@@ -159,7 +159,7 @@ export const read = query({
   }
 });
 
-// Url of an Image Inside a Published Resource
+// Image of a Published Resource
 export const open = query({
   args: {
     id: v.string()
@@ -169,7 +169,7 @@ export const open = query({
     const file = await getRecord(ctx, 'multimedia', args.id);
     if (!file) return null;
 
-    // Obtain Places Where It Is Used
+    // Obtain Its Places
     const attachments = await ctx.db
       .query('attachments')
       .withIndex('by_multimediaId_target', (q) => q.eq('multimediaId', file._id))

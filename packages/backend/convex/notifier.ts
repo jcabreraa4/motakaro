@@ -10,7 +10,7 @@ interface NotificationParams {
 }
 
 export async function createNotification(ctx: MutationCtx, { starred = false, ...params }: NotificationParams) {
-  // Remove the Previous One About the Same Thing
+  // Remove Previous One
   const notifications = await ctx.db
     .query('notifications')
     .withIndex('by_organizationId_link', (q) => q.eq('organizationId', params.organizationId).eq('link', params.link))

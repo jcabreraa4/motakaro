@@ -3,12 +3,12 @@ import { ConvexError } from 'convex/values';
 import { env as deployment } from './_generated/server';
 import { env } from './env';
 
-// Only Charged When They Are Found, 1 Credit for an Email and 10 for a Phone
+// Charged Only When Found
 const enrichFields = { email: 'contact.work_emails', phone: 'contact.phones' };
 
 export type EnrichField = keyof typeof enrichFields;
 
-// Without a LinkedIn They Need the Whole Name and the Company
+// LinkedIn or Name and Company
 export interface EnrichContact {
   first_name: string;
   last_name?: string;
@@ -26,7 +26,7 @@ export interface EnrichResult {
   }[];
 }
 
-// The Result Arrives Through the Webhook
+// Result Comes by Webhook
 export async function startEnrichment(personId: string, contact: EnrichContact, fields: EnrichField[]) {
   const response = await fetch('https://app.fullenrich.com/api/v2/contact/enrich/bulk', {
     method: 'POST',

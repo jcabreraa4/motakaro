@@ -48,7 +48,7 @@ export const get = adminQuery({
   }
 });
 
-// Clerk Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const create = adminAction({
   args: {
     name: v.string(),
@@ -89,7 +89,7 @@ export const update = adminMutation({
   }
 });
 
-// Clerk Sends the Changes Back Through the Webhook
+// Synced by Webhook
 export const rename = adminAction({
   args: {
     clerkId: v.string(),

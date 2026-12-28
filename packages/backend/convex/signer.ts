@@ -11,7 +11,7 @@ export async function signText(text: string, secret = env.CALCOM_WEBHOOK_SECRET,
 
 // Organization Tokens
 
-// Anyone Can Book in Cal.com With Any Metadata, so the Signature Proves It Came From Here
+// Proves It Came From Here
 export async function createToken(organizationId: string) {
   return `${organizationId}.${await signText(`organization:${organizationId}`)}`;
 }
@@ -24,7 +24,7 @@ export async function verifyToken(token: unknown) {
 
 // Signed Webhooks
 
-// Clerk and Zernio Sign the Same Way, With Their Own Headers
+// Svix or Standard Webhooks
 export async function verifyWebhook<Event>(request: Request, prefix: 'svix' | 'webhook', secret: string): Promise<Event | null> {
   try {
     // Obtain Payload

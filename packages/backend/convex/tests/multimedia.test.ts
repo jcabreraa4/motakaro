@@ -59,7 +59,7 @@ describe('Convex multimedia browse', () => {
 });
 
 describe('Convex multimedia isolation', () => {
-  // Keep scheduled R2 requests from leaving the test
+  // Mock R2 Requests
   beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout'] }));
   afterEach(() => void vi.useRealTimers());
 

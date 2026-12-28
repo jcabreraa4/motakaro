@@ -60,7 +60,7 @@ export const locate = adminMutation({
   handler: async (ctx, args) => {
     // Obtain Admin
     const admin = await getClerkRecord(ctx, 'admins', ctx.identity.subject);
-    if (!admin) return; // Not Created by the Webhook Yet
+    if (!admin) return; // Webhook Still Pending
 
     // Update Location
     if (admin.location?.city === args.location.city && admin.location.country === args.location.country) return;

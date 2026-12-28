@@ -90,12 +90,12 @@ describe('Convex tenant isolation', () => {
     }[table];
     const insert = (data: object) => t.run((ctx) => ctx.db.insert(table, { ...record, ...data } as never));
     const own = await insert({ organizationId });
-    const others = [await insert({ organizationId: foreignId }), await insert({})]; // The Last One Is of Motakaro
+    const others = [await insert({ organizationId: foreignId }), await insert({})]; // Last One Is Motakaro
     if ('clientVisible' in record) others.push(await insert({ organizationId, clientVisible: false }));
 
     // Verify Reads
     const client = asClient(t);
-    const functions = api[table] as typeof api.tasks; // Most Tables Have the Same Ones
+    const functions = api[table] as typeof api.tasks; // Shared by Most Tables
     const lists = [(await client.query(functions.clientBrowse, firstPage)).page, (await client.query(functions.clientBrowse, { ...firstPage, search: 'record' })).page, [await client.query(functions.clientGet, { id: own })]];
     if (table !== 'documents' && table !== 'multimedia') lists.push((await client.query(api[table].clientList as typeof api.tasks.clientList, {}))!);
     for (const list of lists) {

@@ -7,7 +7,7 @@ import { signText } from '../signer';
 // FullEnrich Sync (/fullenrich-sync)
 
 export const fullenrichSync = httpAction(async (ctx, request) => {
-  // Verify Request, Signed With the Api Key
+  // Verify Request
   const body = await request.text();
   if (request.headers.get('x-signature-sha1') !== (await signText(body, env.FULLENRICH_API_KEY, 'SHA-1'))) return new Response('Invalid signature', { status: 401 });
 

@@ -8,14 +8,14 @@ import { attachFile, detachFile, detachFiles } from './attachments';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation } from './functions';
 import { obtainFileUrl } from './multimedia';
 import { createNotification } from './notifier';
-import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
+import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { getClientRecord, getRecord, verifyRecord } from './records';
 import { type ClientPost, type Post, type PostData, postsResult, postsStatus } from './schema';
 import { type ZernioPost, zernio } from './zernio';
 
 type PostsResult = Infer<typeof postsResult>;
 
-// Dates of a Month in the Calendar
+// Dates of a Month
 const datesRange = v.object({ from: v.number(), to: v.number() });
 
 // What Is Published
@@ -26,7 +26,7 @@ const contentArgs = {
   fileIds: v.optional(v.array(v.id('multimedia')))
 };
 
-// With the Accounts and the Files to Show It
+// With Accounts and Files
 async function toPostData(ctx: QueryCtx, post: Post): Promise<PostData> {
   const accounts = await Promise.all(post.accountIds.map((id) => ctx.db.get(id)));
   const files = (await Promise.all(post.fileIds.map((id) => ctx.db.get(id)))).filter((file) => file !== null);
@@ -37,14 +37,14 @@ async function toPostData(ctx: QueryCtx, post: Post): Promise<PostData> {
   };
 }
 
-// Undefined Fields Are Not Sent by Convex
+// Convex Drops Undefined Fields
 async function toClient(ctx: QueryCtx, post: Post): Promise<ClientPost> {
   const data = await toPostData(ctx, post);
   const visible = { ...data, note: undefined, starred: undefined, results: data.results.map((result) => ({ ...result, error: undefined })) }; // Internal Fields
   return visible;
 }
 
-// Zernio Publishes in Any Account, so Each Post Only Has the Ones of Its Organization
+// Only Accounts of Its Organization
 async function verifyAccounts(ctx: MutationCtx, accountIds: Id<'accounts'>[], organizationId?: Id<'organizations'>) {
   const accounts = await Promise.all(accountIds.map((id) => ctx.db.get(id)));
   if (accounts.some((account) => account?.organizationId !== organizationId || !account)) throw new ConvexError('Account not found');
@@ -69,7 +69,7 @@ async function toMediaItem(file: Doc<'multimedia'> | null) {
   return { type, url, title: file.name } as const;
 }
 
-// Results of the Same Account Are Replaced
+// One Result per Account
 async function savePost(ctx: MutationCtx, post: Post, changes: PostsResult[]) {
   // Update Post
   const results = [...post.results.filter(({ accountId }) => !changes.some((change) => change.accountId === accountId)), ...changes];
@@ -101,7 +101,10 @@ export const list = adminQuery({
   },
   handler: async (ctx, { range, organizationId }) => {
     // Return Posts
-    const posts = await select(ctx, 'posts', { organizationId }, 'date', (q) => q.gte('date', range.from).lt('date', range.to)).collect();
+    const posts = await ctx.db
+      .query('posts')
+      .withIndex('by_organizationId_date', (q) => q.eq('organizationId', organizationId).gte('date', range.from).lt('date', range.to))
+      .collect();
     return await Promise.all(posts.map((post) => toPostData(ctx, post)));
   }
 });
@@ -158,7 +161,7 @@ export const update = adminMutation({
     if (args.accountIds) await verifyAccounts(ctx, args.accountIds, post.organizationId);
     if (args.fileIds) await setFiles(ctx, id, args.fileIds, post.fileIds);
 
-    // Update Post, a Scheduled One Has to Be Checked Again
+    // Update Post, Unschedule It
     const status = isChanged && post.status === 'scheduled' ? 'draft' : post.status;
     await ctx.db.patch(id, { ...args, status, updated: Date.now() });
   }
@@ -171,7 +174,7 @@ export const publish = adminAction({
     date: v.optional(v.number())
   },
   handler: async (ctx, { id, date = Date.now() }) => {
-    // Check Post With the Rules of Each Network
+    // Check Network Rules
     const body: ZernioPost = await ctx.runQuery(internal.posts.internalPrepare, { id });
     const { issues } = await zernio.posts.validatePost({ body });
     const issue = issues.find(({ severity }) => severity === 'error');
@@ -197,7 +200,7 @@ export const cancel = adminMutation({
   }
 });
 
-// The Published Ones Stay in Their Networks
+// Networks Keep Published Ones
 export const remove = adminMutation({
   args: {
     id: v.id('posts')
@@ -234,10 +237,14 @@ export const clientList = clientQuery({
     range: datesRange
   },
   handler: async (ctx, { range }) => {
-    if (!ctx.organization) return null;
+    const { organization } = ctx;
+    if (!organization) return null;
 
     // Return Posts
-    const posts = await select(ctx, 'posts', { organizationId: ctx.organization._id, clientVisible: true }, 'date', (q) => q.gte('date', range.from).lt('date', range.to)).collect();
+    const posts = await ctx.db
+      .query('posts')
+      .withIndex('by_organizationId_clientVisible_date', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true).gte('date', range.from).lt('date', range.to))
+      .collect();
     return await Promise.all(posts.map((post) => toClient(ctx, post)));
   }
 });
@@ -257,7 +264,7 @@ export const clientGet = clientQuery({
 
 // Internal Queries
 
-// Only for the Accounts Where It Is Not Published Yet
+// Only Unpublished Accounts
 export const internalPrepare = internalQuery({
   args: {
     id: v.id('posts')
@@ -316,7 +323,7 @@ export const internalPublish = internalMutation({
   }
 });
 
-// The Result Arrives Through the Webhook
+// Result Comes by Webhook
 export const internalSend = internalAction({
   args: {
     id: v.id('posts'),
@@ -346,7 +353,10 @@ export const internalFinish = internalMutation({
     // Obtain Results
     const results = await Promise.all(
       args.results.map(async ({ zernioId, ...result }) => {
-        const account = await select(ctx, 'accounts', { zernioId }).first();
+        const account = await ctx.db
+          .query('accounts')
+          .withIndex('by_zernioId', (q) => q.eq('zernioId', zernioId))
+          .first();
         return account ? [{ ...result, accountId: account._id }] : [];
       })
     );
@@ -356,7 +366,7 @@ export const internalFinish = internalMutation({
   }
 });
 
-// It Did Not Get to Any Account
+// Not Sent
 export const internalFail = internalMutation({
   args: {
     id: v.id('posts'),

@@ -6,9 +6,9 @@ import { removeContent } from './prosemirror';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { type Document, type DocumentMetadata } from './schema';
 
-// The Text Is Only Read in Its Page
+// Text Only on Its Page
 function toMetadata(document: Document): DocumentMetadata {
-  const metadata = { ...document, content: undefined }; // Undefined Fields Are Not Sent by Convex
+  const metadata = { ...document, content: undefined }; // Convex Drops Undefined Fields
   return metadata;
 }
 

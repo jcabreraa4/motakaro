@@ -63,7 +63,7 @@ export function createTestBackend() {
   rateLimiter.register(t);
   r2.register({
     ...t,
-    // Nest the retrier under R2, where the component looks it up
+    // Nest Retrier Under R2
     registerComponent: (name, ...args) => t.registerComponent(name === 'actionRetrier' ? 'r2/actionRetrier' : name, ...args)
   });
 
@@ -90,7 +90,7 @@ export function asClient(t: TestBackend, subject = 'client_123', organization = 
   });
 }
 
-// Fields of the Records Created Without a Mutation
+// Derive Seeded Records
 
 export async function deriveRecords(t: TestBackend) {
   vi.useFakeTimers();

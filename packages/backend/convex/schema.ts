@@ -48,7 +48,7 @@ export const postsResult = v.object({
   error: v.optional(v.string())
 });
 
-// Search of Their Email and Phone
+// Email and Phone Search
 export const peopleEnrichment = v.object({
   status: v.union(v.literal('searching'), v.literal('found'), v.literal('missing'), v.literal('failed')),
   date: v.number()
@@ -196,7 +196,7 @@ export default defineSchema({
     website: v.optional(v.string()),
     attribution: v.optional(v.string()),
 
-    actor: v.optional(meetingsActor), // Who Asked Cal.com for the Next Change
+    actor: v.optional(meetingsActor), // Who Changes It
     rescheduling: v.optional(v.string()),
     cancellation: v.optional(v.string()),
     rejection: v.optional(v.string()),
@@ -264,7 +264,7 @@ export default defineSchema({
     clientStarred: v.boolean(),
 
     // Additional Columns
-    due: v.optional(v.string()), // Day Like 2026-12-31, the Same in Every Time Zone
+    due: v.optional(v.string()), // Day Like 2026-12-31
 
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),
@@ -317,7 +317,7 @@ export default defineSchema({
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),
     kind: v.optional(multimediaKind),
-    library: v.optional(v.boolean()), // Not Only Inside a Document or a Thread
+    library: v.optional(v.boolean()), // Shown in the Library
 
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
@@ -330,7 +330,7 @@ export default defineSchema({
   // Multimedia Attachments
   attachments: defineTable({
     // Primary Columns
-    target: attachmentsTarget, // Place Where the File Is Used
+    target: attachmentsTarget, // Where It Is Used
     multimediaId: v.id('multimedia'),
 
     updated: v.number()
@@ -368,7 +368,7 @@ export default defineSchema({
     .index('by_organizationId_clientVisible_clientStarred_updated', ['organizationId', 'clientVisible', 'clientStarred', 'updated'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible'] }),
 
-  // Organization People, the Leads of the CRM
+  // Organization People
   people: defineTable({
     // Primary Columns
     name: v.string(),
@@ -406,7 +406,7 @@ export default defineSchema({
     .index('by_companyId_starred_updated', ['companyId', 'starred', 'updated'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'companyId'] }),
 
-  // Organization Companies, Where the People Work
+  // Organization Companies
   companies: defineTable({
     // Primary Columns
     name: v.string(),
@@ -464,7 +464,7 @@ export default defineSchema({
 
     content: v.string(),
     status: postsStatus,
-    results: v.array(postsResult), // One for Each Account That Finished
+    results: v.array(postsResult), // One per Account
 
     starred: v.boolean(),
     updated: v.number(),
@@ -536,7 +536,7 @@ export default defineSchema({
     // Additional Columns
     starred: v.optional(v.boolean()),
     shared: v.optional(v.boolean()), // Open to the Organization
-    removed: v.optional(v.boolean()) // Kept So Nobody Else Can Claim It
+    removed: v.optional(v.boolean()) // Keeps the Id Taken
   })
     .index('by_sessionId', ['sessionId'])
     .index('by_removed_updated', ['removed', 'updated'])
@@ -605,7 +605,7 @@ export default defineSchema({
 
     anchor: v.number(),
     head: v.number(),
-    version: v.number(), // Of the Text With These Positions
+    version: v.number(), // Of the Text
 
     updated: v.number()
   }).index('by_target_sessionId', ['target', 'sessionId'])

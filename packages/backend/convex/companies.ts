@@ -55,7 +55,7 @@ export const create = sharedMutation({
   }
 });
 
-// Many From a File, the Ones That Already Exist Are Skipped
+// Skips Existing Ones
 export const insert = sharedMutation({
   args: {
     companies: v.array(

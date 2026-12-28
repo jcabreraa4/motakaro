@@ -2,9 +2,8 @@ import { ConvexError } from 'convex/values';
 
 import type { Doc } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import { select } from './pages';
 
-// Every Record Is Read Here, `get` Returns Null and `verify` Fails
+// `get` or `verify` a Record
 
 type AnyCtx = QueryCtx | MutationCtx;
 type Organization = Doc<'organizations'>;
@@ -51,7 +50,11 @@ export async function verifyRecord<Table extends RecordTable>(ctx: AnyCtx, table
 // By Their Id in Clerk
 
 export async function getClerkRecord<Table extends ClerkTable>(ctx: AnyCtx, table: Table, clerkId: string): Promise<Doc<Table> | null> {
-  return await select(ctx, table, { clerkId } as never).first();
+  const record = await ctx.db
+    .query(table as ClerkTable)
+    .withIndex('by_clerkId', (q) => q.eq('clerkId', clerkId))
+    .first();
+  return record as Doc<Table> | null;
 }
 
 export async function verifyClerkRecord<Table extends ClerkTable>(ctx: AnyCtx, table: Table, clerkId: string) {
@@ -61,10 +64,14 @@ export async function verifyClerkRecord<Table extends ClerkTable>(ctx: AnyCtx, t
 // By Their Id in Cal.com
 
 export async function verifyMeeting(ctx: AnyCtx, calcomId: string) {
-  return verifyFound('meetings', await select(ctx, 'meetings', { calcomId }).first());
+  const meeting = await ctx.db
+    .query('meetings')
+    .withIndex('by_calcomId', (q) => q.eq('calcomId', calcomId))
+    .first();
+  return verifyFound('meetings', meeting);
 }
 
-// Clients Only Open the Ones of Their Organization, and the Hidden Ones Neither
+// Own and Visible Records
 
 export function isVisible(record: object, organization: Organization) {
   return 'organizationId' in record && record.organizationId === organization._id && (!('clientVisible' in record) || record.clientVisible === true);
@@ -81,7 +88,7 @@ export async function verifyClientRecord<Table extends ClientTable>(ctx: AnyCtx 
   return record;
 }
 
-// In the Functions of Both Apps, Admins Have No Organization and Open Everything
+// Admins Open Everything
 
 type SharedCtx = AnyCtx & { organization?: Organization };
 

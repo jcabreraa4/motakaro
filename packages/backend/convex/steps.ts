@@ -21,11 +21,11 @@ export async function readPage(ctx: ActionCtx, website: string) {
   const url = /^https?:\/\//i.test(website) ? website : `https://${website}`;
   const page = await firecrawl.scrape(ctx, url, { formats: ['markdown'], onlyMainContent: true }).catch((error: unknown) => console.error('Page not read', url, error));
   if (!page?.markdown) throw new ConvexError('Website not available.');
-  const { title, description } = page.metadata ?? {}; // Some Home Pages Have Almost No Text
+  const { title, description } = page.metadata ?? {}; // For Pages Without Text
   return [title, description, page.markdown].filter(Boolean).join('\n\n').slice(0, maxLength);
 }
 
-// The Answer Always Has the Fields of the Schema
+// Answers With the Schema
 export async function askModel<Schema extends z.ZodType>(schema: Schema, instructions: string, prompt: string): Promise<z.infer<Schema>> {
   const { output } = await generateText({ model, instructions, prompt, output: Output.object({ schema }) });
   return output as z.infer<Schema>;

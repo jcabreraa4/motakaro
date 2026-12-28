@@ -3,14 +3,17 @@ import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { emptyPage, getPage, mapPage, pageArgs, select } from './pages';
+import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { getClerkRecord, getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { type ClientTask, type Task, tasksStatus } from './schema';
 
 const openStatuses = ['pending', 'ongoing'] as const;
 
 function getAssignments(ctx: QueryCtx | MutationCtx, taskId: Id<'tasks'>) {
-  return select(ctx, 'assignments', { taskId }).collect();
+  return ctx.db
+    .query('assignments')
+    .withIndex('by_taskId', (q) => q.eq('taskId', taskId))
+    .collect();
 }
 
 async function toAdmin(ctx: QueryCtx, task: Doc<'tasks'>): Promise<Task> {
@@ -29,7 +32,7 @@ async function setAssignments(ctx: MutationCtx, taskId: Id<'tasks'>, adminIds: I
   await Promise.all(added.map((adminId) => ctx.db.insert('assignments', { taskId, adminId, updated: Date.now() })));
 }
 
-// Undefined Fields Are Not Sent by Convex
+// Convex Drops Undefined Fields
 function toClient(task: Doc<'tasks'>): ClientTask {
   const visible = { ...task, note: undefined, starred: undefined, assigneeWords: undefined }; // Internal Fields
   return visible;
@@ -60,14 +63,24 @@ export const list = adminQuery({
       const admin = await getClerkRecord(ctx, 'admins', ctx.identity.subject);
       if (!admin) return [];
 
-      const assignments = await select(ctx, 'assignments', { adminId: admin._id }).collect();
+      const assignments = await ctx.db
+        .query('assignments')
+        .withIndex('by_adminId', (q) => q.eq('adminId', admin._id))
+        .collect();
       const tasks = await Promise.all(assignments.map((assignment) => ctx.db.get(assignment.taskId)));
       const openTasks = tasks.filter((task) => task !== null).filter((task) => task.status !== 'finished');
       return await Promise.all(openTasks.map((task) => toAdmin(ctx, task)));
     }
 
     // Return Organization Tasks
-    const tasks = await Promise.all(openStatuses.map((status) => select(ctx, 'tasks', { organizationId, status }).collect()));
+    const tasks = await Promise.all(
+      openStatuses.map((status) =>
+        ctx.db
+          .query('tasks')
+          .withIndex('by_organizationId_status', (q) => q.eq('organizationId', organizationId).eq('status', status))
+          .collect()
+      )
+    );
     return await Promise.all(tasks.flat().map((task) => toAdmin(ctx, task)));
   }
 });
@@ -167,7 +180,14 @@ export const clientList = clientQuery({
     if (!organization) return null;
 
     // Return Tasks
-    const tasks = await Promise.all(openStatuses.map((status) => select(ctx, 'tasks', { organizationId: organization._id, clientVisible: true, status }).collect()));
+    const tasks = await Promise.all(
+      openStatuses.map((status) =>
+        ctx.db
+          .query('tasks')
+          .withIndex('by_organizationId_clientVisible_status', (q) => q.eq('organizationId', organization._id).eq('clientVisible', true).eq('status', status))
+          .collect()
+      )
+    );
     return tasks.flat().map(toClient);
   }
 });

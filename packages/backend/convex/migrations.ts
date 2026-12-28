@@ -9,7 +9,7 @@ const tables = Object.keys(derived) as TableNames[];
 
 const maxBytes = 2 * 1024 * 1024; // Documents Can Be Long
 
-// Runs After Every Deploy, Only Writes the Records Without Their Last Derived Fields
+// Runs After Every Deploy
 export const internalDerive = internalMutation({
   args: {
     index: v.optional(v.number()), // Of the Table

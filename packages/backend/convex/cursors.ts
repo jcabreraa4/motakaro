@@ -11,7 +11,7 @@ import { cursorsTarget } from './schema';
 
 type Target = Doc<'cursors'>['target'];
 
-// Time Without Moving Before They Disappear, Also When the Tab Is Closed
+// Time Before They Disappear
 const personDuration = 30 * 1000;
 export const agentDuration = 4 * 1000;
 
@@ -44,7 +44,7 @@ export const list = query({
     await verifyIdentity(ctx);
     if (!(await canOpenTarget(ctx, args.target, null))) return [];
 
-    // Return the Cursors of the Others
+    // Return Other Cursors
     const cursors = await ctx.db
       .query('cursors')
       .withIndex('by_target_sessionId', (q) => q.eq('target', args.target))

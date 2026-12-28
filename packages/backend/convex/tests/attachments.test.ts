@@ -40,7 +40,7 @@ function getTargets(t: TestBackend, id: Id<'multimedia'>) {
 // Attachment Tests
 
 describe('Convex multimedia attachments', () => {
-  // Keep scheduled R2 requests from leaving the test
+  // Mock R2 Requests
   beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout'] }));
   afterEach(() => {
     vi.useRealTimers();
@@ -169,7 +169,7 @@ describe('Convex multimedia attachments', () => {
     const withAdmin = asAdmin(t);
     const id = await createFile(t);
 
-    // Verify Move, Copies Can Also Fail With a Successful Status
+    // Verify Move
     for (const response of [new Response('<CopyObjectResult/>', { status: 500 }), new Response('<Error/>')]) {
       vi.stubGlobal('fetch', async () => response);
       await expect(withAdmin.action(api.multimedia.move, { id, bucket: 'public' })).rejects.toThrow('File not copied');
