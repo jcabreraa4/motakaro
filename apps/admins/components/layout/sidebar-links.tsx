@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { BotIcon, Building2Icon, BuildingIcon, CalendarDaysIcon, ChartColumnBigIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, SendIcon, Share2Icon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
+import { BotIcon, Building2Icon, BuildingIcon, CalendarDaysIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, SendIcon, Share2Icon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -22,23 +22,13 @@ type Section = {
 // Motakaro Sections
 const internalSections: Section[] = [
   {
-    title: 'Dashboards',
+    title: 'Workspace',
     items: [
       {
         title: 'Overview',
         url: '/overview',
         icon: LayoutDashboardIcon
       },
-      {
-        title: 'Analytics',
-        url: '/analytics',
-        icon: ChartColumnBigIcon
-      }
-    ]
-  },
-  {
-    title: 'Workspace',
-    items: [
       {
         title: 'Todolist',
         url: '/todolist',
@@ -97,7 +87,7 @@ const internalSections: Section[] = [
     ]
   },
   {
-    title: 'Management',
+    title: 'Agency',
     items: [
       {
         title: 'Clients',
@@ -136,23 +126,13 @@ const internalSections: Section[] = [
 // Organization Sections
 const organizationSections: Section[] = [
   {
-    title: 'Dashboards',
+    title: 'Workspace',
     items: [
       {
         title: 'Overview',
         url: '/overview',
         icon: LayoutDashboardIcon
       },
-      {
-        title: 'Analytics',
-        url: '/analytics',
-        icon: ChartColumnBigIcon
-      }
-    ]
-  },
-  {
-    title: 'Workspace',
-    items: [
       {
         title: 'Todolist',
         url: '/todolist',

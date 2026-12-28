@@ -9,7 +9,7 @@ import { workspace } from '@/agent/lib/records';
 const internal = { clients: 'clients', organizations: 'organizations', invoices: 'invoices', resources: 'resources', chatbot: 'conversations', notifications: 'notifications' };
 
 export default openPage(workspace, {
-  sections: { ...internal, overview: null, analytics: null, todolist: null, meetings: 'meetings', multimedia: 'multimedia', documents: 'documents', posts: 'posts', calendar: null, accounts: null, people: 'people', companies: 'companies' },
+  sections: { ...internal, overview: null, todolist: null, meetings: 'meetings', multimedia: 'multimedia', documents: 'documents', posts: 'posts', calendar: null, accounts: null, people: 'people', companies: 'companies' },
   input: {
     organization: z.string().describe('Slug of the organization, or motakaro. It is the first part of the open page, so stay in the same one unless they name another')
   },

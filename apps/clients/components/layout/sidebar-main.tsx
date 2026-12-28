@@ -18,7 +18,7 @@ export async function SidebarMain({ ...props }: React.ComponentProps<typeof Side
       <SidebarHeader>
         <SidebarTeam teams={teams || []} />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="gap-0">
         <SidebarLinks />
       </SidebarContent>
       <SidebarFooter>
