@@ -385,11 +385,16 @@ export default defineSchema({
     published: v.boolean(),
 
     starred: v.boolean(),
-    updated: v.number()
+    updated: v.number(),
+
+    // Additional Columns
+    words: v.optional(v.string()) // Name to Search
   })
     .index('by_slug', ['slug'])
-    .index('by_updated', ['updated'])
     .index('by_published', ['published'])
+    .index('by_starred_updated', ['starred', 'updated'])
+    .index('by_published_starred_updated', ['published', 'starred', 'updated'])
+    .searchIndex('search_words', { searchField: 'words', filterFields: ['published'] })
 });
 
 // Schema Types

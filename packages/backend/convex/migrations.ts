@@ -15,11 +15,15 @@ export const internalWords = internalMutation({
     const multimedia = await ctx.db.query('multimedia').collect();
     await Promise.all(multimedia.map(({ _id, name, type }) => ctx.db.patch(_id, { words: toWords(name), kind: extractType(type) })));
 
+    // Update Resources
+    const resources = await ctx.db.query('resources').collect();
+    await Promise.all(resources.map(({ _id, name }) => ctx.db.patch(_id, { words: toWords(name) })));
+
     // Update Conversations
     const conversations = await ctx.db.query('conversations').collect();
     await Promise.all(conversations.map(({ _id, name, note }) => ctx.db.patch(_id, { words: toWords(name, note) })));
 
     // Return Total
-    return documents.length + multimedia.length + conversations.length;
+    return documents.length + multimedia.length + resources.length + conversations.length;
   }
 });

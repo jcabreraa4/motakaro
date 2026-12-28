@@ -50,6 +50,27 @@ describe('Convex landing resources', () => {
     await expect(t.query(api.resources.open, { id: file })).resolves.toBeNull();
   });
 
+  test('finds the resources by words and state, without the text', async () => {
+    // Create Resources
+    const t = createTestBackend();
+    const id = await asAdmin(t).mutation(api.resources.create, resource);
+    const draft = await asAdmin(t).mutation(api.resources.create, { ...resource, name: 'Demanda en LinkedIn', published: false });
+
+    // List Resources
+    const list = async (search: string, published?: boolean) => (await asAdmin(t).query(api.resources.list, { search, published, paginationOpts: { numItems: 10, cursor: null } })).page;
+    const ids = async (search: string, published?: boolean) => (await list(search, published)).map(({ _id }) => _id);
+
+    // Verify Resources
+    expect((await list(''))[0]).not.toHaveProperty('content');
+    expect((await ids('')).sort()).toEqual([id, draft].sort());
+    expect(await ids('', true)).toEqual([id]);
+    expect(await ids('demanda', false)).toEqual([draft]);
+    expect(await ids('DEMANDA como')).toEqual([id]);
+    expect(await ids(draft)).toEqual([draft]);
+    expect(await ids(draft, true)).toEqual([]);
+    await expect(asClient(t).query(api.resources.list, { search: '', paginationOpts: { numItems: 10, cursor: null } })).rejects.toThrow('Unauthorized');
+  });
+
   test('keeps clients away from the text and its images', async () => {
     // Create Resource
     const t = createTestBackend();

@@ -1,3 +1,4 @@
+import { type PaginationResult, paginationOptsValidator } from 'convex/server';
 import { ConvexError, v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
@@ -6,6 +7,7 @@ import { verifyAdminAuth } from './auth';
 import { obtainFileUrl } from './multimedia';
 import { removeContent } from './prosemirror';
 import type { Resource, ResourceMetadata } from './schema';
+import { keepMatches, toSinglePage, toTerms, toWords } from './words';
 
 function findSlug(ctx: QueryCtx | MutationCtx, slug: string) {
   return ctx.db
@@ -33,8 +35,8 @@ async function createSlug(ctx: MutationCtx, text: string, id?: Id<'resources'>) 
 }
 
 // The Text Is Only Read in Its Page
-function toMetadata(resource: Resource): ResourceMetadata {
-  return { ...resource, content: undefined } as ResourceMetadata; // Undefined Fields Are Not Sent by Convex
+function toPage(result: PaginationResult<Resource>): PaginationResult<ResourceMetadata> {
+  return { ...result, page: result.page.map((resource) => ({ ...resource, content: undefined })) }; // Undefined Fields Are Not Sent by Convex
 }
 
 // The Landing Is Public, so It Never Gets the Note
@@ -43,18 +45,39 @@ function obtainPublic({ _id, _creationTime, name, slug, thumbnail }: Doc<'resour
 }
 
 export const list = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    search: v.string(), // Words of the Name or the Id
+    published: v.optional(v.boolean()),
+    paginationOpts: paginationOptsValidator
+  },
+  handler: async (ctx, { search, published, paginationOpts }) => {
     // Verify Identity
     await verifyAdminAuth(ctx);
 
+    // Return Resource
+    const id = ctx.db.normalizeId('resources', search);
+    if (id) {
+      const resource = await ctx.db.get(id);
+      const isMatch = resource && (published === undefined || resource.published === published);
+      return toPage(toSinglePage(isMatch ? resource : null));
+    }
+
+    // Return Matches
+    if (search) {
+      const matches = await ctx.db
+        .query('resources')
+        .withSearchIndex('search_words', (q) => {
+          const resources = q.search('words', toTerms(search));
+          return published === undefined ? resources : resources.eq('published', published);
+        })
+        .paginate(paginationOpts);
+      return toPage(keepMatches(matches, search));
+    }
+
     // Return Resources
-    const resources = await ctx.db
-      .query('resources')
-      .withIndex('by_updated', (q) => q)
-      .order('desc')
-      .collect();
-    return resources.map(toMetadata);
+    const resources = ctx.db.query('resources');
+    const sorted = published === undefined ? resources.withIndex('by_starred_updated') : resources.withIndex('by_published_starred_updated', (q) => q.eq('published', published));
+    return toPage(await sorted.order('desc').paginate(paginationOpts));
   }
 });
 
@@ -88,6 +111,7 @@ export const create = mutation({
     // Create Resource
     return await ctx.db.insert('resources', {
       name: args.name || 'Untitled Resource',
+      words: toWords(args.name || 'Untitled Resource'),
       note: args.note,
       slug: await createSlug(ctx, args.slug || args.name),
       content: '',
@@ -137,7 +161,7 @@ export const update = mutation({
 
     // Update Resource
     await ctx.db.patch(args.id, {
-      ...(args.name !== undefined ? { name: args.name } : {}),
+      ...(args.name !== undefined ? { name: args.name, words: toWords(args.name) } : {}),
       ...(args.note !== undefined ? { note: args.note } : {}),
       ...(args.slug !== undefined ? { slug: await createSlug(ctx, args.slug || args.name || resource.name, args.id) } : {}),
       ...(args.thumbnail !== undefined ? { thumbnail: args.thumbnail } : {}),

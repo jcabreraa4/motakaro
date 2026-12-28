@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import { formatDate } from '@workspace/records/utils/dates';
+import { listPages } from '@workspace/records/utils/list-pages';
 import { type RecordsContext, defineSection } from '@workspace/records/workspace';
 
 const fields = z.object({
@@ -29,7 +30,7 @@ async function publishThumbnail({ convex }: RecordsContext, thumbnail?: string) 
 
 export const resources = defineSection({
   name: 'resource',
-  list: ({ convex }) => convex.query(api.resources.list, {}),
+  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.resources.list, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.resources.get, { id }),
   toRow: (resource, { timeZone }) => ({
     id: resource._id,

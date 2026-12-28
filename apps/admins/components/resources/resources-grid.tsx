@@ -2,6 +2,7 @@ import { FastLink } from '@fast-link/next';
 
 import type { ResourceMetadata } from '@workspace/backend/schema';
 import { DataGrid } from '@workspace/ui/components/custom/data-grid';
+import type { LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 
 import { ResourcesInfo } from '@/components/resources/resources-info';
 import { ResourcesMenu } from '@/components/resources/resources-menu';
@@ -29,10 +30,11 @@ function ResourcesItem({ resource }: { resource: ResourceMetadata }) {
   );
 }
 
-export function ResourcesGrid({ resources }: { resources: ResourceMetadata[] }) {
+export function ResourcesGrid({ resources, pages }: { resources: ResourceMetadata[]; pages: LoadMoreProps }) {
   return (
     <DataGrid
       records={resources}
+      pages={pages}
       isStarred={(resource) => resource.starred}
       renderItem={(resource) => <ResourcesItem resource={resource} />}
     />

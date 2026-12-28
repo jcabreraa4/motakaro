@@ -1,12 +1,11 @@
 'use client';
 
 import { useAuth } from '@clerk/nextjs';
-import { useQuery } from 'convex/react';
 import { NewspaperIcon, PlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { matchesWords, toWords } from '@workspace/backend/words';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { Button } from '@workspace/ui/components/button';
 
 import { ResourcesCreate } from '@/components/resources/resources-create';
@@ -24,19 +23,14 @@ export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('published');
 
-  const resources = useQuery(api.resources.list, isLoaded ? {} : 'skip');
-
-  const filtered = resources?.filter((resource) => {
-    const matchesSearch = matchesWords(toWords(resource.name, resource._id), searchFilter);
-    const matchesStatus = statusFilter === '' || resource.published === (statusFilter === 'true');
-    return matchesSearch && matchesStatus;
-  });
+  const published = statusFilter ? statusFilter === 'true' : undefined;
+  const { records: resources, pages } = usePages(api.resources.list, isLoaded ? { search: searchFilter.trim(), published } : 'skip');
 
   return (
     <ListSection
       icon={NewspaperIcon}
       title="Resources"
-      records={filtered}
+      records={resources}
       search={searchFilter}
       onSearch={setSearchFilter}
       filter={{ options: statuses, value: statusFilter, onValueChange: setStatusFilter }}
@@ -52,7 +46,12 @@ export default function Page() {
         </ResourcesCreate>
       )}
     >
-      {(resources) => <ResourcesGrid resources={resources} />}
+      {(resources) => (
+        <ResourcesGrid
+          resources={resources}
+          pages={pages}
+        />
+      )}
     </ListSection>
   );
 }
