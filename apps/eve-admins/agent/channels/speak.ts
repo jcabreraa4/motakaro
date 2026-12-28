@@ -15,7 +15,7 @@ export default defineChannel({
 
       // Read Text Aloud
       const { text } = (await request.json()) as { text: string };
-      const response = await generateSpeech(text, env.OPENROUTER_VOICE);
+      const response = await generateSpeech(env.OPENROUTER_SPEECH, text, env.OPENROUTER_VOICE);
       if (!response.ok) {
         console.error('Speech failed', response.status, await response.text());
         captureException(new Error(`Speech failed with ${response.status}`));

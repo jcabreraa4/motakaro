@@ -279,6 +279,7 @@
         "@convex-dev/r2": "catalog:",
         "@convex-dev/rate-limiter": "catalog:",
         "@convex-dev/resend": "catalog:",
+        "@firecrawl/firecrawl-convex": "catalog:",
         "@tiptap/core": "catalog:",
         "@tiptap/pm": "catalog:",
         "@trigger.dev/convex": "catalog:",
@@ -670,6 +671,7 @@
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^10.0.1",
     "@fast-link/next": "^0.0.2",
+    "@firecrawl/firecrawl-convex": "^0.1.1",
     "@hookform/resolvers": "^5.9.1",
     "@next/eslint-plugin-next": "^16.3.3",
     "@openrouter/ai-sdk-provider": "^3.1.0",
@@ -1042,6 +1044,8 @@
     "@fast-link/react": ["@fast-link/react@0.0.2", "", { "dependencies": { "@fast-link/core": "^0.0.2" }, "peerDependencies": { "react": ">=19 <20" } }, "sha512-EQ45t2q2PmFYu2eX6/pcepD0FUx06aFMXLPAwUEXKA6iwf7ooaCzKaZ0924ufP33yWbFFdkbCf1cZmUFGnWPkQ=="],
 
     "@fastify/busboy": ["@fastify/busboy@2.1.1", "", {}, "sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA=="],
+
+    "@firecrawl/firecrawl-convex": ["@firecrawl/firecrawl-convex@0.1.1", "", { "dependencies": { "convex-helpers": "^0.1.122" }, "peerDependencies": { "convex": "^1.43.0" } }, "sha512-fecepodOAcKLUKFD+4dyqRfU8ATn3y15nYtayyAmmQAV0FT/6sVwKNY0+rpq8/NKTLrEpuHr+cE0htNQ+ssU+g=="],
 
     "@floating-ui/core": ["@floating-ui/core@1.8.0", "", { "dependencies": { "@floating-ui/utils": "^0.2.12" } }, "sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ=="],
 

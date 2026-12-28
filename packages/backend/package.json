@@ -19,6 +19,7 @@
     "@convex-dev/r2": "catalog:",
     "@convex-dev/rate-limiter": "catalog:",
     "@convex-dev/resend": "catalog:",
+    "@firecrawl/firecrawl-convex": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/pm": "catalog:",
     "@trigger.dev/convex": "catalog:",

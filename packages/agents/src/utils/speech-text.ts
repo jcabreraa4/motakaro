@@ -5,6 +5,6 @@ export function speechText(text: string) {
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // Links Keep Their Label
     .replace(/https?:\/\/\S+/g, '')
     .replace(/^[\s|:-]+$/gm, '') // Lines of Tables
-    .replace(/[*_`#>|]/g, ' ')
+    .replace(/[*_`#>|[\]]/g, ' ') // The Voice Acts What Is in Brackets
     .trim();
 }

@@ -7,6 +7,7 @@ import { withPermission } from '@workspace/records/utils/permission';
 import { saveFile } from '@/agent/lib/multimedia';
 import { workspace } from '@/agent/lib/records';
 import { generateSpeech } from '@/agent/lib/speech';
+import { env } from '@/env';
 
 export default defineTool({
   description: 'Generate an audio of a voice reading a text. The chat shows the result to the user, so never write its link.',
@@ -21,7 +22,7 @@ export default defineTool({
   approval: withPermission(workspace, never()),
   async execute({ name, text, voice }, ctx) {
     // Generate Audio
-    const response = await generateSpeech(text, voice, ctx.abortSignal);
+    const response = await generateSpeech(env.OPENROUTER_AUDIO, text, voice, ctx.abortSignal);
     if (!response.ok) throw new Error(`Speech failed with ${response.status}`);
 
     // Return Audio

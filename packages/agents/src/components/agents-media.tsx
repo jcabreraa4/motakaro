@@ -26,6 +26,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
   const { input, output } = part as unknown as GeneratedMedia;
   const isImage = part.name === 'generate_image';
   const isVideo = part.name === 'generate_video';
+  const isAudio = !isImage && !isVideo; // Voices and Music
   const url = `/api/multimedia/${output.id}`;
   const style = { aspectRatio: input.ratio?.replace(':', '/') };
 
@@ -53,7 +54,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
   return (
     <Dialog onOpenChange={() => videoRef.current?.pause()}>
       <div className="flex flex-col gap-2">
-        {part.name === 'generate_audio' && (
+        {isAudio && (
           <audio
             controls
             src={url}

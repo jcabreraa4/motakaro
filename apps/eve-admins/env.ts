@@ -19,12 +19,17 @@ export const env = z
     OPENROUTER_API_KEY: z.string().min(1),
     OPENROUTER_MODEL: z.string().min(1).default('deepseek/deepseek-v4.1-flash-1214'),
     OPENROUTER_TRANSCRIPTION: z.string().min(1).default('elevenlabs/scribe-v3'),
-    OPENROUTER_SPEECH: z.string().min(1).default('elevenlabs/eleven-flash-v2.5'),
-    OPENROUTER_VOICE: z.string().min(1).default('sarah'),
+    OPENROUTER_SPEECH: z.string().min(1).default('elevenlabs/eleven-v4-turbo'),
+    OPENROUTER_VOICE: z.string().min(1).default('brian'),
+    OPENROUTER_AUDIO: z.string().min(1).default('elevenlabs/eleven-v4'),
+    OPENROUTER_MUSIC: z.string().min(1).default('google/lyria-4'),
     OPENROUTER_IMAGE: z.string().min(1).default('google/gemini-nano-banana-3'),
     OPENROUTER_VIDEO: z.string().min(1).default('bytedance/seedance-2.6-flash'),
     OPENROUTER_CONTEXT: z.coerce.number().int().positive().default(1048576),
     OPENROUTER_REASONING: z.enum(reasonings).default('provider-default'),
+
+    // Firecrawl
+    FIRECRAWL_API_KEY: z.string().min(1),
 
     // Resend
     RESEND_API_KEY: z.string().min(1),
