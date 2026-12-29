@@ -32,9 +32,20 @@ describe('Convex texts', () => {
     // Verify Text
     expect(await texts()).toEqual(['# Proposal', 'First paragraph.', 'Last paragraph.', '- One\n- Two']);
 
-    // Verify Saved Content
-    const document = await asAdmin(t).query(api.documents.get, { id });
-    expect(document!.content).toContain('bulletList');
+    // Verify Snapshot
+    const { content } = await asAdmin(t).query(api.prosemirror.getSnapshot, { id });
+    expect(content).toContain('bulletList');
+  });
+
+  test('keeps only the first and the last snapshot of the editor', async () => {
+    const { t, id } = await seedDocument();
+    const user = asAdmin(t);
+    for (const version of [2, 3]) await user.mutation(api.prosemirror.submitSnapshot, { id, version, content: JSON.stringify({ type: 'doc', content: [], version }) });
+
+    // Verify Snapshots
+    const getVersion = async (version?: number) => (await user.query(api.prosemirror.getSnapshot, { id, version })) as { version: number };
+    await expect(getVersion()).resolves.toMatchObject({ version: 3 });
+    await expect(getVersion(2)).resolves.toMatchObject({ version: 1 });
   });
 
   test('inserts, replaces and removes only the given blocks', async () => {

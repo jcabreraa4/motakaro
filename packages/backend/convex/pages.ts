@@ -23,7 +23,7 @@ interface PageOptions<Table extends TableNames> {
 }
 
 const maxRows = 1000; // Read per Page
-const maxBytes = 4 * 1024 * 1024; // Documents Can Be Long
+const maxBytes = 4 * 1024 * 1024; // Notes Can Be Long
 
 // Columns Sorted by Another Field
 const fields: Record<string, string> = { name: 'words', organization: 'organizationWords', company: 'companyWords', assignees: 'assigneeWords', due: 'dueWords' };

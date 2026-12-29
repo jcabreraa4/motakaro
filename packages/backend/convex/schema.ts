@@ -351,13 +351,14 @@ export default defineSchema({
     name: v.string(),
     note: v.string(),
 
-    content: v.string(),
-
     starred: v.boolean(),
     updated: v.number(),
 
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
+
+    // Additional Columns
+    content: v.optional(v.string()), // Emptied, Removed Later
 
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),
@@ -587,13 +588,15 @@ export default defineSchema({
     note: v.string(),
 
     slug: v.string(),
-    content: v.string(),
 
     thumbnail: v.string(),
     published: v.boolean(),
 
     starred: v.boolean(),
     updated: v.number(),
+
+    // Additional Columns
+    content: v.optional(v.string()), // Emptied, Removed Later
 
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string())
@@ -634,7 +637,6 @@ export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string | null };
 export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
-export type DocumentMetadata = Omit<Document, 'content'>;
 export type Cursor = Doc<'cursors'>;
 export type Person = Doc<'people'> & { company?: string }; // Its Name
 export type Company = Doc<'companies'>;
@@ -647,4 +649,3 @@ export type Thread = Doc<'threads'>;
 export type Conversation = Doc<'conversations'>;
 export type Message = Doc<'messages'>;
 export type Resource = Doc<'resources'>;
-export type ResourceMetadata = Omit<Resource, 'content'>;

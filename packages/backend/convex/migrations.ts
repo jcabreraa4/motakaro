@@ -7,7 +7,7 @@ import { internalMutation } from './functions';
 
 const tables = Object.keys(derived) as TableNames[];
 
-const maxBytes = 2 * 1024 * 1024; // Documents Can Be Long
+const maxBytes = 2 * 1024 * 1024; // Notes Can Be Long
 
 // Runs After Every Deploy
 export const internalDerive = internalMutation({

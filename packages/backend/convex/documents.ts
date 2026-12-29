@@ -1,16 +1,9 @@
 import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { emptyPage, getPage, mapPage, pageArgs } from './pages';
+import { emptyPage, getPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
-import { type Document, type DocumentMetadata } from './schema';
-
-// Text Only on Its Page
-function toMetadata(document: Document): DocumentMetadata {
-  const metadata = { ...document, content: undefined }; // Convex Drops Undefined Fields
-  return metadata;
-}
 
 export const browse = adminQuery({
   args: {
@@ -19,8 +12,7 @@ export const browse = adminQuery({
   },
   handler: async (ctx, { organizationId, ...args }) => {
     // Return Documents
-    const documents = await getPage(ctx, 'documents', args, { scope: { organizationId } });
-    return await mapPage(documents, toMetadata);
+    return await getPage(ctx, 'documents', args, { scope: { organizationId } });
   }
 });
 
@@ -43,7 +35,6 @@ export const create = adminMutation({
     return await ctx.db.insert('documents', {
       name: 'Untitled Document',
       note: '',
-      content: '',
       starred: false,
       updated: Date.now(),
       clientVisible: false,
@@ -72,7 +63,6 @@ export const update = adminMutation({
     id: v.id('documents'),
     name: v.optional(v.string()),
     note: v.optional(v.string()),
-    content: v.optional(v.string()),
     starred: v.optional(v.boolean()),
     clientVisible: v.optional(v.boolean()),
     clientStarred: v.optional(v.boolean())
@@ -94,8 +84,7 @@ export const clientBrowse = clientQuery({
     if (!ctx.organization) return emptyPage;
 
     // Return Documents
-    const documents = await getPage(ctx, 'documents', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, order: 'clientStarred_updated' });
-    return await mapPage(documents, toMetadata);
+    return await getPage(ctx, 'documents', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, order: 'clientStarred_updated' });
   }
 });
 
@@ -116,7 +105,6 @@ export const clientCreate = clientMutation({
     return await ctx.db.insert('documents', {
       name: 'Untitled Document',
       note: '',
-      content: '',
       starred: false,
       updated: Date.now(),
       clientVisible: true,
@@ -145,7 +133,6 @@ export const clientUpdate = clientMutation({
     id: v.id('documents'),
     name: v.optional(v.string()),
     note: v.optional(v.string()),
-    content: v.optional(v.string()),
     clientStarred: v.optional(v.boolean())
   },
   handler: async (ctx, { id, ...args }) => {

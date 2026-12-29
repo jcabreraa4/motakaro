@@ -11,7 +11,7 @@ import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
 import { agentDuration, saveCursor } from './cursors';
 import { mutation } from './functions';
-import { saveContent, verifyAccess } from './prosemirror';
+import { updateRecord, verifyAccess } from './prosemirror';
 
 const { lib } = components.prosemirrorSync;
 
@@ -99,8 +99,8 @@ export const write = mutation({
     const text = await loadText(ctx, args.id);
     if (!text) {
       const content = JSON.stringify(schema.node('doc', null, nodes.length ? nodes : [emptyParagraph]).toJSON());
+      await updateRecord(ctx, record, content);
       await ctx.runMutation(lib.submitSnapshot, { id: args.id, version: 1, content });
-      await saveContent(ctx, record, content);
       return;
     }
 
@@ -124,7 +124,7 @@ export const write = mutation({
 
     // Save Text
     const snapshot = JSON.stringify(transform.doc.toJSON());
+    await updateRecord(ctx, record, snapshot);
     await ctx.runMutation(lib.submitSnapshot, { id: args.id, version: version + steps.length, content: snapshot, pruneSnapshots: true });
-    await saveContent(ctx, record, snapshot);
   }
 });

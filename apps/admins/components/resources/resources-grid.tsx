@@ -1,6 +1,6 @@
 import { FastLink } from '@fast-link/next';
 
-import type { ResourceMetadata } from '@workspace/backend/schema';
+import type { Resource } from '@workspace/backend/schema';
 import { DataGrid } from '@workspace/ui/components/custom/data-grid';
 import type { LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 
@@ -8,7 +8,7 @@ import { ResourcesInfo } from '@/components/resources/resources-info';
 import { ResourcesMenu } from '@/components/resources/resources-menu';
 import { ResourcesPreview } from '@/components/resources/resources-preview';
 
-function ResourcesItem({ resource }: { resource: ResourceMetadata }) {
+function ResourcesItem({ resource }: { resource: Resource }) {
   return (
     <div className="flex flex-col gap-4">
       <FastLink href={`/motakaro/resources/${resource._id}`}>
@@ -30,7 +30,7 @@ function ResourcesItem({ resource }: { resource: ResourceMetadata }) {
   );
 }
 
-export function ResourcesGrid({ resources, pages }: { resources: ResourceMetadata[]; pages: LoadMoreProps }) {
+export function ResourcesGrid({ resources, pages }: { resources: Resource[]; pages: LoadMoreProps }) {
   return (
     <DataGrid
       records={resources}

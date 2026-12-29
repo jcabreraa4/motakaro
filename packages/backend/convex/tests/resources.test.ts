@@ -50,7 +50,7 @@ describe('Convex landing resources', () => {
     await expect(t.query(api.resources.open, { id: file })).resolves.toBeNull();
   });
 
-  test('finds the resources by words and state, without the text', async () => {
+  test('finds the resources by words and state', async () => {
     // Create Resources
     const t = createTestBackend();
     const id = await asAdmin(t).mutation(api.resources.create, resource);
@@ -61,7 +61,6 @@ describe('Convex landing resources', () => {
     const ids = async (search: string, published?: boolean) => (await browse(search, published)).map(({ _id }) => _id);
 
     // Verify Resources
-    expect((await browse(''))[0]).not.toHaveProperty('content');
     expect((await ids('')).sort()).toEqual([id, draft].sort());
     expect(await ids('', true)).toEqual([id]);
     expect(await ids('demanda', false)).toEqual([draft]);

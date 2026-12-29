@@ -103,7 +103,7 @@ describe('Convex pages', () => {
     // Create Backend
     const t = createTestBackend();
     const ids = await t.run(async (ctx) => {
-      const document = { name: 'Long', note: '', content: 'a'.repeat(60_000), starred: false, updated: 1, clientVisible: false, clientStarred: false };
+      const document = { name: 'Long', note: 'a'.repeat(60_000), starred: false, updated: 1, clientVisible: false, clientStarred: false };
       const documentIds = await Promise.all(Array.from({ length: 200 }, () => ctx.db.insert('documents', document)));
       const taskId = await ctx.db.insert('tasks', { name: 'Last', note: '', status: 'pending', starred: false, updated: 1, clientVisible: false, clientStarred: false });
       return [documentIds[199]!, taskId];
@@ -118,7 +118,7 @@ describe('Convex pages', () => {
   test('lists long documents in smaller parts', async () => {
     // Create Backend
     const t = createTestBackend();
-    const document = { name: 'Long', note: '', content: 'a'.repeat(100_000), starred: false, updated: 1, clientVisible: false, clientStarred: false };
+    const document = { name: 'Long', note: 'a'.repeat(100_000), starred: false, updated: 1, clientVisible: false, clientStarred: false };
     const insert = async () => await t.run(async (ctx) => await Promise.all(Array.from({ length: 100 }, () => ctx.db.insert('documents', document))));
     await insert();
     await insert();

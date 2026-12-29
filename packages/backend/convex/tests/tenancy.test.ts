@@ -35,7 +35,6 @@ async function seedTenantDocuments(t: TestBackend) {
       name: 'Visible to organization A',
       words: 'visible to organization a',
       note: '',
-      content: 'Visible content',
       starred: false,
       updated: 3,
       clientVisible: true,
@@ -46,7 +45,6 @@ async function seedTenantDocuments(t: TestBackend) {
       name: 'Hidden from clients',
       words: 'hidden from clients',
       note: '',
-      content: 'Hidden content',
       starred: false,
       updated: 2,
       clientVisible: false,
@@ -57,7 +55,6 @@ async function seedTenantDocuments(t: TestBackend) {
       name: 'Owned by organization B',
       words: 'owned by organization b',
       note: '',
-      content: 'Foreign content',
       starred: false,
       updated: 1,
       clientVisible: true,
@@ -82,7 +79,7 @@ describe('Convex tenant isolation', () => {
     const base = { name: 'Record', words: 'record', note: 'Internal', starred: true, updated: 1 };
     const visible = { ...base, clientVisible: true, clientStarred: false };
     const record = {
-      documents: { ...visible, content: '' },
+      documents: visible,
       meetings: { ...base, calcomId: 'booking', start: Date.now(), end: Date.now(), organizer: 'admin@example.com', attendees: [], status: 'scheduled', attribution: 'Internal', position: [1, 0] },
       multimedia: { ...visible, key: 'file', bucket: 'private', type: 'image/png', size: 1 },
       notifications: { ...base, read: false, content: '' },

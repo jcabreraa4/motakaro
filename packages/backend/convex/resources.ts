@@ -1,13 +1,13 @@
 import { v } from 'convex/values';
 
+import { components } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
 import { obtainFileUrl } from './buckets';
 import { adminMutation, adminQuery } from './functions';
-import { getPage, mapPage, pageArgs } from './pages';
+import { getPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
 import { getRecord, verifyRecord } from './records';
-import type { Resource, ResourceMetadata } from './schema';
 
 function findSlug(ctx: QueryCtx | MutationCtx, slug: string) {
   return ctx.db
@@ -34,12 +34,6 @@ async function createSlug(ctx: MutationCtx, text: string, id?: Id<'resources'>) 
   }
 }
 
-// Text Only on Its Page
-function toMetadata(resource: Resource): ResourceMetadata {
-  const metadata = { ...resource, content: undefined }; // Convex Drops Undefined Fields
-  return metadata;
-}
-
 // Never Send the Note
 function obtainPublic({ _id, _creationTime, name, slug, thumbnail }: Doc<'resources'>) {
   return { _id, _creationTime, name, slug, thumbnail };
@@ -52,8 +46,7 @@ export const browse = adminQuery({
   },
   handler: async (ctx, { published, ...args }) => {
     // Return Resources
-    const resources = await getPage(ctx, 'resources', args, { filter: { published } });
-    return await mapPage(resources, toMetadata);
+    return await getPage(ctx, 'resources', args, { filter: { published } });
   }
 });
 
@@ -82,7 +75,6 @@ export const create = adminMutation({
       name: args.name || 'Untitled Resource',
       note: args.note,
       slug: await createSlug(ctx, args.slug || args.name),
-      content: '',
       thumbnail: args.thumbnail,
       published: args.published,
       starred: args.starred,
@@ -154,8 +146,11 @@ export const read = query({
     const resource = await findSlug(ctx, args.slug);
     if (!resource?.published) return null;
 
+    // Obtain Text
+    const { content } = await ctx.runQuery(components.prosemirrorSync.lib.getSnapshot, { id: resource._id });
+
     // Return Resource
-    return { ...obtainPublic(resource), content: resource.content };
+    return { ...obtainPublic(resource), content };
   }
 });
 

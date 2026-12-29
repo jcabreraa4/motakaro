@@ -3,14 +3,14 @@ import { useRouter } from 'next/navigation';
 
 import { FileTextIcon } from 'lucide-react';
 
-import type { DocumentMetadata } from '@workspace/backend/schema';
+import type { Document } from '@workspace/backend/schema';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 import { DocumentsMenu } from '@/components/documents/documents-menu';
 import { useLocation } from '@/hooks/use-location';
 
-const columns = createColumns<DocumentMetadata>(({ name, created, updated, actions }) => [
+const columns = createColumns<Document>(({ name, created, updated, actions }) => [
   name({
     isStarred: (document) => document.starred,
     getName: (document) => document.name || 'Untitled Document',
@@ -21,7 +21,7 @@ const columns = createColumns<DocumentMetadata>(({ name, created, updated, actio
   actions((document) => <DocumentsMenu document={document} />)
 ]);
 
-export function DocumentsTable({ documents, pages }: { documents: DocumentMetadata[]; pages: TablePages }) {
+export function DocumentsTable({ documents, pages }: { documents: Document[]; pages: TablePages }) {
   const { push } = useRouter();
   const { base } = useLocation();
 

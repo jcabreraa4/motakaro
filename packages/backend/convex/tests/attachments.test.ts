@@ -11,7 +11,7 @@ import type { TestBackend } from './test.setup';
 async function seedOrganization(t: TestBackend, name: string) {
   return await t.run(async (ctx) => {
     const organizationId = await ctx.db.insert('organizations', { clerkId: name, name, slug: name, logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 });
-    const document = { name: 'Document', note: '', content: '', starred: false, updated: 1, clientStarred: false, organizationId };
+    const document = { name: 'Document', note: '', starred: false, updated: 1, clientStarred: false, organizationId };
     const visibleDocument = await ctx.db.insert('documents', { ...document, clientVisible: true });
     const hiddenDocument = await ctx.db.insert('documents', { ...document, clientVisible: false });
     return { organizationId, visibleDocument, hiddenDocument };

@@ -1,6 +1,6 @@
 import { v } from 'convex/values';
 
-import { internal } from './_generated/api';
+import { components, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { canOpenFile } from './access';
@@ -68,25 +68,32 @@ export async function detachFiles(ctx: MutationCtx, target: Target) {
 
 // Files Inside Documents and Resources
 
+type Text = Id<'documents'> | Id<'resources'>;
+
 function findFiles(ctx: MutationCtx, content: string) {
   const links = content.matchAll(/\/api\/multimedia\/(\w+)/g);
   const ids = [...links].map(([, id]) => ctx.db.normalizeId('multimedia', id!));
   return [...new Set(ids)].filter((id) => id !== null);
 }
 
-export async function updateFiles(ctx: MutationCtx, record: Doc<'documents'> | Doc<'resources'>, content: string) {
+async function findSavedFiles(ctx: MutationCtx, id: Text) {
+  const { content } = await ctx.runQuery(components.prosemirrorSync.lib.getSnapshot, { id });
+  return findFiles(ctx, content ?? '');
+}
+
+export async function updateFiles(ctx: MutationCtx, target: Text, content: string) {
   const files = findFiles(ctx, content);
 
   // Attach Files
   for (const id of files) {
     const file = await ctx.db.get(id);
-    if (file && (await canOpenFile(ctx, file))) await attachFile(ctx, id, record._id);
+    if (file && (await canOpenFile(ctx, file))) await attachFile(ctx, id, target);
   }
 
   // Detach Files Later
-  const removed = findFiles(ctx, record.content).filter((id) => !files.includes(id));
+  const removed = (await findSavedFiles(ctx, target)).filter((id) => !files.includes(id));
   for (const id of removed) {
-    await ctx.scheduler.runAfter(undoDuration, internal.attachments.internalDetach, { multimediaId: id, target: record._id });
+    await ctx.scheduler.runAfter(undoDuration, internal.attachments.internalDetach, { multimediaId: id, target });
   }
 }
 
@@ -98,9 +105,9 @@ export const internalDetach = internalMutation({
     target: v.union(v.id('documents'), v.id('resources'))
   },
   handler: async (ctx, args) => {
-    // Check Content
-    const record = await ctx.db.get(args.target);
-    if (record && findFiles(ctx, record.content).includes(args.multimediaId)) return;
+    // Check Text
+    const files = await findSavedFiles(ctx, args.target);
+    if (files.includes(args.multimediaId)) return;
 
     // Detach File
     await detachFile(ctx, args.multimediaId, args.target);

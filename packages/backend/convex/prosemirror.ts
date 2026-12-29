@@ -32,23 +32,25 @@ export async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
   await verifyClientRecord({ ...ctx, organization }, 'documents', id);
 }
 
-export async function saveContent(ctx: MutationCtx, record: Doc<'documents'> | Doc<'resources'>, content: string) {
+// Before Saving the Snapshot
+export async function updateRecord(ctx: MutationCtx, record: Doc<'documents'> | Doc<'resources'>, content: string) {
   // Update Files
-  await updateFiles(ctx, record, content);
+  await updateFiles(ctx, record._id, content);
 
-  // Update Content
-  await ctx.db.patch(record._id, { content, updated: Date.now() });
+  // Update Date
+  await ctx.db.patch(record._id, { updated: Date.now() });
 }
 
 export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps } = prosemirror.syncApi<DataModel>({
   checkRead: verifyAccess,
   checkWrite: verifyAccess,
+  pruneSnapshots: true, // Not by Default
   onSnapshot: async (ctx, id, snapshot) => {
     // Obtain Document or Resource
     const record = await ctx.db.get(id as Id<'documents'> | Id<'resources'>);
     if (!record) throw new ConvexError('Document not found');
 
-    // Save Content
-    await saveContent(ctx, record, snapshot);
+    // Update Record
+    await updateRecord(ctx, record, snapshot);
   }
 });
