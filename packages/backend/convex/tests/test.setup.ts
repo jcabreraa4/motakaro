@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import actionRetrier from '@convex-dev/action-retrier/test';
 import prosemirrorSync from '@convex-dev/prosemirror-sync/test';
 import r2 from '@convex-dev/r2/test';
 import rateLimiter from '@convex-dev/rate-limiter/test';
@@ -59,6 +60,7 @@ export function createTestBackend() {
   const t = convexTest({ schema, modules, transactionLimits: true });
 
   // Register Components
+  actionRetrier.register(t);
   prosemirrorSync.register(t);
   rateLimiter.register(t);
   r2.register({

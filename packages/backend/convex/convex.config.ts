@@ -1,3 +1,4 @@
+import actionRetrier from '@convex-dev/action-retrier/convex.config.js';
 import crons from '@convex-dev/crons/convex.config.js';
 import prosemirrorSync from '@convex-dev/prosemirror-sync/convex.config';
 import r2 from '@convex-dev/r2/convex.config';
@@ -10,6 +11,7 @@ import { v } from 'convex/values';
 
 const app = defineApp({ env: { FIRECRAWL_API_KEY: v.string() } });
 
+app.use(actionRetrier);
 app.use(crons);
 app.use(firecrawl, { env: { FIRECRAWL_API_KEY: app.env.FIRECRAWL_API_KEY } });
 app.use(prosemirrorSync);

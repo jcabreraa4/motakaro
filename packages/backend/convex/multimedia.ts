@@ -1,7 +1,8 @@
+import { ActionRetrier } from '@convex-dev/action-retrier';
 import type { R2 } from '@convex-dev/r2';
 import { ConvexError, v } from 'convex/values';
 
-import { api, internal } from './_generated/api';
+import { api, components, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
 import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './access';
@@ -12,6 +13,9 @@ import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
 import { getUploadError } from './uploads';
+
+// Waits Longer Each Time
+const retrier = new ActionRetrier(components.actionRetrier, { initialBackoffMs: 10_000, base: 4 });
 
 // Upload Files
 
@@ -62,7 +66,7 @@ async function removeFromLibrary(ctx: MutationCtx, id: Id<'multimedia'>) {
 
   // Close Public and Client Access
   await ctx.db.patch(id, { clientVisible: false });
-  if (file.bucket === 'public') await ctx.scheduler.runAfter(0, internal.multimedia.internalHide, { id, key: file.key });
+  if (file.bucket === 'public') await retrier.run(ctx, internal.multimedia.internalHide, { id, key: file.key });
 }
 
 async function toMediaFile(file: Doc<'multimedia'>) {

@@ -145,6 +145,7 @@ export declare const internal: FilterApi<
 >;
 
 export declare const components: {
+  actionRetrier: import("@convex-dev/action-retrier/_generated/component.js").ComponentApi<"actionRetrier">;
   crons: import("@convex-dev/crons/_generated/component.js").ComponentApi<"crons">;
   firecrawl: import("@firecrawl/firecrawl-convex/_generated/component.js").ComponentApi<"firecrawl">;
   prosemirrorSync: import("@convex-dev/prosemirror-sync/_generated/component.js").ComponentApi<"prosemirrorSync">;

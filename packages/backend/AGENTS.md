@@ -51,6 +51,7 @@ The database and the server of all the apps, in Convex.
 - The service owns its data: changes are sent to it from an action, and the event that comes back saves them here.
 - Events are checked with their signature, and can arrive twice, late or in another order.
 - What a person waits for is returned. What takes longer is saved in its record with a status, like `people.enrich`, and expires if the answer never comes.
+- An action that nobody waits for runs with the `ActionRetrier`, like `internalHide`, since Convex does not repeat the ones that fail. It has to be safe to repeat, and the ones whose client already does it do not need it, like Zernio.
 - Short processes with AI are one action in `workflows.ts` that combines the steps of `steps.ts`. When the next step is not known before, it is work for the agents.
 - A new environment variable also goes in `tests/test.setup.ts`.
 

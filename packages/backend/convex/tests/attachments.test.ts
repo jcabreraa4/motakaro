@@ -149,17 +149,19 @@ describe('Convex multimedia attachments', () => {
     await withAdmin.mutation(api.multimedia.update, { id, clientVisible: true });
     await createEditor(withAdmin, hiddenDocument)(id);
 
+    // Fail Once
+    const copy = vi.fn(async () => new Response('<CopyObjectResult/>')).mockImplementationOnce(async () => new Response('<Error/>', { status: 500 }));
+    vi.stubGlobal('fetch', copy);
+    vi.spyOn(buckets.private, 'syncMetadata').mockResolvedValue();
+
     // Remove From Library
     await asClient(t).mutation(api.multimedia.clientRemove, { id });
     await expect(asClient(t).query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
-    const scheduled = await t.run((ctx) => ctx.db.system.query('_scheduled_functions').collect());
-    expect(scheduled.map(({ name }) => name)).toEqual([expect.stringContaining('internalHide')]);
+    await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ bucket: 'public' });
 
     // Verify Bucket
-    const [{ args }] = scheduled as never as [{ args: [{ id: Id<'multimedia'>; key: string }] }];
-    vi.stubGlobal('fetch', async () => new Response('<CopyObjectResult/>'));
-    vi.spyOn(buckets.private, 'syncMetadata').mockResolvedValue();
-    await t.action(internal.multimedia.internalHide, args[0]);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(copy).toHaveBeenCalledTimes(2);
     await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ bucket: 'private' });
   });
 
