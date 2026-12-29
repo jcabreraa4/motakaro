@@ -7,7 +7,8 @@ import { toast } from 'sonner';
 import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
+import { MediaDialog } from '@workspace/ui/components/custom/media-dialog';
+import { Dialog, DialogClose, DialogTrigger } from '@workspace/ui/components/dialog';
 
 interface GeneratedMedia {
   input: { name: string; ratio?: string };
@@ -131,26 +132,34 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
           )}
         </div>
       </div>
-      <DialogContent
-        showCloseButton={false}
-        className="w-max overflow-hidden p-0 sm:max-w-[90vw]"
+      <MediaDialog
+        name={input.name}
+        actions={
+          isImage && (
+            <DialogClose asChild>
+              <AgentsButton
+                label="Attach"
+                onClick={() => handleAttach().catch(showError)}
+              >
+                <PaperclipIcon />
+              </AgentsButton>
+            </DialogClose>
+          )
+        }
       >
-        <DialogTitle className="sr-only">{input.name}</DialogTitle>
         {isVideo ? (
           <video
             controls
             src={url}
             aria-label={input.name}
-            className="max-h-[90vh]"
           />
         ) : (
           <img
             src={url}
             alt={input.name}
-            className="max-h-[90vh]"
           />
         )}
-      </DialogContent>
+      </MediaDialog>
     </Dialog>
   );
 }
