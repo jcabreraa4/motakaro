@@ -20,7 +20,7 @@ export interface MeetingData {
   starred?: boolean; // Only in Admins
 }
 
-export const meetingStatuses: Option<MeetingData['status']>[] = [
+export const meetingsStatuses: Option<MeetingData['status']>[] = [
   { value: 'scheduled', label: 'Scheduled' },
   { value: 'ongoing', label: 'Ongoing' },
   { value: 'finished', label: 'Finished' },

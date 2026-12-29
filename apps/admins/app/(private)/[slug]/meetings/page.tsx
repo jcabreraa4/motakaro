@@ -12,7 +12,7 @@ import { useCalendar } from '@workspace/layout/hooks/use-calendar';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
 import { MeetingsAgenda } from '@workspace/meetings/components/meetings-agenda';
-import { meetingStatuses } from '@workspace/meetings/utils/meeting-data';
+import { meetingsStatuses } from '@workspace/meetings/utils/meetings-data';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
 
@@ -32,7 +32,7 @@ export default function Page() {
   const [statusFilter, setStatusFilter] = useParams('status');
 
   // Motakaro Shows All Meetings
-  const status = isInternal ? findOption(meetingStatuses, statusFilter) : undefined;
+  const status = isInternal ? findOption(meetingsStatuses, statusFilter) : undefined;
   const { records: meetings, pages } = usePages(api.meetings.browse, { organizationId, search: searchFilter.trim(), status });
   const calendar = useCalendar(api.meetings.list, isLoaded && !isInternal ? { organizationId } : 'skip');
 
@@ -43,7 +43,7 @@ export default function Page() {
       records={meetings}
       search={searchFilter}
       onSearch={setSearchFilter}
-      filter={isInternal ? { options: meetingStatuses, value: statusFilter, onValueChange: setStatusFilter } : undefined}
+      filter={isInternal ? { options: meetingsStatuses, value: statusFilter, onValueChange: setStatusFilter } : undefined}
       renderAction={(variant) => (
         <MeetingsCreate>
           <Button

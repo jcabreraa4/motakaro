@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 
 import { MeetingsDate } from '@workspace/meetings/components/meetings-date';
 import { isNext } from '@workspace/meetings/utils/is-next';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { cn } from '@workspace/ui/lib/utils';
 

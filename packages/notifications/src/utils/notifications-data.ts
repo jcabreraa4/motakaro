@@ -11,7 +11,7 @@ export interface NotificationData {
   link?: string;
 }
 
-export const notificationKinds: Option<'unread' | 'important'>[] = [
+export const notificationsKinds: Option<'unread' | 'important'>[] = [
   { value: 'unread', label: 'Unread' },
   { value: 'important', label: 'Important' }
 ];

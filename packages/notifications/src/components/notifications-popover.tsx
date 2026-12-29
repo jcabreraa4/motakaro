@@ -4,7 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { BellIcon } from 'lucide-react';
 
 import { NotificationsIcon } from '@workspace/notifications/components/notifications-icon';
-import type { NotificationData } from '@workspace/notifications/utils/notification-data';
+import type { NotificationData } from '@workspace/notifications/utils/notifications-data';
 import { Button } from '@workspace/ui/components/button';
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@workspace/ui/components/popover';
 import { Spinner } from '@workspace/ui/components/spinner';

@@ -5,10 +5,10 @@ import { CalendarIcon, XIcon } from 'lucide-react';
 
 import { InsetSection } from '@workspace/layout/components/inset-section';
 import type { MonthCalendar } from '@workspace/layout/hooks/use-calendar';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
 import { sortTasks } from '@workspace/tasks/utils/sort-tasks';
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 import { Button } from '@workspace/ui/components/button';
 import { DatesCalendar } from '@workspace/ui/components/custom/dates-calendar';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';

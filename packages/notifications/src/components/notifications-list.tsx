@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 
 import { NotificationsIcon } from '@workspace/notifications/components/notifications-icon';
 import { NotificationsMenu } from '@workspace/notifications/components/notifications-menu';
-import type { NotificationData } from '@workspace/notifications/utils/notification-data';
+import type { NotificationData } from '@workspace/notifications/utils/notifications-data';
 import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 import { ItemGroup } from '@workspace/ui/components/item';

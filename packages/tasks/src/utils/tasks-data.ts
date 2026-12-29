@@ -9,7 +9,7 @@ export interface TaskData {
   due?: string;
 }
 
-export const taskStatuses: Option<TaskData['status']>[] = [
+export const tasksStatuses: Option<TaskData['status']>[] = [
   { value: 'pending', label: 'Pending' },
   { value: 'ongoing', label: 'Ongoing' },
   { value: 'finished', label: 'Finished' }

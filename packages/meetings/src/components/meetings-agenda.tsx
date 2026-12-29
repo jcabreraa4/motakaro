@@ -6,7 +6,7 @@ import { CalendarIcon, XIcon } from 'lucide-react';
 import type { MonthCalendar } from '@workspace/layout/hooks/use-calendar';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
 import { MeetingsNext } from '@workspace/meetings/components/meetings-next';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
 import { Button } from '@workspace/ui/components/button';
 import { DatesCalendar } from '@workspace/ui/components/custom/dates-calendar';

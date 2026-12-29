@@ -9,7 +9,7 @@ import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
 import { NotificationsList } from '@workspace/notifications/components/notifications-list';
-import { notificationKinds } from '@workspace/notifications/utils/notification-data';
+import { notificationsKinds } from '@workspace/notifications/utils/notifications-data';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
 
@@ -22,7 +22,7 @@ export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [typeFilter, setTypeFilter] = useParams('filter');
 
-  const kind = findOption(notificationKinds, typeFilter);
+  const kind = findOption(notificationsKinds, typeFilter);
   const { records: notifications, pages } = usePages(api.notifications.clientBrowse, { search: searchFilter.trim(), kind });
   const hasUnread = useQuery(api.notifications.clientCheck, isLoaded ? {} : 'skip');
 
@@ -33,7 +33,7 @@ export default function Page() {
       records={notifications}
       search={searchFilter}
       onSearch={setSearchFilter}
-      filter={{ options: notificationKinds, value: typeFilter, onValueChange: setTypeFilter }}
+      filter={{ options: notificationsKinds, value: typeFilter, onValueChange: setTypeFilter }}
       renderAction={(variant) =>
         variant === 'outline' && ( // Only Next to the Search
           <Button

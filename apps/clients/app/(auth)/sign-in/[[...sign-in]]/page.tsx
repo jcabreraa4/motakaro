@@ -29,7 +29,7 @@ const successMessage = 'You signed in successfully.';
 const checkMessage = 'Please check your credentials.';
 const emailMessage = 'A code has been sent to your email.';
 
-export default function SignInPage() {
+export default function Page() {
   const { push } = useRouter();
   const { isSignedIn, orgId, signOut } = useAuth();
   const { signIn, fetchStatus } = useSignIn();

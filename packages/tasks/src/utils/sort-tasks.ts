@@ -1,4 +1,4 @@
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 
 // Closest Open Tasks First
 export function sortTasks<T extends TaskData>(tasks: T[]) {

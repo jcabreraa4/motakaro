@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 
 interface MeetingsDetailsProps {

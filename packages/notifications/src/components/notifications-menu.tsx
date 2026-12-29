@@ -1,6 +1,6 @@
 import { CheckCheckIcon, ExternalLinkIcon, MailIcon } from 'lucide-react';
 
-import type { NotificationData } from '@workspace/notifications/utils/notification-data';
+import type { NotificationData } from '@workspace/notifications/utils/notifications-data';
 import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 

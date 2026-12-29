@@ -2,7 +2,7 @@ import { format, formatDistanceToNow } from 'date-fns';
 import { ArrowRightIcon, CalendarIcon, ClockIcon, type LucideIcon, UsersIcon, VideoIcon } from 'lucide-react';
 
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { Button } from '@workspace/ui/components/button';
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@workspace/ui/components/card';
 

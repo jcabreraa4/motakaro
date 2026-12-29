@@ -3,7 +3,7 @@ import { ListTodoIcon } from 'lucide-react';
 
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
 import { isLate } from '@workspace/tasks/utils/is-late';
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 import { AvatarStack } from '@workspace/ui/components/custom/avatar-stack';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { createColumns } from '@workspace/ui/lib/table-columns';

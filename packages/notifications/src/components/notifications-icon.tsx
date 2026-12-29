@@ -1,6 +1,6 @@
 import { BellIcon, TriangleAlertIcon } from 'lucide-react';
 
-import type { NotificationData } from '@workspace/notifications/utils/notification-data';
+import type { NotificationData } from '@workspace/notifications/utils/notifications-data';
 import { ItemMedia } from '@workspace/ui/components/item';
 import { cn } from '@workspace/ui/lib/utils';
 

@@ -21,7 +21,7 @@ const redirectPage = env.NEXT_PUBLIC_REDIRECT_PAGE;
 
 const successMessage = 'Organization selected successfully.';
 
-export default function OrgSelectionPage() {
+export default function Page() {
   const { push } = useRouter();
   const { signOut } = useClerk();
   const { session } = useSession();

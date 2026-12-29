@@ -1,6 +1,6 @@
 import { MeetingsItem } from '@workspace/meetings/components/meetings-item';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
 

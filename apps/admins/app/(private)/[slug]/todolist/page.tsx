@@ -6,7 +6,7 @@ import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
-import { taskStatuses } from '@workspace/tasks/utils/task-data';
+import { tasksStatuses } from '@workspace/tasks/utils/tasks-data';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
 
@@ -20,7 +20,7 @@ export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('status');
 
-  const status = findOption(taskStatuses, statusFilter);
+  const status = findOption(tasksStatuses, statusFilter);
   const { records: tasks, pages } = usePages(api.tasks.browse, { organizationId, search: searchFilter.trim(), status });
 
   return (
@@ -30,7 +30,7 @@ export default function Page() {
       records={tasks}
       search={searchFilter}
       onSearch={setSearchFilter}
-      filter={{ options: taskStatuses, value: statusFilter, onValueChange: setStatusFilter }}
+      filter={{ options: tasksStatuses, value: statusFilter, onValueChange: setStatusFilter }}
       renderAction={(variant) => (
         <TasksCreate organizationId={organizationId}>
           <Button

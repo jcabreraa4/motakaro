@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { StarIcon } from 'lucide-react';
 
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { ItemMedia } from '@workspace/ui/components/item';
 

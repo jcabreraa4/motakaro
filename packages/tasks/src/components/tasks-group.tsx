@@ -1,6 +1,6 @@
 import { TasksItem } from '@workspace/tasks/components/tasks-item';
 import { TasksStatus } from '@workspace/tasks/components/tasks-status';
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
 

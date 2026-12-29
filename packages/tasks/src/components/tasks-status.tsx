@@ -1,4 +1,4 @@
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 
 const variants = {

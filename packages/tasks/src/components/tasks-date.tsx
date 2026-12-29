@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { ListTodoIcon, StarIcon } from 'lucide-react';
 
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
 import { ItemMedia } from '@workspace/ui/components/item';
 import { cn } from '@workspace/ui/lib/utils';

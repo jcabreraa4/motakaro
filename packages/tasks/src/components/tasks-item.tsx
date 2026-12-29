@@ -1,6 +1,6 @@
 import { TasksDate } from '@workspace/tasks/components/tasks-date';
 import { isLate } from '@workspace/tasks/utils/is-late';
-import type { TaskData } from '@workspace/tasks/utils/task-data';
+import type { TaskData } from '@workspace/tasks/utils/tasks-data';
 import { ListItem } from '@workspace/ui/components/custom/list-item';
 
 interface TasksItemProps {

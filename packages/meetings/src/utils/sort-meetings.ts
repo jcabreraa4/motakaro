@@ -1,5 +1,5 @@
 import { isNext } from '@workspace/meetings/utils/is-next';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 
 // Closest Meetings First
 export function sortMeetings<T extends MeetingData>(meetings: T[]) {

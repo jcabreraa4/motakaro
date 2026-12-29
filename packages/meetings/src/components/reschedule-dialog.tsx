@@ -5,7 +5,7 @@ import { CalendarClockIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { type LoadSlots, MeetingsScheduler } from '@workspace/meetings/components/meetings-scheduler';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';

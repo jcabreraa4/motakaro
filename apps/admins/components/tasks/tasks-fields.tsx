@@ -1,6 +1,6 @@
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Task } from '@workspace/backend/schema';
-import { taskStatuses } from '@workspace/tasks/utils/task-data';
+import { tasksStatuses } from '@workspace/tasks/utils/tasks-data';
 import { DateSelect } from '@workspace/ui/components/custom/date-select';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
@@ -63,7 +63,7 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
           </SelectTrigger>
           <SelectContent>
             <SelectGroup>
-              {taskStatuses.map((status) => (
+              {tasksStatuses.map((status) => (
                 <SelectItem
                   key={status.value}
                   value={status.value}

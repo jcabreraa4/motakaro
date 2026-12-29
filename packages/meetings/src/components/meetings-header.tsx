@@ -1,5 +1,5 @@
 import { MeetingsDate } from '@workspace/meetings/components/meetings-date';
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 
 export function MeetingsHeader({ meeting }: { meeting: MeetingData }) {
   return (

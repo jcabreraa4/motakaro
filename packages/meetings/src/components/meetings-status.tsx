@@ -1,4 +1,4 @@
-import type { MeetingData } from '@workspace/meetings/utils/meeting-data';
+import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 
 const variants = {
