@@ -183,7 +183,7 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
           ) : (
             <InputGroupButton
               size="icon-sm"
-              variant="motakaro"
+              variant="default"
               aria-label="Send"
               onClick={handleSubmit}
               disabled={disabled}
