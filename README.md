@@ -22,57 +22,75 @@
 
 ## About
 
-Motakaro turns market research into content and sales: it detects buying signals, produces C-level content for LinkedIn, runs ads and closes deals on top of them. Open-source (MIT), early stage, built as a Bun + Turborepo monorepo with apps for the public landing, the clients area and the admins area, plus dedicated AI agent instances.
+Motakaro is a B2B agency that creates content and ads, detects who is ready to buy and turns it into sales. This monorepo is the platform where its team and its clients work together, with an AI agent on each side. Open-source (MIT) and at an early stage.
 
 ## Features
 
-- Landing with Cal.com embed for scheduling, at `motakaro.com`.
-- Clients app (`app.motakaro.com`) and admins app (`admins.motakaro.com`), desktop-ready via Tauri wrappers.
-- AI agents built with Eve (`eve-admins` and `eve-clients` instances) fed by Convex data.
-- Background jobs with Trigger.dev, email with Resend, file storage in R2.
+- **Landing** (`motakaro.com`): explains the service, books the first call and answers questions with a chatbot.
+- **Clients** (`app.motakaro.com`): each organization follows the work and shares it with the team.
+- **Admins** (`admins.motakaro.com`): the team manages its own work and the one of every organization.
+- **Shared work**: tasks, meetings with recordings and transcripts, files, documents edited live, LinkedIn and X posts, people and companies.
+- **Agents**: they find, create and change those records from the chat, with the permission that each person gives them.
+- **Desktop**: both apps also install on the computer with Tauri.
 
 ## Stack
 
-- **TypeScript**: Type-safe JavaScript with static type checking.
-- **Next.js**: Full-stack React framework for every app, with typed routes and server components.
-- **Eve**: Vercel's AI agent framework, powering the dedicated agent apps.
-- **Bun + Turborepo**: Fast runtime and monorepo orchestration with version catalogs.
-- **Tailwind + Shadcn**: Utility-first styling with composable, accessible components.
-- **Convex**: Reactive backend and single source of truth: database, identity, orgs and billing.
-- **Clerk**: Authentication and user management across all the apps.
-- **Trigger.dev**: Durable background jobs and long-running workflows.
-- **Sentry**: Error tracking and performance monitoring for every app.
+- **TypeScript**: one language in all the code, from the database to the interface.
+- **Bun + Turborepo**: package manager, runtime and tasks of the monorepo.
+- **Next.js**: the landing and the two apps.
+- **Tailwind + Shadcn**: styles and components, shared in `packages/ui`.
+- **Convex**: database and server functions, updated in real time.
+- **Clerk**: users, organizations and billing.
+- **Eve + OpenRouter**: the agents and the models they use.
+- **Trigger.dev**: work that is too long for Convex, like saving a recording.
+- **Cloudflare R2**: files.
+- **Sentry**: errors and performance.
+
+These services do one job each: **Cal.com** (meetings), **Zernio** (posts), **FullEnrich** (contact data), **Firecrawl** (web pages) and **Resend** (email).
 
 ## Architecture
 
 ```
 apps/
-  landing        # public site, with its chatbot and bookings
-  clients        # clients area, one Clerk organization per company
-  admins         # internal area, to manage every organization
+  landing        # public website
+  clients        # app of the organizations
+  admins         # app of the Motakaro team
   eve-clients    # agent of the clients app
   eve-admins     # agent of the admins app
 packages/
-  backend        # Convex: schema, functions, webhooks and tests
-  ui             # shadcn components and global styles
-  ...            # features shared between apps: agents, meetings, render, tiptap, pdf...
+  backend        # Convex: database, functions and webhooks
+  trigger        # background tasks
+  ui             # components and styles without a topic
+  layout         # pieces of the pages of both apps
+  records        # tools of the agents
+  ...            # one package per topic: meetings, documents, crm, publishing...
 ```
 
-- **Data**: apps read and write only through Convex. Admins use the plain functions (`list`, `update`), clients the ones prefixed with `client`, limited to their organization.
-- **Identity**: admins and clients sign in to separate Clerk applications. Clerk owns users, organizations and billing, and its webhooks copy them to Convex.
-- **Agents**: each app talks to its own Eve instance with the Clerk token of the user. Models run through OpenRouter. It works with the records of the app as that person, through the tools of `packages/records` and the sections of each agent in `agent/lib/records`.
-- **Files**: stored in R2, in a public and a private bucket. Private files are served with links that expire.
-- **Meetings**: booked in Cal.com, which sends every change to Convex through a webhook.
-- **Deploys**: every push to `main` runs the tests in GitHub Actions and then deploys Convex, Trigger.dev and the five apps to Vercel.
+- **Data**: every record is in Convex. Admins reach every record, and clients only the visible ones of their organization.
+- **Identity**: admins and clients sign in to separate Clerk applications, which are copied to Convex with webhooks.
+- **Agents**: each app has its own, and it acts as the person who writes, with the same access.
+- **Files**: kept in a public and a private bucket. The links of the private ones expire.
+- **Services**: Convex sends them the changes, and their webhooks bring back what happens there.
+- **Deploys**: every push to `main` runs the tests and deploys the apps, Convex and Trigger.dev. The new apps go live at the end, when everything else is ready.
 
 ## Getting Started
 
+Requires Bun 1.4.5 and Node 26.x. Each app and `packages/backend` have a `.env.example` to copy as `.env.local` and fill. The variables of the backend also go in its Convex deployment, where the functions read them.
+
 ```bash
-bun install        # install dependencies
-bun dev            # run all apps in dev mode via Turborepo
+bun install        # install the dependencies
+bun dev            # run everything in development
 ```
 
-Requires Bun 1.4.5 and Node 26.x.
+| App           | Port |
+| ------------- | ---- |
+| `landing`     | 3000 |
+| `clients`     | 3001 |
+| `admins`      | 3002 |
+| `eve-clients` | 3003 |
+| `eve-admins`  | 3004 |
+
+The rules of the code are in [AGENTS.md](AGENTS.md), and each app and package adds its own.
 
 ---
 
