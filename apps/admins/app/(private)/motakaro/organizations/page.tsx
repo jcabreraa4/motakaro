@@ -2,7 +2,7 @@
 
 import { Building2Icon, PlusIcon } from 'lucide-react';
 
-import { matchesWords, toWords } from '@workspace/backend/utils/words';
+import { hasWords, toWords } from '@workspace/backend/utils/words';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';
@@ -23,9 +23,9 @@ export default function Page() {
   const { organizations } = useOrganizations();
 
   const filtered = organizations?.filter((organization) => {
-    const matchesSearch = matchesWords(toWords(organization.name, organization.slug, organization._id, organization.clerkId), searchFilter);
-    const matchesStatus = statusFilter === '' || (organization.plan === 'inactive') === (statusFilter === 'inactive');
-    return matchesSearch && matchesStatus;
+    const isFound = hasWords(toWords(organization.name, organization.slug, organization._id, organization.clerkId), searchFilter);
+    const hasStatus = statusFilter === '' || (organization.plan === 'inactive') === (statusFilter === 'inactive');
+    return isFound && hasStatus;
   });
 
   return (

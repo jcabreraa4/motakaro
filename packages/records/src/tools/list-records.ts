@@ -1,7 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
-import { matchesWords, toWords } from '@workspace/backend/utils/words';
+import { hasWords, toWords } from '@workspace/backend/utils/words';
 import { localDay } from '@workspace/records/utils/fields';
 import { type Workspace, getSection } from '@workspace/records/workspace';
 
@@ -29,7 +29,7 @@ export function listRecords(workspace: Workspace) {
       // Filter Records
       const rows = records
         .map((record) => section.toRow(record, ctx))
-        .filter((row) => !search || section.hasSearch || matchesWords(toWords(Object.values(row).flat().join(' ')), search))
+        .filter((row) => !search || section.hasSearch || hasWords(toWords(Object.values(row).flat().join(' ')), search))
         .filter((row) => !from || (!!row.date && row.date >= from))
         .filter((row) => !to || (!!row.date && row.date.slice(0, 10) <= to));
 

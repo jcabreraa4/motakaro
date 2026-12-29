@@ -8,13 +8,13 @@ interface TasksGroupProps<T extends TaskData> {
   title: string;
   tasks: T[];
   isStarred: (task: T) => boolean;
-  showLate?: boolean; // Only in Admins
+  hasLate?: boolean; // Only in Admins
   onOpen?: (task: T) => void; // Only in Admins
   renderDescription?: (task: T) => React.ReactNode;
   renderMenu: (task: T) => React.ReactNode;
 }
 
-export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, showLate, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
+export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, hasLate, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
   if (tasks.length === 0) return null;
 
   return (
@@ -25,7 +25,7 @@ export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, showLa
             key={task._id}
             task={task}
             isStarred={isStarred(task)}
-            showLate={showLate}
+            hasLate={hasLate}
             description={renderDescription?.(task)}
             actions={
               <>

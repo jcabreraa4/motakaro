@@ -22,7 +22,7 @@ export function CompaniesMenu({ company }: { company: Company }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Company"
-          keepsOpen
+          isKeptOpen
         />
       </CompaniesUpdate>
       <ActionsStar
@@ -36,7 +36,7 @@ export function CompaniesMenu({ company }: { company: Company }) {
         <ActionsItem
           icon={TrashIcon}
           label="Delete Company"
-          keepsOpen
+          isKeptOpen
         />
       </CompaniesRemove>
     </ActionsMenu>

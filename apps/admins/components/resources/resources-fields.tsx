@@ -34,7 +34,7 @@ export function ResourcesFields({ info, setInfo, original = info }: ResourcesFie
         value={info.note}
         onValueChange={(note) => setInfo({ ...info, note })}
         isChanged={info.note !== original.note}
-        multiline
+        isMultiline
         className="hidden xl:flex"
       />
       <SwitchField

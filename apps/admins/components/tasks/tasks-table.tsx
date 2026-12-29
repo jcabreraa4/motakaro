@@ -14,7 +14,7 @@ interface TaskRow extends Task {
 
 const columns = createTasksColumns<TaskRow>({
   isStarred: (task) => task.starred,
-  showLate: true,
+  hasLate: true,
   getAssignees: (task) => task.assignees,
   renderMenu: (task, onOpen) => (
     <TasksMenu

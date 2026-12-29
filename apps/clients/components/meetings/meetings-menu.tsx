@@ -28,14 +28,14 @@ export function MeetingsMenu({ meeting }: { meeting: ClientMeeting }) {
             <ActionsItem
               icon={CalendarClockIcon}
               label="Reschedule Meeting"
-              keepsOpen
+              isKeptOpen
             />
           </MeetingsReschedule>
           <MeetingsCancel meeting={meeting}>
             <ActionsItem
               icon={CalendarXIcon}
               label="Cancel Meeting"
-              keepsOpen
+              isKeptOpen
             />
           </MeetingsCancel>
         </>

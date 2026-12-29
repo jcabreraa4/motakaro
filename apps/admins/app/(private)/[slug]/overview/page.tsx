@@ -63,7 +63,7 @@ export default function Page() {
               title="Todolist"
               tasks={shownTasks}
               isStarred={(task) => task.starred}
-              showLate
+              hasLate
               onOpen={onOpen}
               renderDescription={getDescription}
               renderMenu={(task) => (

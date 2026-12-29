@@ -21,7 +21,7 @@ export function ActionsStar({ noun, isStarred, onUpdate }: ActionsStarProps) {
     <ActionsItem
       icon={isStarred ? StarOffIcon : StarIcon}
       label={isStarred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-      keepsOpen
+      isKeptOpen
       onClick={handleUpdate}
     />
   );

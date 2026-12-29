@@ -40,11 +40,11 @@ const components: Components = {
 
 interface AgentsTextProps {
   text: string;
-  streaming: boolean;
+  isStreaming: boolean;
   className?: string;
 }
 
-export function AgentsText({ text, streaming, className }: AgentsTextProps) {
+export function AgentsText({ text, isStreaming, className }: AgentsTextProps) {
   const content = formatMath(text);
   const math = useMath(content);
 
@@ -53,7 +53,7 @@ export function AgentsText({ text, streaming, className }: AgentsTextProps) {
       className={cn('typeset [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden', className)}
       components={components}
       plugins={{ math }}
-      isAnimating={streaming}
+      isAnimating={isStreaming}
       linkSafety={{ enabled: false }}
     >
       {content}

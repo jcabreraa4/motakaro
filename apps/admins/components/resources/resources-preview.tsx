@@ -10,7 +10,7 @@ interface ResourcesPreviewProps {
 }
 
 export function ResourcesPreview({ src, className }: ResourcesPreviewProps) {
-  const invalidSrc = src && !src.startsWith('http') && !src.startsWith('/');
+  const isInvalid = src && !src.startsWith('http') && !src.startsWith('/');
 
   return (
     <div className={cn('relative aspect-video overflow-hidden rounded-md border', className)}>
@@ -19,7 +19,7 @@ export function ResourcesPreview({ src, className }: ResourcesPreviewProps) {
           icon={ImageOffIcon}
           text="No Thumbnail"
         />
-      ) : invalidSrc ? (
+      ) : isInvalid ? (
         <RenderPoster
           icon={TriangleAlertIcon}
           text="Invalid Thumbnail"

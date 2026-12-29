@@ -32,7 +32,7 @@ export function MeetingsMenu({ meeting }: { meeting: Meeting }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Meeting"
-          keepsOpen
+          isKeptOpen
         />
       </MeetingsUpdate>
       <ActionsStar
@@ -48,14 +48,14 @@ export function MeetingsMenu({ meeting }: { meeting: Meeting }) {
             <ActionsItem
               icon={CalendarClockIcon}
               label="Reschedule Meeting"
-              keepsOpen
+              isKeptOpen
             />
           </MeetingsReschedule>
           <MeetingsCancel meeting={meeting}>
             <ActionsItem
               icon={CalendarXIcon}
               label="Cancel Meeting"
-              keepsOpen
+              isKeptOpen
             />
           </MeetingsCancel>
         </>

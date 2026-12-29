@@ -3,7 +3,7 @@ import type { EveMessagePart } from 'eve/react';
 import { type RecordRef, recordRefs } from '@workspace/agents/utils/agents-records';
 
 interface PartsGroup {
-  steps: boolean;
+  hasSteps: boolean;
   parts: EveMessagePart[];
   refs: RecordRef[]; // Records Shown Together
 }
@@ -59,11 +59,11 @@ export function groupParts(parts: readonly EveMessagePart[]) {
     if (isHidden(part) && !openRequest(part)) continue;
     if (part.type === 'reasoning' && request !== -1 && index > request) continue; // Never Under Buttons
     const refs = allRefs[index]!;
-    const steps = isStep(part) && refs.length === 0;
+    const hasSteps = isStep(part) && refs.length === 0;
     const last = groups.at(-1);
-    if (steps && last?.steps) last.parts.push(part);
+    if (hasSteps && last?.hasSteps) last.parts.push(part);
     else if (refs.length > 0 && last?.refs.length) last.refs.push(...refs);
-    else groups.push({ steps, parts: [part], refs });
+    else groups.push({ hasSteps, parts: [part], refs });
   }
 
   return groups;

@@ -19,7 +19,7 @@ export function ClientsMenu({ client }: { client: Client }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Client"
-          keepsOpen
+          isKeptOpen
         />
       </ClientsUpdate>
       <ActionsStar

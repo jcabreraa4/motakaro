@@ -11,16 +11,16 @@ interface TextFieldProps {
   value: string;
   onValueChange: (value: string) => void;
   isChanged?: boolean; // Marks the Changes
-  multiline?: boolean;
+  isMultiline?: boolean;
   disabled?: boolean;
   action?: React.ReactNode; // End of the Label
   className?: string;
 }
 
-export function TextField({ label, placeholder, value, onValueChange, isChanged, multiline, disabled, action, className }: TextFieldProps) {
+export function TextField({ label, placeholder, value, onValueChange, isChanged, isMultiline, disabled, action, className }: TextFieldProps) {
   const id = useId();
 
-  const Component = multiline ? Textarea : Input;
+  const Component = isMultiline ? Textarea : Input;
 
   return (
     <div className={cn('flex flex-col gap-2', className)}>
@@ -34,7 +34,7 @@ export function TextField({ label, placeholder, value, onValueChange, isChanged,
         value={value}
         disabled={disabled}
         onChange={(e) => onValueChange(e.target.value)}
-        className={cn(multiline && 'h-20', isChanged && 'border-red-500')}
+        className={cn(isMultiline && 'h-20', isChanged && 'border-red-500')}
       />
     </div>
   );

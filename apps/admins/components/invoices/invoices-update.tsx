@@ -32,7 +32,7 @@ export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
             value={info.note}
             onValueChange={(note) => setInfo({ ...info, note })}
             isChanged={info.note !== original.note}
-            multiline
+            isMultiline
           />
           <SwitchField
             label="Starred"

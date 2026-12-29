@@ -24,7 +24,7 @@ export function EditorHighlight() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="grid w-fit grid-cols-6 gap-1">
         <ColorSwatch
-          active={!value}
+          isActive={!value}
           onClick={() => highlight.unset()}
         >
           <SlashIcon />
@@ -33,7 +33,7 @@ export function EditorHighlight() {
           <ColorSwatch
             key={color}
             color={color}
-            active={value === color}
+            isActive={value === color}
             onClick={() => highlight.set(color)}
           />
         ))}

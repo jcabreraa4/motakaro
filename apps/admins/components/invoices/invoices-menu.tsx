@@ -19,7 +19,7 @@ export function InvoicesMenu({ invoice }: { invoice: Invoice }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Invoice"
-          keepsOpen
+          isKeptOpen
         />
       </InvoicesUpdate>
       <ActionsStar

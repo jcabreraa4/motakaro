@@ -6,20 +6,20 @@ import { ListItem } from '@workspace/ui/components/custom/list-item';
 interface TasksItemProps {
   task: TaskData;
   isStarred: boolean;
-  showLate?: boolean; // Only in Admins
+  hasLate?: boolean; // Only in Admins
   description?: React.ReactNode;
   actions: React.ReactNode;
   onOpen?: () => void; // Only in Admins
 }
 
-export function TasksItem({ task, isStarred, showLate, description, actions, onOpen }: TasksItemProps) {
+export function TasksItem({ task, isStarred, hasLate, description, actions, onOpen }: TasksItemProps) {
   return (
     <ListItem
       media={
         <TasksDate
           task={task}
           isStarred={isStarred}
-          isRed={showLate && isLate(task)}
+          isRed={hasLate && isLate(task)}
         />
       }
       title={task.name || 'Untitled Task'}

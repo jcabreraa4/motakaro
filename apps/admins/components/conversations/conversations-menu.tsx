@@ -27,7 +27,7 @@ export function ConversationsMenu({ conversation }: { conversation: Conversation
         <ActionsItem
           icon={TrashIcon}
           label="Delete Conversation"
-          keepsOpen
+          isKeptOpen
         />
       </ConversationsRemove>
     </ActionsMenu>

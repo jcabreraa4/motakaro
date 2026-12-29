@@ -29,20 +29,20 @@ export default function Page() {
     userMemberships: { pageSize: 3 }
   });
 
-  const [showSpinner, setShowSpinner] = useState(false);
+  const [isEmpty, setIsEmpty] = useState(false);
   const [isSelecting, setIsSelecting] = useState(false);
 
   useEffect(() => {
     if (!isLoaded || isSelecting || userMemberships.isLoading) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShowSpinner(false);
+      setIsEmpty(false);
       return;
     }
     if (userMemberships?.data?.length === 0 || !userMemberships?.data) {
-      const timer = setTimeout(() => setShowSpinner(true), 300);
+      const timer = setTimeout(() => setIsEmpty(true), 300);
       return () => clearTimeout(timer);
     }
-    setShowSpinner(false);
+    setIsEmpty(false);
   }, [isLoaded, isSelecting, userMemberships.isLoading, userMemberships?.data]);
 
   // Selection Submit
@@ -73,7 +73,7 @@ export default function Page() {
   }
 
   // Loading State
-  if (!isLoaded || isSelecting || userMemberships.isLoading || (!userMemberships?.data?.length && !showSpinner)) {
+  if (!isLoaded || isSelecting || userMemberships.isLoading || (!userMemberships?.data?.length && !isEmpty)) {
     return <GenericLoader />;
   }
 

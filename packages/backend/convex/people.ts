@@ -171,7 +171,7 @@ export const enrich = adminAction({
     try {
       await startEnrichment(id, contact, fields);
     } catch (error) {
-      await ctx.runMutation(internal.people.internalFinish, { id, failed: true });
+      await ctx.runMutation(internal.people.internalFinish, { id, hasFailed: true });
       throw error;
     }
   }
@@ -206,7 +206,7 @@ export const internalSearch = internalMutation({
 export const internalFinish = internalMutation({
   args: {
     id: v.string(),
-    failed: v.boolean(),
+    hasFailed: v.boolean(),
     email: v.optional(v.string()),
     phone: v.optional(v.string()),
     linkedin: v.optional(v.string()),
@@ -214,7 +214,7 @@ export const internalFinish = internalMutation({
     company: v.optional(v.string()),
     website: v.optional(v.string())
   },
-  handler: async (ctx, { id, failed, company: name, website, ...args }) => {
+  handler: async (ctx, { id, hasFailed, company: name, website, ...args }) => {
     // Obtain Person
     const person = await getRecord(ctx, 'people', id);
     if (!person) return; // Removed or from Another Place
@@ -228,7 +228,7 @@ export const internalFinish = internalMutation({
     const companyId = person.companyId ?? (name ? await obtainCompany(ctx, organizationId, formatFields({ name, website })) : undefined);
 
     // Update Person
-    const status = args.email || args.phone ? 'found' : failed ? 'failed' : 'missing';
+    const status = args.email || args.phone ? 'found' : hasFailed ? 'failed' : 'missing';
     await ctx.db.patch(person._id, { ...data, companyId, enrichment: { status, date: Date.now() }, updated: Date.now() });
   }
 });

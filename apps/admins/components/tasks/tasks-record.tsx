@@ -21,7 +21,7 @@ export function TasksRecord({ id }: { id: string }) {
             <TasksItem
               task={task}
               isStarred={task.starred}
-              showLate
+              hasLate
               description={organizations?.find((organization) => organization._id === task.organizationId)?.name ?? 'Motakaro'}
               actions={
                 <>

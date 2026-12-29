@@ -53,7 +53,7 @@ function AgentsHeader() {
 }
 
 function AgentsSection({ agent, threads, userId, members, records, permission, onPermission, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
-  const [listed, setListed] = useState(false);
+  const [isListed, setIsListed] = useState(false);
   const [knownId, setKnownId] = useState<string>();
   const [branched, setBranched] = useState<Branch>();
 
@@ -67,23 +67,23 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
 
   // Leave Unavailable Threads
   if (active && knownId !== sessionId) setKnownId(sessionId);
-  const closed = !!threads && !!knownId && knownId === sessionId && !active;
+  const isClosed = !!threads && !!knownId && knownId === sessionId && !active;
 
   useEffect(() => {
-    if (!closed) return;
+    if (!isClosed) return;
     agent.newSession();
     toast.info('Thread not available.');
-  }, [agent, closed]);
+  }, [agent, isClosed]);
 
   function handleOpen(thread: Thread) {
-    setListed(false);
+    setIsListed(false);
     if (thread.sessionId === sessionId) return;
     setBranched(undefined);
     agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(showError);
   }
 
   function handleCreate() {
-    setListed(false);
+    setIsListed(false);
     setBranched(undefined);
     agent.newSession();
   }
@@ -117,7 +117,7 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
 
   return (
     <section className="flex flex-1 flex-col gap-3 overflow-hidden py-3 md:py-4">
-      {listed ? (
+      {isListed ? (
         <AgentsThreads
           threads={threads}
           members={members}
@@ -138,7 +138,7 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
               <Button
                 variant="outline"
                 className="w-full justify-start"
-                onClick={() => setListed(true)}
+                onClick={() => setIsListed(true)}
               >
                 <Undo2Icon />
                 <span className="truncate">{active ? active.name || 'Untitled Thread' : (branch?.name ?? 'New Thread')}</span>

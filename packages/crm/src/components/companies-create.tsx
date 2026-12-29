@@ -22,11 +22,11 @@ export function CompaniesCreate({ organizationId, children }: CompaniesCreatePro
   const insertCompanies = useMutation(api.companies.insert);
 
   const [open, setOpen] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
   function handleImport() {
     setOpen(false);
-    setImporting(true);
+    setIsImporting(true);
   }
 
   return (
@@ -61,8 +61,8 @@ export function CompaniesCreate({ organizationId, children }: CompaniesCreatePro
       <ImportDialog
         title="Companies"
         fields={companyColumns}
-        open={importing}
-        onOpenChange={setImporting}
+        open={isImporting}
+        onOpenChange={setIsImporting}
         onImport={(companies) => insertCompanies({ companies, organizationId })}
       />
     </>

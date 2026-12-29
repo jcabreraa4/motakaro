@@ -14,7 +14,7 @@ export function ClientsNote({ client }: { client: Client }) {
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={client.note}
       placeholder="Who are they and what do they need?"

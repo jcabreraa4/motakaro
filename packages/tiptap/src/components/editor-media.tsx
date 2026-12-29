@@ -12,13 +12,13 @@ export function EditorMedia(media: PickerMedia) {
     <MediaPicker
       {...media}
       onSelect={(id, type) => insertMedia({ id, type })}
-      renderTrigger={(uploading) => (
+      renderTrigger={(isUploading) => (
         <Button
           size="icon"
           variant="ghost"
-          disabled={uploading}
+          disabled={isUploading}
         >
-          {uploading ? <Spinner /> : <ImageIcon />}
+          {isUploading ? <Spinner /> : <ImageIcon />}
         </Button>
       )}
     />

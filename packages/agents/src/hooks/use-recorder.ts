@@ -35,16 +35,16 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
   }, [open]);
 
   function record(stream: MediaStream) {
-    let finished = false;
+    let isFinished = false;
     let preview = Promise.resolve('');
 
     // Preview Parts in Order
     async function previewPart(previous: Promise<string>, audio: Blob) {
       const written = await previous;
-      if (finished) return written;
+      if (isFinished) return written;
       const part = await onTranscribe(audio).catch(() => '');
       const text = `${written} ${part}`.trim();
-      if (!finished) onText(text);
+      if (!isFinished) onText(text);
       return text;
     }
 
@@ -56,7 +56,7 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
     const timer = setTimeout(stop, maxTime);
     stream.getTracks().forEach((track) => (track.onended = stop));
     stopRef.current = () => {
-      finished = true;
+      isFinished = true;
       clearTimeout(timer);
       return stopAudio();
     };

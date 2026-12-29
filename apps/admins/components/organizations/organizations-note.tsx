@@ -14,7 +14,7 @@ export function OrganizationsNote({ organization }: { organization: Organization
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={organization.note}
       placeholder="Who are they and what do they do?"

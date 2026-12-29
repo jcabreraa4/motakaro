@@ -19,20 +19,20 @@ export function useInvoice(invoice: Invoice | null, organization?: Organization)
   useEffect(() => {
     if (!id || !date || !name || !amount || !organization) return;
 
-    let active = true;
+    let isActive = true;
     let current: string | null = null;
 
     import('@workspace/pdf/render-invoice')
       .then(({ renderInvoice }) => renderInvoice({ id, date, name, amount, organization: organization.name, website: organization.website }))
       .then((pdf) => {
-        if (!active) return;
+        if (!isActive) return;
         current = URL.createObjectURL(pdf);
         setUrl(current);
       })
-      .catch((error) => active && showError(error));
+      .catch((error) => isActive && showError(error));
 
     return () => {
-      active = false;
+      isActive = false;
       if (current) URL.revokeObjectURL(current);
     };
   }, [id, date, name, amount, organization]);

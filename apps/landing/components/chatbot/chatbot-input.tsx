@@ -22,8 +22,8 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
   const [input, setInput] = useState('');
   const [files, setFiles] = useState<File[]>([]);
 
-  const busy = status === 'submitted' || status === 'streaming';
-  const disabled = busy || (!input.trim() && files.length === 0);
+  const isBusy = status === 'submitted' || status === 'streaming';
+  const disabled = isBusy || (!input.trim() && files.length === 0);
 
   function handleSubmit() {
     // Check Status
@@ -132,7 +132,7 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
           onClick={handleSubmit}
           disabled={disabled}
         >
-          {busy ? <Spinner /> : <SendHorizontalIcon />}
+          {isBusy ? <Spinner /> : <SendHorizontalIcon />}
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

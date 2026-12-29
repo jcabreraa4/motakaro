@@ -3,7 +3,7 @@ import { type Infer, v } from 'convex/values';
 
 import type { DataModel, Doc, TableNames } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
-import { matchesWords, toTerms } from './words';
+import { hasWords, toTerms } from './words';
 
 // Pages of `browse`
 
@@ -63,7 +63,7 @@ export async function getPage<Table extends BrowsedTable>(ctx: QueryCtx, table: 
   if (search) {
     const matches = getTable(ctx, table).withSearchIndex('search_words', (query) => applyScope(query.search('words', toTerms(search)), scope)) as OrderedQuery<NamedTableInfo<DataModel, Table>>;
     const { page, ...result } = await matches.paginate(paginationOpts);
-    return { ...result, page: page.filter((record) => isMatch(record, filters) && matchesWords(record.words ?? '', search)) };
+    return { ...result, page: page.filter((record) => isMatch(record, filters) && hasWords(record.words ?? '', search)) };
   }
 
   // Return Records

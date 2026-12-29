@@ -28,13 +28,13 @@ export function PostsFiles({ post, onUpdate }: PostsFilesProps) {
           {...media}
           types={types}
           onSelect={(id) => onUpdate([...new Set([...post.fileIds, id as Id<'multimedia'>])])}
-          renderTrigger={(uploading) => (
+          renderTrigger={(isUploading) => (
             <Button
               variant="outline"
               size="sm"
-              disabled={uploading}
+              disabled={isUploading}
             >
-              {uploading ? <Spinner /> : <PlusIcon />}
+              {isUploading ? <Spinner /> : <PlusIcon />}
               Add File
             </Button>
           )}

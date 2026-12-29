@@ -14,10 +14,9 @@ export async function rateLimiter() {
   const ip = data.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'anonymous';
 
   // Check Limiter
-  const { ok: bucketOk } = await convex.mutation(api.throttler.bucketLimiter, { key: ip, secret: env.LANDING_SECRET_KEY });
-  const { ok: dailyOk } = await convex.mutation(api.throttler.dailyLimiter, { key: ip, secret: env.LANDING_SECRET_KEY });
+  const { ok: isBucketOk } = await convex.mutation(api.throttler.bucketLimiter, { key: ip, secret: env.LANDING_SECRET_KEY });
+  const { ok: isDailyOk } = await convex.mutation(api.throttler.dailyLimiter, { key: ip, secret: env.LANDING_SECRET_KEY });
 
   // Return Limiter
-  const limited = bucketOk && dailyOk ? false : true;
-  return { limited };
+  return { isLimited: !isBucketOk || !isDailyOk };
 }

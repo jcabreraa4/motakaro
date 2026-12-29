@@ -14,15 +14,15 @@ import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigg
 interface AgentsSubagentProps {
   agent: UseEveAgentReturn;
   part: EveToolPart;
-  streaming: boolean;
+  isStreaming: boolean;
   records: Records;
   onSave?: (id: string) => Promise<boolean>;
 }
 
-export function AgentsSubagent({ agent, part, streaming, records, onSave }: AgentsSubagentProps) {
+export function AgentsSubagent({ agent, part, isStreaming, records, onSave }: AgentsSubagentProps) {
   const [open, setOpen] = useState<boolean>();
 
-  const working = streaming && part.state === 'running';
+  const isWorking = isStreaming && part.state === 'running';
   const tools = subagentTools(agent, part);
   const report = part.error?.message ?? part.output;
 
@@ -30,13 +30,13 @@ export function AgentsSubagent({ agent, part, streaming, records, onSave }: Agen
   return (
     <>
       <TraceCollapsible
-        open={open ?? working}
+        open={open ?? isWorking}
         onOpenChange={setOpen}
       >
         <TraceCollapsibleTrigger>
           <ToolLine
             part={part}
-            streaming={streaming}
+            isStreaming={isStreaming}
           />
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent className="flex flex-col gap-3">
@@ -46,7 +46,7 @@ export function AgentsSubagent({ agent, part, streaming, records, onSave }: Agen
                 <AgentsTool
                   key={tool.callId}
                   part={tool}
-                  streaming={working}
+                  isStreaming={isWorking}
                 />
               ))}
             </Trace>
@@ -54,7 +54,7 @@ export function AgentsSubagent({ agent, part, streaming, records, onSave }: Agen
           {typeof report === 'string' && (
             <AgentsText
               text={report}
-              streaming={false}
+              isStreaming={false}
             />
           )}
         </TraceCollapsibleContent>

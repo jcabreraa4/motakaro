@@ -13,16 +13,16 @@ interface MultimediaInfoProps {
   isPublic?: boolean;
   isStarred?: boolean;
   className?: string;
-  showIcon?: boolean;
+  hasIcon?: boolean;
 }
 
-export function MultimediaInfo({ name, size, type, isPublic, isStarred, className, showIcon = true }: MultimediaInfoProps) {
+export function MultimediaInfo({ name, size, type, isPublic, isStarred, className, hasIcon = true }: MultimediaInfoProps) {
   const Icon = fileIcons[extractType(type)];
 
   return (
     <div className={cn('flex h-13 min-w-0 flex-col gap-1', className)}>
       <div className="flex items-center">
-        {showIcon && (
+        {hasIcon && (
           <div className="min-w-9">
             <div className="relative w-fit">
               <Icon />

@@ -12,14 +12,14 @@ type HighlightState = Parameters<NonNullable<Highlighter>['highlight']>[1];
 function useHighlighter(language: string) {
   const [loaded, setLoaded] = useState<{ language: string; highlighter: Highlighter } | null>(null);
   useEffect(() => {
-    let cancelled = false;
+    let isActive = true;
     loadHighlighter(language)
       .then((highlighter) => {
-        if (!cancelled) setLoaded({ language, highlighter });
+        if (isActive) setLoaded({ language, highlighter });
       })
       .catch(() => {});
     return () => {
-      cancelled = true;
+      isActive = false;
     };
   }, [language]);
   return loaded?.language === language ? loaded.highlighter : null;

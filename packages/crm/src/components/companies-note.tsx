@@ -14,7 +14,7 @@ export function CompaniesNote({ company }: { company: Company }) {
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={company.note}
       placeholder="What do they do and why are they a good fit?"

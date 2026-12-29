@@ -8,19 +8,19 @@ import { Spinner } from '@workspace/ui/components/spinner';
 type AgentsVoiceProps = Pick<ReturnType<typeof useRecorder>, 'status' | 'start' | 'stop'>;
 
 export function AgentsVoice({ status, start, stop }: AgentsVoiceProps) {
-  const recording = status === 'recording';
-  const label = recording ? 'Stop Recording' : 'Record Audio';
+  const isRecording = status === 'recording';
+  const label = isRecording ? 'Stop Recording' : 'Record Audio';
 
   return (
     <TextTooltip text={label}>
       <InputGroupButton
         size="icon-sm"
-        variant={recording ? 'destructive' : 'outline'}
+        variant={isRecording ? 'destructive' : 'outline'}
         aria-label={label}
         disabled={status === 'loading'}
-        onClick={recording ? stop : start}
+        onClick={isRecording ? stop : start}
       >
-        {recording ? <SquareIcon /> : status === 'loading' ? <Spinner /> : <MicIcon />}
+        {isRecording ? <SquareIcon /> : status === 'loading' ? <Spinner /> : <MicIcon />}
       </InputGroupButton>
     </TextTooltip>
   );

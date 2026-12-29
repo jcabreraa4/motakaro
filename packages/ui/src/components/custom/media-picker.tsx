@@ -27,14 +27,14 @@ export interface PickerMedia {
 interface MediaPickerProps extends PickerMedia {
   types?: string[]; // How They Start
   onSelect: (id: string, type: string) => void;
-  renderTrigger: (uploading: boolean) => React.ReactNode;
+  renderTrigger: (isUploading: boolean) => React.ReactNode;
 }
 
 // Upload or Choose
 export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen, onUpload, onError, onSelect, renderTrigger }: MediaPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const media = files?.filter(({ type }) => types.some((start) => type.startsWith(start))) ?? [];
 
@@ -51,11 +51,11 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
   async function handleUpload(file?: File) {
     if (!file) return;
     setOpen(false);
-    setUploading(true);
+    setIsUploading(true);
     await onUpload(file)
       .then((id) => onSelect(id, file.type))
       .catch(onError);
-    setUploading(false);
+    setIsUploading(false);
   }
 
   return (
@@ -63,7 +63,7 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
       open={open}
       onOpenChange={handleOpen}
     >
-      <PopoverTrigger asChild>{renderTrigger(uploading)}</PopoverTrigger>
+      <PopoverTrigger asChild>{renderTrigger(isUploading)}</PopoverTrigger>
       <PopoverContent
         align="start"
         onCloseAutoFocus={(e) => e.preventDefault()} // Keep Document Focus

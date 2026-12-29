@@ -42,28 +42,28 @@ function ToolDetail({ title, value, variant }: ToolDetailProps) {
 
 interface AgentsToolProps {
   part: EveToolPart;
-  streaming: boolean;
+  isStreaming: boolean;
 }
 
-export function ToolLine({ part, streaming }: AgentsToolProps) {
-  const ended = part.state in descriptions;
-  const running = !ended && streaming;
+export function ToolLine({ part, isStreaming }: AgentsToolProps) {
+  const hasEnded = part.state in descriptions;
+  const isRunning = !hasEnded && isStreaming;
 
   return (
     <AgentsLine
       title={part.label}
-      description={ended || running ? descriptions[part.state] : 'Stopped'}
-      status={running ? 'running' : part.state === 'failed' ? 'error' : undefined}
+      description={hasEnded || isRunning ? descriptions[part.state] : 'Stopped'}
+      status={isRunning ? 'running' : part.state === 'failed' ? 'error' : undefined}
     />
   );
 }
 
-export function AgentsTool({ part, streaming }: AgentsToolProps) {
+export function AgentsTool({ part, isStreaming }: AgentsToolProps) {
   if (part.name === 'bash') {
     return (
       <AgentsTerminal
         part={part}
-        streaming={streaming}
+        isStreaming={isStreaming}
       />
     );
   }
@@ -71,7 +71,7 @@ export function AgentsTool({ part, streaming }: AgentsToolProps) {
   const line = (
     <ToolLine
       part={part}
-      streaming={streaming}
+      isStreaming={isStreaming}
     />
   );
 

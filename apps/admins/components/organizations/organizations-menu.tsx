@@ -19,7 +19,7 @@ export function OrganizationsMenu({ organization }: { organization: Organization
         <ActionsItem
           icon={PenIcon}
           label="Update Organization"
-          keepsOpen
+          isKeptOpen
         />
       </OrganizationsUpdate>
       <ActionsStar

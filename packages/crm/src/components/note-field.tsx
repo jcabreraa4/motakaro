@@ -37,7 +37,7 @@ export function NoteField({ value, onValueChange, isChanged, website }: NoteFiel
       onValueChange={onValueChange}
       isChanged={isChanged}
       disabled={loading}
-      multiline
+      isMultiline
       className="hidden xl:flex"
       action={
         website?.trim() &&

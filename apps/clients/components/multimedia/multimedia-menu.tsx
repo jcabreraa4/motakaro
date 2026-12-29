@@ -23,7 +23,7 @@ export function MultimediaMenu({ file }: { file: ClientMediaFile }) {
         <ActionsItem
           icon={PenIcon}
           label="Update File"
-          keepsOpen
+          isKeptOpen
         />
       </MultimediaUpdate>
       <ActionsStar
@@ -42,7 +42,7 @@ export function MultimediaMenu({ file }: { file: ClientMediaFile }) {
         <ActionsItem
           icon={TrashIcon}
           label="Delete File"
-          keepsOpen
+          isKeptOpen
         />
       </MultimediaRemove>
     </ActionsMenu>

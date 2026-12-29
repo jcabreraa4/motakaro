@@ -27,14 +27,14 @@ export function EditorColor() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="grid w-fit grid-cols-6 gap-1">
         <ColorSwatch
-          active={!value}
+          isActive={!value}
           onClick={() => color.unset()}
         />
         {colors.map((swatch) => (
           <ColorSwatch
             key={swatch}
             color={swatch}
-            active={value === swatch}
+            isActive={value === swatch}
             onClick={() => color.set(swatch)}
           />
         ))}

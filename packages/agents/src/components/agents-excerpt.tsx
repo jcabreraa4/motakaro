@@ -11,7 +11,7 @@ export function AgentsExcerpt({ text, isRemoved }: AgentsExcerptProps) {
   return (
     <AgentsText
       text={text}
-      streaming={false}
+      isStreaming={false}
       className={cn('max-h-64 overflow-y-auto rounded-md border p-3', isRemoved && 'text-muted-foreground line-through')}
     />
   );

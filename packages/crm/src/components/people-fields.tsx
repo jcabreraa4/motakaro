@@ -44,7 +44,7 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
         value={info.note}
         onValueChange={(note) => setInfo({ ...info, note })}
         isChanged={info.note !== original.note}
-        multiline
+        isMultiline
         className="hidden xl:flex"
       />
       <SwitchField

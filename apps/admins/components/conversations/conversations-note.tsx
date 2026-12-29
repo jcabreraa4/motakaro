@@ -14,7 +14,7 @@ export function ConversationsNote({ conversation }: { conversation: Conversation
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={conversation.note}
       placeholder="Who are they and what do they need?"

@@ -39,8 +39,8 @@ export function fitChatbotHistory(messages: UIMessage[]) {
       // Leave Note
       if (parts.length < message.parts.length) {
         const content = parts.filter((part) => part.type !== 'text' || part.text.trim());
-        const fits = textLength(content) + droppedNote.length <= chatbotLimits.userText;
-        parts = fits ? [...content, { type: 'text', text: droppedNote }] : content;
+        const canFit = textLength(content) + droppedNote.length <= chatbotLimits.userText;
+        parts = canFit ? [...content, { type: 'text', text: droppedNote }] : content;
       }
     }
 

@@ -21,7 +21,7 @@ export function InvitationsMenu({ invitation, organization }: InvitationsMenuPro
         <ActionsItem
           icon={TrashIcon}
           label="Remove Invitation"
-          keepsOpen
+          isKeptOpen
         />
       </InvitationsRemove>
     </ActionsMenu>

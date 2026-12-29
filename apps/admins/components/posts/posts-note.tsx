@@ -14,7 +14,7 @@ export function PostsNote({ post }: { post: Post }) {
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={post.note}
       placeholder="What is the goal of this post?"

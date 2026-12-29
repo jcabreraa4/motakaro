@@ -42,7 +42,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
             value={info.note}
             onValueChange={(note) => setInfo({ ...info, note })}
             isChanged={info.note !== original.note}
-            multiline
+            isMultiline
           />
           <SwitchField
             label="Starred"

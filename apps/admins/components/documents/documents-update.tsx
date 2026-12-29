@@ -41,7 +41,7 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
             value={info.note}
             onValueChange={(note) => setInfo({ ...info, note })}
             isChanged={info.note !== original.note}
-            multiline
+            isMultiline
           />
           <SwitchField
             label="Starred"

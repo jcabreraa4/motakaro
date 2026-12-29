@@ -5,12 +5,12 @@ import type { MathPlugin } from 'streamdown';
 // Load on First Use
 export function useMath(text: string) {
   const [math, setMath] = useState<MathPlugin>();
-  const needed = text.includes('$$');
+  const hasMath = text.includes('$$');
 
   useEffect(() => {
-    if (!needed) return;
+    if (!hasMath) return;
     import('@workspace/agents/lib/math').then((module) => setMath(module.math)).catch(() => {});
-  }, [needed]);
+  }, [hasMath]);
 
   return math;
 }

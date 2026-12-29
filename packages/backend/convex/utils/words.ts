@@ -12,7 +12,7 @@ export function toWords(...texts: (string | undefined)[]) {
 }
 
 // In Any Order
-export function matchesWords(words: string, search: string) {
+export function hasWords(words: string, search: string) {
   return toWords(search)
     .split(/\s+/)
     .every((word) => words.includes(word));

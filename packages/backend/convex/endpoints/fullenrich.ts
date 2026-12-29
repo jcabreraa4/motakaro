@@ -20,7 +20,7 @@ export const fullenrichSync = httpAction(async (ctx, request) => {
 
     await ctx.runMutation(internal.people.internalFinish, {
       id: custom.person_id,
-      failed: status !== 'FINISHED',
+      hasFailed: status !== 'FINISHED',
       email: email && !email.status.startsWith('INVALID') ? email.email : undefined,
       phone: contact?.most_probable_phone?.number,
       linkedin: profile?.social_profiles?.professional_network?.url,

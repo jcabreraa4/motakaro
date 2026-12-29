@@ -47,7 +47,7 @@ export function ChatbotMain({ status, messages }: ChatbotMainProps) {
                             ) : (
                               <AgentsText
                                 text={part.text}
-                                streaming={status === 'streaming' && message.id === lastId}
+                                isStreaming={status === 'streaming' && message.id === lastId}
                                 className="typeset-docs text-base font-medium"
                               />
                             )}

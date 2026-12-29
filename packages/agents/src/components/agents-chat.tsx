@@ -6,7 +6,7 @@ import { GhostIcon } from 'lucide-react';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { AgentsMessage } from '@workspace/agents/components/agents-message';
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
-import { type Member, messageAuthor, severalAuthors } from '@workspace/agents/utils/message-author';
+import { type Member, hasSeveralAuthors, messageAuthor } from '@workspace/agents/utils/message-author';
 import { compactedTurns } from '@workspace/agents/utils/message-compaction';
 import { messageTime } from '@workspace/agents/utils/message-time';
 import { messageKey } from '@workspace/agents/utils/thread-branch';
@@ -40,17 +40,17 @@ interface AgentsChatProps {
 }
 
 export function AgentsChat({ agent, messages, userId, members, records, onSave, onSpeak, onBranch }: AgentsChatProps) {
-  const busy = agent.status === 'busy';
+  const isBusy = agent.status === 'busy';
   const last = messages.at(-1);
-  const several = severalAuthors(agent);
+  const hasSeveral = hasSeveralAuthors(agent);
   const compacted = compactedTurns(agent);
 
-  const thinking = busy && (last?.role === 'user' || last?.parts.length === 0);
-  const failed = !busy && !!agent.error && last?.metadata?.status !== 'failed';
+  const isThinking = isBusy && (last?.role === 'user' || last?.parts.length === 0);
+  const hasFailed = !isBusy && !!agent.error && last?.metadata?.status !== 'failed';
 
   if (!last && agent.status === 'resuming') return <GenericLoader />;
 
-  if (!last && !failed) {
+  if (!last && !hasFailed) {
     return (
       <EmptySection
         icon={GhostIcon}
@@ -65,7 +65,7 @@ export function AgentsChat({ agent, messages, userId, members, records, onSave, 
       <MessageScroller className="flex-1">
         <MessageScrollerViewport>
           <MessageScrollerContent
-            aria-busy={busy}
+            aria-busy={isBusy}
             className="pt-3"
           >
             {messages.map((message, index) => {
@@ -80,7 +80,7 @@ export function AgentsChat({ agent, messages, userId, members, records, onSave, 
                   <AgentsMessage
                     agent={agent}
                     message={message}
-                    author={message.role === 'user' || several ? messageAuthor(agent, message, userId, members) : undefined}
+                    author={message.role === 'user' || hasSeveral ? messageAuthor(agent, message, userId, members) : undefined}
                     records={records}
                     onSave={onSave}
                     onSpeak={onSpeak}
@@ -91,14 +91,14 @@ export function AgentsChat({ agent, messages, userId, members, records, onSave, 
                 </MessageScrollerItem>
               );
             })}
-            {(thinking || failed) && (
+            {(isThinking || hasFailed) && (
               <MessageScrollerItem messageId="status">
                 <Message className="px-3 md:px-4">
                   <MessageContent>
                     <Trace>
                       <AgentsLine
-                        title={thinking ? 'Thinking' : 'Something went wrong.'}
-                        status={thinking ? 'running' : 'error'}
+                        title={isThinking ? 'Thinking' : 'Something went wrong.'}
+                        status={isThinking ? 'running' : 'error'}
                       />
                     </Trace>
                   </MessageContent>

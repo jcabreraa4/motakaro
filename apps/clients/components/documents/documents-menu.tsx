@@ -21,7 +21,7 @@ export function DocumentsMenu({ document }: { document: ClientDocument }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Document"
-          keepsOpen
+          isKeptOpen
         />
       </DocumentsUpdate>
       <ActionsStar
@@ -35,7 +35,7 @@ export function DocumentsMenu({ document }: { document: ClientDocument }) {
         <ActionsItem
           icon={TrashIcon}
           label="Delete Document"
-          keepsOpen
+          isKeptOpen
         />
       </DocumentsRemove>
     </ActionsMenu>

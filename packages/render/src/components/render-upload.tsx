@@ -29,23 +29,23 @@ interface RenderUploadProps {
 export function RenderUpload({ item, disabled, onRemove, onToggle }: RenderUploadProps) {
   const { url, file, isPublic, state, loaded, error } = item;
 
-  const [failed, setFailed] = useState(false);
+  const [hasFailed, setHasFailed] = useState(false);
 
   const type = extractType(file.type);
   const Icon = icons[type];
-  const showImage = type === 'image' && !failed;
+  const hasImage = type === 'image' && !hasFailed;
 
   return (
     <Attachment
       state={state === 'ready' ? 'done' : state}
       className="w-full"
     >
-      <AttachmentMedia variant={showImage ? 'image' : 'icon'}>
-        {showImage ? (
+      <AttachmentMedia variant={hasImage ? 'image' : 'icon'}>
+        {hasImage ? (
           <img
             src={url}
             alt={file.name}
-            onError={() => setFailed(true)}
+            onError={() => setHasFailed(true)}
           />
         ) : (
           <Icon />

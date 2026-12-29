@@ -5,16 +5,16 @@ import { TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger } fr
 
 interface AgentsReasoningProps {
   text: string;
-  running: boolean;
+  isRunning: boolean;
 }
 
-export function AgentsReasoning({ text, running }: AgentsReasoningProps) {
+export function AgentsReasoning({ text, isRunning }: AgentsReasoningProps) {
   const [open, setOpen] = useState<boolean>();
 
   const line = (
     <AgentsLine
-      title={running ? 'Thinking' : 'Thought'}
-      status={running ? 'running' : undefined}
+      title={isRunning ? 'Thinking' : 'Thought'}
+      status={isRunning ? 'running' : undefined}
     />
   );
 
@@ -23,7 +23,7 @@ export function AgentsReasoning({ text, running }: AgentsReasoningProps) {
   // Open While Thinking
   return (
     <TraceCollapsible
-      open={open ?? running}
+      open={open ?? isRunning}
       onOpenChange={setOpen}
     >
       <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>

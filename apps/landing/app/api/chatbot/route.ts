@@ -18,8 +18,8 @@ const openrouter = createOpenRouter({
 
 export async function POST(request: NextRequest) {
   // Limit Requests
-  const { limited } = await rateLimiter();
-  if (limited) return new Response('Too Many Requests', { status: 429 });
+  const { isLimited } = await rateLimiter();
+  if (isLimited) return new Response('Too Many Requests', { status: 429 });
 
   // Obtain Messages
   const { id, messages, status } = await parseChatbotMessages(request);

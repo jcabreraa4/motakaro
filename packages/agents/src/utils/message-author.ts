@@ -36,7 +36,7 @@ export function messageAuthor(agent: UseEveAgentReturn, message: EveMessage, use
 }
 
 // Only with Several Authors
-export function severalAuthors(agent: UseEveAgentReturn) {
+export function hasSeveralAuthors(agent: UseEveAgentReturn) {
   const senders = deliveries(agent.view).flatMap((item) => (item.parts && item.principal ? item.principal.id : []));
   return new Set(senders).size > 1;
 }

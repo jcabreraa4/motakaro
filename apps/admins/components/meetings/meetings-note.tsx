@@ -14,7 +14,7 @@ export function MeetingsNote({ meeting }: { meeting: Meeting }) {
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={meeting.note}
       placeholder="What was discussed and what comes next?"

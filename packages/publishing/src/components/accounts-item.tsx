@@ -43,7 +43,7 @@ export function AccountsItem({ account }: { account: Account }) {
               <ActionsItem
                 icon={TrashIcon}
                 label="Remove Account"
-                keepsOpen
+                isKeptOpen
               />
             </AccountsRemove>
           </ActionsMenu>

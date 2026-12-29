@@ -50,7 +50,7 @@ export function TasksMenu({ task, onUpdate }: TasksMenuProps) {
         <ActionsItem
           icon={TrashIcon}
           label="Delete Task"
-          keepsOpen
+          isKeptOpen
         />
       </TasksRemove>
     </ActionsMenu>

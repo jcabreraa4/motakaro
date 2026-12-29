@@ -23,11 +23,11 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
   const insertPeople = useMutation(api.people.insert);
 
   const [open, setOpen] = useState(false);
-  const [importing, setImporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
   function handleImport() {
     setOpen(false);
-    setImporting(true);
+    setIsImporting(true);
   }
 
   return (
@@ -65,8 +65,8 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
       <ImportDialog
         title="People"
         fields={personColumns}
-        open={importing}
-        onOpenChange={setImporting}
+        open={isImporting}
+        onOpenChange={setIsImporting}
         onImport={(people) => insertPeople({ people, organizationId })}
       />
     </>

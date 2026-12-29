@@ -7,14 +7,14 @@ interface InlineFieldProps {
   value?: string;
   placeholder: string;
   required?: boolean;
-  multiline?: boolean;
+  isMultiline?: boolean;
   className?: string;
   onSave: (value: string) => void;
 }
 
 // Saves on Blur
-export function InlineField({ label, value = '', placeholder, required, multiline, className, onSave }: InlineFieldProps) {
-  const Component = multiline ? Textarea : Input;
+export function InlineField({ label, value = '', placeholder, required, isMultiline, className, onSave }: InlineFieldProps) {
+  const Component = isMultiline ? Textarea : Input;
 
   function handleBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const next = e.target.value.trim();
@@ -24,7 +24,7 @@ export function InlineField({ label, value = '', placeholder, required, multilin
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) {
     if (e.key === 'Escape') e.currentTarget.value = value;
-    if (e.key === 'Escape' || (e.key === 'Enter' && !multiline)) e.currentTarget.blur();
+    if (e.key === 'Escape' || (e.key === 'Enter' && !isMultiline)) e.currentTarget.blur();
   }
 
   return (

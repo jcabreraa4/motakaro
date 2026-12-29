@@ -2,14 +2,14 @@ import { AgentsLine } from '@workspace/agents/components/agents-line';
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger } from '@workspace/ui/components/trace';
 
 interface AgentsStepsProps {
-  running: boolean;
-  waiting: boolean; // Between Two Steps
+  isRunning: boolean;
+  isWaiting: boolean; // Between Two Steps
   children: React.ReactNode[];
 }
 
 // Current Before All
-export function AgentsSteps({ running, waiting, children }: AgentsStepsProps) {
-  if (running && waiting) {
+export function AgentsSteps({ isRunning, isWaiting, children }: AgentsStepsProps) {
+  if (isRunning && isWaiting) {
     return (
       <AgentsLine
         title="Thinking"
@@ -18,7 +18,7 @@ export function AgentsSteps({ running, waiting, children }: AgentsStepsProps) {
     );
   }
 
-  if (running || children.length === 1) return <Trace>{children.at(-1)}</Trace>;
+  if (isRunning || children.length === 1) return <Trace>{children.at(-1)}</Trace>;
 
   return (
     <Trace>

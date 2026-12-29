@@ -9,18 +9,18 @@ import { showError } from '@workspace/sentry/utils/show-error';
 import { Spinner } from '@workspace/ui/components/spinner';
 
 function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
-    if (!copied) return;
-    const timeout = setTimeout(() => setCopied(false), 2000);
+    if (!isCopied) return;
+    const timeout = setTimeout(() => setIsCopied(false), 2000);
     return () => clearTimeout(timeout);
-  }, [copied]);
+  }, [isCopied]);
 
   function handleCopy() {
     navigator.clipboard
       .writeText(text)
-      .then(() => setCopied(true))
+      .then(() => setIsCopied(true))
       .catch(showError);
   }
 
@@ -29,7 +29,7 @@ function CopyButton({ text }: { text: string }) {
       label="Copy"
       onClick={handleCopy}
     >
-      {copied ? <CheckIcon /> : <CopyIcon />}
+      {isCopied ? <CheckIcon /> : <CopyIcon />}
     </AgentsButton>
   );
 }

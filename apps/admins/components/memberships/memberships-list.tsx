@@ -55,7 +55,7 @@ function MembershipsItem({ client, organization }: MembershipsItemProps) {
             <ActionsItem
               icon={PenIcon}
               label="Update Client"
-              keepsOpen
+              isKeptOpen
             />
           </ClientsUpdate>
           <MembershipsRemove
@@ -65,7 +65,7 @@ function MembershipsItem({ client, organization }: MembershipsItemProps) {
             <ActionsItem
               icon={TrashIcon}
               label="Remove Client"
-              keepsOpen
+              isKeptOpen
             />
           </MembershipsRemove>
         </ActionsMenu>

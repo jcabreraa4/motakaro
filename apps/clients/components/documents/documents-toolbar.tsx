@@ -19,12 +19,12 @@ export function DocumentsToolbar({ document }: { document: ClientDocument }) {
 
   const uploadFile = useUpload();
 
-  const [picking, setPicking] = useState(false); // Load on First Opening
+  const [isPicking, setIsPicking] = useState(false); // Load on First Opening
 
-  const { records: files, pages } = usePages(api.multimedia.clientBrowse, picking ? { search: '' } : 'skip');
+  const { records: files, pages } = usePages(api.multimedia.clientBrowse, isPicking ? { search: '' } : 'skip');
 
   return (
-    <TextToolbar media={{ files, pages, onOpen: () => setPicking(true), onUpload: uploadFile, onError: showError }}>
+    <TextToolbar media={{ files, pages, onOpen: () => setIsPicking(true), onUpload: uploadFile, onError: showError }}>
       <DocumentsUpdate document={document}>
         <ToolbarButton
           icon={PenIcon}

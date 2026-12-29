@@ -25,15 +25,15 @@ export function MeetingsScheduler({ loadSlots, value, onValueChange }: MeetingsS
 
   useEffect(() => {
     if (slots) return;
-    let active = true;
+    let isActive = true;
     loadSlots({ start: Math.max(key, Date.now()), end: endOfMonth(key).getTime() })
       .catch((error) => {
         showConvexError(error);
         return [];
       })
-      .then((slots) => active && setMonths((months) => ({ ...months, [key]: slots })));
+      .then((slots) => isActive && setMonths((months) => ({ ...months, [key]: slots })));
     return () => {
-      active = false;
+      isActive = false;
     };
   }, [key, slots, loadSlots]);
 

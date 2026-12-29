@@ -5,14 +5,14 @@ import { DropdownMenuItem } from '@workspace/ui/components/dropdown-menu';
 interface ActionsItemProps extends Omit<React.ComponentProps<typeof DropdownMenuItem>, 'children' | 'onSelect'> {
   icon: LucideIcon;
   label: string;
-  keepsOpen?: boolean; // Keeps the Menu Open
+  isKeptOpen?: boolean; // Keeps the Menu Open
 }
 
-export function ActionsItem({ icon: Icon, label, keepsOpen, ...props }: ActionsItemProps) {
+export function ActionsItem({ icon: Icon, label, isKeptOpen, ...props }: ActionsItemProps) {
   return (
     <DropdownMenuItem
       className="cursor-pointer"
-      onSelect={(e) => keepsOpen && e.preventDefault()}
+      onSelect={(e) => isKeptOpen && e.preventDefault()}
       {...props}
     >
       <Icon />

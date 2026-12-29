@@ -41,19 +41,19 @@ function ThreadsMenu({ thread, onRename, onStar, onShare, onRemove }: { thread: 
         <ActionsItem
           icon={PenIcon}
           label="Rename Thread"
-          keepsOpen
+          isKeptOpen
         />
       </AgentsRename>
       <ActionsItem
         icon={thread.starred ? StarOffIcon : StarIcon}
         label={thread.starred ? 'Unmark as Favorite' : 'Mark as Favorite'}
-        keepsOpen
+        isKeptOpen
         onClick={() => onStar(thread)}
       />
       <ActionsItem
         icon={thread.shared ? UserIcon : UsersIcon}
         label={thread.shared ? 'Unshare Thread' : 'Share Thread'}
-        keepsOpen
+        isKeptOpen
         onClick={() => onShare(thread)}
       />
       <DropdownMenuSeparator />
@@ -61,7 +61,7 @@ function ThreadsMenu({ thread, onRename, onStar, onShare, onRemove }: { thread: 
         <ActionsItem
           icon={TrashIcon}
           label="Delete Thread"
-          keepsOpen
+          isKeptOpen
         />
       </AgentsRemove>
     </ActionsMenu>

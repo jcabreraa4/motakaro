@@ -58,11 +58,11 @@ export function RenderPdf({ src, fill, className, onError }: RenderPdfProps) {
 // Draw Near the Screen
 function RenderPage({ pageNumber }: { pageNumber: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const [aspectRatio, setAspectRatio] = useState(210 / 297);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry!.isIntersecting), { scrollMargin: '100%' });
+    const observer = new IntersectionObserver(([entry]) => setIsVisible(entry!.isIntersecting), { scrollMargin: '100%' });
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
@@ -73,7 +73,7 @@ function RenderPage({ pageNumber }: { pageNumber: number }) {
       style={{ aspectRatio }}
       className="shrink-0 overflow-hidden rounded-md border bg-white"
     >
-      {visible && (
+      {isVisible && (
         <Page
           width={1024}
           loading=""

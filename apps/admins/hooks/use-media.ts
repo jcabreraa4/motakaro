@@ -12,10 +12,10 @@ import { useUpload } from '@/hooks/use-upload';
 export function useMedia(organizationId?: Id<'organizations'>): PickerMedia {
   const uploadFile = useUpload(organizationId);
 
-  const [picking, setPicking] = useState(false); // Load on First Opening
+  const [isPicking, setIsPicking] = useState(false); // Load on First Opening
 
-  const { records: multimedia, pages } = usePages(api.multimedia.browse, picking ? { search: '', organizationId } : 'skip');
+  const { records: multimedia, pages } = usePages(api.multimedia.browse, isPicking ? { search: '', organizationId } : 'skip');
   const files = multimedia?.map((file) => ({ ...file, hidden: !!organizationId && !file.clientVisible }));
 
-  return { files, pages, onOpen: () => setPicking(true), onUpload: uploadFile, onError: showError };
+  return { files, pages, onOpen: () => setIsPicking(true), onUpload: uploadFile, onError: showError };
 }

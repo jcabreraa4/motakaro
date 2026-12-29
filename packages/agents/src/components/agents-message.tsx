@@ -23,12 +23,12 @@ import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspac
 interface AgentsPartProps {
   agent: UseEveAgentReturn;
   part: EveMessagePart;
-  streaming: boolean;
+  isStreaming: boolean;
   records: Records;
   onSave?: (id: string) => Promise<boolean>;
 }
 
-function AgentsPart({ agent, part, streaming, records, onSave }: AgentsPartProps) {
+function AgentsPart({ agent, part, isStreaming, records, onSave }: AgentsPartProps) {
   const request = openRequest(part);
   if (request) {
     return (
@@ -52,14 +52,14 @@ function AgentsPart({ agent, part, streaming, records, onSave }: AgentsPartProps
       return (
         <AgentsText
           text={part.text}
-          streaming={streaming}
+          isStreaming={isStreaming}
         />
       );
     case 'reasoning':
       return (
         <AgentsReasoning
           text={part.text}
-          running={streaming && part.state === 'streaming'}
+          isRunning={isStreaming && part.state === 'streaming'}
         />
       );
     case 'tool':
@@ -75,14 +75,14 @@ function AgentsPart({ agent, part, streaming, records, onSave }: AgentsPartProps
         <AgentsSubagent
           agent={agent}
           part={part}
-          streaming={streaming}
+          isStreaming={isStreaming}
           records={records}
           onSave={onSave}
         />
       ) : (
         <AgentsTool
           part={part}
-          streaming={streaming}
+          isStreaming={isStreaming}
         />
       );
     case 'interaction':
@@ -145,7 +145,7 @@ function UserMessage({ message, author }: Pick<AgentsMessageProps, 'message' | '
 }
 
 function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBranch }: AgentsMessageProps) {
-  const streaming = message.metadata?.status === 'streaming';
+  const isStreaming = message.metadata?.status === 'streaming';
   const text = message.parts
     .flatMap((part) => (part.type === 'text' ? part.text : []))
     .join('\n\n')
@@ -161,17 +161,17 @@ function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBran
               key={partIndex}
               agent={agent}
               part={part}
-              streaming={streaming}
+              isStreaming={isStreaming}
               records={records}
               onSave={onSave}
             />
           ));
-          if (group.steps) {
+          if (group.hasSteps) {
             return (
               <AgentsSteps
                 key={index}
-                running={streaming && index === groups.length - 1}
-                waiting={!isActive(group.parts.at(-1))}
+                isRunning={isStreaming && index === groups.length - 1}
+                isWaiting={!isActive(group.parts.at(-1))}
               >
                 {parts}
               </AgentsSteps>
@@ -187,13 +187,13 @@ function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBran
             <div key={index}>{parts}</div>
           );
         })}
-        {!streaming && (
+        {!isStreaming && (
           <AgentsSources
             agent={agent}
             parts={message.parts}
           />
         )}
-        {!streaming && text && (
+        {!isStreaming && text && (
           <AgentsActions
             text={text}
             onSpeak={onSpeak}

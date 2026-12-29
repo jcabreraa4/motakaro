@@ -21,7 +21,7 @@ export function ResourcesMenu({ resource }: { resource: Resource }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Resource"
-          keepsOpen
+          isKeptOpen
         />
       </ResourcesUpdate>
       <ActionsStar
@@ -35,7 +35,7 @@ export function ResourcesMenu({ resource }: { resource: Resource }) {
         <ActionsItem
           icon={TrashIcon}
           label="Delete Resource"
-          keepsOpen
+          isKeptOpen
         />
       </ResourcesRemove>
     </ActionsMenu>

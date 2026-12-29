@@ -12,21 +12,21 @@ interface Command {
 
 interface AgentsTerminalProps {
   part: EveToolPart;
-  streaming: boolean;
+  isStreaming: boolean;
 }
 
-export function AgentsTerminal({ part, streaming }: AgentsTerminalProps) {
+export function AgentsTerminal({ part, isStreaming }: AgentsTerminalProps) {
   const { input, output } = part as Command;
   const error = part.error?.message;
-  const running = streaming && !output && !error;
-  const stopped = !running && !output;
+  const isRunning = isStreaming && !output && !error;
+  const isStopped = !isRunning && !output;
 
   const line = (
     <AgentsLine
       icon={<TerminalIcon />}
       title={part.label}
-      description={output?.exitCode ? `Exit Code ${output.exitCode}` : stopped ? 'Stopped' : undefined}
-      status={running ? 'running' : stopped || output?.exitCode ? 'error' : undefined}
+      description={output?.exitCode ? `Exit Code ${output.exitCode}` : isStopped ? 'Stopped' : undefined}
+      status={isRunning ? 'running' : isStopped || output?.exitCode ? 'error' : undefined}
     />
   );
 

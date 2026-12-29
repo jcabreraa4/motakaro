@@ -20,7 +20,7 @@ export function ConversationsHistory({ messages }: { messages: ConversationMessa
         ) : (
           <AgentsText
             text={message.text}
-            streaming={false}
+            isStreaming={false}
           />
         )}
       </MessageContent>

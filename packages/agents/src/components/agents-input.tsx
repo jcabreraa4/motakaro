@@ -34,10 +34,10 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
   const writtenRef = useRef('');
 
   const { status, levels, start, stop } = useRecorder({ onTranscribe, onText: handleText });
-  const recording = status === 'recording';
+  const isRecording = status === 'recording';
 
-  const busy = agent.status === 'busy' || agent.status === 'resuming';
-  const disabled = busy || status === 'loading' || (!recording && !input.trim() && files.length === 0);
+  const isBusy = agent.status === 'busy' || agent.status === 'resuming';
+  const disabled = isBusy || status === 'loading' || (!isRecording && !input.trim() && files.length === 0);
 
   function addFiles(selected: File[]) {
     // Check Types
@@ -77,7 +77,7 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
     if (disabled) return;
 
     // Finish Recording
-    if (recording && !(await stop())) return;
+    if (isRecording && !(await stop())) return;
     const { input, files } = useAgentsStore.getState();
     if (!input.trim() && files.length === 0) return;
 
@@ -164,14 +164,14 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
             onPermission={onPermission}
           />
         </div>
-        {recording && <AgentsWave levels={levels} />}
+        {isRecording && <AgentsWave levels={levels} />}
         <div className="flex gap-2">
           <AgentsVoice
             status={status}
             start={handleRecord}
             stop={stop}
           />
-          {busy ? (
+          {isBusy ? (
             <InputGroupButton
               size="icon-sm"
               variant="outline"

@@ -14,7 +14,7 @@ export function PeopleNote({ person }: { person: Person }) {
 
   return (
     <InlineField
-      multiline
+      isMultiline
       label="Note"
       value={person.note}
       placeholder="Who are they and what do they need?"

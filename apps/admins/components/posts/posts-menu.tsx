@@ -23,7 +23,7 @@ export function PostsMenu({ post }: { post: PostData }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Post"
-          keepsOpen
+          isKeptOpen
         />
       </PostsUpdate>
       <ActionsStar
@@ -39,7 +39,7 @@ export function PostsMenu({ post }: { post: PostData }) {
             <ActionsItem
               icon={TrashIcon}
               label="Delete Post"
-              keepsOpen
+              isKeptOpen
             />
           </PostsRemove>
         </>

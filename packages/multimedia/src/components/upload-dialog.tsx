@@ -41,7 +41,7 @@ export function UploadDialog({ onCreate, onSuccess, children }: UploadDialogProp
   const [loading, setLoading] = useState(false);
 
   const publicItems = items.filter((item) => item.isPublic).length;
-  const allPublic = items.length !== 0 && publicItems === items.length;
+  const isAllPublic = items.length !== 0 && publicItems === items.length;
 
   const totalSize = items.reduce((total, item) => total + item.file.size, 0);
   const progress = totalSize ? Math.min(Math.floor((items.reduce((total, item) => total + item.loaded, 0) / totalSize) * 100), 100) : 0;
@@ -154,12 +154,12 @@ export function UploadDialog({ onCreate, onSuccess, children }: UploadDialogProp
           >
             <FieldContent>
               <FieldLabel htmlFor="public">{items.length > 1 ? 'All Public' : 'Public'}</FieldLabel>
-              <FieldDescription>{allPublic ? 'Anyone with the link can open without signing in.' : publicItems > 0 ? `${publicItems} of ${items.length} files will be public.` : 'Private, only visible after signing in.'}</FieldDescription>
+              <FieldDescription>{isAllPublic ? 'Anyone with the link can open without signing in.' : publicItems > 0 ? `${publicItems} of ${items.length} files will be public.` : 'Private, only visible after signing in.'}</FieldDescription>
             </FieldContent>
             <Switch
               id="public"
               disabled={loading}
-              checked={allPublic}
+              checked={isAllPublic}
               onCheckedChange={handlePublic}
             />
           </Field>

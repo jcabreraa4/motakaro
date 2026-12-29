@@ -22,7 +22,7 @@ export function PeopleMenu({ person }: { person: Person }) {
         <ActionsItem
           icon={PenIcon}
           label="Update Person"
-          keepsOpen
+          isKeptOpen
         />
       </PeopleUpdate>
       <ActionsStar
@@ -36,7 +36,7 @@ export function PeopleMenu({ person }: { person: Person }) {
         <ActionsItem
           icon={TrashIcon}
           label="Delete Person"
-          keepsOpen
+          isKeptOpen
         />
       </PeopleRemove>
     </ActionsMenu>

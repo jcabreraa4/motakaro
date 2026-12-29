@@ -20,7 +20,7 @@ interface AgentsMediaProps {
 }
 
 export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
-  const [saved, setSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const { input, output } = part as unknown as GeneratedMedia;
@@ -44,9 +44,9 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
 
   function handleSave() {
     onSave?.(output.id)
-      .then((added) => {
-        setSaved(true);
-        toast.success(added ? 'File saved successfully.' : 'File already saved.');
+      .then((isAdded) => {
+        setIsSaved(true);
+        toast.success(isAdded ? 'File saved successfully.' : 'File already saved.');
       })
       .catch(showError);
   }
@@ -96,10 +96,10 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
           {onSave && (
             <AgentsButton
               label="Save"
-              disabled={saved}
+              disabled={isSaved}
               onClick={handleSave}
             >
-              {saved ? <CheckIcon /> : <ImagePlusIcon />}
+              {isSaved ? <CheckIcon /> : <ImagePlusIcon />}
             </AgentsButton>
           )}
           {!isVideo && (

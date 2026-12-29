@@ -20,12 +20,12 @@ const toFullName = ({ name, surname }: Assignee) => `${name} ${surname}`;
 
 interface TasksColumnsOptions<T> {
   isStarred: (task: T) => boolean;
-  showLate?: boolean; // Only in Admins
+  hasLate?: boolean; // Only in Admins
   getAssignees?: (task: T) => Assignee[] | undefined; // Only in Admins
   renderMenu: (task: T, onOpen: () => void) => React.ReactNode;
 }
 
-export function createTasksColumns<T extends TaskData>({ isStarred, showLate, getAssignees, renderMenu }: TasksColumnsOptions<T>) {
+export function createTasksColumns<T extends TaskData>({ isStarred, hasLate, getAssignees, renderMenu }: TasksColumnsOptions<T>) {
   return createColumns<T>(({ accessor, name, actions }) => [
     name({
       isStarred,
@@ -63,7 +63,7 @@ export function createTasksColumns<T extends TaskData>({ isStarred, showLate, ge
       id: 'due',
       header: 'Due',
       meta: { className: 'hidden md:table-cell' },
-      cell: ({ row: { original: task } }) => <span className={cn('text-muted-foreground', showLate && isLate(task) && 'text-destructive')}>{task.due ? format(parseISO(task.due), 'MMM dd, yyyy') : 'None'}</span>
+      cell: ({ row: { original: task } }) => <span className={cn('text-muted-foreground', hasLate && isLate(task) && 'text-destructive')}>{task.due ? format(parseISO(task.due), 'MMM dd, yyyy') : 'None'}</span>
     }),
     actions(renderMenu)
   ]);
