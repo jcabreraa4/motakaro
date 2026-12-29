@@ -5,37 +5,49 @@ import { SectionContent, SectionInner, SectionWrapper } from '@/components/layou
 
 interface Section {
   title: string;
-  description: string;
+  points: { name: string; text: string }[];
 }
 
+// One Line per Point
 const sections: Section[] = [
   {
-    title: 'Data Collection',
-    description: "We collect different types of personal data, including:\n\n- Identity data: User's first and last name.\n- Contact data: Email address and phone number.\n- Technical data: IP address, browser type, and operating system.\n- Usage data: Information on how you interact with our website and services.\n- Conversations: What you write to our website assistant, which is answered by an external AI provider. We may review these conversations and delete them after 90 days, unless we need to keep one to follow up with you."
+    title: 'What We Collect',
+    points: [
+      { name: 'Contact', text: 'Your name, email and phone number.' },
+      { name: 'Activity', text: 'The calls, messages and files you share with us.' },
+      { name: 'Technical', text: 'Your browser, IP address and approximate location.' },
+      { name: 'Cookies', text: 'The ones our website and app need to work.' }
+    ]
   },
   {
-    title: 'Use of Information',
-    description: 'We use the collected data to improve our services, personalize your experience, manage your account, and communicate with you. We may also use it to ensure the security of our website and comply with legal obligations.'
+    title: 'How We Use It',
+    points: [
+      { name: 'Service', text: 'To work with you and answer your questions.' },
+      { name: 'Outreach', text: 'To reach companies that may need our help.' },
+      { name: 'Security', text: 'To prevent abuse and fix what fails.' }
+    ]
   },
   {
-    title: 'Data Protection',
-    description: 'We implement technical and organizational security measures to protect your personal information against unauthorized access, loss, or alteration.'
+    title: 'Who Receives It',
+    points: [
+      { name: 'Team', text: 'The people of Motakaro who work with you.' },
+      { name: 'Providers', text: 'The hosting, meeting and AI services we work with.' }
+    ]
   },
   {
-    title: 'Sharing with Third Parties',
-    description: 'We do not share your personal data with third parties, except in cases necessary for the provision of our services, legal compliance, or security improvement.'
-  },
-  {
-    title: 'Cookies and Similar Technologies',
-    description: 'We use cookies and similar technologies to enhance user experience and analyze website traffic. You can manage your preferences through your browser settings.'
+    title: 'How Long We Keep It',
+    points: [
+      { name: 'Chats', text: 'The ones of our website, for about 90 days.' },
+      { name: 'The Rest', text: 'While we work together, or until you ask us.' }
+    ]
   },
   {
     title: 'Your Rights',
-    description: 'You have the right to access, rectify, or delete your personal data, as well as to object to its processing. To exercise these rights, you can contact us.'
-  },
-  {
-    title: 'Contact Us',
-    description: 'If you have questions about this policy or how we handle your data, you can contact us via our support email.'
+    points: [
+      { name: 'Access', text: 'You can ask for a copy of your data.' },
+      { name: 'Changes', text: 'You can ask us to correct or delete your data.' },
+      { name: 'Contact', text: 'You can write to our support email at any time.' }
+    ]
   }
 ];
 
@@ -45,12 +57,12 @@ export default function Page() {
       <SectionInner>
         <SectionContent className="flex flex-col gap-5">
           <Heading2 as="h1">Privacy Policy</Heading2>
-          <Heading3 as="p">Here we explain how we collect, use, and protect your personal information when you interact with our website and services.</Heading3>
+          <Heading3 as="p">What we do with your data, in plain words. We never sell it.</Heading3>
         </SectionContent>
         <SectionContent className="flex flex-1 flex-col gap-6 lg:gap-8">
           {sections.map((section, index) => (
             <div
-              key={index}
+              key={section.title}
               className="flex flex-col gap-6 lg:gap-8"
             >
               <Separator />
@@ -58,7 +70,17 @@ export default function Page() {
                 <Heading3 as="h2">
                   [ {index + 1} ] {section.title}
                 </Heading3>
-                <Paragraph className="whitespace-pre-line">{section.description}</Paragraph>
+                <ul className="flex flex-col gap-3 lg:gap-2">
+                  {section.points.map((point) => (
+                    <li
+                      key={point.name}
+                      className="flex flex-col lg:flex-row"
+                    >
+                      <Paragraph className="text-muted-foreground lg:w-40">{point.name}</Paragraph>
+                      <Paragraph>{point.text}</Paragraph>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           ))}
