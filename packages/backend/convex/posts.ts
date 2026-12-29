@@ -13,6 +13,8 @@ import { getClientRecord, getRecord, verifyRecord } from './records';
 import { type ClientPost, type Post, type PostData, postsResult, postsStatus } from './schema';
 import { type ZernioPost, zernio } from './zernio';
 
+const maxPublish = 30 * 60 * 1000;
+
 type PostsResult = Infer<typeof postsResult>;
 
 // Dates of a Month
@@ -320,6 +322,7 @@ export const internalPublish = internalMutation({
     // Publish Post
     await ctx.db.patch(args.id, { status: 'publishing', updated: Date.now() });
     await ctx.scheduler.runAfter(0, internal.posts.internalSend, args);
+    await ctx.scheduler.runAfter(maxPublish, internal.posts.internalFail, { ...args, error: 'No answer arrived. Check the account first.' });
   }
 });
 
@@ -335,7 +338,7 @@ export const internalSend = internalAction({
       await zernio.posts.createPost({ body: { ...body, publishNow: true }, idempotencyKey: `${id}:${date}` });
     } catch (error) {
       const reason = error instanceof ConvexError ? String(error.data) : error instanceof Error ? error.message : 'Unknown error';
-      await ctx.runMutation(internal.posts.internalFail, { id, error: reason });
+      await ctx.runMutation(internal.posts.internalFail, { id, date, error: reason });
     }
   }
 });
@@ -366,16 +369,17 @@ export const internalFinish = internalMutation({
   }
 });
 
-// Not Sent
+// Not Sent or Without Answer
 export const internalFail = internalMutation({
   args: {
     id: v.id('posts'),
+    date: v.number(),
     error: v.string()
   },
-  handler: async (ctx, { id, error }) => {
-    // Obtain Post
+  handler: async (ctx, { id, date, error }) => {
+    // Check Post
     const post = await ctx.db.get(id);
-    if (post?.status !== 'publishing') return;
+    if (post?.status !== 'publishing' || post.date !== date) return; // Finished or Published Again
 
     // Save Results
     const pending = post.accountIds.filter((accountId) => !post.results.some((result) => result.accountId === accountId && result.published));

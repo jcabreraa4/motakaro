@@ -62,6 +62,14 @@ async function sendEvent(t: TestBackend, type: string, id: string, secret = test
   return await t.fetch('/zernio-sync', { method: 'POST', headers, body });
 }
 
+// Post and Its Sending
+async function runScheduled(t: TestBackend, time = 0) {
+  for (const wait of [time, 0, 0]) {
+    vi.advanceTimersByTime(wait);
+    await t.finishInProgressScheduledFunctions();
+  }
+}
+
 // Results per Account
 function mockResult(externalId: string, results: Record<string, string | null>) {
   const platforms = Object.entries(results).map(([accountId, error]) => ({ accountId, status: error ? 'failed' : 'published', platformPostUrl: error ? null : `https://example.com/${accountId}`, error: error ? { message: error } : null }));
@@ -142,7 +150,7 @@ describe('Convex posts', () => {
     await expect(admin.query(api.posts.list, { range: { from: date, to: date + 1 }, organizationId })).resolves.toMatchObject([{ _id: id, status: 'scheduled' }]);
 
     // Publish Post
-    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    await runScheduled(t, 60 * 60 * 1000);
     expect(sent('POST /posts')).toEqual([
       {
         externalId: id,
@@ -172,12 +180,41 @@ describe('Convex posts', () => {
     // Publish Again
     await admin.mutation(api.posts.update, { id, twitterContent: 'Shorter' });
     await admin.action(api.posts.publish, { id });
-    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    await runScheduled(t);
     expect(sent('POST /posts')[1]).toMatchObject({ platforms: [{ platform: 'twitter', accountId: 'twitter_a', customContent: 'Shorter' }] });
     mockResult(id, { twitter_a: null });
     await sendEvent(t, 'post.published', 'zernio_post');
     await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({ status: 'published' });
     await expect(admin.action(api.posts.publish, { id })).rejects.toThrow('No accounts selected');
+  });
+
+  test('fails when the answer never arrives, unless it is published again', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, linkedin } = await seedPosts(t);
+    const admin = asAdmin(t);
+    const id = await admin.mutation(api.posts.create, { name: '', note: '', content: 'Text', accountIds: [linkedin], starred: false, clientVisible: false, organizationId });
+    const getStatus = async () => (await admin.query(api.posts.get, { id }))?.status;
+
+    // Publish Twice
+    await admin.action(api.posts.publish, { id });
+    await runScheduled(t);
+    mockResult(id, { linkedin_a: 'No balance' });
+    await sendEvent(t, 'post.failed', 'zernio_post');
+    await runScheduled(t, 20 * 60 * 1000);
+    await admin.action(api.posts.publish, { id });
+    await runScheduled(t);
+
+    // Verify Expirations
+    await runScheduled(t, 15 * 60 * 1000);
+    expect(await getStatus()).toBe('publishing');
+    await runScheduled(t, 15 * 60 * 1000);
+    expect(await getStatus()).toBe('failed');
+
+    // Accept Late Answer
+    mockResult(id, { linkedin_a: null });
+    await sendEvent(t, 'post.published', 'zernio_post');
+    expect(await getStatus()).toBe('published');
   });
 
   test('does not publish what is cancelled, moved, changed or not allowed', async () => {
@@ -224,7 +261,7 @@ describe('Convex posts', () => {
     const id = await admin.mutation(api.posts.create, { name: '', note: '', content: 'Text', accountIds: [linkedin], starred: false, clientVisible: false, organizationId });
     await admin.action(api.posts.publish, { id });
     await t.run((ctx) => ctx.db.patch(linkedin, { status: 'disconnected' }));
-    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    await runScheduled(t);
 
     // Verify Post
     await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({ status: 'failed', results: [{ accountId: linkedin, published: false, error: 'Account disconnected.' }] });
