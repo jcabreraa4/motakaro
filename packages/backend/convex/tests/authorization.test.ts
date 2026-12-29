@@ -35,7 +35,7 @@ describe('Convex authorization', () => {
     const t = createTestBackend();
 
     // Verify Functions
-    const landing = ['conversations.append', 'resources.list', 'resources.open', 'resources.read', 'threads.get', 'throttler.bucketLimiter', 'throttler.dailyLimiter'];
+    const landing = ['resources.list', 'resources.open', 'resources.read', 'threads.get'];
     const shared = ['accounts.connect', 'accounts.get', 'accounts.list', 'accounts.remove', 'companies.browse', 'companies.create', 'companies.get', 'companies.insert', 'companies.remove', 'companies.update', 'cursors.list', 'cursors.remove', 'cursors.upsert', 'multimedia.sharedPrivateSync', 'multimedia.sharedPrivateUpload', 'multimedia.sharedPublicSync', 'multimedia.sharedPublicUpload', 'people.browse', 'people.create', 'people.get', 'people.insert', 'people.remove', 'people.update', 'prosemirror.getSnapshot', 'prosemirror.getSteps', 'prosemirror.latestVersion', 'prosemirror.submitSnapshot', 'prosemirror.submitSteps', 'texts.read', 'texts.write', 'threads.list', 'threads.remove', 'threads.update', 'threads.upsert', 'workflows.summarize'];
     expect(await listOpen(t)).toEqual(landing);
     expect(await listOpen(asClient(t))).toEqual([...landing, ...shared].sort());

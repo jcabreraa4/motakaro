@@ -1,8 +1,10 @@
 import { customAction, customCtx, customMutation, customQuery } from 'convex-helpers/server/customFunctions';
 import { Triggers } from 'convex-helpers/server/triggers';
+import { ConvexError, v } from 'convex/values';
 
 import type { DataModel, TableNames } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
+import { env } from './env';
 import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization, verifyIdentity } from './utils/auth';
 import { derived, getChanges } from './utils/derived';
 
@@ -86,6 +88,16 @@ export const clientAction = customAction(
   action,
   customCtx(async (ctx) => ({ identity: await verifyClientAuth(ctx) }))
 );
+
+// Functions of the Landing Server
+
+export const landingMutation = customMutation(rawMutation, {
+  args: { secret: v.string() },
+  input: async (ctx, { secret }) => {
+    if (secret !== env.LANDING_SECRET_KEY) throw new ConvexError('Unauthorized');
+    return { ctx: triggers.wrapDB(ctx), args: {} };
+  }
+});
 
 // Functions of Both Apps
 

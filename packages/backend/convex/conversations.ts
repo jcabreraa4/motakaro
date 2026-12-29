@@ -4,7 +4,7 @@ import { ConvexError, v } from 'convex/values';
 import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx } from './_generated/server';
-import { adminMutation, adminQuery, internalMutation, mutation } from './functions';
+import { adminMutation, adminQuery, internalMutation, landingMutation } from './functions';
 import { getPage, pageArgs } from './utils/pages';
 import { getRecord, verifyRecord } from './utils/records';
 
@@ -60,7 +60,7 @@ export const get = adminQuery({
   }
 });
 
-export const append = mutation({
+export const append = landingMutation({
   args: {
     chatId: v.string(),
     question: v.string(),

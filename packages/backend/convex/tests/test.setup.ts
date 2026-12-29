@@ -28,6 +28,9 @@ export const testEnv = {
   ZERNIO_API_KEY: 'zernio_test_key',
   ZERNIO_WEBHOOK_SECRET: 'whsec_emVybmlvX3Rlc3Q=',
 
+  // Landing
+  LANDING_SECRET_KEY: 'landing_test_key',
+
   // FullEnrich
   FULLENRICH_API_KEY: 'fullenrich_test_key',
 

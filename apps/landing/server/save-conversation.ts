@@ -2,6 +2,7 @@ import type { UIMessage } from 'ai';
 
 import { api } from '@workspace/backend/_generated/api';
 
+import { env } from '@/env';
 import { runConvex } from '@/server/run-convex';
 
 interface SaveConversationProps {
@@ -18,5 +19,5 @@ export async function saveConversation({ id, messages, answer }: SaveConversatio
 
   // Save Messages
   const { convex } = await runConvex();
-  await convex.mutation(api.conversations.append, { chatId: id, question: text.trim() || '[Attachment]', answer });
+  await convex.mutation(api.conversations.append, { chatId: id, question: text.trim() || '[Attachment]', answer, secret: env.LANDING_SECRET_KEY });
 }

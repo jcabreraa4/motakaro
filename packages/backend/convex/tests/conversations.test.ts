@@ -4,6 +4,7 @@ import { api, internal } from '../_generated/api';
 import { asAdmin, createTestBackend, firstPage } from './test.setup';
 
 const day = 24 * 60 * 60 * 1000;
+const secret = 'landing_test_key';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -15,9 +16,9 @@ describe('Convex conversations', () => {
   test('gathers the messages of each chat in one conversation', async () => {
     // Create Backend
     const t = createTestBackend();
-    await t.mutation(api.conversations.append, { chatId: 'a', question: 'What do you do?', answer: 'GTM.' });
-    await t.mutation(api.conversations.append, { chatId: 'a', question: 'How much?', answer: 'Book a call.' });
-    await t.mutation(api.conversations.append, { chatId: 'b', question: 'Hello', answer: 'Hi.' });
+    await t.mutation(api.conversations.append, { secret, chatId: 'a', question: 'What do you do?', answer: 'GTM.' });
+    await t.mutation(api.conversations.append, { secret, chatId: 'a', question: 'How much?', answer: 'Book a call.' });
+    await t.mutation(api.conversations.append, { secret, chatId: 'b', question: 'Hello', answer: 'Hi.' });
 
     // Verify List
     const { page: conversations } = await asAdmin(t).query(api.conversations.browse, firstPage);
@@ -36,17 +37,27 @@ describe('Convex conversations', () => {
     expect(record!.expires).toBe(record!.updated + 90 * day);
   });
 
+  test('only accepts the server of the landing', async () => {
+    // Create Backend
+    const t = createTestBackend();
+
+    // Verify Secret
+    await expect(t.mutation(api.conversations.append, { secret: 'other', chatId: 'a', question: 'Hello', answer: 'Hi.' })).rejects.toThrow('Unauthorized');
+    await expect(t.mutation(api.throttler.bucketLimiter, { secret: 'other', key: 'ip' })).rejects.toThrow('Unauthorized');
+    await expect(t.mutation(api.throttler.dailyLimiter, { secret: 'other', key: 'ip' })).rejects.toThrow('Unauthorized');
+  });
+
   test('stops saving long conversations and too many messages', async () => {
     // Create Backend
     const t = createTestBackend();
     await t.run((ctx) => ctx.db.insert('conversations', { chatId: 'long', name: 'Long', note: '', messages: 100, starred: false, updated: 1 }));
 
     // Verify Length
-    await t.mutation(api.conversations.append, { chatId: 'long', question: 'More', answer: 'No.' });
+    await t.mutation(api.conversations.append, { secret, chatId: 'long', question: 'More', answer: 'No.' });
     expect(await t.run((ctx) => ctx.db.query('messages').collect())).toEqual([]);
 
     // Verify Rate
-    const append = () => t.mutation(api.conversations.append, { chatId: 'a', question: 'Hello', answer: 'Hi.' });
+    const append = () => t.mutation(api.conversations.append, { secret, chatId: 'a', question: 'Hello', answer: 'Hi.' });
     await expect(
       (async () => {
         for (let index = 0; index < 100; index++) await append();
@@ -57,7 +68,7 @@ describe('Convex conversations', () => {
   test('removes a conversation with its messages', async () => {
     // Create Backend
     const t = createTestBackend();
-    await t.mutation(api.conversations.append, { chatId: 'a', question: 'Hello', answer: 'Hi.' });
+    await t.mutation(api.conversations.append, { secret, chatId: 'a', question: 'Hello', answer: 'Hi.' });
     const {
       page: [conversation]
     } = await asAdmin(t).query(api.conversations.browse, firstPage);

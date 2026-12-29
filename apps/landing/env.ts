@@ -3,6 +3,9 @@ import { z } from 'zod';
 
 export const env = createEnv({
   server: {
+    // Convex
+    LANDING_SECRET_KEY: z.string().min(1),
+
     // OpenRouter
     OPENROUTER_API_KEY: z.string().min(1),
     OPENROUTER_MODEL: z.string().min(1)
