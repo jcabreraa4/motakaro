@@ -2,7 +2,7 @@ import { useMutation } from 'convex/react';
 import { PenIcon, TrashIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Document } from '@workspace/backend/schema';
+import type { ClientDocument } from '@workspace/backend/schema';
 import { ActionsStar } from '@workspace/layout/components/actions-star';
 import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
@@ -12,7 +12,7 @@ import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 import { DocumentsRemove } from '@/components/documents/documents-remove';
 import { DocumentsUpdate } from '@/components/documents/documents-update';
 
-export function DocumentsMenu({ document }: { document: Document }) {
+export function DocumentsMenu({ document }: { document: ClientDocument }) {
   const updateDocument = useMutation(api.documents.clientUpdate);
 
   return (

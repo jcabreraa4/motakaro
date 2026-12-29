@@ -2,11 +2,17 @@ import { v } from 'convex/values';
 
 import { query } from './_generated/server';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation, mutation } from './functions';
-import { usersLocation, usersPermission } from './schema';
+import { type Client, type ClientProfile, usersLocation, usersPermission } from './schema';
 import { clerk } from './services/clerk';
 import { getClientAuth, verifyClientAuth } from './utils/auth';
 import { getPage, pageArgs } from './utils/pages';
 import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
+
+// Convex Drops Undefined Fields
+function toClient(client: Client): ClientProfile {
+  const visible = { ...client, note: undefined, starred: undefined }; // Internal Fields
+  return visible;
+}
 
 export const browse = adminQuery({
   args: pageArgs,
@@ -111,7 +117,7 @@ export const clientGet = query({
     const client = await getClerkRecord(ctx, 'clients', identity.subject);
 
     // Return Client
-    return client && { ...client, note: undefined }; // Internal Note
+    return client && toClient(client);
   }
 });
 

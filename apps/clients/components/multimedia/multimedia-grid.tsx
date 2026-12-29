@@ -1,6 +1,6 @@
 import { FastLink } from '@fast-link/next';
 
-import type { MediaFile } from '@workspace/backend/schema';
+import type { ClientMediaFile } from '@workspace/backend/schema';
 import { MultimediaInfo } from '@workspace/multimedia/components/multimedia-info';
 import { MultimediaPreview } from '@workspace/multimedia/components/multimedia-preview';
 import { DataGrid } from '@workspace/ui/components/custom/data-grid';
@@ -8,12 +8,12 @@ import type { LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 
 import { MultimediaMenu } from '@/components/multimedia/multimedia-menu';
 
-function MultimediaItem({ file }: { file: MediaFile }) {
+function MultimediaItem({ file }: { file: ClientMediaFile }) {
   return (
     <div className="flex flex-col gap-4">
       <FastLink href={`/multimedia/${file._id}`}>
         <MultimediaPreview
-          src={file.url!}
+          src={file.url}
           type={file.type}
         />
       </FastLink>
@@ -32,7 +32,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
   );
 }
 
-export function MultimediaGrid({ multimedia, pages }: { multimedia: MediaFile[]; pages: LoadMoreProps }) {
+export function MultimediaGrid({ multimedia, pages }: { multimedia: ClientMediaFile[]; pages: LoadMoreProps }) {
   return (
     <DataGrid
       records={multimedia}

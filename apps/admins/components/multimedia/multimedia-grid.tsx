@@ -18,7 +18,7 @@ function MultimediaItem({ file }: { file: MediaFile }) {
     <div className="flex flex-col gap-4">
       <FastLink href={`${base}/multimedia/${file._id}` as Route}>
         <MultimediaPreview
-          src={file.url!}
+          src={file.url}
           type={file.type}
         />
       </FastLink>

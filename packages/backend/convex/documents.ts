@@ -2,8 +2,15 @@ import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
 import { removeContent } from './prosemirror';
-import { emptyPage, getPage, pageArgs } from './utils/pages';
+import type { ClientDocument, Document } from './schema';
+import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
+
+// Convex Drops Undefined Fields
+function toClient(document: Document): ClientDocument {
+  const visible = { ...document, starred: undefined }; // Internal Fields
+  return visible;
+}
 
 export const browse = adminQuery({
   args: {
@@ -84,7 +91,8 @@ export const clientBrowse = clientQuery({
     if (!ctx.organization) return emptyPage;
 
     // Return Documents
-    return await getPage(ctx, 'documents', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, order: 'clientStarred_updated' });
+    const documents = await getPage(ctx, 'documents', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, order: 'clientStarred_updated' });
+    return await mapPage(documents, toClient);
   }
 });
 
@@ -93,8 +101,11 @@ export const clientGet = clientQuery({
     id: v.string()
   },
   handler: async (ctx, args) => {
+    // Obtain Document
+    const document = await getClientRecord(ctx, 'documents', args.id);
+
     // Return Document
-    return await getClientRecord(ctx, 'documents', args.id);
+    return document && toClient(document);
   }
 });
 

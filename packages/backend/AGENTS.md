@@ -34,10 +34,11 @@ The database and the server of all the apps, in Convex.
 ## Access
 
 - `adminQuery`, `adminMutation` and `adminAction` check that an admin calls, and `clientQuery`, `clientMutation` and `clientAction` that a client does. The first two of the clients also give their `organization`.
+- `landingMutation` checks that the server of the landing calls, with `LANDING_SECRET_KEY`, since its visitors have no session.
 - `sharedQuery`, `sharedMutation` and `sharedAction` are for what both apps do alike, like the CRM. In the first two `ctx.organization` is the one of the client and empty for admins, and records are read with `getSharedRecord` and `verifySharedRecord`.
 - A plain `query` is only for what those do not cover, like the public pages of the landing, and checks the access by itself. If it is open to visitors or clients, it goes in the list of `authorization.test.ts`.
 - In `records.ts`, `get` returns null and `verify` fails. The ones of clients check their organization and if the record is visible.
-- Clients only see the records with `clientVisible`, when the table has it. The fields that are only for the team, like the note of a task, are removed in the `toClient` of the section.
+- Clients only see the records with `clientVisible`, when the table has it. What they receive always goes through the `toClient` of the section, which removes the fields that are only for the team. `starred` is one of them, since clients have `clientStarred`. Only the CRM and the notifications share it.
 
 ## Data
 

@@ -618,8 +618,10 @@ export default defineSchema({
 // Schema Types
 export type Admin = Doc<'admins'>;
 export type Client = Doc<'clients'>;
+export type ClientProfile = Omit<Client, 'note' | 'starred'>;
 export type Permission = Infer<typeof usersPermission>;
 export type Organization = Doc<'organizations'>;
+export type ClientOrganization = Omit<Organization, 'note' | 'starred'>;
 export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
@@ -628,9 +630,11 @@ export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[] };
 export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred' | 'assigneeWords'>;
 export type Assignment = Doc<'assignments'>;
 export type Notification = Doc<'notifications'>;
-export type MediaFile = Doc<'multimedia'> & { url: string | null };
+export type MediaFile = Doc<'multimedia'> & { url: string };
+export type ClientMediaFile = Omit<MediaFile, 'starred'>;
 export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
+export type ClientDocument = Omit<Document, 'starred'>;
 export type Cursor = Doc<'cursors'>;
 export type Person = Doc<'people'> & { company?: string }; // Its Name
 export type Company = Doc<'companies'>;

@@ -10,7 +10,7 @@ import { BuildingIcon, ChevronsUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import { Organization } from '@workspace/backend/schema';
+import type { ClientOrganization } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@workspace/ui/components/dropdown-menu';
@@ -100,9 +100,9 @@ function TeamSettings({ name, plan, logo }: TeamSettingsProps) {
 }
 
 interface TeamSelectorProps {
-  organizations: Organization[];
-  activeOrganization: Organization;
-  setActiveOrganization: (organization: Organization) => void;
+  organizations: ClientOrganization[];
+  activeOrganization: ClientOrganization;
+  setActiveOrganization: (organization: ClientOrganization) => void;
 }
 
 function TeamSelector({ organizations, activeOrganization, setActiveOrganization }: TeamSelectorProps) {
@@ -111,7 +111,7 @@ function TeamSelector({ organizations, activeOrganization, setActiveOrganization
 
   const otherOrganizations = organizations.filter((organization) => organization._id !== activeOrganization._id);
 
-  async function handleSwitch(organization: Organization) {
+  async function handleSwitch(organization: ClientOrganization) {
     setActiveOrganization(organization);
     if (setActive) {
       await setActive({ organization: organization.clerkId })
@@ -165,12 +165,12 @@ function TeamSelector({ organizations, activeOrganization, setActiveOrganization
   );
 }
 
-export function SidebarTeam({ teams }: { teams: Organization[] }) {
+export function SidebarTeam({ teams }: { teams: ClientOrganization[] }) {
   const { organization } = useOrganization();
 
   const organizations = useQuery(api.organizations.clientList);
 
-  const [activeOrganization, setActiveOrganization] = useState<Organization | null>(null);
+  const [activeOrganization, setActiveOrganization] = useState<ClientOrganization | null>(null);
 
   useEffect(() => {
     if (organization?.id && organizations && organizations[0]) {

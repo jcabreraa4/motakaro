@@ -97,7 +97,8 @@ describe('Convex tenant isolation', () => {
     if (table !== 'documents' && table !== 'multimedia') lists.push((await client.query(api[table].clientList as typeof api.tasks.clientList, {}))!);
     for (const list of lists) {
       expect(list.map((item) => item!._id)).toEqual([own]);
-      if (table === 'meetings' || table === 'tasks') expect(JSON.stringify(list)).not.toMatch(/Internal|"starred"/);
+      if (table === 'meetings' || table === 'tasks') expect(JSON.stringify(list)).not.toContain('Internal');
+      if (table !== 'notifications') expect(JSON.stringify(list)).not.toContain('"starred"'); // Only of the Team
     }
 
     // Verify Others
@@ -227,7 +228,7 @@ describe('Convex tenant isolation', () => {
     await expect(asAdmin(t).query(api.prosemirror.latestVersion, { id })).resolves.toBeNull();
   });
 
-  test('hides the note of an organization from its clients', async () => {
+  test('hides the note and the star of an organization from its clients', async () => {
     // Create Backend
     const t = createTestBackend();
 
@@ -244,7 +245,8 @@ describe('Convex tenant isolation', () => {
     await expect(asAdmin(t).query(api.organizations.get, { id })).resolves.toMatchObject({ note: 'Internal summary' });
     const [organization] = (await asClient(t).query(api.organizations.clientList, {}))!;
     expect(organization).toMatchObject({ _id: id });
-    expect(organization?.note).toBeUndefined();
+    expect(organization).not.toHaveProperty('note');
+    expect(organization).not.toHaveProperty('starred');
   });
 
   test('does not return a hidden document or an invoice through another table', async () => {
@@ -262,7 +264,7 @@ describe('Convex tenant isolation', () => {
     }
   });
 
-  test('shows clients only the public fields of their team, and hides their own note', async () => {
+  test('shows clients only the public fields of their team, and hides their own note and star', async () => {
     // Create Backend
     const t = createTestBackend();
 
@@ -289,6 +291,7 @@ describe('Convex tenant isolation', () => {
     await asAdmin(t).mutation(api.clients.update, { id, note: 'Internal note', phone: '123' });
     const profile = await asClient(t, 'client_a').query(api.clients.clientGet, {});
     expect(profile).toMatchObject({ clerkId: 'client_a', phone: '123' });
-    expect(profile?.note).toBeUndefined();
+    expect(profile).not.toHaveProperty('note');
+    expect(profile).not.toHaveProperty('starred');
   });
 });

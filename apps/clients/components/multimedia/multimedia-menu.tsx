@@ -2,7 +2,7 @@ import { useMutation } from 'convex/react';
 import { DownloadIcon, PenIcon, TrashIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { MediaFile } from '@workspace/backend/schema';
+import type { ClientMediaFile } from '@workspace/backend/schema';
 import { ActionsStar } from '@workspace/layout/components/actions-star';
 import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
@@ -13,7 +13,7 @@ import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
 import { useDownload } from '@/hooks/use-download';
 
-export function MultimediaMenu({ file }: { file: MediaFile }) {
+export function MultimediaMenu({ file }: { file: ClientMediaFile }) {
   const updateFile = useMutation(api.multimedia.clientUpdate);
   const downloadFile = useDownload();
 

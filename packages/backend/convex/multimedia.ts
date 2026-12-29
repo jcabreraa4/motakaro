@@ -7,7 +7,7 @@ import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
 import { attachFile, detachFile, getAttachment } from './attachments';
 import { adminAction, adminMutation, adminQuery, clientMutation, clientQuery, internalMutation, mutation } from './functions';
-import { attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
+import { type ClientMediaFile, type MediaFile, attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
 import { buckets, copyObject, obtainDownloadUrl, obtainFileUrl } from './services/buckets';
 import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './utils/access';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
@@ -69,8 +69,14 @@ async function removeFromLibrary(ctx: MutationCtx, id: Id<'multimedia'>) {
   if (file.bucket === 'public') await retrier.run(ctx, internal.multimedia.internalHide, { id, key: file.key });
 }
 
-async function toMediaFile(file: Doc<'multimedia'>) {
+async function toMediaFile(file: Doc<'multimedia'>): Promise<MediaFile> {
   return { ...file, url: await obtainFileUrl(file) };
+}
+
+// Convex Drops Undefined Fields
+async function toClient(file: Doc<'multimedia'>): Promise<ClientMediaFile> {
+  const visible = { ...(await toMediaFile(file)), starred: undefined }; // Internal Fields
+  return visible;
 }
 
 export const browse = adminQuery({
@@ -95,12 +101,8 @@ export const get = adminQuery({
     const file = await getRecord(ctx, 'multimedia', args.id);
     if (!file || !(await canOpenFile(ctx, file))) return null;
 
-    // Obtain Url
-    const url = await obtainFileUrl(file);
-    if (!url) return null;
-
     // Return File
-    return { ...file, url };
+    return await toMediaFile(file);
   }
 });
 
@@ -237,7 +239,7 @@ export const clientBrowse = clientQuery({
 
     // Return Multimedia
     const files = await getPage(ctx, 'multimedia', args, { scope: { organizationId: ctx.organization._id, clientVisible: true }, filter: { kind }, order: 'clientStarred_updated' });
-    return await mapPage(files, toMediaFile);
+    return await mapPage(files, toClient);
   }
 });
 
@@ -248,14 +250,9 @@ export const clientGet = clientQuery({
   handler: async (ctx, args) => {
     // Obtain File
     const file = await getClientRecord(ctx, 'multimedia', args.id);
-    if (!file) return null;
-
-    // Obtain Url
-    const url = await obtainFileUrl(file);
-    if (!url) return null;
 
     // Return File
-    return { ...file, url };
+    return file && (await toClient(file));
   }
 });
 

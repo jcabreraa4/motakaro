@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { DownloadIcon, FileIcon } from 'lucide-react';
 
-import type { MediaFile } from '@workspace/backend/schema';
+import type { ClientMediaFile } from '@workspace/backend/schema';
 import { RenderAudio } from '@workspace/render/components/render-audio';
 import { RenderImage } from '@workspace/render/components/render-image';
 import { RenderVideo } from '@workspace/render/components/render-video';
@@ -14,7 +14,7 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 const RenderPdf = dynamic(() => import('@workspace/render/components/render-pdf').then((m) => m.RenderPdf), { ssr: false });
 
 interface MultimediaRenderProps {
-  file: MediaFile;
+  file: ClientMediaFile;
   onDownload: () => void;
 }
 
@@ -26,20 +26,20 @@ export function MultimediaRender({ file, onDownload }: MultimediaRenderProps) {
     <section className="relative h-full w-full overflow-y-auto">
       {type === 'image' ? (
         <RenderImage
-          src={file.url!}
+          src={file.url}
           onError={() => setFailedUrl(file.url)}
         />
       ) : type === 'video' ? (
         <RenderVideo
           controls
-          src={file.url!}
+          src={file.url}
           onError={() => setFailedUrl(file.url)}
         />
       ) : type === 'audio' ? (
-        <RenderAudio src={file.url!} />
+        <RenderAudio src={file.url} />
       ) : type === 'pdf' ? (
         <RenderPdf
-          src={file.url!}
+          src={file.url}
           onError={() => setFailedUrl(file.url)}
         />
       ) : (

@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { DownloadIcon, PenIcon, TrashIcon } from 'lucide-react';
 
-import type { MediaFile } from '@workspace/backend/schema';
+import type { ClientMediaFile } from '@workspace/backend/schema';
 import { stringifySize } from '@workspace/render/utils/stringify-size';
 import { ToolbarButton } from '@workspace/ui/components/custom/toolbar';
 
@@ -11,7 +11,7 @@ import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
 import { useDownload } from '@/hooks/use-download';
 
-export function MultimediaToolbar({ file }: { file: MediaFile }) {
+export function MultimediaToolbar({ file }: { file: ClientMediaFile }) {
   const { push } = useRouter();
   const downloadFile = useDownload();
 

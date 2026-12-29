@@ -3,7 +3,7 @@ import { ConvexError, type Infer, v } from 'convex/values';
 
 import { internalAction, query } from './_generated/server';
 import { adminAction, adminMutation, adminQuery, internalMutation } from './functions';
-import { organizationsPlan } from './schema';
+import { type ClientOrganization, type Organization, organizationsPlan } from './schema';
 import { clerk } from './services/clerk';
 import { getClientAuth } from './utils/auth';
 import { createNotification } from './utils/notifier';
@@ -11,6 +11,12 @@ import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './ut
 
 function toName(plan: Infer<typeof organizationsPlan>) {
   return plan.charAt(0).toUpperCase() + plan.slice(1);
+}
+
+// Convex Drops Undefined Fields
+function toClient(organization: Organization): ClientOrganization {
+  const visible = { ...organization, note: undefined, starred: undefined }; // Internal Fields
+  return visible;
 }
 
 export const list = adminQuery({
@@ -133,7 +139,7 @@ export const clientList = query({
 
     // Return Organizations
     const organizations = await Promise.all(memberships.map((membership) => ctx.db.get(membership.organizationId)));
-    return organizations.filter((organization) => organization !== null).map((organization) => ({ ...organization, note: undefined })); // Internal Note
+    return organizations.filter((organization) => organization !== null).map(toClient);
   }
 });
 
