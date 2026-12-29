@@ -33,7 +33,7 @@ export function PostsPage({ preloaded }: PostsPageProps) {
       title="Posts"
       path={`${base}/posts`}
       getName={(post) => post.name}
-      canOpen={(post) => post.organizationId === organizationId} // Hide Records From Other Organizations
+      canOpen={(post) => post.organizationId === organizationId} // Hide Other Organizations
     >
       {(post) => {
         const isOpen = post.status !== 'publishing' && post.status !== 'published'; // Can Still Change

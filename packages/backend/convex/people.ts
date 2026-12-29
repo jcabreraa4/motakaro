@@ -202,7 +202,7 @@ export const internalSearch = internalMutation({
   }
 });
 
-// Fills Only Empty Fields
+// Fills Empty Fields
 export const internalFinish = internalMutation({
   args: {
     id: v.string(),
@@ -217,7 +217,7 @@ export const internalFinish = internalMutation({
   handler: async (ctx, { id, failed, company: name, website, ...args }) => {
     // Obtain Person
     const person = await getRecord(ctx, 'people', id);
-    if (!person) return; // Removed or From Another Place
+    if (!person) return; // Removed or from Another Place
 
     // Obtain New Fields
     const { organizationId } = person;
@@ -233,7 +233,7 @@ export const internalFinish = internalMutation({
   }
 });
 
-// The Result Did Not Arrive
+// Result Never Arrived
 export const internalExpire = internalMutation({
   args: {
     id: v.id('people'),
@@ -261,7 +261,7 @@ export const internalSync = internalMutation({
       .paginate({ numItems: 200, cursor: cursor ?? null });
     for (const person of page) await ctx.db.patch(person._id, company ? {} : { companyId: undefined });
 
-    // Continue With the Next Ones
+    // Continue with the Next Ones
     if (!isDone) await ctx.scheduler.runAfter(0, internal.people.internalSync, { companyId, cursor: continueCursor });
   }
 });

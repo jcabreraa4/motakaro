@@ -4,7 +4,7 @@ import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/lo
 
 interface DataGridProps<T> {
   records: T[];
-  pages?: LoadMoreProps; // Long Lists Arrive in Parts
+  pages?: LoadMoreProps; // For Long Lists
   isStarred: (record: T) => boolean;
   renderItem: (record: T) => React.ReactNode;
 }

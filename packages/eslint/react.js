@@ -9,7 +9,7 @@ import tseslint from 'typescript-eslint';
 import { config as baseConfig } from './base.js';
 
 /**
- * A custom ESLint configuration for libraries that use React.
+ * React Configuration
  *
  * @type {import("eslint").Linter.Config}
  *
@@ -42,7 +42,7 @@ export const config = [
     settings: { react: { version: 'detect' } },
     rules: {
       ...pluginReactHooks.configs.recommended.rules,
-      // React Import Not Needed
+      // Without React Import
       'react/react-in-jsx-scope': 'off',
       'react/prop-types': 'off'
     }

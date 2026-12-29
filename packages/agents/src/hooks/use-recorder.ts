@@ -7,7 +7,7 @@ import { useAgents } from '@workspace/agents/hooks/use-agents';
 import { recordAudio } from '@workspace/agents/utils/record-audio';
 import { showError } from '@workspace/sentry/utils/show-error';
 
-// Vercel Allows 4.5 MB
+// Vercel Allows 4.5MB
 const maxTime = 5 * 60 * 1000;
 
 const silence = Array<number>(200).fill(0);
@@ -67,7 +67,7 @@ export function useRecorder({ onTranscribe, onText }: RecorderOptions) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
-      // Closed While Asking for Permission
+      // Closed While Asking
       if (closedRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return setStatus('idle');

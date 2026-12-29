@@ -70,7 +70,7 @@ export function NotificationsPopover<T extends NotificationData>({ notifications
         ) : notifications.length === 0 ? (
           <p className="p-4 text-sm text-muted-foreground">There are no notifications.</p>
         ) : (
-          // Fits Five Whole Notifications
+          // Fits Five Notifications
           <div className="max-h-85 divide-y overflow-y-auto">
             {notifications.map((notification) => (
               <button

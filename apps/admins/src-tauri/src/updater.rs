@@ -8,13 +8,10 @@ use std::{
 
 use semver::Version;
 
-// Rolling release: its assets are replaced on every publish, so the `desktop`
-// tag never describes a version. The version lives in `latest.json`, generated
-// by the desktop workflow from `tauri.conf.json` and the packaged `.deb`.
+// Version Is in `latest.json`
 const RELEASE_BASE: &str = "https://github.com/jcabreraa4/motakaro/releases/download/desktop";
 
-// Per-app identity: must match `tauri.conf.json` (`productName`,
-// `mainBinaryName`), the Debian package name and the key in `latest.json`.
+// Same as `tauri.conf.json`
 const DISPLAY_NAME: &str = "Motakaro Admins";
 const PACKAGE: &str = "motakaro-admins";
 const DEB_FILE: &str = "motakaro-admins_amd64.deb";
@@ -26,8 +23,7 @@ struct Release {
   sha256: String,
 }
 
-/// Checks the published manifest and, when a newer version exists, downloads,
-/// verifies and installs its Debian package. Returns the process exit code.
+// Returns the Exit Code
 pub fn update() -> i32 {
   match run() {
     Ok(()) => 0,
@@ -82,8 +78,7 @@ fn run() -> Result<(), String> {
   Ok(())
 }
 
-/// Version Debian reports for the installed package, which is the one `apt`
-/// would replace (the running binary may be older than the packaged one).
+// Running Can Differ
 fn installed_version() -> Result<Version, String> {
   let output = Command::new("dpkg-query")
     .args(["-W", "-f=${Version}", PACKAGE])
@@ -148,8 +143,7 @@ fn parse_release(body: &str) -> Result<Release, String> {
   })
 }
 
-/// `?t=` busts the CDN cache, which otherwise keeps serving the previous upload
-/// for a while after the release assets are replaced.
+// Avoids the CDN Cache
 fn asset_url(file: &str) -> String {
   format!("{RELEASE_BASE}/{file}?t={}", unix_now())
 }
@@ -227,8 +221,7 @@ fn verify_sha256(file: &Path, expected: &str) -> Result<(), String> {
   Ok(())
 }
 
-/// The package must be ours and the announced version, so a wrong asset can
-/// never be installed as root.
+// Installed as Root
 fn verify_package(file: &Path, expected: &Version) -> Result<(), String> {
   let output = Command::new("dpkg-deb")
     .arg("-f")
@@ -272,16 +265,13 @@ fn install(file: &Path) -> Result<(), String> {
   let mut command = if running_as_root {
     Command::new("apt-get")
   } else {
-    // `sudo` resets the environment, so the non-interactive frontend has to be
-    // passed through explicitly. The password prompt stays in the user's
-    // terminal: privileges are never escalated silently.
+    // Sudo Resets the Environment
     let mut command = Command::new("sudo");
     command.args(["env", "DEBIAN_FRONTEND=noninteractive", "apt-get"]);
     command
   };
 
-  // `apt-get` instead of `apt`, which has no stable CLI for scripts. It also
-  // refuses to downgrade, as a second line of defence after the semver check.
+  // Refuses to Downgrade
   let status = command
     .args(["install", "--yes"])
     .arg(file)
@@ -313,7 +303,7 @@ fn is_root() -> bool {
     .is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "0")
 }
 
-/// Removes the downloaded package whatever the outcome.
+// Always Removes the Package
 struct TempDir(PathBuf);
 
 impl TempDir {

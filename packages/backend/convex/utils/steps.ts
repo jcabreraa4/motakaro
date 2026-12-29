@@ -8,9 +8,9 @@ import { components } from '../_generated/api';
 import type { ActionCtx } from '../_generated/server';
 import { env } from '../env';
 
-// Steps That the Workflows Combine
+// Combined by Workflows
 
-const maxLength = 30_000; // Enough for Any Home Page
+const maxLength = 30_000; // Enough for Home Pages
 
 const firecrawl = new FirecrawlClient(components.firecrawl);
 
@@ -25,7 +25,7 @@ export async function readPage(ctx: ActionCtx, website: string) {
   return [title, description, page.markdown].filter(Boolean).join('\n\n').slice(0, maxLength);
 }
 
-// Answers With the Schema
+// Answers with the Schema
 export async function askModel<Schema extends z.ZodType>(schema: Schema, instructions: string, prompt: string): Promise<z.infer<Schema>> {
   const { output } = await generateText({ model, instructions, prompt, output: Output.object({ schema }) });
   return output as z.infer<Schema>;

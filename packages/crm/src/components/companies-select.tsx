@@ -27,7 +27,7 @@ export function CompaniesSelect({ id, organizationId, value, onValueChange, clas
   const [open, setOpen] = useState(false);
   const [text, setText] = useState(value?.name ?? '');
 
-  const search = text === value?.name ? '' : text.trim(); // Show All When Selected
+  const search = text === value?.name ? '' : text.trim(); // All When Selected
   const { records: companies } = usePages(api.companies.browse, open ? { organizationId, search } : 'skip');
   const canCreate = !!search && !!companies && !companies.some(({ name }) => name.toLowerCase() === search.toLowerCase());
 

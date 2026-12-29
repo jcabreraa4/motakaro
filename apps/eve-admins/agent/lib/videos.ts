@@ -21,7 +21,7 @@ interface VideoOptions {
   image?: string | null;
 }
 
-// Key Avoids Paying Twice
+// Avoids Paying Twice
 export async function createJob({ key, prompt, ratio, seconds, image }: VideoOptions) {
   const response = await fetch(baseUrl, {
     method: 'POST',

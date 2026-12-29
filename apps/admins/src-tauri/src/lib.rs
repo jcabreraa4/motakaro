@@ -8,10 +8,7 @@ use tauri::{
 mod cli;
 mod updater;
 
-// The splash screen is embedded at compile time so it is available instantly
-// and works without any network connection, independently of the remote
-// frontend configured in `build.frontendDist` (which disables Tauri's local
-// asset protocol).
+// Works Without Connection
 const SPLASH_HTML: &str = include_str!("../splash/index.html");
 const SPLASH_LOGO: &[u8] = include_bytes!("../splash/logo.webp");
 
@@ -27,17 +24,13 @@ fn splash_response(
     .expect("static splash response is always valid")
 }
 
-/// Shows the (hidden) main window and closes the splash screen.
-///
-/// Called by the splash screen once the remote frontend signaled that the app
-/// is ready (`motakaro:app-ready`), or when the user chooses to continue.
+// Called by the Splash Screen
 #[tauri::command]
 fn finish_startup(app: AppHandle) -> Result<(), String> {
   let main = app
     .get_webview_window("main")
     .ok_or("main window not found")?;
-  // The main window is created hidden; re-assert the maximized state before
-  // showing it so the layout is restored correctly.
+  // Maximize Before Showing
   main.maximize().map_err(|e| e.to_string())?;
   main.show().map_err(|e| e.to_string())?;
   if let Some(splash) = app.get_webview_window("splashscreen") {
@@ -46,7 +39,7 @@ fn finish_startup(app: AppHandle) -> Result<(), String> {
   Ok(())
 }
 
-/// Reloads the remote app in the main window (splash screen "Try again").
+// Try Again Button
 #[tauri::command]
 fn reload_main_window(app: AppHandle) -> Result<(), String> {
   app
@@ -60,8 +53,7 @@ fn reload_main_window(app: AppHandle) -> Result<(), String> {
 pub fn run() {
   let context = tauri::generate_context!();
 
-  // `--version`, `--help` and `update` are answered before the runtime starts,
-  // so they never open the splash screen or the remote webview.
+  // Answer Without Windows
   if let Some(code) = cli::handle(&context) {
     std::process::exit(code);
   }
@@ -77,9 +69,7 @@ pub fn run() {
       }
     })
     .on_window_event(|window, event| {
-      // The main window starts hidden. If the splash screen is closed before
-      // the startup finished (e.g. Alt+F4), reveal the main window so the user
-      // is never left with an empty screen.
+      // Splash Closed Early
       if matches!(event, WindowEvent::CloseRequested { .. }) && window.label() == "splashscreen" {
         if let Some(main) = window.app_handle().get_webview_window("main") {
           let _ = main.maximize();

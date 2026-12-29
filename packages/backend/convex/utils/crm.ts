@@ -25,7 +25,7 @@ const formats: Record<string, (text: string) => string> = {
   }
 };
 
-const required = ['name', 'surname', 'note']; // Others Removed When Empty
+const required = ['name', 'surname', 'note']; // Others Accept Empty
 
 export function formatFields<Fields extends object>(fields: Fields) {
   const entries = Object.entries(fields).map(([name, value]) => {
@@ -67,7 +67,7 @@ export async function verifyUnique<Table extends CrmTable>(ctx: MutationCtx, tab
   if (await isRepeated(ctx, table, organizationId, fields, id)) throw new ConvexError(`${names[table]} already exists.`);
 }
 
-// Same Name, Different Website
+// Compares the Website
 export async function findCompany(ctx: MutationCtx, organizationId: Id<'organizations'> | undefined, { name, website }: { name: string; website?: string }): Promise<Doc<'companies'> | null | undefined> {
   // Find by Website
   const company =

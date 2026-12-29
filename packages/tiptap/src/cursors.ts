@@ -29,7 +29,7 @@ function getColor(name: string) {
   return colors[sum % colors.length]!;
 }
 
-// Own Changes, Then the Rest
+// Own Changes First
 function getConfirmed(transaction: Transaction, oldState: EditorState, newState: EditorState) {
   const total = getVersion(newState) - getVersion(oldState);
   if (total === 0) return [];
@@ -46,7 +46,7 @@ export function findCursors(state: EditorState) {
 
   return shown.flatMap((cursor) => {
     const missed = getVersion(state) - cursor.version;
-    if (missed > maps.length) return []; // Older Than the Editor
+    if (missed > maps.length) return []; // Older than the Editor
     const mapping = new Mapping([...maps.slice(maps.length - missed), ...waiting]);
     const find = (position: number) => Math.min(mapping.map(position), state.doc.content.size);
     return { ...cursor, anchor: find(cursor.anchor), head: find(cursor.head) };

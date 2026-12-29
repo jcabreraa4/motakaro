@@ -39,14 +39,14 @@ async function toPostData(ctx: QueryCtx, post: Post): Promise<PostData> {
   };
 }
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 async function toClient(ctx: QueryCtx, post: Post): Promise<ClientPost> {
   const data = await toPostData(ctx, post);
   const visible = { ...data, note: undefined, starred: undefined, results: data.results.map((result) => ({ ...result, error: undefined })) }; // Internal Fields
   return visible;
 }
 
-// Only Accounts of Its Organization
+// Only Its Organization
 async function verifyAccounts(ctx: MutationCtx, accountIds: Id<'accounts'>[], organizationId?: Id<'organizations'>) {
   const accounts = await Promise.all(accountIds.map((id) => ctx.db.get(id)));
   if (accounts.some((account) => account?.organizationId !== organizationId || !account)) throw new ConvexError('Account not found');
@@ -144,7 +144,7 @@ export const create = adminMutation({
   }
 });
 
-// Networks Keep Published Ones
+// Networks Keep Theirs
 export const remove = adminMutation({
   args: {
     id: v.id('posts')
@@ -179,7 +179,7 @@ export const update = adminMutation({
     if (args.accountIds) await verifyAccounts(ctx, args.accountIds, post.organizationId);
     if (args.fileIds) await setFiles(ctx, id, args.fileIds, post.fileIds);
 
-    // Update Post, Unschedule It
+    // Update and Unschedule Post
     const status = isChanged && post.status === 'scheduled' ? 'draft' : post.status;
     await ctx.db.patch(id, { ...args, status, updated: Date.now() });
   }
@@ -351,7 +351,7 @@ export const internalFinish = internalMutation({
   handler: async (ctx, args) => {
     // Obtain Post
     const post = await getRecord(ctx, 'posts', args.id);
-    if (!post) return; // Removed or From Another Place
+    if (!post) return; // Removed or from Another Place
 
     // Obtain Results
     const results = await Promise.all(
@@ -369,7 +369,7 @@ export const internalFinish = internalMutation({
   }
 });
 
-// Not Sent or Without Answer
+// Without Answer
 export const internalFail = internalMutation({
   args: {
     id: v.id('posts'),

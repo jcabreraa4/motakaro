@@ -49,7 +49,7 @@ export const organizations = defineSection({
         starred: z.boolean()
       })
       .partial(),
-    isSensitive: ({ name }) => name !== undefined, // Its Clients See It
+    isSensitive: ({ name }) => name !== undefined, // Seen by Clients
     async run({ convex }, organization, { name, ...data }) {
       if (name !== undefined) await convex.action(api.organizations.rename, { clerkId: organization.clerkId, name });
       if (Object.keys(data).length) await convex.mutation(api.organizations.update, { id: organization._id, ...data });

@@ -5,7 +5,7 @@ import { withPermission } from '@workspace/records/utils/permission';
 import { recordSchema } from '@workspace/records/utils/record-schema';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
-// Nobody Else Sees Them
+// Private to the Person
 const internalFields = ['starred', 'clientStarred', 'read'];
 
 export function updateRecord(workspace: Workspace) {

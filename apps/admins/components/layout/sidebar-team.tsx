@@ -98,7 +98,7 @@ export function SidebarTeam() {
         >
           <Command>
             <CommandInput placeholder="Search..." />
-            {/* Fits Six Whole Organizations */}
+            {/* Fits Six Organizations */}
             <CommandList className="max-h-74">
               <CommandEmpty>No Organizations Found</CommandEmpty>
               {organizations && organizations.length > 0 && (

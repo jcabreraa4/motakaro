@@ -1,6 +1,6 @@
 import { useOpenPath } from '@workspace/agents/hooks/use-open-path';
 
-// Open From the Chat
+// Open from the Chat
 export function useOpenRecord() {
   const openPath = useOpenPath();
 

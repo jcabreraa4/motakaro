@@ -68,7 +68,7 @@ export function createTestBackend() {
   rateLimiter.register(t);
   r2.register({
     ...t,
-    // Nest Retrier Under R2
+    // Nest R2 Retrier
     registerComponent: (name, ...args) => t.registerComponent(name === 'actionRetrier' ? 'r2/actionRetrier' : name, ...args)
   });
 
@@ -104,6 +104,6 @@ export async function deriveRecords(t: TestBackend) {
   vi.useRealTimers();
 }
 
-// First Part of Any List
+// First Page
 
 export const firstPage = { search: '', paginationOpts: { numItems: 50, cursor: null } };

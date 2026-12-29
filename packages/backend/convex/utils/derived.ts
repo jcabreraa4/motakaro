@@ -7,7 +7,7 @@ import type { Doc, Id, TableNames } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import { toWords } from './words';
 
-const lastWords = '\uffff'; // Empty Values Go Last
+const lastWords = '\uffff'; // Empty Ones Last
 
 type Derive<Table extends TableNames> = (record: Doc<Table>, ctx: QueryCtx) => Partial<Doc<Table>> | Promise<Partial<Doc<Table>>>;
 
@@ -16,7 +16,7 @@ async function getOrganizationWords(ctx: QueryCtx, id?: Id<'organizations'>) {
   return toWords(organization?.name) || lastWords;
 }
 
-// Country Code Is Optional
+// Optional Country Code
 function toDigits(phone = '') {
   const digits = phone.replace(/\D/g, '');
   return [digits, digits.slice(-10), digits.slice(-9)];
@@ -49,7 +49,7 @@ export const derived: { [Table in TableNames]?: Derive<Table> } = {
     return {
       words: toWords(name, organizer, ...attendees, organizationWords),
       organizationWords,
-      position: isNext({ status }) ? [1, -start] : [0, start] // Next Ones, Then Past
+      position: isNext({ status }) ? [1, -start] : [0, start] // Next Ones First
     };
   },
   people: async ({ name, surname, role, email, phone, companyId }, ctx) => {
@@ -63,7 +63,7 @@ export const derived: { [Table in TableNames]?: Derive<Table> } = {
     words: toWords(name),
     assigneeWords: await getAssigneeWords(ctx, _id),
     dueWords: due ?? lastWords,
-    position: status === 'finished' ? [0, updated] : [1, -Date.parse(due ?? '9999-12-31')] // Open Ones, Then Finished
+    position: status === 'finished' ? [0, updated] : [1, -Date.parse(due ?? '9999-12-31')] // Open Ones First
   }),
   multimedia: async ({ _id, name, type }, ctx) => ({
     words: toWords(name),

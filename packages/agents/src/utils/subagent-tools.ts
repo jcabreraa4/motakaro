@@ -1,6 +1,6 @@
 import type { EveToolPart, UseEveAgentReturn } from 'eve/react';
 
-// Subagents Have Own Sessions
+// Subagents Have Sessions
 export function subagentTools(agent: UseEveAgentReturn, part: EveToolPart) {
   const child = Object.values(agent.agents).find((item) => item.callId === part.callId);
   if (!child || !('conversation' in child.observation)) return [];

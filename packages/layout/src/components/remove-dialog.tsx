@@ -10,7 +10,7 @@ import { Spinner } from '@workspace/ui/components/spinner';
 
 interface RemoveDialogProps {
   noun: string;
-  action?: 'Delete' | 'Remove'; // Remove Keeps It Elsewhere
+  action?: 'Delete' | 'Remove'; // Kept in Other Places
   description?: string;
   onRemove: () => Promise<unknown>;
   onSuccess?: () => void;

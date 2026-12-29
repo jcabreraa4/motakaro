@@ -20,7 +20,7 @@ export function CompaniesPage({ preloaded }: CompaniesPageProps) {
     <CrmPage
       preloaded={preloaded}
       path={`${base}/companies`}
-      canOpen={(company) => company.organizationId === organizationId} // Hide Records From Other Organizations
+      canOpen={(company) => company.organizationId === organizationId} // Hide Other Organizations
     />
   );
 }

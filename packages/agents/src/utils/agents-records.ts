@@ -27,7 +27,7 @@ export function recordRefs(part: EveToolPart): RecordRef[] {
     return ids.map((id) => ({ section, id }));
   }
 
-  // Some Have No Id Yet
+  // Without Id Yet
   if (!changeTools.includes(part.name)) return [];
   const { section, id } = part.output as Partial<RecordRef>;
   return section && id ? [{ section, id }] : [];

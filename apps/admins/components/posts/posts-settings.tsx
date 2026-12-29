@@ -7,7 +7,7 @@ import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 import { InlineField } from '@workspace/ui/components/custom/inline-field';
 import { Switch } from '@workspace/ui/components/switch';
 
-// What Is Not Published
+// Never Published
 export function PostsSettings({ post }: { post: Post }) {
   const updatePost = useMutation(api.posts.update);
 

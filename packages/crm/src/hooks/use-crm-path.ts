@@ -5,7 +5,7 @@ import type { Id } from '@workspace/backend/_generated/dataModel';
 
 type GetPath = (section: 'people' | 'companies', record: { _id: string; organizationId?: Id<'organizations'> }) => Route;
 
-// Admins Gives Its Paths
+// Admins Has Others
 export const CrmPathContext = createContext<GetPath>((section, record) => `/${section}/${record._id}` as Route);
 
 export function useCrmPath() {

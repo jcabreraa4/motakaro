@@ -14,14 +14,14 @@ interface AccountsConnectProps {
   children: React.ReactElement<{ disabled?: boolean; onClick?: () => void }>;
 }
 
-// Signs In on Another Tab
+// Opens Another Tab
 export function AccountsConnect({ platform, organizationId, children }: AccountsConnectProps) {
   const connectAccount = useAction(api.accounts.connect);
 
   const [loading, setLoading] = useState(false);
 
   async function handleConnect() {
-    const tab = window.open('about:blank'); // Browsers Block It After Waiting
+    const tab = window.open('about:blank'); // Open Before Waiting
     setLoading(true);
     await connectAccount({ platform, organizationId })
       .then((url) => {

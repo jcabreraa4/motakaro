@@ -68,13 +68,13 @@ async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) 
   return meetings.flat();
 }
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 function toClient(meeting: Meeting): ClientMeeting {
   const visible = { ...meeting, note: undefined, starred: undefined, attribution: undefined, actor: undefined }; // Internal Fields
   return visible;
 }
 
-// Remember Who Changes It
+// Remember the Actor
 async function changeMeeting(ctx: ActionCtx, id: Id<'meetings'>, actor: Infer<typeof meetingsActor>, change: () => Promise<void>) {
   await ctx.runMutation(internal.meetings.internalMark, { id, actor });
   try {
@@ -395,7 +395,7 @@ export const internalUpdate = internalMutation({
     start: v.optional(v.number()),
     end: v.optional(v.number()),
     link: v.optional(v.string()),
-    newCalcomId: v.optional(v.string()) // Moved Meetings Get Another One
+    newCalcomId: v.optional(v.string()) // Changes When Moved
   },
   handler: async (ctx, { calcomId, newCalcomId = calcomId, ...args }) => {
     // Obtain Meeting
@@ -410,6 +410,6 @@ export const internalUpdate = internalMutation({
 
     // Notify Meeting
     await ctx.db.patch(meeting._id, { actor: undefined });
-    await notifyMeeting(ctx, (await ctx.db.get(meeting._id))!, change, meeting.actor ?? 'clients'); // Clients Can Use Email Links
+    await notifyMeeting(ctx, (await ctx.db.get(meeting._id))!, change, meeting.actor ?? 'clients'); // Clients Use Emails
   }
 });

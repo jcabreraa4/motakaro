@@ -32,7 +32,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 
 - Files are named by section and action: `tasks-table.tsx`, `tasks-update.tsx`, `tasks-remove.tsx`.
 - Handlers start with `handle`, booleans with `is`, `has` or `can`, and props that are called back with `on`. States and props that shadcn also has keep its names, like `open`, `loading` or `disabled`.
-- Comments have two or three words and go straight to the point. The important words are in Title Case and the connecting ones are not, `// Shared by Admins`. They name the steps of a function, `// Verify Task`, or say what is not obvious, `// Copy Before Removing`. The code copied from shadcn, pdfcn or Magic UI keeps its own.
+- Comments have two or three words and go straight to the point. The important words are in Title Case, and the connecting ones stay in lowercase and do not count, `// Shared by Admins`. They name the steps of a function, `// Verify Task`, or say what is not obvious, `// Copy Before Removing`. The code copied from shadcn, pdfcn or Magic UI keeps its own.
 - Development is also opened over HTTP from other devices, where the browser APIs that need HTTPS do not exist, like `crypto.randomUUID`.
 
 ## Interface

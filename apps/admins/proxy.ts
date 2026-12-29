@@ -8,9 +8,9 @@ export default clerkMiddleware(async (auth, req) => {
 
 export const config = {
   matcher: [
-    // Skip Internals and Static Files
+    // Skip Static Files
     '/((?!_next|monitoring$|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always Run for API Routes
+    // Include API Routes
     '/(api|trpc)(.*)'
   ]
 };

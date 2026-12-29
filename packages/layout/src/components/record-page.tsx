@@ -18,7 +18,7 @@ interface RecordPageProps<Query extends FunctionReference<'query'>, Item = NonNu
   icon: LucideIcon;
   noun: string;
   title: string; // Plural Name of the Records
-  path: string; // Page With All of Them
+  path: string; // Page with All of Them
   getName: (record: Item) => string;
   canOpen?: (record: Item) => boolean;
   children: (record: Item) => React.ReactNode;

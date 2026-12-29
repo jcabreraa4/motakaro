@@ -7,21 +7,21 @@ import type { TablePages } from '@workspace/ui/components/custom/data-table';
 
 const pageSize = 50;
 
-// Lists That Arrive in Parts
+// Lists in Parts
 export function usePages<Query extends PaginatedQueryReference>(query: Query, args: Omit<PaginatedQueryArgs<Query>, 'sort'> | 'skip') {
   const { isLoaded } = useAuth();
 
   const [sort, setSort] = useState<TablePages['sort']>();
   const { results, status, loadMore } = usePaginatedQuery(query, (isLoaded && args !== 'skip' ? { ...args, sort } : 'skip') as PaginatedQueryArgs<Query> | 'skip', { initialNumItems: pageSize });
 
-  // Some Parts Have No Matches
+  // Skip Empty Parts
   const isEmpty = status === 'CanLoadMore' && results.length === 0;
   const isLoading = status === 'LoadingFirstPage' || isEmpty || (status === 'LoadingMore' && results.length === 0);
   useEffect(() => {
     if (isEmpty) loadMore(pageSize);
   }, [isEmpty, loadMore]);
 
-  // Keep Last Results While Loading
+  // Keep Last Results
   const { search, organizationId } = args as Record<string, unknown>;
   const [last, setLast] = useState<{ organizationId: unknown; results: PaginatedQueryItem<Query>[] }>();
   if (!isLoading && (last?.results !== results || last.organizationId !== organizationId)) setLast({ organizationId, results });

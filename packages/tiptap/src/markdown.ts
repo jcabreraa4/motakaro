@@ -9,7 +9,7 @@ export const schema: Schema = getSchema(extensions);
 const manager = new MarkdownManager({ extensions });
 
 export interface TextBlock {
-  id: string; // Changes With the Content
+  id: string; // Changes with the Content
   text: string;
 }
 

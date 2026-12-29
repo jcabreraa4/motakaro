@@ -17,7 +17,7 @@ interface NoteFieldProps {
   website?: string; // Needed to Summarize
 }
 
-// Note With AI Summary
+// Note with AI Summary
 export function NoteField({ value, onValueChange, isChanged, website }: NoteFieldProps) {
   const summarize = useAction(api.workflows.summarize);
 

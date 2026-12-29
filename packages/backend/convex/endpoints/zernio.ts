@@ -16,7 +16,7 @@ export const zernioSync = httpAction(async (ctx, request) => {
   const event = await verifyWebhook<ZernioEvent>(request, 'webhook', env.ZERNIO_WEBHOOK_SECRET);
   if (!event) return new Response('Invalid signature', { status: 401 });
 
-  // Events Can Be Outdated
+  // Ignore Outdated Events
   const { id } = event.data.object;
 
   // Account Events
@@ -41,7 +41,7 @@ export const zernioSync = httpAction(async (ctx, request) => {
   // Post Events
   if (event.type === 'post.published' || event.type === 'post.partial' || event.type === 'post.failed') {
     const post = await zernio.posts.getPost({ path: { postId: id } });
-    if (!post.externalId) return new Response(null, { status: 200 }); // Not From the App
+    if (!post.externalId) return new Response(null, { status: 200 }); // Not from the App
 
     // Finish Post
     await ctx.runMutation(internal.posts.internalFinish, {

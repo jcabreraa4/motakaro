@@ -14,7 +14,7 @@ interface PersonOnboardProps {
   onUpdate: (data: { onboarded: boolean; phone: string; twitter: string; linkedin: string }) => Promise<unknown>;
 }
 
-// Shown Until They Finish It
+// Shown Until Finished
 export function PersonOnboard({ person, onUpdate }: PersonOnboardProps) {
   const [step, setStep] = useState(0);
   const [info, setInfo] = useState({ phone: person.phone ?? '', twitter: person.twitter ?? '', linkedin: person.linkedin ?? '' });

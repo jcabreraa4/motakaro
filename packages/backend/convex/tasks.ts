@@ -32,7 +32,7 @@ async function setAssignments(ctx: MutationCtx, taskId: Id<'tasks'>, adminIds: I
   await Promise.all(added.map((adminId) => ctx.db.insert('assignments', { taskId, adminId, updated: Date.now() })));
 }
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 function toClient(task: Doc<'tasks'>): ClientTask {
   const visible = { ...task, note: undefined, starred: undefined, assigneeWords: undefined }; // Internal Fields
   return visible;

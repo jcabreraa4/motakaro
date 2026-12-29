@@ -4,18 +4,12 @@ use tauri::{Context, Runtime};
 
 use crate::updater;
 
-// Flags that must be answered without booting Tauri: once `run` is called the
-// splash screen and the remote webview are created, which takes seconds.
+// Answered Without Tauri
 const VERSION_FLAGS: &[&str] = &["-V", "--version"];
 const HELP_FLAGS: &[&str] = &["-h", "--help"];
 const UPDATE: &str = "update";
 
-/// Answers the argument-only invocations (`-V/--version`, `-h/--help`,
-/// `update`).
-///
-/// Returns the exit code when the invocation was fully handled here, so the
-/// caller can stop before `tauri::Builder::run`. Any other argument is left
-/// untouched and the app starts normally.
+// Returns the Exit Code
 pub fn handle<R: Runtime>(context: &Context<R>) -> Option<i32> {
   let args: Vec<_> = std::env::args_os().skip(1).collect();
   let has = |flags: &[&str]| {
@@ -63,8 +57,7 @@ Options:
   None
 }
 
-/// Name the user typed to launch the app (`motakaro`, `motakaro-admins`), which
-/// is the binary name, falling back to the product name.
+// Binary or Product Name
 fn command_name<R: Runtime>(context: &Context<R>) -> String {
   std::env::current_exe()
     .ok()

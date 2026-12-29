@@ -20,7 +20,7 @@ interface PostsAccountsProps {
   onUpdate: (accountIds: Id<'accounts'>[]) => void;
 }
 
-// Where It Is Published
+// Published in Accounts
 export function PostsAccounts({ post, onUpdate }: PostsAccountsProps) {
   const { base } = useLocation();
   const accounts = useQuery(api.accounts.list, { organizationId: post.organizationId });

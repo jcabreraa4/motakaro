@@ -87,7 +87,7 @@ describe('Convex tenant isolation', () => {
     }[table];
     const insert = (data: object) => t.run((ctx) => ctx.db.insert(table, { ...record, ...data } as never));
     const own = await insert({ organizationId });
-    const others = [await insert({ organizationId: foreignId }), await insert({})]; // Last One Is Motakaro
+    const others = [await insert({ organizationId: foreignId }), await insert({})]; // Last Is Motakaro
     if ('clientVisible' in record) others.push(await insert({ organizationId, clientVisible: false }));
 
     // Verify Reads
@@ -268,7 +268,7 @@ describe('Convex tenant isolation', () => {
     // Create Backend
     const t = createTestBackend();
 
-    // Create Clients in Different Organizations
+    // Create Clients
     const [organizationId] = await t.run(async (ctx) => {
       return await Promise.all(
         ['a', 'b'].map(async (key) => {

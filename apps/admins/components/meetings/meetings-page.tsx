@@ -58,7 +58,7 @@ export function MeetingsPage({ preloaded }: MeetingsPageProps) {
       title="Meetings"
       path={`${base}/meetings`}
       getName={(meeting) => meeting.name}
-      canOpen={(meeting) => isInternal || meeting.organizationId === organizationId} // Hide Records From Other Organizations
+      canOpen={(meeting) => isInternal || meeting.organizationId === organizationId} // Hide Other Organizations
     >
       {(meeting) => (
         <RecordSection

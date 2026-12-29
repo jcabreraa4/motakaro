@@ -14,7 +14,7 @@ import { ToggleGroup, ToggleGroupItem } from '@workspace/ui/components/toggle-gr
 
 const messages = { missing: 'Nothing was found.', failed: 'The search failed.' };
 
-// Finds Missing Contact Data
+// Finds Contact Data
 export function PeopleEnrich({ person }: { person: Person }) {
   const enrichPerson = useAction(api.people.enrich);
 

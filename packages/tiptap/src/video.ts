@@ -2,7 +2,7 @@ import { Node, ResizableNodeView, createAtomBlockMarkdownSpec } from '@tiptap/co
 
 import { sourceAttribute } from '@workspace/tiptap/utils/source-attribute';
 
-// Videos Work Like Images
+// Similar to Images
 export const Video = Node.create({
   name: 'video',
   group: 'block',

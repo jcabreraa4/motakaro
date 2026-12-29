@@ -7,9 +7,9 @@ import { derived, getChanges } from './utils/derived';
 
 const tables = Object.keys(derived) as TableNames[];
 
-const maxBytes = 2 * 1024 * 1024; // Notes Can Be Long
+const maxBytes = 2 * 1024 * 1024; // For Long Notes
 
-// Runs After Every Deploy
+// After Every Deploy
 export const internalDerive = internalMutation({
   args: {
     index: v.optional(v.number()), // Of the Table
@@ -24,7 +24,7 @@ export const internalDerive = internalMutation({
       if (changes) await ctx.db.patch(record._id, changes);
     }
 
-    // Continue With the Next Ones
+    // Continue with the Next Ones
     const next = isDone ? { index: index + 1 } : { index, cursor: continueCursor };
     if (tables[next.index]) await ctx.scheduler.runAfter(0, internal.migrations.internalDerive, next);
   }

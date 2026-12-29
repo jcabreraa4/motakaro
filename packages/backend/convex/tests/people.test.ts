@@ -139,7 +139,7 @@ describe('Convex people and companies', () => {
     const t = createTestBackend();
     const { organizationId, own } = await seedPeople(t);
     const admin = asAdmin(t);
-    const count = 450; // More Than Two Parts
+    const count = 450; // More than Two Parts
     await t.run(async (ctx) => {
       for (let index = 0; index < count; index++) await ctx.db.insert('people', { name: `${index}`, surname: '', note: '', status: 'new', starred: false, updated: 1, companyId: own.company, organizationId });
     });

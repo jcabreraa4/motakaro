@@ -67,7 +67,7 @@ export const internalCreate = internalMutation({
 
     // Obtain Invoice
     const invoice = await getClerkRecord(ctx, 'invoices', args.clerkId);
-    if (invoice) return; // Already Received, Since Clerk Retries
+    if (invoice) return; // Clerk Can Retry
 
     // Create Invoice
     await ctx.db.insert('invoices', {

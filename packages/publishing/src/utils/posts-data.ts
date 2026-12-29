@@ -20,7 +20,7 @@ export function getPostPlatforms(post: Pick<ClientPost, 'accounts'>) {
   return [...new Set(post.accounts.map(({ platform }) => platform))];
 }
 
-// Drafts Can Have Dates
+// Drafts Have Dates
 export function getPostDate(post: Pick<ClientPost, 'status' | 'date'>) {
   return post.date && post.status !== 'draft' ? format(new Date(post.date), 'MMM dd, yyyy, HH:mm') : undefined;
 }

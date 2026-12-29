@@ -14,7 +14,7 @@ import { CrmProvider } from '@/components/providers/crm-provider';
 import { saveLocation } from '@/server/save-location';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
-  // Bots Reach Unknown Paths
+  // Bots Try Paths
   const { userId } = await auth();
   if (!userId) notFound();
 

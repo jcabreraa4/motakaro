@@ -12,7 +12,7 @@ export function usePresence(update: (args: Record<string, never>) => Promise<unk
   useEffect(() => {
     if (!userId) return;
 
-    // Report Only First Error
+    // Report First Error
     let isReported = false;
     function handleUpdate() {
       update({}).catch((error) => {

@@ -16,7 +16,7 @@ interface RecordInput {
 
 const recordTools = ['create_record', 'update_record', 'remove_record', 'write_text'];
 
-// The Question Already Says It
+// Already in the Question
 function isAsked(field: string, value: unknown) {
   return field === 'findContact' || (field === 'publishAt' && (value === 'now' || value === null));
 }

@@ -9,7 +9,7 @@ import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Spinner } from '@workspace/ui/components/spinner';
 
 export interface UploadItem {
-  url: string; // Preview, Also Identifies the File
+  url: string; // Also Its Id
   file: File;
   isPublic: boolean;
   state: 'ready' | 'uploading' | 'done' | 'error';
@@ -23,7 +23,7 @@ interface RenderUploadProps {
   item: UploadItem;
   disabled?: boolean;
   onRemove: () => void;
-  onToggle?: () => void; // Only With Several Files
+  onToggle?: () => void; // Only with Several Files
 }
 
 export function RenderUpload({ item, disabled, onRemove, onToggle }: RenderUploadProps) {

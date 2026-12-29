@@ -13,7 +13,7 @@ import { Heading2 } from '@/components/layout/app-heading';
 import { SectionContent, SectionInner, SectionWrapper } from '@/components/layout/app-section';
 import { runConvex } from '@/server/run-convex';
 
-// Shared With the Metadata
+// Shared with the Metadata
 const readResource = cache(async (slug: string) => {
   const { convex } = await runConvex();
   return await convex.query(api.resources.read, { slug });

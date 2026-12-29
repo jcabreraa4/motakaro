@@ -166,7 +166,7 @@ describe('Convex posts', () => {
     await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({ status: 'publishing' });
     await expect(admin.mutation(api.posts.update, { id, content: 'Changed' })).rejects.toThrow('already published');
 
-    // Finish With a Failure
+    // Finish with a Failure
     mockResult(id, { linkedin_a: null, twitter_a: 'Too long' });
     expect((await sendEvent(t, 'post.partial', 'zernio_post')).status).toBe(200);
     await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({

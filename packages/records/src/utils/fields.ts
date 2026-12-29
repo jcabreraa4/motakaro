@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Id, TableNames } from '@workspace/backend/_generated/dataModel';
 import { datePattern, dayPattern } from '@workspace/records/utils/dates';
 
-// Ids Are Checked by Convex
+// Checked by Convex
 export function recordId<T extends TableNames>(table: T) {
   return z
     .string()

@@ -4,7 +4,7 @@ import { signText, verifyToken } from '../utils/signer';
 
 type CalcomTrigger = 'BOOKING_CREATED' | 'BOOKING_RESCHEDULED' | 'BOOKING_CANCELLED' | 'BOOKING_REJECTED' | 'MEETING_STARTED' | 'MEETING_ENDED' | 'RECORDING_READY' | 'RECORDING_TRANSCRIPTION_GENERATED';
 
-// Older Calls Only Have Subtitles
+// Older Have Subtitles
 async function fetchTranscript(files: { format: string; link: string }[]) {
   const file = files.find(({ format }) => format === 'txt') ?? files.find(({ format }) => format === 'vtt');
   if (!file) return '';

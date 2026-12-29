@@ -306,7 +306,7 @@
           finished = true;
           clearTimeout(timer);
           setState('done');
-          // Give the fade-out a beat before swapping the windows.
+          // Wait for the Fade
           setTimeout(function () {
             invoke('finish_startup').catch(function () {});
           }, 220);
@@ -329,7 +329,7 @@
 
         if (listen) {
           listen('motakaro:app-ready', finish).catch(function () {
-            /* the shell shut down; nothing to do */
+            /* Already Closed */
           });
         }
 

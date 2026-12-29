@@ -14,7 +14,7 @@ export const fullenrichSync = httpAction(async (ctx, request) => {
   // Finish Enrichments
   const { status, data } = JSON.parse(body) as EnrichResult;
   for (const { custom, contact_info: contact, profile } of data) {
-    if (!custom?.person_id) continue; // Not From the App
+    if (!custom?.person_id) continue; // Not from the App
     const email = contact?.most_probable_work_email;
     const job = profile?.employment?.current;
 

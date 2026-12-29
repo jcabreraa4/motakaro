@@ -29,7 +29,7 @@ export const clerkAuth: AuthFn<Request> = async (request) => {
   const session = await verifySession(request);
   if (!session) return null;
 
-  // Sessions Belong to One Organization
+  // One per Organization
   const { userId, orgId, sessionId } = session;
   if (!orgId) return null;
 

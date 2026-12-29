@@ -59,7 +59,7 @@ export const internalCreate = internalMutation({
     run: vRun
   },
   handler: async (ctx, { run }) => {
-    // Failed Ones Stay in Trigger
+    // Failures Stay in Trigger
     if (run.status !== 'COMPLETED') return;
 
     // Obtain Meeting

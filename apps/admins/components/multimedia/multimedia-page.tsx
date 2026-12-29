@@ -30,7 +30,7 @@ export function MultimediaPage({ preloaded }: MultimediaPageProps) {
       title="Multimedia"
       path={`${base}/multimedia`}
       getName={(file) => file.name}
-      canOpen={(file) => file.organizationId === organizationId} // Hide Records From Other Organizations
+      canOpen={(file) => file.organizationId === organizationId} // Hide Other Organizations
     >
       {(file) => (
         <InsetSection className="flex flex-col gap-3 md:gap-4">

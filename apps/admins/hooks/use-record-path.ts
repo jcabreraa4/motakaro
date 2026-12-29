@@ -4,7 +4,7 @@ import type { Id } from '@workspace/backend/_generated/dataModel';
 
 import { useOrganizations } from '@/hooks/use-organizations';
 
-// Path Inside Its Organization
+// Inside Its Organization
 export function useRecordPath() {
   const { organizations } = useOrganizations();
 

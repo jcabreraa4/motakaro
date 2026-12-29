@@ -11,7 +11,7 @@ export function toWords(...texts: (string | undefined)[]) {
     .trim();
 }
 
-// Every Word, Any Order
+// In Any Order
 export function matchesWords(words: string, search: string) {
   return toWords(search)
     .split(/\s+/)

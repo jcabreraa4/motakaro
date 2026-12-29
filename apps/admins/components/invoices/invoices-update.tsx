@@ -11,7 +11,7 @@ interface InvoicesUpdateProps {
   children: React.ReactNode;
 }
 
-// Payment Fields Are Fixed
+// Payment Fields Fixed
 export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
   const updateInvoice = useMutation(api.invoices.update);
 

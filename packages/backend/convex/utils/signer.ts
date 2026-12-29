@@ -11,7 +11,7 @@ export async function signText(text: string, secret = env.CALCOM_WEBHOOK_SECRET,
 
 // Organization Tokens
 
-// Proves It Came From Here
+// Proves Its Origin
 export async function createToken(organizationId: string) {
   return `${organizationId}.${await signText(`organization:${organizationId}`)}`;
 }
@@ -36,7 +36,7 @@ export async function verifyWebhook<Event>(request: Request, prefix: 'svix' | 'w
     const signature = request.headers.get(`${prefix}-signature`);
     if (!id || !timestamp || !signature) return null;
 
-    // Check Timestamp (5 Min)
+    // Check Timestamp
     const diff = Math.abs(Date.now() / 1000 - Number(timestamp));
     if (!(diff <= 300)) return null;
 

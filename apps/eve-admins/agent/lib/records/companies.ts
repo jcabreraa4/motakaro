@@ -10,7 +10,7 @@ export const companies = defineSection({
   list: (ctx, { organizationId, search }) => listEverywhere(ctx, organizationId, (organizationId) => listCompanies(ctx, search, organizationId)),
   async get(access, id) {
     const company = await shared.get(access, id);
-    return company && { ...company, clientVisible: !!company.organizationId }; // Its Clients Always See It
+    return company && { ...company, clientVisible: !!company.organizationId }; // Always Seen by Clients
   },
   toRow: (company, ctx) => ({ ...shared.toRow(company, ctx), organization: company.organizationId ? ctx.names[company.organizationId] : 'Motakaro' }),
   create: {

@@ -79,7 +79,7 @@ export default defineSchema({
     // Additional Columns
     seen: v.optional(v.number()),
     note: v.optional(v.string()),
-    location: v.optional(usersLocation), // City of Their Last Visit
+    location: v.optional(usersLocation), // From Last Visit
     permission: v.optional(usersPermission),
 
     phone: v.optional(v.string()),
@@ -104,14 +104,14 @@ export default defineSchema({
     // Additional Columns
     seen: v.optional(v.number()),
     note: v.optional(v.string()),
-    location: v.optional(usersLocation), // City of Their Last Visit
+    location: v.optional(usersLocation), // From Last Visit
     permission: v.optional(usersPermission),
 
     phone: v.optional(v.string()),
     twitter: v.optional(v.string()),
     linkedin: v.optional(v.string()),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string())
   })
     .index('by_clerkId', ['clerkId'])
@@ -201,7 +201,7 @@ export default defineSchema({
     cancellation: v.optional(v.string()),
     rejection: v.optional(v.string()),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
     organizationWords: v.optional(v.string()),
     position: v.optional(v.array(v.number())),
@@ -245,7 +245,7 @@ export default defineSchema({
     // Additional Columns
     link: v.optional(v.string()),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
 
     // Relationship Columns
@@ -273,7 +273,7 @@ export default defineSchema({
     // Additional Columns
     due: v.optional(v.string()), // Day Like 2026-12-31
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
     assigneeWords: v.optional(v.string()),
     dueWords: v.optional(v.string()),
@@ -321,7 +321,7 @@ export default defineSchema({
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
     kind: v.optional(multimediaKind),
     library: v.optional(v.boolean()), // Shown in the Library
@@ -337,7 +337,7 @@ export default defineSchema({
   // Multimedia Attachments
   attachments: defineTable({
     // Primary Columns
-    target: attachmentsTarget, // Where It Is Used
+    target: attachmentsTarget, // Where Used
     multimediaId: v.id('multimedia'),
 
     updated: v.number()
@@ -357,7 +357,7 @@ export default defineSchema({
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
 
     // Relationship Columns
@@ -392,7 +392,7 @@ export default defineSchema({
     linkedin: v.optional(v.string()),
     enrichment: v.optional(peopleEnrichment), // The Last One
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
     companyWords: v.optional(v.string()),
 
@@ -428,7 +428,7 @@ export default defineSchema({
     size: v.optional(v.string()),
     country: v.optional(v.string()),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
 
     // Relationship Columns
@@ -477,10 +477,10 @@ export default defineSchema({
     clientVisible: v.boolean(),
 
     // Additional Columns
-    date: v.optional(v.number()), // When It Is Published
+    date: v.optional(v.number()), // Publication Date
     twitterContent: v.optional(v.string()), // Shorter Text for X
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
 
     // Relationship Columns
@@ -510,7 +510,7 @@ export default defineSchema({
     // Additional Columns
     clerkId: v.optional(v.string()), // Only in Clerk Payments
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string()),
     organizationWords: v.optional(v.string()),
 
@@ -560,7 +560,7 @@ export default defineSchema({
     starred: v.boolean(),
     updated: v.number(), // Last Message
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string())
   })
     .index('by_chatId', ['chatId'])
@@ -592,7 +592,7 @@ export default defineSchema({
     starred: v.boolean(),
     updated: v.number(),
 
-    // Derived Columns, From `derived.ts`
+    // Derived Columns
     words: v.optional(v.string())
   })
     .index('by_slug', ['slug'])
@@ -603,8 +603,8 @@ export default defineSchema({
   // Text Cursors
   cursors: defineTable({
     // Primary Columns
-    target: cursorsTarget, // Text Where They Are
-    sessionId: v.string(), // One for Each Open Editor
+    target: cursorsTarget, // Its Text
+    sessionId: v.string(), // One per Editor
     name: v.string(),
 
     anchor: v.number(),

@@ -22,7 +22,7 @@ export function PeoplePage({ preloaded }: PeoplePageProps) {
     <CrmPage
       preloaded={preloaded}
       path={`${base}/people`}
-      canOpen={(person) => person.organizationId === organizationId} // Hide Records From Other Organizations
+      canOpen={(person) => person.organizationId === organizationId} // Hide Other Organizations
       renderActions={(person) => <PeopleEnrich person={person} />}
     >
       {(person) => isInternal && person.email && <PeopleMeetings email={person.email} />}

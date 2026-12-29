@@ -4,7 +4,7 @@ import { api } from '@workspace/backend/_generated/api';
 
 import { runConvex } from '@/server/run-convex';
 
-// Link That Never Expires
+// Never Expires
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 

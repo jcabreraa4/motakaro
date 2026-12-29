@@ -8,7 +8,7 @@ import { getClientAuth, verifyClientAuth } from './utils/auth';
 import { getPage, pageArgs } from './utils/pages';
 import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 function toClient(client: Client): ClientProfile {
   const visible = { ...client, note: undefined, starred: undefined }; // Internal Fields
   return visible;
@@ -27,7 +27,7 @@ export const list = adminQuery({
     emails: v.array(v.string())
   },
   handler: async (ctx, args) => {
-    // Return Clients With Those Emails
+    // Return Clients
     const clients = await Promise.all(
       args.emails.map((email) =>
         ctx.db

@@ -60,7 +60,7 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
   const sessionId = agent.session?.sessionId;
   const active = threads?.find((thread) => thread.sessionId === sessionId);
 
-  // Created With First Message
+  // Created with First Message
   const branch = agent.messages.some((message) => message.metadata?.imported) ? undefined : branched;
   if (branched && !branch) setBranched(undefined);
   const messages = branch ? [...branch.messages, ...agent.messages] : agent.messages;

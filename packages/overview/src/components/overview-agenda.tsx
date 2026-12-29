@@ -35,7 +35,7 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
   const shownTasks = day ? openTasks.filter((task) => task.due && isSameDay(parseISO(task.due), day)) : openTasks;
 
   function handleMonth(month: Date) {
-    setDay(undefined); // Other Months Are Not Loaded
+    setDay(undefined); // Not Loaded Yet
     calendar.onMonthChange(month);
   }
 

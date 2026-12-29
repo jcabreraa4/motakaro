@@ -17,7 +17,7 @@ export function openRequest(part: EveMessagePart) {
 // Media Is an Answer
 export function isMedia(part: EveMessagePart) {
   if (part.type !== 'tool' || !['generate_image', 'generate_video', 'generate_audio', 'generate_music'].includes(part.name)) return false;
-  return part.state === 'completed' && 'id' in (part.output as object); // Without It When Interrupted
+  return part.state === 'completed' && 'id' in (part.output as object); // Missing When Interrupted
 }
 
 // Still Working
@@ -57,7 +57,7 @@ export function groupParts(parts: readonly EveMessagePart[]) {
 
   for (const [index, part] of parts.entries()) {
     if (isHidden(part) && !openRequest(part)) continue;
-    if (part.type === 'reasoning' && request !== -1 && index > request) continue; // Nothing Goes Under the Buttons
+    if (part.type === 'reasoning' && request !== -1 && index > request) continue; // Never Under Buttons
     const refs = allRefs[index]!;
     const steps = isStep(part) && refs.length === 0;
     const last = groups.at(-1);

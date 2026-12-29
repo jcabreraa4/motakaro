@@ -42,7 +42,7 @@ function PostsThumbnail({ post }: { post: ClientPost }) {
 interface PostsGridProps<T extends ClientPost> {
   posts: T[];
   pages: LoadMoreProps;
-  path: string; // Page With All of Them
+  path: string; // Page with All of Them
   isStarred?: (post: T) => boolean;
   renderMenu?: (post: T) => React.ReactNode;
 }

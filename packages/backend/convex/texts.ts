@@ -59,7 +59,7 @@ function findRange(doc: Node, { before, from, to }: { before?: string; from?: st
   if (from) return { start: findBlock(blocks, from), end: findBlock(blocks, to ?? from) + 1 };
   if (before) return { start: findBlock(blocks, before), end: findBlock(blocks, before) };
 
-  // Starts With Empty Paragraph
+  // Starts with Empty Paragraph
   const isEmpty = doc.childCount === 1 && doc.firstChild!.isTextblock && !doc.firstChild!.childCount;
   return { start: isEmpty ? 0 : doc.childCount, end: doc.childCount };
 }
@@ -119,7 +119,7 @@ export const write = mutation({
     const steps = transform.steps.map((step) => JSON.stringify(step.toJSON()));
     await ctx.runMutation(lib.submitSteps, { id: args.id, version, clientId: 'agent', steps });
 
-    // Show What the Agent Wrote
+    // Show Agent Selection
     const { head } = Selection.near(transform.doc.resolve(position + Fragment.from(content).size), -1);
     await saveCursor(ctx, { target: record._id, sessionId: 'agent', name: 'Agent', anchor: Math.min(position, head), head, version: version + steps.length }, agentDuration);
 

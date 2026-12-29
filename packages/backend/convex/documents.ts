@@ -6,7 +6,7 @@ import type { ClientDocument, Document } from './schema';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 function toClient(document: Document): ClientDocument {
   const visible = { ...document, starred: undefined }; // Internal Fields
   return visible;

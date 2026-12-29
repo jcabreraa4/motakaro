@@ -1,6 +1,6 @@
 const audioBitsPerSecond = 32000;
 
-// One Level per 100 ms
+// Every 100 ms
 const levelTime = 100;
 const minPart = 30;
 const minPause = 8;
@@ -33,7 +33,7 @@ export function recordAudio(stream: MediaStream, { onPart, onLevel }: RecordOpti
     const level = Math.sqrt(samples.reduce((total, sample) => total + sample ** 2, 0) / samples.length);
     onLevel(level);
 
-    // Pauses Are Relatively Quiet
+    // Quieter in Pauses
     const peak = Math.max(part.peak, level);
     part = { length: part.length + 1, pause: level < peak / 5 ? part.pause + 1 : 0, peak };
     if (part.length < minPart || part.pause < minPause || peak < 0.02) return;
@@ -44,7 +44,7 @@ export function recordAudio(stream: MediaStream, { onPart, onLevel }: RecordOpti
     part = { length: 0, pause: 0, peak: 0 };
   }, levelTime);
 
-  // Recorders End With Their Microphone
+  // Ends with Its Microphone
   return function stop() {
     clearInterval(timer);
     stream.getTracks().forEach((track) => track.stop());

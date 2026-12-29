@@ -3,7 +3,7 @@ import { config } from '@workspace/eslint/base';
 export default [
   ...config,
   {
-    // Keeps Derived Fields Updated
+    // Updates Derived Fields
     files: ['convex/**/*.ts'],
     ignores: ['convex/functions.ts'],
     rules: {

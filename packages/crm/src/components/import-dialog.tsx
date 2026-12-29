@@ -22,10 +22,10 @@ interface ImportDialogProps<Key extends string> {
   fields: readonly (ImportField & { key: Key })[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onImport: (records: ({ name: string } & Partial<Record<Key, string>>)[]) => Promise<number>; // Returns How Many Are New
+  onImport: (records: ({ name: string } & Partial<Record<Key, string>>)[]) => Promise<number>; // Returns New Ones
 }
 
-// Creates Records From CSV
+// Creates Records from CSV
 export function ImportDialog<Key extends string>({ title, fields, open, onOpenChange, onImport }: ImportDialogProps<Key>) {
   const [file, setFile] = useState<CsvFile>();
   const [columns, setColumns] = useState<Record<string, string>>({}); // By Field

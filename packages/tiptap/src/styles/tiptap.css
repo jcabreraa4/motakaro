@@ -10,7 +10,7 @@
     }
   }
 
-  /* Blank Lines Outside the Editor */
+  /* Blank Lines Outside */
   p:empty {
     min-height: 1lh;
   }
@@ -212,7 +212,7 @@
     font-size: 1rem;
   }
 
-  /* Ordered and Unordered Lists Styles */
+  /* Lists Styles */
   ul,
   ol {
     padding: 0 1rem;
@@ -265,7 +265,7 @@
     }
   }
 
-  /* Code and Preformatted Text Styles */
+  /* Code Styles */
   code {
     background-color: var(--purple-light);
     border-radius: 0.4rem;

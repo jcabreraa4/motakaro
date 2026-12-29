@@ -87,7 +87,7 @@ export const upsert = mutation({
   args: {
     sessionId: v.string(),
     name: v.string(),
-    source: v.optional(v.string()) // Thread It Branches From
+    source: v.optional(v.string()) // Original Thread
   },
   handler: async (ctx, args) => {
     // Verify Identity

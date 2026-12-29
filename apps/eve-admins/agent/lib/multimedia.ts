@@ -21,23 +21,23 @@ export async function readImage(source: string, ctx: FileContext) {
   return file?.data;
 }
 
-// Whole File, Since Links Expire
+// Links Expire
 export async function readFile(source: string, ctx: FileContext) {
   const file = await findFile(source, ctx);
   if (!file?.data) throw new Error('File not found');
   return { ...file, data: typeof file.data === 'string' ? await downloadFile(file.data) : file.data };
 }
 
-// Attached Images Have No Link
+// Attached Without Link
 export async function readImageUrl(source: string, ctx: FileContext) {
   const file = await findFile(source, ctx);
   return file?.data instanceof Uint8Array ? `data:${file.type};base64,${Buffer.from(file.data).toString('base64')}` : file?.data;
 }
 
-// Removed With the Thread
+// Removed with the Thread
 export async function saveFile(file: { name: string; type: string; data: Uint8Array }, ctx: Pick<ToolContext, 'session'>) {
   const convex = await runConvex(ctx);
-  const sessionId = ctx.session.parent?.rootSessionId ?? ctx.session.id; // Subagents Have Their Own Session
+  const sessionId = ctx.session.parent?.rootSessionId ?? ctx.session.id; // Subagents Have Another
   const thread = await convex.query(api.threads.get, { sessionId });
   if (!thread) throw new Error('Thread not found');
 

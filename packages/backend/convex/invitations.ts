@@ -87,7 +87,7 @@ export const internalRemove = internalMutation({
   handler: async (ctx, args) => {
     // Obtain Invitation
     const invitation = await getClerkRecord(ctx, 'invitations', args.clerkId);
-    if (!invitation) return; // Invitation or Organization Already Removed
+    if (!invitation) return; // Already Removed
 
     // Remove Invitation
     await ctx.db.delete(invitation._id);

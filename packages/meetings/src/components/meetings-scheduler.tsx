@@ -37,7 +37,7 @@ export function MeetingsScheduler({ loadSlots, value, onValueChange }: MeetingsS
     };
   }, [key, slots, loadSlots]);
 
-  // First Free Day by Default
+  // First Free Day
   const day = selected ?? (slots?.[0] ? new Date(slots[0]) : undefined);
   const times = day && slots?.filter((slot) => isSameDay(new Date(slot), day));
 

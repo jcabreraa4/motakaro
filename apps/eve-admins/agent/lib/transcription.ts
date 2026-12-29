@@ -1,6 +1,6 @@
 import { env } from '@/env';
 
-// Skip Noises and Filler Words
+// Skip Filler Words
 const provider = { options: { elevenlabs: { tag_audio_events: false, no_verbatim: true } } };
 
 export async function transcribeAudio(audio: Uint8Array, format: string, signal?: AbortSignal) {

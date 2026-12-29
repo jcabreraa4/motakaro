@@ -1,4 +1,4 @@
-// Vercel Allows 4.5 MB
+// Vercel Allows 4.5MB
 export const fileLimits = {
   count: 3,
   size: 3 * 1024 * 1024,

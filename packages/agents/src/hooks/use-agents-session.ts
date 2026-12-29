@@ -4,7 +4,7 @@ interface AgentsSession {
   baseUrl: string;
   userId?: string | null;
   getToken: () => Promise<string | null>;
-  onOpen: (path: string) => void; // Pages That the Agent Opens
+  onOpen: (path: string) => void; // Opened by the Agent
 }
 
 export function useAgentsSession({ baseUrl, userId, getToken, onOpen }: AgentsSession) {

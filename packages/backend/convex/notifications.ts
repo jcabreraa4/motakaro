@@ -54,7 +54,7 @@ export const list = adminQuery({
   }
 });
 
-// True When Some Are Unread
+// Has Unread Ones
 export const check = adminQuery({
   args: {},
   handler: async (ctx) => {
@@ -121,7 +121,7 @@ export const clientList = clientQuery({
   }
 });
 
-// True When Some Are Unread
+// Has Unread Ones
 export const clientCheck = clientQuery({
   args: {},
   handler: async (ctx) => {

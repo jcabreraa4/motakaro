@@ -7,7 +7,7 @@ import { Text } from '@workspace/pdf/components/pdf/text/text';
 import { PdfcnThemeProvider, usePdfcnTheme } from '@workspace/pdf/components/pdf/theme-provider';
 import { Document, Page, View } from '@workspace/pdf/lib/pdf-primitives';
 
-// From pdfcn Invoice Minimal
+// From pdfcn Invoice
 
 export interface InvoiceDocumentProps {
   id: string;

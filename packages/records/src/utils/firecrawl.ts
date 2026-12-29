@@ -6,7 +6,7 @@ const result = z.object({
   data: z.object({ markdown: z.string().min(1) })
 });
 
-// Each Page Costs Credits
+// Pages Cost Credits
 export async function scrapePage(key: string, url: string, signal: AbortSignal) {
   const response = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',

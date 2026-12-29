@@ -60,7 +60,7 @@ describe('Convex multimedia attachments', () => {
     await createEditor(withAdmin, hiddenDocument)(id);
     await expect(getTargets(t, id)).resolves.toEqual(['library', visibleDocument, hiddenDocument]);
 
-    // Remove From Library
+    // Remove from Library
     await withAdmin.mutation(api.multimedia.remove, { id });
     await expect(withAdmin.query(api.multimedia.browse, { ...firstPage, organizationId })).resolves.toMatchObject({ page: [] });
     await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ _id: id });
@@ -154,7 +154,7 @@ describe('Convex multimedia attachments', () => {
     vi.stubGlobal('fetch', copy);
     vi.spyOn(buckets.private, 'syncMetadata').mockResolvedValue();
 
-    // Remove From Library
+    // Remove from Library
     await asClient(t).mutation(api.multimedia.clientRemove, { id });
     await expect(asClient(t).query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
     await expect(withAdmin.query(api.multimedia.get, { id })).resolves.toMatchObject({ bucket: 'public' });

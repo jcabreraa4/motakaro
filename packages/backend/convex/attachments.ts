@@ -29,7 +29,7 @@ export async function attachFile(ctx: MutationCtx, multimediaId: Id<'multimedia'
   await ctx.db.insert('attachments', { target, multimediaId, updated: Date.now() });
 }
 
-// Removed With Last Attachment
+// Removed with Last Attachment
 export async function detachFile(ctx: MutationCtx, multimediaId: Id<'multimedia'>, target: Target) {
   // Remove Attachment
   const attachment = await getAttachment(ctx, multimediaId, target);
@@ -66,7 +66,7 @@ export async function detachFiles(ctx: MutationCtx, target: Target) {
   await Promise.all(attachments.map(({ multimediaId }) => detachFile(ctx, multimediaId, target)));
 }
 
-// Files Inside Documents and Resources
+// Files Inside Texts
 
 type Text = Id<'documents'> | Id<'resources'>;
 

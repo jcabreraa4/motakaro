@@ -14,7 +14,7 @@ import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
 import { getUploadError } from './utils/uploads';
 
-// Waits Longer Each Time
+// Longer Each Time
 const retrier = new ActionRetrier(components.actionRetrier, { initialBackoffMs: 10_000, base: 4 });
 
 // Upload Files
@@ -64,7 +64,7 @@ async function removeFromLibrary(ctx: MutationCtx, id: Id<'multimedia'>) {
   const file = await ctx.db.get(id);
   if (!file) return;
 
-  // Close Public and Client Access
+  // Close Client Access
   await ctx.db.patch(id, { clientVisible: false });
   if (file.bucket === 'public') await retrier.run(ctx, internal.multimedia.internalHide, { id, key: file.key });
 }
@@ -73,7 +73,7 @@ async function toMediaFile(file: Doc<'multimedia'>): Promise<MediaFile> {
   return { ...file, url: await obtainFileUrl(file) };
 }
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 async function toClient(file: Doc<'multimedia'>): Promise<ClientMediaFile> {
   const visible = { ...(await toMediaFile(file)), starred: undefined }; // Internal Fields
   return visible;

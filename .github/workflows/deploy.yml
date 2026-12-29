@@ -67,7 +67,7 @@ jobs:
       - name: Pull Env Variables
         run: bunx vercel pull --yes --environment=production --token=$VERCEL_TOKEN
 
-      # Token Comes From GitHub
+      # Token from GitHub
       - name: Build Application
         run: bunx vercel build --prod --token=$VERCEL_TOKEN
         env:

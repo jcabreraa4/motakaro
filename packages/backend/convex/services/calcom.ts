@@ -15,7 +15,7 @@ async function callApi(path: string, version: string, body?: object) {
     ...(body ? { body: JSON.stringify(body) } : {})
   });
 
-  // Someone Else Booked It First
+  // Already Booked
   if (response.status === 409) throw new ConvexError('Time not available.');
   if (!response.ok) throw new Error(`Cal.com ${response.status}: ${await response.text()}`);
 
@@ -25,7 +25,7 @@ async function callApi(path: string, version: string, body?: object) {
 interface SlotsParams {
   start: number;
   end: number;
-  calcomId?: string; // Frees Its Own Time
+  calcomId?: string; // Frees Own Time
 }
 
 export async function listSlots({ start, end, calcomId }: SlotsParams): Promise<number[]> {

@@ -42,14 +42,14 @@ export async function obtainDownloadUrl(file: Doc<'multimedia'>) {
   return await getSignedUrl(bucket.client, command, { expiresIn: 60 * 60 });
 }
 
-// Convex Can Not Parse XML
+// Without XML Parser
 export async function copyObject(source: R2, target: R2, key: string) {
   const copySource = `${source.config.bucket}/${key}`;
   const command = new CopyObjectCommand({ Bucket: target.config.bucket, Key: key, CopySource: copySource });
   const url = await getSignedUrl(target.client, command, { unhoistableHeaders: new Set(['x-amz-copy-source']) });
   const response = await fetch(url, { method: 'PUT', headers: { 'x-amz-copy-source': copySource } });
 
-  // Errors Can Return 200
+  // Errors Return 200
   const body = await response.text();
   if (!response.ok || !body.includes('<CopyObjectResult')) throw new ConvexError('File not copied');
 }

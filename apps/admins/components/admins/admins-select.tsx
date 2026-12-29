@@ -43,7 +43,7 @@ export function AdminsSelect({ id, value, onValueChange, className }: AdminsSele
             key={admin._id}
             checked={value.includes(admin._id)}
             onCheckedChange={(checked) => handleSelect(admin._id, checked)}
-            onSelect={(e) => e.preventDefault()} // Stays Open to Select Several
+            onSelect={(e) => e.preventDefault()} // Allows Several
           >
             {admin.name} {admin.surname}
           </DropdownMenuCheckboxItem>

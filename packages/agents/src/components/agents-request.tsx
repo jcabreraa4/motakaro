@@ -63,7 +63,7 @@ function RequestQuestion({ request, disabled, onAnswer }: RequestProps) {
   );
 }
 
-// Approvals, Sign Ins and Budgets
+// Approvals and Sign Ins
 function RequestConfirm({ request, disabled, preview, onAnswer }: RequestProps) {
   const url = request.signIn?.url ?? request.link?.url;
 

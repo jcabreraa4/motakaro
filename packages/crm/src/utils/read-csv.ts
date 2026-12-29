@@ -8,7 +8,7 @@ export interface CsvFile {
   rows: Record<string, string>[];
 }
 
-// Excel Can Use Windows-1252
+// Excel Uses Windows-1252
 function decode(buffer: ArrayBuffer) {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(buffer);

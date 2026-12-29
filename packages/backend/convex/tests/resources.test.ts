@@ -26,7 +26,7 @@ describe('Convex landing resources', () => {
     await asAdmin(t).mutation(api.resources.create, { ...resource, name: '¿?' });
     await expect(t.query(api.resources.list).then((list) => list.map(({ slug }) => slug))).resolves.toEqual(['untitled', 'como-generar-demanda-2', 'como-generar-demanda']);
 
-    // Keep Address When Renamed
+    // Keep the Address
     await asAdmin(t).mutation(api.resources.update, { id, name: 'Otro', slug: 'como-generar-demanda' });
     await expect(t.query(api.resources.read, { slug: 'como-generar-demanda' })).resolves.toMatchObject({ _id: id, name: 'Otro' });
   });

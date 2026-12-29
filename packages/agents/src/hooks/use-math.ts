@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { MathPlugin } from 'streamdown';
 
-// Load Formulas on First Use
+// Load on First Use
 export function useMath(text: string) {
   const [math, setMath] = useState<MathPlugin>();
   const needed = text.includes('$$');

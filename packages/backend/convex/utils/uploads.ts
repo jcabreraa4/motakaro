@@ -7,7 +7,7 @@ function isHtmlFile(file: { name: string; type: string }) {
   return mime === 'text/html' || mime === 'application/xhtml+xml' || /\.(s?html?|xhtml?|xht)$/i.test(file.name.trim());
 }
 
-// Never Import Server Code
+// Without Server Code
 export function getUploadError(file: { name: string; type: string; size: number }) {
   if (isHtmlFile(file)) return 'Html files are not allowed';
   if (!Number.isInteger(file.size) || file.size <= 0) return 'The file is empty';

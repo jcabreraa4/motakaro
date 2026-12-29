@@ -3,7 +3,7 @@ import { ConvexError } from 'convex/values';
 import { env as deployment } from '../_generated/server';
 import { env } from '../env';
 
-// Charged Only When Found
+// Charged When Found
 const enrichFields = { email: 'contact.work_emails', phone: 'contact.phones' };
 
 export type EnrichField = keyof typeof enrichFields;

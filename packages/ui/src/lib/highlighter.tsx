@@ -34,7 +34,7 @@ const aliases: Record<string, keyof typeof languages> = {
 
 let highlighter: Promise<HighlighterCore> | undefined;
 
-// Load Shiki on First Use, Bun Fails to Load It on the Server
+// Bun Fails on Servers
 async function createHighlighter() {
   const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] = await Promise.all([import('shiki/core'), import('shiki/engine/javascript')]);
 

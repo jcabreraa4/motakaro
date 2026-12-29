@@ -9,7 +9,7 @@ import { matchesWords, toTerms } from './words';
 
 export const pageArgs = {
   search: v.string(), // Words or Id
-  sort: v.optional(v.object({ id: v.string(), desc: v.boolean() })), // Column, Searches Go by Relevance
+  sort: v.optional(v.object({ id: v.string(), desc: v.boolean() })), // Ignored in Searches
   paginationOpts: paginationOptsValidator
 };
 
@@ -18,14 +18,14 @@ type BrowsedTable = { [Table in TableNames]: 'words' extends keyof Doc<Table> ? 
 
 interface PageOptions<Table extends TableNames> {
   scope?: Partial<Doc<Table>>; // Whose Records Are
-  filter?: Partial<Doc<Table>>; // Undefined Values Do Not Filter
+  filter?: Partial<Doc<Table>>; // Undefined Never Filters
   order?: string; // Without a Sort
 }
 
 const maxRows = 1000; // Read per Page
-const maxBytes = 4 * 1024 * 1024; // Notes Can Be Long
+const maxBytes = 4 * 1024 * 1024; // For Long Notes
 
-// Columns Sorted by Another Field
+// Sorted by Another Field
 const fields: Record<string, string> = { name: 'words', organization: 'organizationWords', company: 'companyWords', assignees: 'assigneeWords', due: 'dueWords' };
 
 export const emptyPage = { page: [], isDone: true, continueCursor: '' };

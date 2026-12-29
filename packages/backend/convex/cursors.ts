@@ -11,7 +11,7 @@ import { verifyClerkRecord } from './utils/records';
 
 type Target = Doc<'cursors'>['target'];
 
-// Time Before They Disappear
+// Before They Disappear
 const personDuration = 30 * 1000;
 export const agentDuration = 4 * 1000;
 
@@ -98,7 +98,7 @@ export const internalExpire = internalMutation({
     const cursor = await ctx.db.get(args.id);
     if (!cursor) return;
 
-    // Wait While It Moves
+    // Wait While Moving
     const left = cursor.updated + args.duration - Date.now();
     if (left > 0) {
       await ctx.scheduler.runAfter(left, internal.cursors.internalExpire, args);

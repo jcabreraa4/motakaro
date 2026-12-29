@@ -55,7 +55,7 @@ export function RenderPdf({ src, fill, className, onError }: RenderPdfProps) {
   );
 }
 
-// Draw Only Near the Screen
+// Draw Near the Screen
 function RenderPage({ pageNumber }: { pageNumber: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);

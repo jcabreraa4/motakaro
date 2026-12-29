@@ -16,7 +16,7 @@ export default openPage(workspace, {
   async getBase({ convex }, { page, organization, record }) {
     if (page in internal) return '/motakaro';
 
-    // Records Open in Their Organization
+    // Inside Their Organization
     const organizations = await convex.query(api.organizations.list, {});
     const found = organizations.find(({ _id, slug }) => (record ? _id === record.organizationId : slug === organization));
     if (!found && !record && organization !== 'motakaro') throw new Error('Organization not found, look for its slug with list_records');

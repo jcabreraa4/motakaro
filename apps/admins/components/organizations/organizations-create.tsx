@@ -5,7 +5,7 @@ import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 
-// Lowercase Letters, Digits and Hyphens
+// Letters, Digits and Hyphens
 function getSlug(name: string) {
   return name
     .normalize('NFD')
@@ -34,7 +34,7 @@ export function OrganizationsCreate({ children }: { children: React.ReactNode })
             label="Name"
             placeholder="Untitled Organization"
             value={info.name}
-            onValueChange={(name) => setInfo({ name, slug: info.slug === getSlug(info.name) ? getSlug(name) : info.slug })} // Follow Name Until Edited
+            onValueChange={(name) => setInfo({ name, slug: info.slug === getSlug(info.name) ? getSlug(name) : info.slug })} // Follows the Name
           />
           <TextField
             label="Slug"

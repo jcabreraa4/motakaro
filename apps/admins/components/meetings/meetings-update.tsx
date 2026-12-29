@@ -16,7 +16,7 @@ interface MeetingsUpdateProps {
   children: React.ReactNode;
 }
 
-// Cal.com Fields Are Fixed
+// Cal.com Fields Fixed
 export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
   const updateMeeting = useMutation(api.meetings.update);
 

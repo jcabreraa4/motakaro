@@ -22,7 +22,7 @@ export const useAgentsStore = create<AgentsStore>()(
     }),
     {
       name: 'agents',
-      partialize: (state) => ({ open: state.open }) // Only Keep the Sidebar Open
+      partialize: (state) => ({ open: state.open }) // Only the Sidebar
     }
   )
 );

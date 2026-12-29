@@ -2,7 +2,7 @@ import type { ApprovalPolicy } from 'eve/tools/approval';
 
 import type { Workspace } from '@workspace/records/workspace';
 
-// For Tools With Effects
+// For Tools with Effects
 export function withPermission<T>(workspace: Pick<Workspace, 'getPermission'>, policy: ApprovalPolicy<T>): ApprovalPolicy<T> {
   return async (ctx) => {
     const permission = await workspace.getPermission(ctx);

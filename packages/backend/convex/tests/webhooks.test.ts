@@ -435,7 +435,7 @@ describe('Convex webhooks', () => {
     await sendCalcomEvent(t, 'BOOKING_RESCHEDULED', { ...booking('client_3', '24'), rescheduleUid: 'client_2' });
     expect((await listNotifications(t)).slice(3)).toEqual([{ name: 'Meeting Moved', content: 'Motakaro moved a meeting to Dec 24.', starred: false, link: `/meetings/${client}`, to: 'org_a' }]);
 
-    // Forget Motakaro After Failures
+    // Forget After Failures
     vi.stubGlobal('fetch', async () => Response.json({}, { status: 500 }));
     await expect(asAdmin(t).action(api.meetings.cancel, { id: client!, reason: '' })).rejects.toThrow();
     vi.unstubAllGlobals();

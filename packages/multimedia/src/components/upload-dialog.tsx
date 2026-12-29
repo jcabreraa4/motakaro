@@ -76,7 +76,7 @@ export function UploadDialog({ onCreate, onSuccess, children }: UploadDialogProp
   async function uploadItem({ url, file, isPublic }: UploadItem) {
     updateItem(url, { state: 'uploading', loaded: 0, error: undefined });
     try {
-      // Unknown Types Are Empty
+      // Unknown Is Empty
       const type = file.type || 'application/octet-stream';
       const uploadFile = isPublic ? uploadPublic : uploadPrivate;
       const key = await uploadFile(new File([file], file.name, { type }), {
@@ -86,7 +86,7 @@ export function UploadDialog({ onCreate, onSuccess, children }: UploadDialogProp
       updateItem(url, { state: 'done', loaded: file.size });
       return true;
     } catch (error) {
-      // Expected Errors Explain What Happened
+      // Show Expected Errors
       const message = error instanceof ConvexError && typeof error.data === 'string' ? error.data : null;
       if (!message) captureException(error);
       updateItem(url, { state: 'error', loaded: 0, error: message ?? 'Something went wrong' });

@@ -4,7 +4,7 @@ export const chatbotLimits = {
   // Conversation
   messages: 30,
   totalText: 200_000,
-  bodySize: 4 * 1024 * 1024, // Vercel Allows 4.5 MB
+  bodySize: 4 * 1024 * 1024, // Vercel Allows 4.5MB
 
   // User Messages
   userText: 4_000,

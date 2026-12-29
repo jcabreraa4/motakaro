@@ -14,7 +14,7 @@ import { Button } from '@workspace/ui/components/button';
 
 interface PeopleCreateProps {
   organizationId?: Id<'organizations'>;
-  company?: CompanyOption; // Selected From the Start
+  company?: CompanyOption; // Selected from the Start
   children: React.ReactNode;
 }
 

@@ -4,7 +4,7 @@ import { api } from '@workspace/backend/_generated/api';
 
 import { runConvex } from '@/server/run-convex';
 
-// Location From Vercel
+// Location from Vercel
 export async function saveLocation() {
   // Obtain Location
   const headersList = await headers();

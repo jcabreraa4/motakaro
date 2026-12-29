@@ -31,7 +31,7 @@ export function MeetingsAgenda<T extends MeetingData>({ meetings, pages, calenda
   const bookedDates = calendar.records.filter((meeting) => meeting.status !== 'cancelled' && meeting.status !== 'rejected').map((meeting) => new Date(meeting.start));
 
   function handleMonth(month: Date) {
-    setDay(undefined); // Other Months Are Not Loaded
+    setDay(undefined); // Not Loaded Yet
     calendar.onMonthChange(month);
   }
 

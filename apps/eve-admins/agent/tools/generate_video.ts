@@ -56,7 +56,7 @@ export default defineWorkflowTool({
 
     const stopped = new Promise((resolve) => ctx.abortSignal.addEventListener('abort', resolve, { once: true }));
 
-    // Wait Without Using the Server
+    // Wait Without Server
     let url: string | undefined;
     while (!url) {
       await Promise.race([sleep('10s'), stopped]);

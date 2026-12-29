@@ -35,11 +35,11 @@ function CalendarPost({ post, path }: { post: ClientPost; path: string }) {
 
 interface PostsCalendarProps {
   calendar: MonthCalendar<ClientPost>;
-  path: string; // Page With All the Posts
+  path: string; // Page with All the Posts
 }
 
 export function PostsCalendar({ calendar: { month, onMonthChange, records }, path }: PostsCalendarProps) {
-  const posts = records.filter(({ status }) => status !== 'draft'); // Drafts Can Have Dates
+  const posts = records.filter(({ status }) => status !== 'draft'); // Drafts Have Dates
   const days = eachDayOfInterval({ start: startOfWeek(month), end: endOfWeek(endOfMonth(month)) }).map((date) => ({ date, posts: posts.filter((post) => isSameDay(new Date(post.date!), date)) }));
 
   return (

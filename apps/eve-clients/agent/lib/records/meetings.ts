@@ -38,7 +38,7 @@ export const meetings = defineSection({
     isSensitive: () => true,
     async run({ convex, timeZone }, meeting, { start, reason }) {
       await convex.action(api.meetings.clientReschedule, { id: meeting._id, start: parseDate(start, timeZone), reason });
-      return `Moved to ${start}, the card changes in a few seconds`; // New Date Arrives Later
+      return `Moved to ${start}, the card changes in a few seconds`; // Date Arrives Later
     }
   },
   remove: ({ convex }, meeting, reason) => convex.action(api.meetings.clientCancel, { id: meeting._id, reason })

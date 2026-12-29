@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { sharedAction } from './functions';
 import { askModel, readPage } from './utils/steps';
 
-// Short Processes With AI
+// Short Processes with AI
 
 export const summarize = sharedAction({
   args: {

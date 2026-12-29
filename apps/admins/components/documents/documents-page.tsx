@@ -28,7 +28,7 @@ export function DocumentsPage({ preloaded }: DocumentsPageProps) {
       title="Documents"
       path={`${base}/documents`}
       getName={(document) => document.name}
-      canOpen={(document) => document.organizationId === organizationId} // Hide Records From Other Organizations
+      canOpen={(document) => document.organizationId === organizationId} // Hide Other Organizations
     >
       {(document) => (
         <InsetSection className="flex flex-col gap-3 md:gap-4">

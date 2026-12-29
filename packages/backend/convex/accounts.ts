@@ -123,7 +123,7 @@ export const internalDisconnect = internalMutation({
       .query('accounts')
       .withIndex('by_zernioId', (q) => q.eq('zernioId', args.zernioId))
       .first();
-    if (!account || account.status === 'disconnected') return; // Already Removed From the App
+    if (!account || account.status === 'disconnected') return; // Already Removed
 
     // Update Account
     await ctx.db.patch(account._id, { status: 'disconnected', updated: Date.now() });

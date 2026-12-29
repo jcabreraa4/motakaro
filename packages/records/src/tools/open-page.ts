@@ -34,7 +34,7 @@ export function openPage(workspace: Workspace, { sections, input, getBase }: Pag
       if (id && !section) throw new Error('These records have no page of their own, omit the id');
       const record = id && section ? await getRecord(getSection(workspace, section), access, id) : undefined;
 
-      // Move Only Who Asked
+      // Move Who Asked
       const base = await getBase?.(access, { page, record, ...rest });
       const path = [base ?? '', page, ...(id ? [id] : [])].join('/');
       ctx.emitData('page', { path, userId: String(ctx.session.auth.current?.attributes.userId) });

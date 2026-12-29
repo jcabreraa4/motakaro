@@ -2,7 +2,7 @@ import type { SessionHistoryMessage } from 'eve/channels';
 import { type EveMessagePart, type SessionStreamEvent, conversationOf } from 'eve/client';
 import { sessions } from 'eve/server';
 
-// Copy Only File Names
+// Only File Names
 export const threadFile = 'thread:file';
 
 function copyPart(part: EveMessagePart) {

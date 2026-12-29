@@ -10,7 +10,7 @@ interface ListSectionProps<T> {
   icon: LucideIcon;
   title: string; // Plural Name of the Records
   noun?: string; // Replaces the Title
-  records?: T[]; // Already Filtered, Undefined While Loading
+  records?: T[]; // Undefined While Loading
   search: string;
   onSearch: (search: string) => void;
   filter?: Omit<React.ComponentProps<typeof FilterSelect>, 'disabled' | 'className'>;

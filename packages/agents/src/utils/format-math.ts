@@ -4,7 +4,7 @@ const codePattern = /(```[\s\S]*?(?:```|$)|`[^`\n]*`)/;
 // Formulas, Never Prices
 const mathPattern = /(?<![\\$])\$([a-z]|(?![\s\d])[^$\n]*[\\^][^$\n]*(?<!\s))\$(?![$\d])/gi;
 
-// Formulas Always Use Two Dollars
+// Always Two Dollars
 export function formatMath(text: string) {
   return text
     .split(codePattern)

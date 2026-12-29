@@ -26,7 +26,7 @@ interface NameOptions<T> {
   isStarred: (record: T) => boolean;
 }
 
-// Columns That Every Table Shares
+// Shared by Every Table
 function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper<TableFeatures, T>) {
   const date = (id: '_creationTime' | 'updated', header: string, className: string) =>
     accessor((record) => record[id], {

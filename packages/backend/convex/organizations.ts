@@ -13,7 +13,7 @@ function toName(plan: Infer<typeof organizationsPlan>) {
   return plan.charAt(0).toUpperCase() + plan.slice(1);
 }
 
-// Convex Drops Undefined Fields
+// Drops Undefined Fields
 function toClient(organization: Organization): ClientOrganization {
   const visible = { ...organization, note: undefined, starred: undefined }; // Internal Fields
   return visible;
