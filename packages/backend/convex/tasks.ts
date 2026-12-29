@@ -3,9 +3,9 @@ import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { type ClientTask, type Task, tasksStatus } from './schema';
+import { type Task, tasksStatus } from './schema';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
-import { getClerkRecord, getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
+import { getClerkRecord, getClientRecord, getRecord, pickFields, verifyClientRecord, verifyRecord } from './utils/records';
 
 const openStatuses = ['pending', 'ongoing'] as const;
 
@@ -32,11 +32,12 @@ async function setAssignments(ctx: MutationCtx, taskId: Id<'tasks'>, adminIds: I
   await Promise.all(added.map((adminId) => ctx.db.insert('assignments', { taskId, adminId, updated: Date.now() })));
 }
 
-// Drops Undefined Fields
-function toClient(task: Doc<'tasks'>): ClientTask {
-  const visible = { ...task, note: undefined, starred: undefined, assigneeWords: undefined }; // Internal Fields
-  return visible;
+// Fields for Clients
+function toClient(task: Doc<'tasks'>) {
+  return pickFields(task, ['_id', '_creationTime', 'name', 'status', 'due', 'clientStarred', 'updated']);
 }
+
+export type ClientTask = ReturnType<typeof toClient>;
 
 export const browse = adminQuery({
   args: {

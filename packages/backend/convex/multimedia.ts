@@ -7,11 +7,11 @@ import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
 import { attachFile, detachFile, getAttachment } from './attachments';
 import { adminAction, adminMutation, adminQuery, clientMutation, clientQuery, internalMutation, mutation } from './functions';
-import { type ClientMediaFile, type MediaFile, attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
+import { type MediaFile, attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
 import { buckets, copyObject, obtainDownloadUrl, obtainFileUrl } from './services/buckets';
 import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './utils/access';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
-import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
+import { getClientRecord, getRecord, pickFields, verifyClientRecord, verifyRecord } from './utils/records';
 import { getUploadError } from './utils/uploads';
 
 // Longer Each Time
@@ -73,11 +73,12 @@ async function toMediaFile(file: Doc<'multimedia'>): Promise<MediaFile> {
   return { ...file, url: await obtainFileUrl(file) };
 }
 
-// Drops Undefined Fields
-async function toClient(file: Doc<'multimedia'>): Promise<ClientMediaFile> {
-  const visible = { ...(await toMediaFile(file)), starred: undefined }; // Internal Fields
-  return visible;
+// Fields for Clients
+async function toClient(file: Doc<'multimedia'>) {
+  return pickFields(await toMediaFile(file), ['_id', '_creationTime', 'name', 'note', 'bucket', 'type', 'size', 'url', 'clientStarred', 'updated']);
 }
+
+export type ClientMediaFile = Awaited<ReturnType<typeof toClient>>;
 
 export const browse = adminQuery({
   args: {

@@ -5,11 +5,11 @@ import type { Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx } from './_generated/server';
 import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
 import { listRecordings, obtainTranscript } from './recordings';
-import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
+import { type Client, type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './services/calcom';
 import { createNotification } from './utils/notifier';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
-import { getClientRecord, getRecord, verifyMeeting, verifyRecord } from './utils/records';
+import { getClientRecord, getRecord, pickFields, verifyMeeting, verifyRecord } from './utils/records';
 import { createToken } from './utils/signer';
 
 // Booking Arguments
@@ -68,11 +68,12 @@ async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) 
   return meetings.flat();
 }
 
-// Drops Undefined Fields
-function toClient(meeting: Meeting): ClientMeeting {
-  const visible = { ...meeting, note: undefined, starred: undefined, attribution: undefined, actor: undefined }; // Internal Fields
-  return visible;
+// Fields for Clients
+function toClient(meeting: Meeting) {
+  return pickFields(meeting, ['_id', '_creationTime', 'calcomId', 'name', 'start', 'end', 'organizer', 'attendees', 'status', 'link', 'message', 'website', 'rescheduling', 'cancellation', 'rejection', 'updated']);
 }
+
+export type ClientMeeting = ReturnType<typeof toClient>;
 
 // Remember the Actor
 async function changeMeeting(ctx: ActionCtx, id: Id<'meetings'>, actor: Infer<typeof meetingsActor>, change: () => Promise<void>) {

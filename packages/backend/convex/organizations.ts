@@ -3,21 +3,22 @@ import { ConvexError, type Infer, v } from 'convex/values';
 
 import { internalAction, query } from './_generated/server';
 import { adminAction, adminMutation, adminQuery, internalMutation } from './functions';
-import { type ClientOrganization, type Organization, organizationsPlan } from './schema';
+import { type Organization, organizationsPlan } from './schema';
 import { clerk } from './services/clerk';
 import { getClientAuth } from './utils/auth';
 import { createNotification } from './utils/notifier';
-import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
+import { getClerkRecord, getRecord, pickFields, verifyClerkRecord, verifyRecord } from './utils/records';
 
 function toName(plan: Infer<typeof organizationsPlan>) {
   return plan.charAt(0).toUpperCase() + plan.slice(1);
 }
 
-// Drops Undefined Fields
-function toClient(organization: Organization): ClientOrganization {
-  const visible = { ...organization, note: undefined, starred: undefined }; // Internal Fields
-  return visible;
+// Fields for Clients
+function toClient(organization: Organization) {
+  return pickFields(organization, ['_id', '_creationTime', 'clerkId', 'name', 'slug', 'logo', 'plan', 'onboarded', 'website', 'industry', 'language', 'phone', 'twitter', 'linkedin', 'updated']);
 }
+
+export type ClientOrganization = ReturnType<typeof toClient>;
 
 export const list = adminQuery({
   args: {

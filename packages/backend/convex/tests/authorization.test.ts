@@ -81,9 +81,9 @@ describe('Convex authorization', () => {
     // Verify Locations
     await asClient(t).mutation(api.clients.clientLocate, { location });
     await asAdmin(t).mutation(api.admins.locate, { location });
-    await expect(asClient(t).query(api.clients.clientGet, {})).resolves.toMatchObject({ location, updated: before!.updated });
+    await expect(asAdmin(t).query(api.clients.get, { clerkId: 'client_123' })).resolves.toMatchObject({ location, updated: before!.updated });
     await expect(asAdmin(t).query(api.admins.get, {})).resolves.toMatchObject({ location });
-    expect((await asClient(t, 'client_456').query(api.clients.clientGet, {}))?.location).toBeUndefined();
+    expect((await asAdmin(t).query(api.clients.get, { clerkId: 'client_456' }))?.location).toBeUndefined();
 
     // Verify Access
     await expect(t.mutation(api.clients.clientLocate, { location })).rejects.toThrow('Unauthorized');
@@ -108,7 +108,7 @@ describe('Convex authorization', () => {
     // Verify Presence
     await asClient(t).mutation(api.clients.clientUpdate, {});
     await asAdmin(t).mutation(api.admins.update, {});
-    await expect(asClient(t).query(api.clients.clientGet, {})).resolves.toMatchObject({ updated: 1, seen: expect.any(Number) });
+    await expect(asAdmin(t).query(api.clients.get, { clerkId: 'client_123' })).resolves.toMatchObject({ updated: 1, seen: expect.any(Number) });
     await expect(asAdmin(t).query(api.admins.get, {})).resolves.toMatchObject({ updated: 1, seen: expect.any(Number) });
 
     // Verify Edits

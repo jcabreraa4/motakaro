@@ -95,7 +95,7 @@ describe('Convex multimedia isolation', () => {
 
     // Verify Registration
     const id = await withClient.mutation(api.multimedia.clientCreate, { ...upload, key, bucket });
-    await expect(withClient.query(api.multimedia.clientGet, { id })).resolves.toMatchObject({ key, bucket, clientVisible: true });
+    await expect(asAdmin(t).query(api.multimedia.get, { id })).resolves.toMatchObject({ key, bucket, clientVisible: true });
     await expect(withClient.mutation(api.multimedia.clientCreate, { ...upload, key, bucket })).rejects.toThrow('File already exists');
     await expect(asAdmin(t).mutation(api.multimedia.create, { ...upload, key, bucket })).rejects.toThrow('File already exists');
   });

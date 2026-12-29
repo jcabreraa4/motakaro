@@ -2,15 +2,16 @@ import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
 import { removeContent } from './prosemirror';
-import type { ClientDocument, Document } from './schema';
+import type { Document } from './schema';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
-import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
+import { getClientRecord, getRecord, pickFields, verifyClientRecord, verifyRecord } from './utils/records';
 
-// Drops Undefined Fields
-function toClient(document: Document): ClientDocument {
-  const visible = { ...document, starred: undefined }; // Internal Fields
-  return visible;
+// Fields for Clients
+function toClient(document: Document) {
+  return pickFields(document, ['_id', '_creationTime', 'name', 'note', 'clientStarred', 'updated']);
 }
+
+export type ClientDocument = ReturnType<typeof toClient>;
 
 export const browse = adminQuery({
   args: {

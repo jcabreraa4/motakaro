@@ -1,6 +1,6 @@
 import { ExternalLinkIcon, UserIcon } from 'lucide-react';
 
-import type { Account, ClientPost } from '@workspace/backend/schema';
+import type { Account, PostData } from '@workspace/backend/schema';
 import { MultimediaPreview } from '@workspace/multimedia/components/multimedia-preview';
 import { AccountsAvatar } from '@workspace/publishing/components/accounts-avatar';
 import { getPostText } from '@workspace/publishing/utils/posts-data';
@@ -8,8 +8,10 @@ import { Button } from '@workspace/ui/components/button';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { cn } from '@workspace/ui/lib/utils';
 
+type PreviewPost = Pick<PostData, 'content' | 'twitterContent' | 'accounts' | 'files' | 'results'>; // Errors Only in Admins
+
 // Preview of One Account
-function PostsCard({ post, account }: { post: ClientPost; account?: Account }) {
+function PostsCard({ post, account }: { post: PreviewPost; account?: Account }) {
   const text = getPostText(post, account?.platform);
   const result = post.results.find(({ accountId }) => accountId === account?._id);
 
@@ -61,7 +63,7 @@ function PostsCard({ post, account }: { post: ClientPost; account?: Account }) {
   );
 }
 
-export function PostsPreview({ post }: { post: ClientPost }) {
+export function PostsPreview({ post }: { post: PreviewPost }) {
   return (
     <TitledSection title="Preview">
       {post.accounts.length === 0 && <PostsCard post={post} />}

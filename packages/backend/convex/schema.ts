@@ -618,32 +618,33 @@ export default defineSchema({
 // Schema Types
 export type Admin = Doc<'admins'>;
 export type Client = Doc<'clients'>;
-export type ClientProfile = Omit<Client, 'note' | 'starred'>;
 export type Permission = Infer<typeof usersPermission>;
 export type Organization = Doc<'organizations'>;
-export type ClientOrganization = Omit<Organization, 'note' | 'starred'>;
 export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
-export type ClientMeeting = Omit<Meeting, 'note' | 'starred' | 'attribution' | 'actor'>;
 export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[] };
-export type ClientTask = Omit<Doc<'tasks'>, 'note' | 'starred' | 'assigneeWords'>;
 export type Assignment = Doc<'assignments'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string };
-export type ClientMediaFile = Omit<MediaFile, 'starred'>;
 export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
-export type ClientDocument = Omit<Document, 'starred'>;
 export type Cursor = Doc<'cursors'>;
 export type Person = Doc<'people'> & { company?: string }; // Its Name
 export type Company = Doc<'companies'>;
 export type Account = Doc<'accounts'>;
 export type Post = Doc<'posts'>;
 export type PostData = Post & { accounts: Account[]; files: (Pick<Doc<'multimedia'>, '_id' | 'name' | 'type'> & { url: string })[] };
-export type ClientPost = Omit<PostData, 'note' | 'starred'>;
 export type Invoice = Doc<'invoices'>;
 export type Thread = Doc<'threads'>;
 export type Conversation = Doc<'conversations'>;
 export type Message = Doc<'messages'>;
 export type Resource = Doc<'resources'>;
+
+// Client Types
+export type { ClientDocument } from './documents';
+export type { ClientMediaFile } from './multimedia';
+export type { ClientMeeting } from './meetings';
+export type { ClientOrganization } from './organizations';
+export type { ClientPost } from './posts';
+export type { ClientTask } from './tasks';

@@ -5,13 +5,13 @@ import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, internalAction, internalQuery } from './_generated/server';
 import { attachFile, detachFile, detachFiles } from './attachments';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation } from './functions';
-import { type ClientPost, type Post, type PostData, postsResult, postsStatus } from './schema';
+import { type Post, type PostData, postsResult, postsStatus } from './schema';
 import { obtainFileUrl } from './services/buckets';
 import { type ZernioPost, zernio } from './services/zernio';
 import { canOpenFile } from './utils/access';
 import { createNotification } from './utils/notifier';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
-import { getClientRecord, getRecord, verifyRecord } from './utils/records';
+import { getClientRecord, getRecord, pickFields, verifyRecord } from './utils/records';
 
 const maxPublish = 30 * 60 * 1000;
 
@@ -39,12 +39,14 @@ async function toPostData(ctx: QueryCtx, post: Post): Promise<PostData> {
   };
 }
 
-// Drops Undefined Fields
-async function toClient(ctx: QueryCtx, post: Post): Promise<ClientPost> {
+// Fields for Clients
+async function toClient(ctx: QueryCtx, post: Post) {
   const data = await toPostData(ctx, post);
-  const visible = { ...data, note: undefined, starred: undefined, results: data.results.map((result) => ({ ...result, error: undefined })) }; // Internal Fields
-  return visible;
+  const results = data.results.map((result) => pickFields(result, ['accountId', 'published', 'url']));
+  return { ...pickFields(data, ['_id', '_creationTime', 'name', 'content', 'twitterContent', 'status', 'date', 'accounts', 'files', 'updated']), results };
 }
+
+export type ClientPost = Awaited<ReturnType<typeof toClient>>;
 
 // Only Its Organization
 async function verifyAccounts(ctx: MutationCtx, accountIds: Id<'accounts'>[], organizationId?: Id<'organizations'>) {

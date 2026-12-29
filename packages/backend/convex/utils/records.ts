@@ -1,3 +1,4 @@
+import { pick } from 'convex-helpers';
 import { ConvexError } from 'convex/values';
 
 import type { Doc } from '../_generated/dataModel';
@@ -86,6 +87,11 @@ export async function verifyClientRecord<Table extends ClientTable>(ctx: AnyCtx 
   const record = await verifyRecord(ctx, table, id);
   if (!isVisible(record, ctx.organization)) throw new ConvexError('Unauthorized');
   return record;
+}
+
+// Keeps Optional Fields
+export function pickFields<Item extends object, Field extends keyof Item>(item: Item, fields: Field[]): Pick<Item, Field> {
+  return pick(item, fields);
 }
 
 // Admins Open Everything
