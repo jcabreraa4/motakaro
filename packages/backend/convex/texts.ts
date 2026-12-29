@@ -11,7 +11,8 @@ import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
 import { agentDuration, saveCursor } from './cursors';
 import { mutation } from './functions';
-import { updateRecord, verifyAccess } from './prosemirror';
+import { updateRecord } from './prosemirror';
+import { verifyText } from './utils/access';
 
 const { lib } = components.prosemirrorSync;
 
@@ -19,7 +20,7 @@ const emptyParagraph = schema.node('paragraph');
 
 // Document or Resource
 async function findRecord(ctx: QueryCtx | MutationCtx, id: string): Promise<Doc<'documents'> | Doc<'resources'>> {
-  await verifyAccess(ctx, id);
+  await verifyText(ctx, id);
 
   const recordId = ctx.db.normalizeId('documents', id) ?? ctx.db.normalizeId('resources', id);
   const record = recordId && (await ctx.db.get(recordId as Id<'documents'>));

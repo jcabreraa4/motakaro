@@ -1,8 +1,8 @@
 import { type NamedTableInfo, type OrderedQuery, type PaginationResult, type Query, paginationOptsValidator } from 'convex/server';
 import { type Infer, v } from 'convex/values';
 
-import type { DataModel, Doc, TableNames } from './_generated/dataModel';
-import type { QueryCtx } from './_generated/server';
+import type { DataModel, Doc, TableNames } from '../_generated/dataModel';
+import type { QueryCtx } from '../_generated/server';
 import { matchesWords, toTerms } from './words';
 
 // Pages of `browse`

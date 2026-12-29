@@ -3,15 +3,15 @@ import { ConvexError, type Infer, v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, internalAction, internalQuery } from './_generated/server';
-import { canOpenFile } from './access';
 import { attachFile, detachFile, detachFiles } from './attachments';
-import { obtainFileUrl } from './buckets';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation } from './functions';
-import { createNotification } from './notifier';
-import { emptyPage, getPage, mapPage, pageArgs } from './pages';
-import { getClientRecord, getRecord, verifyRecord } from './records';
 import { type ClientPost, type Post, type PostData, postsResult, postsStatus } from './schema';
-import { type ZernioPost, zernio } from './zernio';
+import { obtainFileUrl } from './services/buckets';
+import { type ZernioPost, zernio } from './services/zernio';
+import { canOpenFile } from './utils/access';
+import { createNotification } from './utils/notifier';
+import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
+import { getClientRecord, getRecord, verifyRecord } from './utils/records';
 
 const maxPublish = 30 * 60 * 1000;
 
@@ -144,6 +144,22 @@ export const create = adminMutation({
   }
 });
 
+// Networks Keep Published Ones
+export const remove = adminMutation({
+  args: {
+    id: v.id('posts')
+  },
+  handler: async (ctx, args) => {
+    // Verify Post
+    const post = await verifyRecord(ctx, 'posts', args.id);
+    if (post.status === 'publishing') throw new ConvexError('Post is being published.');
+
+    // Remove Post
+    await detachFiles(ctx, args.id);
+    await ctx.db.delete(args.id);
+  }
+});
+
 export const update = adminMutation({
   args: {
     ...contentArgs,
@@ -199,22 +215,6 @@ export const cancel = adminMutation({
 
     // Update Post
     await ctx.db.patch(args.id, { status: 'draft', updated: Date.now() });
-  }
-});
-
-// Networks Keep Published Ones
-export const remove = adminMutation({
-  args: {
-    id: v.id('posts')
-  },
-  handler: async (ctx, args) => {
-    // Verify Post
-    const post = await verifyRecord(ctx, 'posts', args.id);
-    if (post.status === 'publishing') throw new ConvexError('Post is being published.');
-
-    // Remove Post
-    await detachFiles(ctx, args.id);
-    await ctx.db.delete(args.id);
   }
 });
 

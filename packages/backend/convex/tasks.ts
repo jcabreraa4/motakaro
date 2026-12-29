@@ -3,9 +3,9 @@ import { v } from 'convex/values';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { emptyPage, getPage, mapPage, pageArgs } from './pages';
-import { getClerkRecord, getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { type ClientTask, type Task, tasksStatus } from './schema';
+import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
+import { getClerkRecord, getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
 
 const openStatuses = ['pending', 'ongoing'] as const;
 

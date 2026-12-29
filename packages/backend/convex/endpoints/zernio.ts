@@ -1,8 +1,8 @@
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { env } from '../env';
-import { verifyWebhook } from '../signer';
-import { zernio } from '../zernio';
+import { zernio } from '../services/zernio';
+import { verifyWebhook } from '../utils/signer';
 
 interface ZernioEvent {
   type: string;

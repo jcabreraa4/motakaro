@@ -1,9 +1,9 @@
 import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, internalMutation } from './functions';
-import { createNotification } from './notifier';
-import { getPage, pageArgs } from './pages';
-import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
+import { createNotification } from './utils/notifier';
+import { getPage, pageArgs } from './utils/pages';
+import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
 
 export const browse = adminQuery({
   args: pageArgs,

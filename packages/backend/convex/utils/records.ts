@@ -1,7 +1,7 @@
 import { ConvexError } from 'convex/values';
 
-import type { Doc } from './_generated/dataModel';
-import type { MutationCtx, QueryCtx } from './_generated/server';
+import type { Doc } from '../_generated/dataModel';
+import type { MutationCtx, QueryCtx } from '../_generated/server';
 
 // `get` or `verify` a Record
 

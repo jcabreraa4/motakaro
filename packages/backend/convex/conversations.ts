@@ -5,8 +5,8 @@ import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx } from './_generated/server';
 import { adminMutation, adminQuery, internalMutation, mutation } from './functions';
-import { getPage, pageArgs } from './pages';
-import { getRecord, verifyRecord } from './records';
+import { getPage, pageArgs } from './utils/pages';
+import { getRecord, verifyRecord } from './utils/records';
 
 // Conversations Limits
 

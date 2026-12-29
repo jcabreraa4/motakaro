@@ -3,8 +3,8 @@ import { Triggers } from 'convex-helpers/server/triggers';
 
 import type { DataModel, TableNames } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
-import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization, verifyIdentity } from './auth';
-import { derived, getChanges } from './derived';
+import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization, verifyIdentity } from './utils/auth';
+import { derived, getChanges } from './utils/derived';
 
 const triggers = new Triggers<DataModel>();
 

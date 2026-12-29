@@ -4,21 +4,25 @@ The database and the server of all the apps, in Convex.
 
 ## Structure
 
-- Each section has its file in `convex`, with the functions of the admins, the ones of the clients and the internal ones, in that order.
-- Each service that sends events has its file in `convex/http`.
+- Each section has its file, with the functions of the admins, the ones of the clients and the internal ones, in that order.
+- `convex` has the files with functions, whose names change if they are moved, and the settings, like `schema.ts` or `env.ts`.
+- `convex/services` has the client of each external service, and `convex/endpoints` receives the events that it sends. `http.ts` gives each endpoint its address.
+- `convex/utils` has what the sections share, always without Convex functions.
 - What the sections share has one place:
 
-| Need                                 | File                          |
-| ------------------------------------ | ----------------------------- |
-| Know who calls                       | `functions.ts`                |
-| Read a record by its id              | `records.ts`                  |
-| Know who opens a file or a thread    | `access.ts`                   |
-| Links and copies of the files        | `buckets.ts`                  |
-| List in parts, with search and order | `pages.ts`                    |
-| Fields that come from other fields   | `derived.ts`                  |
-| Notify the team or an organization   | `notifier.ts`                 |
-| Check the signature of an event      | `signer.ts`                   |
-| Short processes with AI              | `workflows.ts` and `steps.ts` |
+| Need                                  | File                                |
+| ------------------------------------- | ----------------------------------- |
+| Know who calls                        | `functions.ts`                      |
+| Attach a file to a record             | `attachments.ts`                    |
+| Read a record by its id               | `utils/records.ts`                  |
+| Know who opens a file, text or thread | `utils/access.ts`                   |
+| Links and copies of the files         | `services/buckets.ts`               |
+| List in parts, with search and order  | `utils/pages.ts`                    |
+| Compare texts without accents         | `utils/words.ts`                    |
+| Fields that come from other fields    | `utils/derived.ts`                  |
+| Notify the team or an organization    | `utils/notifier.ts`                 |
+| Check the signature of an event       | `utils/signer.ts`                   |
+| Short processes with AI               | `workflows.ts` and `utils/steps.ts` |
 
 ## Functions
 

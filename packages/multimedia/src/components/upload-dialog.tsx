@@ -9,7 +9,7 @@ import { Loader2Icon, PlusIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
-import { getUploadError } from '@workspace/backend/uploads';
+import { getUploadError } from '@workspace/backend/utils/uploads';
 import { RenderUpload, type UploadItem } from '@workspace/render/components/render-upload';
 import { Button } from '@workspace/ui/components/button';
 import { FileDropzone } from '@workspace/ui/components/custom/file-dropzone';

@@ -1,6 +1,6 @@
 import { parse } from 'papaparse';
 
-import { toWords } from '@workspace/backend/words';
+import { toWords } from '@workspace/backend/utils/words';
 
 export interface CsvFile {
   name: string;

@@ -3,12 +3,12 @@ import { ConvexError, v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import { formatFields, isRepeated, obtainCompany, verifyUnique } from './crm';
-import { type EnrichContact, startEnrichment } from './fullenrich';
 import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
-import { emptyPage, getPage, mapPage, pageArgs } from './pages';
-import { getRecord, getSharedRecord, verifyRecord, verifySharedRecord } from './records';
 import { type Person, peopleStatus } from './schema';
+import { type EnrichContact, startEnrichment } from './services/fullenrich';
+import { formatFields, isRepeated, obtainCompany, verifyUnique } from './utils/crm';
+import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
+import { getRecord, getSharedRecord, verifyRecord, verifySharedRecord } from './utils/records';
 
 const maxSearch = 15 * 60 * 1000;
 

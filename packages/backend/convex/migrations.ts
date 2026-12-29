@@ -2,8 +2,8 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import type { TableNames } from './_generated/dataModel';
-import { derived, getChanges } from './derived';
 import { internalMutation } from './functions';
+import { derived, getChanges } from './utils/derived';
 
 const tables = Object.keys(derived) as TableNames[];
 

@@ -1,7 +1,7 @@
 import { ConvexError } from 'convex/values';
 
-import { env as deployment } from './_generated/server';
-import { env } from './env';
+import { env as deployment } from '../_generated/server';
+import { env } from '../env';
 
 // Charged Only When Found
 const enrichFields = { email: 'contact.work_emails', phone: 'contact.phones' };

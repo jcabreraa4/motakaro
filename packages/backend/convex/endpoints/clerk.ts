@@ -3,10 +3,10 @@ import { Infer } from 'convex/values';
 
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
-import { clerk } from '../clerk';
 import { env } from '../env';
 import { membershipsRole, organizationsPlan } from '../schema';
-import { verifyWebhook } from '../signer';
+import { clerk } from '../services/clerk';
+import { verifyWebhook } from '../utils/signer';
 
 type MembershipsRole = Infer<typeof membershipsRole>;
 type OrganizationsPlan = Infer<typeof organizationsPlan>;

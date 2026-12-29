@@ -1,7 +1,7 @@
 import { ConvexError } from 'convex/values';
 
-import type { Doc, Id } from './_generated/dataModel';
-import type { MutationCtx } from './_generated/server';
+import type { Doc, Id } from '../_generated/dataModel';
+import type { MutationCtx } from '../_generated/server';
 import { toWords } from './words';
 
 // Unique per Organization

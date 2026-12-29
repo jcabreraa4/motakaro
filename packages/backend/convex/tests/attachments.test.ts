@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
 import type { Id } from '../_generated/dataModel';
-import { buckets } from '../buckets';
+import { buckets } from '../services/buckets';
 import { asAdmin, asClient, createTestBackend, firstPage } from './test.setup';
 import type { TestBackend } from './test.setup';
 

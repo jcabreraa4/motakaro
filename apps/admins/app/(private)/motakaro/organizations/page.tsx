@@ -2,7 +2,7 @@
 
 import { Building2Icon, PlusIcon } from 'lucide-react';
 
-import { matchesWords, toWords } from '@workspace/backend/words';
+import { matchesWords, toWords } from '@workspace/backend/utils/words';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { useParams } from '@workspace/layout/hooks/use-params';
 import { Button } from '@workspace/ui/components/button';

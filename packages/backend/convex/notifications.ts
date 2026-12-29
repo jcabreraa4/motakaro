@@ -3,9 +3,9 @@ import { v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { emptyPage, getPage, pageArgs } from './pages';
-import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { notificationsKind } from './schema';
+import { emptyPage, getPage, pageArgs } from './utils/pages';
+import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
 
 const maxRecent = 8;
 

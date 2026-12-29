@@ -3,9 +3,9 @@ import { ConvexError, v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
-import { canOpenThread, verifyOwner } from './access';
 import { copyFiles, detachFiles } from './attachments';
 import { internalMutation, mutation } from './functions';
+import { canOpenThread, verifyOwner } from './utils/access';
 
 // Eve Limit
 const maxAge = 30 * 24 * 60 * 60 * 1000;
@@ -117,6 +117,19 @@ export const upsert = mutation({
   }
 });
 
+export const remove = mutation({
+  args: {
+    sessionId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Obtain Thread
+    const thread = await findOwned(ctx, args.sessionId);
+
+    // Remove Thread
+    await removeThread(ctx, thread._id);
+  }
+});
+
 export const update = mutation({
   args: {
     sessionId: v.string(),
@@ -134,19 +147,6 @@ export const update = mutation({
       ...(args.starred !== undefined ? { starred: args.starred } : {}),
       ...(args.shared !== undefined ? { shared: args.shared } : {})
     });
-  }
-});
-
-export const remove = mutation({
-  args: {
-    sessionId: v.string()
-  },
-  handler: async (ctx, args) => {
-    // Obtain Thread
-    const thread = await findOwned(ctx, args.sessionId);
-
-    // Remove Thread
-    await removeThread(ctx, thread._id);
   }
 });
 

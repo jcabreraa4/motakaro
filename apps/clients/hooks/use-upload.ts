@@ -2,7 +2,7 @@ import { useUploadFile } from '@convex-dev/r2/react';
 import { useMutation } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { getUploadError } from '@workspace/backend/uploads';
+import { getUploadError } from '@workspace/backend/utils/uploads';
 
 // Save in the Library
 export function useUpload() {

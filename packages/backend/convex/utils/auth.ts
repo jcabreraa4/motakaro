@@ -1,8 +1,8 @@
 import type { UserIdentity } from 'convex/server';
 import { ConvexError } from 'convex/values';
 
-import { ActionCtx, MutationCtx, QueryCtx } from './_generated/server';
-import { env } from './env';
+import { ActionCtx, MutationCtx, QueryCtx } from '../_generated/server';
+import { env } from '../env';
 import { verifyClerkRecord } from './records';
 
 export const adminsIssuer = env.CLERK_ADMINS_JWT_DOMAIN;

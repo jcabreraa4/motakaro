@@ -1,12 +1,12 @@
 import { v } from 'convex/values';
 
 import { query } from './_generated/server';
-import { getClientAuth, verifyClientAuth } from './auth';
-import { clerk } from './clerk';
 import { adminAction, adminMutation, adminQuery, clientQuery, internalMutation, mutation } from './functions';
-import { getPage, pageArgs } from './pages';
-import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 import { usersLocation, usersPermission } from './schema';
+import { clerk } from './services/clerk';
+import { getClientAuth, verifyClientAuth } from './utils/auth';
+import { getPage, pageArgs } from './utils/pages';
+import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
 
 export const browse = adminQuery({
   args: pageArgs,

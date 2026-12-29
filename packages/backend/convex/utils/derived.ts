@@ -3,8 +3,8 @@ import { type Value, compareValues } from 'convex/values';
 import { isNext } from '@workspace/meetings/utils/is-next';
 import { extractType } from '@workspace/render/utils/extract-type';
 
-import type { Doc, Id, TableNames } from './_generated/dataModel';
-import type { QueryCtx } from './_generated/server';
+import type { Doc, Id, TableNames } from '../_generated/dataModel';
+import type { QueryCtx } from '../_generated/server';
 import { toWords } from './words';
 
 const lastWords = '\uffff'; // Empty Values Go Last

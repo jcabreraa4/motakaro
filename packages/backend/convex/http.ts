@@ -1,9 +1,9 @@
 import { httpRouter } from 'convex/server';
 
-import { calcomSync } from './http/calcom';
-import { clerkAdmins, clerkClients } from './http/clerk';
-import { fullenrichSync } from './http/fullenrich';
-import { zernioSync } from './http/zernio';
+import { calcomSync } from './endpoints/calcom';
+import { clerkAdmins, clerkClients } from './endpoints/clerk';
+import { fullenrichSync } from './endpoints/fullenrich';
+import { zernioSync } from './endpoints/zernio';
 
 const http = httpRouter();
 

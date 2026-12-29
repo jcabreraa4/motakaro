@@ -4,9 +4,9 @@ import { Output, generateText } from 'ai';
 import { ConvexError } from 'convex/values';
 import type { z } from 'zod';
 
-import { components } from './_generated/api';
-import type { ActionCtx } from './_generated/server';
-import { env } from './env';
+import { components } from '../_generated/api';
+import type { ActionCtx } from '../_generated/server';
+import { env } from '../env';
 
 // Steps That the Workflows Combine
 

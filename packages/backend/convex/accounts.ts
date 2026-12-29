@@ -3,10 +3,10 @@ import { ConvexError, v } from 'convex/values';
 import { api, internal } from './_generated/api';
 import { env, internalQuery } from './_generated/server';
 import { getAccess, internalMutation, sharedAction, sharedQuery } from './functions';
-import { createNotification } from './notifier';
-import { getSharedRecord, verifyRecord } from './records';
 import { type Account, accountsPlatform } from './schema';
-import { zernio } from './zernio';
+import { zernio } from './services/zernio';
+import { createNotification } from './utils/notifier';
+import { getSharedRecord, verifyRecord } from './utils/records';
 
 // One Profile per Organization
 const motakaro = `motakaro-${env.CONVEX_SITE_URL}`;

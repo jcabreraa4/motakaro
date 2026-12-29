@@ -2,12 +2,12 @@ import { isClerkAPIResponseError } from '@clerk/backend/errors';
 import { ConvexError, type Infer, v } from 'convex/values';
 
 import { internalAction, query } from './_generated/server';
-import { getClientAuth } from './auth';
-import { clerk } from './clerk';
 import { adminAction, adminMutation, adminQuery, internalMutation } from './functions';
-import { createNotification } from './notifier';
-import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './records';
 import { organizationsPlan } from './schema';
+import { clerk } from './services/clerk';
+import { getClientAuth } from './utils/auth';
+import { createNotification } from './utils/notifier';
+import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
 
 function toName(plan: Infer<typeof organizationsPlan>) {
   return plan.charAt(0).toUpperCase() + plan.slice(1);

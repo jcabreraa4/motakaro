@@ -1,4 +1,4 @@
-import { env } from './env';
+import { env } from '../env';
 
 export async function signText(text: string, secret = env.CALCOM_WEBHOOK_SECRET, hash = 'SHA-256') {
   const encoder = new TextEncoder();

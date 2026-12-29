@@ -3,7 +3,7 @@ import { useMutation } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
-import { getUploadError } from '@workspace/backend/uploads';
+import { getUploadError } from '@workspace/backend/utils/uploads';
 
 // Save in the Library
 export function useUpload(organizationId?: Id<'organizations'>) {

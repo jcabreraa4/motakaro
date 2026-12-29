@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
-import { maxUploadSize } from '../uploads';
+import { maxUploadSize } from '../utils/uploads';
 import { asAdmin, asClient, createTestBackend, deriveRecords, firstPage } from './test.setup';
 import type { TestBackend } from './test.setup';
 

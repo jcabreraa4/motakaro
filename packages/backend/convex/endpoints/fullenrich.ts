@@ -1,8 +1,8 @@
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
 import { env } from '../env';
-import type { EnrichResult } from '../fullenrich';
-import { signText } from '../signer';
+import type { EnrichResult } from '../services/fullenrich';
+import { signText } from '../utils/signer';
 
 // FullEnrich Sync (/fullenrich-sync)
 

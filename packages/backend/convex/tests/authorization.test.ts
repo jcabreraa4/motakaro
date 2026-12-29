@@ -11,7 +11,7 @@ interface PublicFunction {
   _handler: (ctx: object, args: object) => Promise<unknown>; // Without Its Validators
 }
 
-const modules = import.meta.glob<Record<string, PublicFunction | undefined>>(['../*.ts', '!../convex.config.ts'], { eager: true });
+const modules = import.meta.glob<Record<string, PublicFunction | undefined>>(['../**/*.ts', '!../_generated/**', '!../tests/**', '!../convex.config.ts'], { eager: true });
 
 // Functions That Accept the Person
 async function listOpen(person: Pick<TestBackend, 'run'>) {

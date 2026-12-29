@@ -1,9 +1,9 @@
 import { v } from 'convex/values';
 
-import { clerk } from './clerk';
 import { adminAction, adminQuery, internalMutation } from './functions';
-import { getClerkRecord, getRecord, verifyClerkRecord } from './records';
 import { membershipsRole } from './schema';
+import { clerk } from './services/clerk';
+import { getClerkRecord, getRecord, verifyClerkRecord } from './utils/records';
 
 export const list = adminQuery({
   args: {

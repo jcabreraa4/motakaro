@@ -1,10 +1,10 @@
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import { findCompany, formatFields, isRepeated, verifyUnique } from './crm';
 import { sharedMutation, sharedQuery } from './functions';
-import { getPage, pageArgs } from './pages';
-import { getSharedRecord, verifySharedRecord } from './records';
+import { findCompany, formatFields, isRepeated, verifyUnique } from './utils/crm';
+import { getPage, pageArgs } from './utils/pages';
+import { getSharedRecord, verifySharedRecord } from './utils/records';
 
 const fields = {
   note: v.optional(v.string()),

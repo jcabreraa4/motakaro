@@ -1,9 +1,9 @@
 import { ConvexError, v } from 'convex/values';
 
-import { clerk } from './clerk';
 import { adminAction, adminQuery, internalMutation } from './functions';
-import { getClerkRecord, verifyClerkRecord } from './records';
 import { membershipsRole } from './schema';
+import { clerk } from './services/clerk';
+import { getClerkRecord, verifyClerkRecord } from './utils/records';
 
 export const list = adminQuery({
   args: {
@@ -29,6 +29,17 @@ export const list = adminQuery({
   }
 });
 
+export const remove = adminAction({
+  args: {
+    clientClerkId: v.string(),
+    organizationClerkId: v.string()
+  },
+  handler: async (ctx, args) => {
+    // Remove Membership
+    await clerk.organizations.deleteOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId });
+  }
+});
+
 // Synced by Webhook
 export const update = adminAction({
   args: {
@@ -39,17 +50,6 @@ export const update = adminAction({
   handler: async (ctx, args) => {
     // Update Membership
     await clerk.organizations.updateOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId, role: args.role });
-  }
-});
-
-export const remove = adminAction({
-  args: {
-    clientClerkId: v.string(),
-    organizationClerkId: v.string()
-  },
-  handler: async (ctx, args) => {
-    // Remove Membership
-    await clerk.organizations.deleteOrganizationMembership({ organizationId: args.organizationClerkId, userId: args.clientClerkId });
   }
 });
 

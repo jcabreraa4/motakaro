@@ -1,7 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
-import { matchesWords, toWords } from '@workspace/backend/words';
+import { matchesWords, toWords } from '@workspace/backend/utils/words';
 import { localDay } from '@workspace/records/utils/fields';
 import { type Workspace, getSection } from '@workspace/records/workspace';
 

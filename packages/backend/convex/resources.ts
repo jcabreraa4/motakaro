@@ -3,11 +3,11 @@ import { v } from 'convex/values';
 import { components } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
-import { obtainFileUrl } from './buckets';
 import { adminMutation, adminQuery } from './functions';
-import { getPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
-import { getRecord, verifyRecord } from './records';
+import { obtainFileUrl } from './services/buckets';
+import { getPage, pageArgs } from './utils/pages';
+import { getRecord, verifyRecord } from './utils/records';
 
 function findSlug(ctx: QueryCtx | MutationCtx, slug: string) {
   return ctx.db

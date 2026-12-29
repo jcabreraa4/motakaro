@@ -3,11 +3,11 @@ import { v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
-import { canOpenTarget } from './access';
-import { verifyIdentity } from './auth';
 import { internalMutation, mutation } from './functions';
-import { verifyClerkRecord } from './records';
 import { cursorsTarget } from './schema';
+import { canOpenTarget } from './utils/access';
+import { verifyIdentity } from './utils/auth';
+import { verifyClerkRecord } from './utils/records';
 
 type Target = Doc<'cursors'>['target'];
 

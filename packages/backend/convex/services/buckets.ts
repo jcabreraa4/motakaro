@@ -3,9 +3,9 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { R2 } from '@convex-dev/r2';
 import { ConvexError } from 'convex/values';
 
-import { components } from './_generated/api';
-import type { Doc } from './_generated/dataModel';
-import { env } from './env';
+import { components } from '../_generated/api';
+import type { Doc } from '../_generated/dataModel';
+import { env } from '../env';
 
 const urlWindow = 12 * 60 * 60;
 

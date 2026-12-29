@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
-import { createToken } from '../signer';
+import { createToken } from '../utils/signer';
 import { asAdmin, asClient, createTestBackend } from './test.setup';
 import type { TestBackend } from './test.setup';
 

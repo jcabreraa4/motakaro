@@ -3,14 +3,14 @@ import { ConvexError, type Infer, v } from 'convex/values';
 import { api, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx } from './_generated/server';
-import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './calcom';
 import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
-import { createNotification } from './notifier';
-import { emptyPage, getPage, mapPage, pageArgs } from './pages';
 import { listRecordings, obtainTranscript } from './recordings';
-import { getClientRecord, getRecord, verifyMeeting, verifyRecord } from './records';
 import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
-import { createToken } from './signer';
+import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './services/calcom';
+import { createNotification } from './utils/notifier';
+import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
+import { getClientRecord, getRecord, verifyMeeting, verifyRecord } from './utils/records';
+import { createToken } from './utils/signer';
 
 // Booking Arguments
 

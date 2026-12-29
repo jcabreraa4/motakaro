@@ -5,14 +5,14 @@ import { ConvexError, v } from 'convex/values';
 import { api, components, internal } from './_generated/api';
 import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
-import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './access';
 import { attachFile, detachFile, getAttachment } from './attachments';
-import { buckets, copyObject, obtainDownloadUrl, obtainFileUrl } from './buckets';
 import { adminAction, adminMutation, adminQuery, clientMutation, clientQuery, internalMutation, mutation } from './functions';
-import { emptyPage, getPage, mapPage, pageArgs } from './pages';
-import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
 import { attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
-import { getUploadError } from './uploads';
+import { buckets, copyObject, obtainDownloadUrl, obtainFileUrl } from './services/buckets';
+import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './utils/access';
+import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
+import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
+import { getUploadError } from './utils/uploads';
 
 // Waits Longer Each Time
 const retrier = new ActionRetrier(components.actionRetrier, { initialBackoffMs: 10_000, base: 4 });

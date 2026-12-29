@@ -3,10 +3,9 @@ import { ConvexError } from 'convex/values';
 
 import { components } from './_generated/api';
 import { DataModel, type Doc, type Id } from './_generated/dataModel';
-import { MutationCtx, QueryCtx } from './_generated/server';
+import type { MutationCtx } from './_generated/server';
 import { detachFiles, updateFiles } from './attachments';
-import { verifyClientOrganization, verifyIdentity } from './auth';
-import { verifyClientRecord } from './records';
+import { verifyText } from './utils/access';
 
 export const prosemirror = new ProsemirrorSync(components.prosemirrorSync);
 
@@ -16,20 +15,6 @@ export async function removeContent(ctx: MutationCtx, id: Id<'documents'> | Id<'
 
   // Remove Files
   await detachFiles(ctx, id);
-}
-
-export async function verifyAccess(ctx: QueryCtx | MutationCtx, id: string) {
-  // Verify Identity
-  const { issuer } = await verifyIdentity(ctx);
-
-  // Filter Clients
-  if (issuer === 'admins') return;
-
-  // Verify Organization
-  const organization = await verifyClientOrganization(ctx);
-
-  // Verify Document
-  await verifyClientRecord({ ...ctx, organization }, 'documents', id);
 }
 
 // Before Saving the Snapshot
@@ -42,8 +27,8 @@ export async function updateRecord(ctx: MutationCtx, record: Doc<'documents'> | 
 }
 
 export const { getSnapshot, submitSnapshot, latestVersion, getSteps, submitSteps } = prosemirror.syncApi<DataModel>({
-  checkRead: verifyAccess,
-  checkWrite: verifyAccess,
+  checkRead: verifyText,
+  checkWrite: verifyText,
   pruneSnapshots: true, // Not by Default
   onSnapshot: async (ctx, id, snapshot) => {
     // Obtain Document or Resource

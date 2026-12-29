@@ -1,8 +1,8 @@
 import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, internalMutation } from './functions';
-import { getClerkRecord, verifyClerkRecord } from './records';
 import { usersLocation, usersPermission } from './schema';
+import { getClerkRecord, verifyClerkRecord } from './utils/records';
 
 export const list = adminQuery({
   args: {

@@ -2,7 +2,7 @@ import { ConvexError, v } from 'convex/values';
 import { z } from 'zod';
 
 import { sharedAction } from './functions';
-import { askModel, readPage } from './steps';
+import { askModel, readPage } from './utils/steps';
 
 // Short Processes With AI
 

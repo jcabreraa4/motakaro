@@ -1,6 +1,6 @@
 import { internal } from '../_generated/api';
 import { httpAction } from '../_generated/server';
-import { signText, verifyToken } from '../signer';
+import { signText, verifyToken } from '../utils/signer';
 
 type CalcomTrigger = 'BOOKING_CREATED' | 'BOOKING_RESCHEDULED' | 'BOOKING_CANCELLED' | 'BOOKING_REJECTED' | 'MEETING_STARTED' | 'MEETING_ENDED' | 'RECORDING_READY' | 'RECORDING_TRANSCRIPTION_GENERATED';
 

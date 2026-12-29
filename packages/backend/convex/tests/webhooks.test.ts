@@ -2,7 +2,7 @@ import { Trigger } from '@trigger.dev/convex';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { api, internal } from '../_generated/api';
-import { createToken } from '../signer';
+import { createToken } from '../utils/signer';
 import { asAdmin, asClient, createTestBackend, firstPage, testEnv } from './test.setup';
 import type { TestBackend } from './test.setup';
 

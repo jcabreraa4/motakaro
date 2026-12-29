@@ -1,7 +1,7 @@
 import { ConvexError, type Infer } from 'convex/values';
 
-import { env } from './env';
-import type { meetingsActor } from './schema';
+import { env } from '../env';
+import type { meetingsActor } from '../schema';
 
 type MeetingsActor = Infer<typeof meetingsActor>;
 

@@ -1,9 +1,9 @@
 import { v } from 'convex/values';
 
 import { adminMutation, adminQuery, clientMutation, clientQuery } from './functions';
-import { emptyPage, getPage, pageArgs } from './pages';
 import { removeContent } from './prosemirror';
-import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './records';
+import { emptyPage, getPage, pageArgs } from './utils/pages';
+import { getClientRecord, getRecord, verifyClientRecord, verifyRecord } from './utils/records';
 
 export const browse = adminQuery({
   args: {

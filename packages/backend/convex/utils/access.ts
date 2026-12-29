@@ -1,9 +1,9 @@
 import { ConvexError } from 'convex/values';
 
-import type { Doc } from './_generated/dataModel';
-import type { MutationCtx, QueryCtx } from './_generated/server';
+import type { Doc } from '../_generated/dataModel';
+import type { MutationCtx, QueryCtx } from '../_generated/server';
 import { verifyClientOrganization, verifyIdentity } from './auth';
-import { isVisible } from './records';
+import { isVisible, verifyClientRecord } from './records';
 
 const uuidPattern = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
@@ -48,6 +48,21 @@ export async function canOpenFile(ctx: QueryCtx | MutationCtx, file: Doc<'multim
     .collect();
   const opened = await Promise.all(attachments.map(({ target }) => canOpenTarget(ctx, target, file)));
   return opened.includes(true);
+}
+
+// Resources Only for Admins
+export async function verifyText(ctx: QueryCtx | MutationCtx, id: string) {
+  // Verify Identity
+  const { issuer } = await verifyIdentity(ctx);
+
+  // Filter Clients
+  if (issuer === 'admins') return;
+
+  // Verify Organization
+  const organization = await verifyClientOrganization(ctx);
+
+  // Verify Document
+  await verifyClientRecord({ ...ctx, organization }, 'documents', id);
 }
 
 // Clients Have a Prefix

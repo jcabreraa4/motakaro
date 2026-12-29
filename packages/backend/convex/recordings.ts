@@ -7,9 +7,9 @@ import { components, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { attachFile } from './attachments';
-import { buckets, obtainFileUrl } from './buckets';
 import { internalMutation } from './functions';
-import { verifyMeeting, verifyRecord } from './records';
+import { buckets, obtainFileUrl } from './services/buckets';
+import { verifyMeeting, verifyRecord } from './utils/records';
 
 // Too Large for Convex
 const trigger: Trigger = new Trigger(components.trigger, { onComplete: internal.recordings.internalCreate });
