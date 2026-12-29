@@ -357,9 +357,6 @@ export default defineSchema({
     clientVisible: v.boolean(),
     clientStarred: v.boolean(),
 
-    // Additional Columns
-    content: v.optional(v.string()), // Emptied, Removed Later
-
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),
 
@@ -594,9 +591,6 @@ export default defineSchema({
 
     starred: v.boolean(),
     updated: v.number(),
-
-    // Additional Columns
-    content: v.optional(v.string()), // Emptied, Removed Later
 
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string())
