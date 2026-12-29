@@ -24,6 +24,19 @@ export async function listRecordings(ctx: QueryCtx, meetingId: Id<'meetings'>) {
   return await Promise.all(files.filter((file) => file !== null).map(obtainFileUrl));
 }
 
+async function listTranscripts(ctx: QueryCtx, meetingId: Id<'meetings'>) {
+  return await ctx.db
+    .query('transcripts')
+    .withIndex('by_meetingId', (q) => q.eq('meetingId', meetingId))
+    .collect();
+}
+
+// Too Long for the Lists
+export async function obtainTranscript(ctx: QueryCtx, meetingId: Id<'meetings'>) {
+  const transcripts = await listTranscripts(ctx, meetingId);
+  return transcripts.map(({ content }) => content).join('\n\n');
+}
+
 // Internal Mutations
 
 export const internalSave = internalMutation({
@@ -76,10 +89,13 @@ export const internalTranscribe = internalMutation({
   },
   handler: async (ctx, args) => {
     // Obtain Meeting
-    const { _id, transcript = '' } = await verifyMeeting(ctx, args.calcomId);
-    if (transcript.includes(args.transcript)) return; // Sent Twice
+    const meeting = await verifyMeeting(ctx, args.calcomId);
 
-    // Update Meeting
-    await ctx.db.patch(_id, { transcript: `${transcript}\n\n${args.transcript}`.trim(), updated: Date.now() });
+    // Check Transcripts
+    const transcripts = await listTranscripts(ctx, meeting._id);
+    if (transcripts.some(({ content }) => content === args.transcript)) return; // Sent Twice
+
+    // Create Transcript
+    await ctx.db.insert('transcripts', { meetingId: meeting._id, content: args.transcript, updated: Date.now() });
   }
 });

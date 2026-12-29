@@ -34,14 +34,14 @@ export interface Filters {
 }
 
 // Methods Accept Any Section
-export interface Section<T extends RecordData = RecordData, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
+export interface Section<T extends RecordData = RecordData, D extends T = T, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
   hasSearch?: boolean; // Searched by the Backend
   hasSharedNote?: boolean; // The Clients Also See It
   list(ctx: RecordsContext, filters: Filters): Promise<T[]>;
-  get(access: Access, id: string): Promise<T | null | undefined>;
+  get(access: Access, id: string): Promise<D | null | undefined>; // Can Have More Details
   toRow(record: T, ctx: RecordsContext): Row;
-  read?(ctx: RecordsContext, record: T): Promise<object>; // Too Long for a List
+  read?(ctx: RecordsContext, record: D): Promise<object>; // Too Long for a List
   create?: {
     input: C;
     isSensitive?(data: z.infer<C>): boolean;
@@ -65,7 +65,7 @@ export interface Workspace {
 }
 
 // Keeps the Types
-export function defineSection<T extends RecordData, C extends z.ZodObject, U extends z.ZodObject>(section: Section<T, C, U>) {
+export function defineSection<T extends RecordData, D extends T, C extends z.ZodObject, U extends z.ZodObject>(section: Section<T, D, C, U>) {
   return section;
 }
 

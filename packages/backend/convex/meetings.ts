@@ -7,7 +7,7 @@ import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './ca
 import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
 import { createNotification } from './notifier';
 import { emptyPage, getPage, mapPage, pageArgs } from './pages';
-import { listRecordings } from './recordings';
+import { listRecordings, obtainTranscript } from './recordings';
 import { getClientRecord, getRecord, verifyMeeting, verifyRecord } from './records';
 import { type Client, type ClientMeeting, type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { createToken } from './signer';
@@ -68,11 +68,6 @@ async function listMeetings(ctx: QueryCtx, { range, organizationId }: ListArgs) 
   return meetings.flat();
 }
 
-// Transcripts Are Too Long
-function toItem(meeting: Meeting): Meeting {
-  return { ...meeting, transcript: undefined };
-}
-
 // Convex Drops Undefined Fields
 function toClient(meeting: Meeting): ClientMeeting {
   const visible = { ...meeting, note: undefined, starred: undefined, attribution: undefined, actor: undefined }; // Internal Fields
@@ -123,8 +118,7 @@ export const browse = adminQuery({
   },
   handler: async (ctx, { status, organizationId, ...args }) => {
     // Return Meetings
-    const meetings = await getPage(ctx, 'meetings', args, { scope: organizationId ? { organizationId } : {}, filter: { status }, order: organizationId ? 'position' : 'starred_position' });
-    return await mapPage(meetings, toItem);
+    return await getPage(ctx, 'meetings', args, { scope: organizationId ? { organizationId } : {}, filter: { status }, order: organizationId ? 'position' : 'starred_position' });
   }
 });
 
@@ -136,7 +130,7 @@ export const list = adminQuery({
   },
   handler: async (ctx, { clientId, ...args }) => {
     // Obtain Meetings
-    const meetings = (await listMeetings(ctx, args)).map(toItem);
+    const meetings = await listMeetings(ctx, args);
     if (!clientId) return meetings;
 
     // Return Client Meetings
@@ -162,7 +156,7 @@ export const get = adminQuery({
         : null;
 
     // Return Meeting
-    return meeting && { ...meeting, recordings: await listRecordings(ctx, meeting._id) };
+    return meeting && { ...meeting, transcript: await obtainTranscript(ctx, meeting._id), recordings: await listRecordings(ctx, meeting._id) };
   }
 });
 
@@ -248,7 +242,7 @@ export const clientBrowse = clientQuery({
 
     // Return Meetings
     const meetings = await getPage(ctx, 'meetings', args, { scope: { organizationId: ctx.organization._id }, order: 'position' });
-    return await mapPage(meetings, (meeting) => toClient(toItem(meeting)));
+    return await mapPage(meetings, toClient);
   }
 });
 
@@ -261,7 +255,7 @@ export const clientList = clientQuery({
 
     // Return Meetings
     const meetings = await listMeetings(ctx, { range, organizationId: ctx.organization._id });
-    return meetings.map((meeting) => toClient(toItem(meeting)));
+    return meetings.map(toClient);
   }
 });
 
@@ -274,7 +268,7 @@ export const clientGet = clientQuery({
     const meeting = await getClientRecord(ctx, 'meetings', args.id);
 
     // Return Meeting
-    return meeting && { ...toClient(meeting), recordings: await listRecordings(ctx, meeting._id) };
+    return meeting && { ...toClient(meeting), transcript: await obtainTranscript(ctx, meeting._id), recordings: await listRecordings(ctx, meeting._id) };
   }
 });
 

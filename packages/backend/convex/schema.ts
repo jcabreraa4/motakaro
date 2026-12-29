@@ -201,8 +201,6 @@ export default defineSchema({
     cancellation: v.optional(v.string()),
     rejection: v.optional(v.string()),
 
-    transcript: v.optional(v.string()), // The Recordings Are Attachments
-
     // Derived Columns, From `derived.ts`
     words: v.optional(v.string()),
     organizationWords: v.optional(v.string()),
@@ -222,6 +220,15 @@ export default defineSchema({
     .index('by_organizationId_status', ['organizationId', 'status'])
     .index('by_organizationId_position', ['organizationId', 'position'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId'] }),
+
+  // Meeting Transcripts
+  transcripts: defineTable({
+    // Primary Columns
+    meetingId: v.id('meetings'),
+    content: v.string(),
+
+    updated: v.number()
+  }).index('by_meetingId', ['meetingId']),
 
   // Organization Notifications
   notifications: defineTable({
