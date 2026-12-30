@@ -1,7 +1,7 @@
-import { type ChangeEvent, type ClipboardEvent, useRef } from 'react';
+import { type ClipboardEvent, useRef } from 'react';
 
 import type { UseEveAgentReturn } from 'eve/react';
-import { PlusIcon, SendHorizontalIcon, SquareIcon } from 'lucide-react';
+import { SendHorizontalIcon, SquareIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { AgentsPermission, type Permission } from '@workspace/agents/components/agents-permission';
@@ -17,6 +17,7 @@ import { readFile } from '@workspace/agents/utils/read-file';
 import type { Branch } from '@workspace/agents/utils/thread-branch';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { AttachmentGroup } from '@workspace/ui/components/attachment';
+import { AttachButton } from '@workspace/ui/components/custom/attach-button';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
 
 interface AgentsInputProps {
@@ -30,7 +31,6 @@ interface AgentsInputProps {
 
 export function AgentsInput({ agent, branch, permission, onPermission, onSend, onTranscribe }: AgentsInputProps) {
   const { input, setInput, files, setFiles } = useAgents();
-  const fileRef = useRef<HTMLInputElement>(null);
   const writtenRef = useRef('');
 
   const { status, levels, start, stop } = useRecorder({ onTranscribe, onText: handleText });
@@ -39,20 +39,13 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
   const isBusy = agent.status === 'busy' || agent.status === 'resuming';
   const disabled = isBusy || status === 'loading' || (!isRecording && !input.trim() && files.length === 0);
 
-  function addFiles(selected: File[]) {
+  function handleFiles(selected: File[]) {
     // Check Types
     const allowed = selected.filter((file) => fileLimits.types.includes(file.type));
     if (allowed.length < selected.length) toast.error('Only images, PDFs and audios.');
 
     // Insert Files
-    setFiles([...files, ...allowed]);
-  }
-
-  function handleFiles(e: ChangeEvent<HTMLInputElement>) {
-    addFiles(Array.from(e.target.files ?? []));
-
-    // Reset Input
-    e.target.value = '';
+    setFiles([...useAgentsStore.getState().files, ...allowed]);
   }
 
   // Text Before Pictures
@@ -61,7 +54,7 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
     if (pasted.length === 0 || e.clipboardData.getData('text/plain')) return;
 
     e.preventDefault();
-    addFiles(pasted);
+    handleFiles(pasted);
   }
 
   async function sendMessage(input: string, files: File[]) {
@@ -111,14 +104,6 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
 
   return (
     <InputGroup>
-      <input
-        multiple
-        type="file"
-        ref={fileRef}
-        className="hidden"
-        accept={fileLimits.types.join(',')}
-        onChange={handleFiles}
-      />
       {files.length > 0 && (
         <InputGroupAddon align="block-start">
           <AttachmentGroup>
@@ -151,14 +136,10 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
         className="flex justify-between"
       >
         <div className="flex gap-2">
-          <InputGroupButton
-            size="icon-sm"
-            variant="outline"
-            aria-label="Attach Files"
-            onClick={() => fileRef.current?.click()}
-          >
-            <PlusIcon />
-          </InputGroupButton>
+          <AttachButton
+            types={fileLimits.types}
+            onSelect={handleFiles}
+          />
           <AgentsPermission
             permission={permission}
             onPermission={onPermission}

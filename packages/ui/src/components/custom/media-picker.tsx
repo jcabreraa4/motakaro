@@ -4,6 +4,7 @@ import { CameraIcon, EyeOffIcon, FileTextIcon, PlayIcon, UploadIcon } from 'luci
 
 import { Button } from '@workspace/ui/components/button';
 import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/load-more';
+import { PhotoInput } from '@workspace/ui/components/custom/photo-input';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/components/popover';
 import { cn } from '@workspace/ui/lib/utils';
@@ -40,7 +41,7 @@ function isMedia(type: string) {
 // Upload or Choose
 export function MediaPicker({ files, pages, types = ['image/', 'video/'], hasCamera, onOpen, onUpload, onError, onSelect, renderTrigger }: MediaPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const cameraRef = useRef<HTMLInputElement>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -86,17 +87,13 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], hasCam
         />
         {hasCamera && (
           <>
-            <input
-              ref={cameraRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={(e) => handleUpload(e.target.files?.[0])}
-              className="hidden"
+            <PhotoInput
+              ref={photoRef}
+              onPhoto={handleUpload}
             />
             <Button
               variant="outline"
-              onClick={() => cameraRef.current?.click()}
+              onClick={() => photoRef.current?.click()}
               className="xl:hidden"
             >
               <CameraIcon />

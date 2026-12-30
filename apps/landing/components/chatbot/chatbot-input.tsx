@@ -1,12 +1,13 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 import type { UseChatHelpers } from '@ai-sdk/react';
 import type { ChatStatus, UIMessage } from 'ai';
-import { FileTextIcon, PlusIcon, SendHorizontalIcon, XIcon } from 'lucide-react';
+import { FileTextIcon, SendHorizontalIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentMedia, AttachmentTitle } from '@workspace/ui/components/attachment';
+import { AttachButton } from '@workspace/ui/components/custom/attach-button';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@workspace/ui/components/input-group';
 import { Spinner } from '@workspace/ui/components/spinner';
 
@@ -18,12 +19,20 @@ interface ChatbotInputProps {
 }
 
 export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState('');
   const [files, setFiles] = useState<File[]>([]);
 
   const isBusy = status === 'submitted' || status === 'streaming';
   const disabled = isBusy || (!input.trim() && files.length === 0);
+
+  function handleFiles(selected: File[]) {
+    // Check Types
+    const allowed = selected.filter((file) => chatbotLimits.fileTypes.includes(file.type));
+    if (allowed.length < selected.length) toast.error('Only images and PDFs.');
+
+    // Insert Files
+    setFiles((current) => [...current, ...allowed]);
+  }
 
   function handleSubmit() {
     // Check Status
@@ -53,25 +62,6 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
 
   return (
     <InputGroup>
-      <input
-        multiple
-        type="file"
-        ref={fileRef}
-        className="hidden"
-        accept={chatbotLimits.fileTypes.join(',')}
-        onChange={(e) => {
-          // Convert Files
-          const selected = Array.from(e.target.files ?? []);
-          const allowed = selected.filter((file) => chatbotLimits.fileTypes.includes(file.type));
-          if (allowed.length < selected.length) toast.error('Only images and PDFs.');
-
-          // Insert Files
-          setFiles((current) => [...current, ...allowed]);
-
-          // Reset Input
-          e.target.value = '';
-        }}
-      />
       {files.length > 0 && (
         <InputGroupAddon
           align="block-start"
@@ -117,14 +107,10 @@ export function ChatbotInput({ status, sendMessage }: ChatbotInputProps) {
         align="block-end"
         className="flex justify-between"
       >
-        <InputGroupButton
-          size="icon-sm"
-          variant="outline"
-          aria-label="Attach Files"
-          onClick={() => fileRef.current?.click()}
-        >
-          <PlusIcon />
-        </InputGroupButton>
+        <AttachButton
+          types={chatbotLimits.fileTypes}
+          onSelect={handleFiles}
+        />
         <InputGroupButton
           size="icon-sm"
           variant="default"
