@@ -31,7 +31,7 @@ export function InvoicesList({ organization }: { organization: Organization }) {
                 </Avatar>
               </ItemMedia>
             }
-            title={invoice.name}
+            title={invoice.name || 'Untitled Invoice'}
             description={format(new Date(invoice._creationTime), 'MMM dd, yyyy')}
             actions={<span className="font-medium">{formatCurrency(invoice.amount)}</span>}
             trigger={<FastLink href={`/motakaro/invoices/${invoice._id}`} />}

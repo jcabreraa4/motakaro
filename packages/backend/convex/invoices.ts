@@ -40,6 +40,7 @@ export const get = adminQuery({
 export const update = adminMutation({
   args: {
     id: v.id('invoices'),
+    name: v.optional(v.string()),
     note: v.optional(v.string()),
     starred: v.optional(v.boolean())
   },

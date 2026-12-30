@@ -11,11 +11,11 @@ interface InvoicesUpdateProps {
   children: React.ReactNode;
 }
 
-// Payment Fields Fixed
+// Amount Stays Fixed
 export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
   const updateInvoice = useMutation(api.invoices.update);
 
-  const original = { note: invoice.note, starred: invoice.starred };
+  const original = { name: invoice.name, note: invoice.note, starred: invoice.starred };
 
   return (
     <RecordSheet
@@ -27,6 +27,13 @@ export function InvoicesUpdate({ invoice, children }: InvoicesUpdateProps) {
     >
       {(info, setInfo) => (
         <>
+          <TextField
+            label="Name"
+            placeholder="Untitled Invoice"
+            value={info.name}
+            onValueChange={(name) => setInfo({ ...info, name })}
+            isChanged={info.name !== original.name}
+          />
           <TextField
             label="Note"
             value={info.note}

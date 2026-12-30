@@ -21,7 +21,7 @@ export const invoices = defineSection({
     starred: invoice.starred
   }),
   update: {
-    input: z.object({ note: z.string(), starred: z.boolean() }).partial(),
+    input: z.object({ name: z.string(), note: z.string(), starred: z.boolean() }).partial(),
     run: ({ convex }, invoice, data) => convex.mutation(api.invoices.update, { id: invoice._id, ...data })
   }
 });

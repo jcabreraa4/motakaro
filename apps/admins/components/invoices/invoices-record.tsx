@@ -18,7 +18,7 @@ export function InvoicesRecord({ id }: { id: string }) {
       {(invoice) => (
         <AgentsRecord
           icon={ReceiptTextIcon}
-          title={invoice.name}
+          title={invoice.name || 'Untitled Invoice'}
           description={`${formatCurrency(invoice.amount)} · ${format(new Date(invoice._creationTime), 'MMM dd, yyyy')}`}
           isStarred={invoice.starred}
           actions={<InvoicesMenu invoice={invoice} />}

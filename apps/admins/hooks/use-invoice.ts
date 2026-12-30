@@ -13,7 +13,7 @@ export function useInvoice(invoice: Invoice | null, organization?: Organization)
 
   const id = invoice?._id;
   const date = invoice && format(new Date(invoice._creationTime), 'MMMM d, yyyy');
-  const name = invoice?.name;
+  const name = invoice && (invoice.name || 'Untitled Invoice');
   const amount = invoice && formatCurrency(invoice.amount);
 
   useEffect(() => {

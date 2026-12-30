@@ -17,7 +17,7 @@ interface InvoiceRow extends Invoice {
 const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, actions }) => [
   name({
     isStarred: (invoice) => invoice.starred,
-    getName: (invoice) => invoice.name,
+    getName: (invoice) => invoice.name || 'Untitled Invoice',
     renderIcon: () => <ReceiptTextIcon />
   }),
   accessor('organization', {

@@ -403,8 +403,9 @@ describe('Convex webhooks', () => {
     // Update Invoice
     const { _id: id } = invoices[0]!;
     await expect(asClient(t).mutation(api.invoices.update, { id, starred: true })).rejects.toThrow('Unauthorized');
-    await asAdmin(t).mutation(api.invoices.update, { id, starred: true });
-    await expect(asAdmin(t).query(api.invoices.get, { id })).resolves.toMatchObject({ starred: true, note: '', amount: 950 });
+    await asAdmin(t).mutation(api.invoices.update, { id, name: 'First Month', starred: true });
+    expect((await sendClerkEvent(t, payment('paid'))).status).toBe(200);
+    await expect(asAdmin(t).query(api.invoices.get, { id })).resolves.toMatchObject({ name: 'First Month', starred: true, note: '', amount: 950 });
   });
 
   test('notifies the other side of a meeting', async () => {
