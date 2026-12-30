@@ -33,7 +33,7 @@
     "packages/*"
   ],
   "catalog": {
-    "@ai-sdk/react": "^4.0.214",
+    "@ai-sdk/react": "^4.0.219",
     "@aws-sdk/client-s3": "^3.1184.0",
     "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@base-ui/react": "^1.7.0",
@@ -88,7 +88,7 @@
     "@vercel/connect": "3.0.7",
     "@vercel/speed-insights": "^2.0.0",
     "@zernio/node": "^0.4.553",
-    "ai": "^7.1.18",
+    "ai": "^7.1.23",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
@@ -102,7 +102,7 @@
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-turbo": "^2.10.12",
-    "eve": "^1.24.0",
+    "eve": "^1.31.0",
     "globals": "^17.15.1",
     "input-otp": "^1.5.0",
     "katex": "^0.19.1",
