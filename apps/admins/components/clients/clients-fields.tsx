@@ -32,7 +32,6 @@ export function ClientsFields<Info extends ClientInfo>({ info, setInfo, original
           checked={info.clientStarred}
           onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
           isChanged={info.clientStarred !== original.clientStarred}
-          className="hidden xl:flex"
         />
       )}
       <SwitchField
