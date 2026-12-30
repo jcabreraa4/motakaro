@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { PlusIcon, RotateCcwIcon, SaveIcon } from 'lucide-react';
+import { PlusIcon, RotateCcwIcon, SaveIcon, SendIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { showError } from '@workspace/sentry/utils/show-error';
@@ -10,6 +10,7 @@ import { Spinner } from '@workspace/ui/components/spinner';
 
 const actions = {
   create: { label: 'Create', hint: 'Specify', target: 'new', icon: PlusIcon },
+  invite: { label: 'Invite', hint: 'Specify', target: 'new', icon: SendIcon },
   update: { label: 'Update', hint: 'Update', target: 'selected', icon: SaveIcon }
 };
 
@@ -28,7 +29,7 @@ interface RecordSheetProps<Info> {
   children: (info: Info, setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode;
 }
 
-// Creates or Updates Records
+// Creates, Invites or Updates
 export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, secondary, open, onOpenChange, children }: RecordSheetProps<Info>) {
   const { label, hint, target, icon: Icon } = actions[action];
 
@@ -47,7 +48,7 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
       .then(() => {
         handleOpen(false);
         toast.success(`${noun} ${action}d successfully.`);
-        if (action === 'create') setInfo(original);
+        if (action !== 'update') setInfo(original);
         onSuccess?.();
       })
       .catch(onError);
