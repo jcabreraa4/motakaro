@@ -5,7 +5,8 @@ import type { Document } from '@workspace/backend/schema';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
-import { Separator } from '@workspace/ui/components/separator';
+
+import { ClientsFields } from '@/components/clients/clients-fields';
 
 interface DocumentsUpdateProps {
   document: Document;
@@ -16,7 +17,7 @@ interface DocumentsUpdateProps {
 export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpdateProps) {
   const updateDocument = useMutation(api.documents.update);
 
-  const original = { name: document.name, note: document.note, starred: document.starred, clientVisible: document.clientVisible, clientStarred: document.clientStarred };
+  const original = { name: document.name, note: document.note, starred: document.starred, clientVisible: document.clientVisible, clientNote: document.clientNote ?? '', clientStarred: document.clientStarred };
 
   return (
     <RecordSheet
@@ -26,6 +27,16 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
       onSave={(info) => updateDocument({ id: document._id, ...info })}
       onSuccess={onSuccess}
       trigger={children}
+      clientFields={
+        !!document.organizationId &&
+        ((info, setInfo) => (
+          <ClientsFields
+            info={info}
+            setInfo={setInfo}
+            original={original}
+          />
+        ))
+      }
     >
       {(info, setInfo) => (
         <>
@@ -50,25 +61,6 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          {document.organizationId && (
-            <>
-              <Separator className="hidden xl:flex" />
-              <SwitchField
-                label="Clients Visible"
-                checked={info.clientVisible}
-                onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
-                isChanged={info.clientVisible !== original.clientVisible}
-                className="hidden xl:flex"
-              />
-              <SwitchField
-                label="Clients Starred"
-                checked={info.clientStarred}
-                onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
-                isChanged={info.clientStarred !== original.clientStarred}
-                className="hidden xl:flex"
-              />
-            </>
-          )}
         </>
       )}
     </RecordSheet>

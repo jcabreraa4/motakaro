@@ -7,6 +7,8 @@ import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Separator } from '@workspace/ui/components/separator';
 
+import { ClientsFields } from '@/components/clients/clients-fields';
+
 interface MultimediaUpdateProps {
   file: MediaFile;
   onSuccess?: () => void;
@@ -17,7 +19,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
   const updateFile = useMutation(api.multimedia.update);
   const moveFile = useAction(api.multimedia.move);
 
-  const original = { name: file.name, note: file.note, starred: file.starred, isPublic: file.bucket === 'public', clientVisible: file.clientVisible, clientStarred: file.clientStarred };
+  const original = { name: file.name, note: file.note, starred: file.starred, isPublic: file.bucket === 'public', clientVisible: file.clientVisible, clientNote: file.clientNote ?? '', clientStarred: file.clientStarred };
 
   async function handleSave({ isPublic, ...info }: typeof original) {
     await updateFile({ id: file._id, ...info });
@@ -32,6 +34,16 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
       onSave={handleSave}
       onSuccess={onSuccess}
       trigger={children}
+      clientFields={
+        !!file.organizationId &&
+        ((info, setInfo) => (
+          <ClientsFields
+            info={info}
+            setInfo={setInfo}
+            original={original}
+          />
+        ))
+      }
     >
       {(info, setInfo) => (
         <>
@@ -64,25 +76,6 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
             onCheckedChange={(isPublic) => setInfo({ ...info, isPublic })}
             isChanged={info.isPublic !== original.isPublic}
           />
-          {file.organizationId && (
-            <>
-              <Separator className="hidden xl:flex" />
-              <SwitchField
-                label="Clients Visible"
-                checked={info.clientVisible}
-                onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
-                isChanged={info.clientVisible !== original.clientVisible}
-                className="hidden xl:flex"
-              />
-              <SwitchField
-                label="Clients Starred"
-                checked={info.clientStarred}
-                onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
-                isChanged={info.clientStarred !== original.clientStarred}
-                className="hidden xl:flex"
-              />
-            </>
-          )}
         </>
       )}
     </RecordSheet>

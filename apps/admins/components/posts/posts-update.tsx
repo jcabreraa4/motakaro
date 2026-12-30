@@ -5,7 +5,8 @@ import type { PostData } from '@workspace/backend/schema';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
-import { Separator } from '@workspace/ui/components/separator';
+
+import { ClientsFields } from '@/components/clients/clients-fields';
 
 interface PostsUpdateProps {
   post: PostData;
@@ -24,6 +25,16 @@ export function PostsUpdate({ post, children }: PostsUpdateProps) {
       original={original}
       onSave={(info) => updatePost({ id: post._id, ...info })}
       trigger={children}
+      clientFields={
+        !!post.organizationId &&
+        ((info, setInfo) => (
+          <ClientsFields
+            info={info}
+            setInfo={setInfo}
+            original={original}
+          />
+        ))
+      }
     >
       {(info, setInfo) => (
         <>
@@ -48,18 +59,6 @@ export function PostsUpdate({ post, children }: PostsUpdateProps) {
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          {post.organizationId && (
-            <>
-              <Separator className="hidden xl:flex" />
-              <SwitchField
-                label="Clients Visible"
-                checked={info.clientVisible}
-                onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
-                isChanged={info.clientVisible !== original.clientVisible}
-                className="hidden xl:flex"
-              />
-            </>
-          )}
         </>
       )}
     </RecordSheet>

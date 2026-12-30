@@ -7,12 +7,15 @@ import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Spinner } from '@workspace/ui/components/spinner';
+import { Tabs, TabsList, TabsTrigger } from '@workspace/ui/components/tabs';
 
 const actions = {
   create: { label: 'Create', hint: 'Specify', target: 'new', icon: PlusIcon },
   invite: { label: 'Invite', hint: 'Specify', target: 'new', icon: SendIcon },
   update: { label: 'Update', hint: 'Update', target: 'selected', icon: SaveIcon }
 };
+
+type RenderFields<Info> = (info: Info, setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode;
 
 interface RecordSheetProps<Info> {
   noun: string;
@@ -26,19 +29,24 @@ interface RecordSheetProps<Info> {
   secondary?: (setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode; // Second Button
   open?: boolean; // Needs a New Key
   onOpenChange?: (open: boolean) => void;
-  children: (info: Info, setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode;
+  clientFields?: RenderFields<Info> | false; // Their Own View
+  children: RenderFields<Info>;
 }
 
 // Creates, Invites or Updates
-export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, secondary, open, onOpenChange, children }: RecordSheetProps<Info>) {
+export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, secondary, open, onOpenChange, clientFields, children }: RecordSheetProps<Info>) {
   const { label, hint, target, icon: Icon } = actions[action];
 
   const [isOpen, setIsOpen] = useState(false);
   const [info, setInfo] = useState(original);
+  const [view, setView] = useState('admin');
   const [loading, setLoading] = useState(false);
+
+  const renderFields = view === 'client' && clientFields ? clientFields : children;
 
   function handleOpen(value: boolean) {
     (onOpenChange ?? setIsOpen)(value);
+    setView('admin');
     if (action === 'update' && value) setInfo(original); // Keep New Drafts
   }
 
@@ -76,7 +84,19 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
             {hint} {target} {noun.toLowerCase()}&apos;s information.
           </SheetDescription>
         </SheetHeader>
-        <div className="grid flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto px-4 lg:gap-5">{children(info, setInfo)}</div>
+        {clientFields && (
+          <Tabs
+            value={view}
+            onValueChange={setView}
+            className="hidden px-4 xl:flex"
+          >
+            <TabsList className="w-full">
+              <TabsTrigger value="admin">Admin</TabsTrigger>
+              <TabsTrigger value="client">Client</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        )}
+        <div className="grid flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto px-4 lg:gap-5">{renderFields(info, setInfo)}</div>
         <SheetFooter>
           {secondary?.(setInfo)}
           {action === 'update' && (

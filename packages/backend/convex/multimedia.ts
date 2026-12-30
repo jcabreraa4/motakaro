@@ -167,6 +167,7 @@ export const update = adminMutation({
     note: v.optional(v.string()),
     starred: v.optional(v.boolean()),
     clientVisible: v.optional(v.boolean()),
+    clientNote: v.optional(v.string()),
     clientStarred: v.optional(v.boolean())
   },
   handler: async (ctx, { id, ...args }) => {

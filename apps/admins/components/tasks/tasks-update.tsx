@@ -4,6 +4,7 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Task } from '@workspace/backend/schema';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 
+import { ClientsFields } from '@/components/clients/clients-fields';
 import { TasksFields } from '@/components/tasks/tasks-fields';
 
 interface TasksUpdateProps {
@@ -26,13 +27,22 @@ export function TasksUpdate({ task, open, onOpenChange }: TasksUpdateProps) {
       onSave={(info) => updateTask({ id: task._id, ...info, due: info.due || null })}
       open={open}
       onOpenChange={onOpenChange}
+      clientFields={
+        !!task.organizationId &&
+        ((info, setInfo) => (
+          <ClientsFields
+            info={info}
+            setInfo={setInfo}
+            original={original}
+          />
+        ))
+      }
     >
       {(info, setInfo) => (
         <TasksFields
           info={info}
           setInfo={setInfo}
           original={original}
-          hasClients={!!task.organizationId}
         />
       )}
     </RecordSheet>

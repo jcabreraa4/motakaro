@@ -19,11 +19,10 @@ interface TasksFieldsProps {
   info: TaskInfo;
   setInfo: (info: TaskInfo) => void;
   original?: TaskInfo; // Marks the Changes
-  hasClients: boolean;
 }
 
 // Shared by Create and Update
-export function TasksFields({ info, setInfo, original = info, hasClients }: TasksFieldsProps) {
+export function TasksFields({ info, setInfo, original = info }: TasksFieldsProps) {
   function getBorder(key: keyof TaskInfo) {
     return info[key].toString() !== original[key].toString() && 'border-red-500';
   }
@@ -77,25 +76,6 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
           className={cn(getBorder('adminIds'))}
         />
       </div>
-      {hasClients && (
-        <>
-          <Separator className="hidden xl:flex" />
-          <SwitchField
-            label="Clients Visible"
-            checked={info.clientVisible}
-            onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
-            isChanged={info.clientVisible !== original.clientVisible}
-            className="hidden xl:flex"
-          />
-          <SwitchField
-            label="Clients Starred"
-            checked={info.clientStarred}
-            onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
-            isChanged={info.clientStarred !== original.clientStarred}
-            className="hidden xl:flex"
-          />
-        </>
-      )}
     </>
   );
 }

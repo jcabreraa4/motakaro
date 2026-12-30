@@ -48,7 +48,7 @@ The sidebar switches between Motakaro and each organization, which is a company 
 - Invoices: The payments of the plans arrive by themselves and are always paid in dollars. The team creates the other ones, in dollars or euros, and only those can be deleted or change their amount.
 - Calendar: The posts of the month, each one in its day.
 - People and Companies: The CRM, with the leads and the companies where they work. Motakaro has its own, and the one of each organization is always seen and edited by its clients too.
-- Clients see tasks, files, documents and posts only when "Clients Visible" is on, and they always see the meetings of their organization.
+- Clients see tasks, files, documents and posts only when "Visible" is on, in the Client view of its sheet, and they always see the meetings of their organization.
 - Overview: The next meetings and the open tasks. In Motakaro, all the meetings and only the tasks of the person.
 
 # Motakaro
