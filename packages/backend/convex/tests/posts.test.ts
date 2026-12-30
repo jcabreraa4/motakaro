@@ -64,7 +64,8 @@ async function sendEvent(t: TestBackend, type: string, id: string, secret = test
 
 // Post and Its Sending
 async function runScheduled(t: TestBackend, time = 0) {
-  for (const wait of [time, 0, 0]) {
+  // Time Passes between Steps
+  for (const wait of [time, 10, 10]) {
     vi.advanceTimersByTime(wait);
     await t.finishInProgressScheduledFunctions();
   }

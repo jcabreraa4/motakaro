@@ -184,7 +184,7 @@ describe('Convex multimedia isolation', () => {
 });
 
 describe('Convex multimedia urls', () => {
-  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'] }));
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-01-01T00:00:00.000Z') }));
   afterEach(() => void vi.useRealTimers());
 
   test('keeps a private url stable and valid for at least 12 hours', async () => {
