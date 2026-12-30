@@ -22,6 +22,7 @@ export function RenderPdf({ src, fill, className, onError }: RenderPdfProps) {
     return (
       <Document
         file={src}
+        suspense={false}
         loading={<RenderLoader />}
         onLoadError={onError}
         className={className}
@@ -40,6 +41,7 @@ export function RenderPdf({ src, fill, className, onError }: RenderPdfProps) {
   return (
     <Document
       file={src}
+      suspense={false}
       loading={<RenderLoader />}
       onLoadSuccess={({ numPages }) => setPages(numPages)}
       onLoadError={onError}
