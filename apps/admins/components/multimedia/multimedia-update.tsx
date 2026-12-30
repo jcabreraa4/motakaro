@@ -56,7 +56,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          <Separator />
+          <Separator className="hidden xl:flex" />
           <SwitchField
             label="Public"
             description={info.isPublic === original.isPublic ? undefined : info.isPublic ? 'Anyone with the link will be able to open it without signing in.' : 'The current public link will stop working.'}
@@ -66,18 +66,20 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
           />
           {file.organizationId && (
             <>
-              <Separator />
+              <Separator className="hidden xl:flex" />
               <SwitchField
                 label="Clients Visible"
                 checked={info.clientVisible}
                 onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
                 isChanged={info.clientVisible !== original.clientVisible}
+                className="hidden xl:flex"
               />
               <SwitchField
                 label="Clients Starred"
                 checked={info.clientStarred}
                 onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
                 isChanged={info.clientStarred !== original.clientStarred}
+                className="hidden xl:flex"
               />
             </>
           )}

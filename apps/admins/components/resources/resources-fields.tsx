@@ -43,7 +43,7 @@ export function ResourcesFields({ info, setInfo, original = info }: ResourcesFie
         isChanged={info.starred !== original.starred}
         className="hidden xl:flex"
       />
-      <Separator />
+      <Separator className="hidden xl:flex" />
       <div className="flex flex-col gap-2">
         <Label htmlFor="slug">Slug</Label>
         <InputGroup className={cn(info.slug !== original.slug && 'border-red-500')}>

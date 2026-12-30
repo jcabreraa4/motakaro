@@ -72,7 +72,7 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
             {hint} {target} {noun.toLowerCase()}&apos;s information.
           </SheetDescription>
         </SheetHeader>
-        <div className="grid flex-1 auto-rows-min gap-4 overflow-y-auto px-4 lg:gap-5">{children(info, setInfo)}</div>
+        <div className="grid flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto px-4 lg:gap-5">{children(info, setInfo)}</div>
         <SheetFooter>
           {secondary}
           {action === 'update' && (

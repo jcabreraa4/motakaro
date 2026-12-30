@@ -52,18 +52,20 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
           />
           {document.organizationId && (
             <>
-              <Separator />
+              <Separator className="hidden xl:flex" />
               <SwitchField
                 label="Clients Visible"
                 checked={info.clientVisible}
                 onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
                 isChanged={info.clientVisible !== original.clientVisible}
+                className="hidden xl:flex"
               />
               <SwitchField
                 label="Clients Starred"
                 checked={info.clientStarred}
                 onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
                 isChanged={info.clientStarred !== original.clientStarred}
+                className="hidden xl:flex"
               />
             </>
           )}

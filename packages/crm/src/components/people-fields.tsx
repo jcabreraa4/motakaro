@@ -29,16 +29,19 @@ interface PeopleFieldsProps {
 export function PeopleFields({ info, setInfo, original = info, organizationId }: PeopleFieldsProps) {
   return (
     <>
-      {nameFields.map(({ key, label, placeholder }) => (
-        <TextField
-          key={key}
-          label={label}
-          placeholder={placeholder}
-          value={info[key]}
-          onValueChange={(value) => setInfo({ ...info, [key]: value })}
-          isChanged={info[key] !== original[key]}
-        />
-      ))}
+      <div className="flex gap-3">
+        {nameFields.map(({ key, label, placeholder }) => (
+          <TextField
+            key={key}
+            label={label}
+            placeholder={placeholder}
+            value={info[key]}
+            onValueChange={(value) => setInfo({ ...info, [key]: value })}
+            isChanged={info[key] !== original[key]}
+            className="flex-1"
+          />
+        ))}
+      </div>
       <TextField
         label="Note"
         value={info.note}

@@ -50,12 +50,13 @@ export function PostsUpdate({ post, children }: PostsUpdateProps) {
           />
           {post.organizationId && (
             <>
-              <Separator />
+              <Separator className="hidden xl:flex" />
               <SwitchField
                 label="Clients Visible"
                 checked={info.clientVisible}
                 onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
                 isChanged={info.clientVisible !== original.clientVisible}
+                className="hidden xl:flex"
               />
             </>
           )}
