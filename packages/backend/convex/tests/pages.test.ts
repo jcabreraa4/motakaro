@@ -19,7 +19,7 @@ async function seedRecords(t: TestBackend) {
     const far = await ctx.db.insert('meetings', { ...meeting, calcomId: 'far', start: 300, status: 'scheduled', attendees: [] });
     const recent = await ctx.db.insert('meetings', { ...meeting, calcomId: 'recent', start: 150, status: 'finished', organizationId });
     const old = await ctx.db.insert('meetings', { ...meeting, calcomId: 'old', start: 100, status: 'cancelled', organizationId });
-    await ctx.db.insert('invoices', { ...base, name: 'Scaling Plan', note: '', amount: 10, organizationId });
+    await ctx.db.insert('invoices', { ...base, name: 'Scaling Plan', note: '', amount: 10, currency: 'usd', status: 'paid', date: '2026-12-30', organizationId });
     await ctx.db.insert('notifications', { ...base, name: 'Meeting Moved', note: '', read: false, content: 'To Monday', organizationId });
     return { organizationId, clientId, adminId, near, far, recent, old };
   });
@@ -40,7 +40,7 @@ describe('Convex pages', () => {
       clients: ['name', 'email', '_creationTime', 'updated'],
       conversations: ['name', 'messages', '_creationTime', 'updated'],
       documents: ['name', '_creationTime', 'updated'],
-      invoices: ['name', 'organization', 'amount', '_creationTime', 'updated'],
+      invoices: ['name', 'organization', 'amount', 'status', 'date', '_creationTime', 'updated'],
       meetings: ['name', 'organization', 'status', 'start'],
       tasks: ['name', 'assignees', 'status', 'due']
     };

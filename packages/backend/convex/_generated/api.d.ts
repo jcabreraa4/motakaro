@@ -57,7 +57,8 @@ import type * as utils_signer from "../utils/signer.js";
 import type * as utils_steps from "../utils/steps.js";
 import type * as utils_uploads from "../utils/uploads.js";
 import type * as utils_words from "../utils/words.js";
-import type * as workflows from "../workflows.js";
+import type * as workflows_companies from "../workflows/companies.js";
+import type * as workflows_invoices from "../workflows/invoices.js";
 
 import type {
   ApiFromModules,
@@ -115,7 +116,8 @@ declare const fullApi: ApiFromModules<{
   "utils/steps": typeof utils_steps;
   "utils/uploads": typeof utils_uploads;
   "utils/words": typeof utils_words;
-  workflows: typeof workflows;
+  "workflows/companies": typeof workflows_companies;
+  "workflows/invoices": typeof workflows_invoices;
 }>;
 
 /**

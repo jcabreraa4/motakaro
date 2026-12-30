@@ -1,9 +1,23 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import { adminMutation, adminQuery, internalMutation } from './functions';
+import { invoicesCurrency, invoicesStatus } from './schema';
 import { createNotification } from './utils/notifier';
 import { getPage, pageArgs } from './utils/pages';
 import { getClerkRecord, getRecord, verifyClerkRecord, verifyRecord } from './utils/records';
+
+// Fixed in Clerk Payments
+const paymentFields = {
+  amount: v.number(),
+  currency: invoicesCurrency,
+  status: invoicesStatus,
+  date: v.string(),
+  organizationId: v.id('organizations')
+};
+
+function verifyAmount(amount: number) {
+  if (!Number.isFinite(amount) || amount <= 0) throw new ConvexError('Amount not valid.');
+}
 
 export const browse = adminQuery({
   args: pageArgs,
@@ -21,7 +35,7 @@ export const list = adminQuery({
     // Return Organization Invoices
     return await ctx.db
       .query('invoices')
-      .withIndex('by_organizationId', (q) => q.eq('organizationId', organizationId))
+      .withIndex('by_organizationId_date', (q) => q.eq('organizationId', organizationId))
       .order('desc')
       .collect();
   }
@@ -37,19 +51,54 @@ export const get = adminQuery({
   }
 });
 
+export const create = adminMutation({
+  args: {
+    name: v.string(),
+    note: v.string(),
+    starred: v.boolean(),
+    ...paymentFields
+  },
+  handler: async (ctx, args) => {
+    // Verify Invoice
+    verifyAmount(args.amount);
+    await verifyRecord(ctx, 'organizations', args.organizationId);
+
+    // Create Invoice
+    return await ctx.db.insert('invoices', { ...args, updated: Date.now() });
+  }
+});
+
 export const update = adminMutation({
   args: {
     id: v.id('invoices'),
     name: v.optional(v.string()),
     note: v.optional(v.string()),
-    starred: v.optional(v.boolean())
+    starred: v.optional(v.boolean()),
+    ...v.object(paymentFields).partial().fields
   },
   handler: async (ctx, { id, ...args }) => {
     // Verify Invoice
-    await verifyRecord(ctx, 'invoices', id);
+    const invoice = await verifyRecord(ctx, 'invoices', id);
+    if (invoice.clerkId && Object.keys(paymentFields).some((field) => field in args)) throw new ConvexError('Payments cannot change.');
+    if (args.amount !== undefined) verifyAmount(args.amount);
+    if (args.organizationId) await verifyRecord(ctx, 'organizations', args.organizationId);
 
     // Update Invoice
     await ctx.db.patch(id, { ...args, updated: Date.now() });
+  }
+});
+
+export const remove = adminMutation({
+  args: {
+    id: v.id('invoices')
+  },
+  handler: async (ctx, args) => {
+    // Verify Invoice
+    const invoice = await verifyRecord(ctx, 'invoices', args.id);
+    if (invoice.clerkId) throw new ConvexError('Payments cannot be deleted.');
+
+    // Remove Invoice
+    await ctx.db.delete(args.id);
   }
 });
 
@@ -76,6 +125,9 @@ export const internalCreate = internalMutation({
       name: args.name,
       note: '',
       amount: args.amount,
+      currency: 'usd', // Clerk Only Charges Dollars
+      status: 'paid',
+      date: new Date().toISOString().slice(0, 10),
       starred: false,
       updated: Date.now(),
       organizationId: organization._id

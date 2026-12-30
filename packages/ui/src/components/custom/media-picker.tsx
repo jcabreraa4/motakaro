@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 
-import { EyeOffIcon, FileTextIcon, PlayIcon, UploadIcon } from 'lucide-react';
+import { CameraIcon, EyeOffIcon, FileTextIcon, PlayIcon, UploadIcon } from 'lucide-react';
 
 import { Button } from '@workspace/ui/components/button';
 import { LoadMore, type LoadMoreProps } from '@workspace/ui/components/custom/load-more';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@workspace/ui/components/popover';
+import { cn } from '@workspace/ui/lib/utils';
 
 export interface PickerFile {
   _id: string;
@@ -20,19 +21,26 @@ export interface PickerMedia {
   files?: PickerFile[];
   pages: LoadMoreProps;
   onOpen: () => void; // Load on First Opening
-  onUpload: (file: File) => Promise<string>;
+  onUpload: (file: File) => Promise<string | void>; // Without Id Is Not Selected
   onError: (error: unknown) => void;
 }
 
 interface MediaPickerProps extends PickerMedia {
   types?: string[]; // How They Start
+  hasCamera?: boolean; // Only on Mobile
   onSelect: (id: string, type: string) => void;
   renderTrigger: (isUploading: boolean) => React.ReactNode;
 }
 
+// Others Show Their Name
+function isMedia(type: string) {
+  return type.startsWith('image/') || type.startsWith('video/');
+}
+
 // Upload or Choose
-export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen, onUpload, onError, onSelect, renderTrigger }: MediaPickerProps) {
+export function MediaPicker({ files, pages, types = ['image/', 'video/'], hasCamera, onOpen, onUpload, onError, onSelect, renderTrigger }: MediaPickerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
 
@@ -53,7 +61,7 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
     setOpen(false);
     setIsUploading(true);
     await onUpload(file)
-      .then((id) => onSelect(id, file.type))
+      .then((id) => id && onSelect(id, file.type))
       .catch(onError);
     setIsUploading(false);
   }
@@ -76,6 +84,26 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
           onChange={(e) => handleUpload(e.target.files?.[0])}
           className="hidden"
         />
+        {hasCamera && (
+          <>
+            <input
+              ref={cameraRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => handleUpload(e.target.files?.[0])}
+              className="hidden"
+            />
+            <Button
+              variant="outline"
+              onClick={() => cameraRef.current?.click()}
+              className="xl:hidden"
+            >
+              <CameraIcon />
+              Take Photo
+            </Button>
+          </>
+        )}
         <Button
           variant="outline"
           onClick={() => inputRef.current?.click()}
@@ -94,7 +122,7 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
                   variant="outline"
                   aria-label={name}
                   onClick={() => handleSelect(_id, type)}
-                  className="relative aspect-square h-auto overflow-hidden p-0"
+                  className={cn('relative overflow-hidden', isMedia(type) ? 'aspect-square h-auto p-0' : 'col-span-4 justify-start')}
                 >
                   {type.startsWith('image/') ? (
                     <img
@@ -113,7 +141,10 @@ export function MediaPicker({ files, pages, types = ['image/', 'video/'], onOpen
                       <PlayIcon className="absolute bottom-1 left-1 rounded-sm bg-background p-0.5" />
                     </>
                   ) : (
-                    <FileTextIcon />
+                    <>
+                      <FileTextIcon />
+                      <span className="truncate">{name}</span>
+                    </>
                   )}
                   {hidden && <EyeOffIcon className="absolute right-1 bottom-1 rounded-sm bg-background p-0.5" />}
                 </Button>

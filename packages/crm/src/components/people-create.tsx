@@ -42,7 +42,7 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
         trigger={children}
         open={open}
         onOpenChange={setOpen}
-        secondary={
+        secondary={() =>
           !company && (
             <Button
               variant="outline"

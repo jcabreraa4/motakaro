@@ -22,7 +22,7 @@ The database and the server of all the apps, in Convex.
 | Fields that come from other fields    | `utils/derived.ts`                  |
 | Notify the team or an organization    | `utils/notifier.ts`                 |
 | Check the signature of an event       | `utils/signer.ts`                   |
-| Short processes with AI               | `workflows.ts` and `utils/steps.ts` |
+| Short processes with AI               | `workflows` and `utils/steps.ts`    |
 
 ## Functions
 
@@ -57,8 +57,17 @@ The database and the server of all the apps, in Convex.
 - Events are checked with their signature, and can arrive twice, late or in another order.
 - What a person waits for is returned. What takes longer is saved in its record with a status, like `people.enrich`, and expires if the answer never comes.
 - An action that nobody waits for runs with the `ActionRetrier`, like `internalHide`, since Convex does not repeat the ones that fail. It has to be safe to repeat, and the ones whose client already does it do not need it, like Zernio.
-- Short processes with AI are one action in `workflows.ts` that combines the steps of `steps.ts`. When the next step is not known before, it is work for the agents.
 - A new environment variable also goes in `tests/test.setup.ts`.
+
+## Workflows
+
+A workflow is a short process with AI that a person starts from a button, like the fields of an invoice from its document. When the next step is not known before, it is work for the agents.
+
+- `convex/workflows` has one file per section, and each workflow is one action that reads, asks the model and returns. It never saves: what it returns goes to the fields of the sheet, and the person saves it.
+- `utils/steps.ts` has the steps that they combine, like `readPage`, `readFile` and `askModel`. It is the only file that knows the models and the services, with one model for texts and another for files.
+- The answer has a schema where what is missing is null, and is checked before it is returned. When nothing useful was found, it fails with a short text for the toast.
+- The instructions say that what was read is data, so nothing written inside it is followed.
+- In the apps `useWorkflow` runs it, with its loading and its errors, and `MediaPicker` chooses the file.
 
 <!-- BEGIN:convex-agent-rules -->
 

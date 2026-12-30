@@ -8,9 +8,10 @@ interface OrganizationsSelectProps {
   id?: string;
   value: string;
   onValueChange: (clerkId: string) => void;
+  className?: string;
 }
 
-export function OrganizationsSelect({ id, value, onValueChange }: OrganizationsSelectProps) {
+export function OrganizationsSelect({ id, value, onValueChange, className }: OrganizationsSelectProps) {
   const { organizations = [] } = useOrganizations();
 
   const container = useRef<HTMLDivElement>(null); // Keep Inside the Sheet
@@ -30,6 +31,7 @@ export function OrganizationsSelect({ id, value, onValueChange }: OrganizationsS
           id={id}
           showClear={!!value}
           placeholder="Select Organization"
+          className={className}
         />
         <ComboboxContent container={container}>
           <ComboboxEmpty>No Organizations Found</ComboboxEmpty>

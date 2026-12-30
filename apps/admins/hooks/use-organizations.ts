@@ -18,5 +18,7 @@ export function useOrganizations() {
 
   const getName = (id?: Id<'organizations'>) => organizations?.find((organization) => organization._id === id)?.name;
 
-  return { organizations, activeOrganization, organizationId, getName };
+  const getId = (clerkId: string) => organizations?.find((organization) => organization.clerkId === clerkId)?._id;
+
+  return { organizations, activeOrganization, organizationId, getName, getId };
 }

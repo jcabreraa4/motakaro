@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation';
 
+import { format, parseISO } from 'date-fns';
 import { ReceiptTextIcon } from 'lucide-react';
 
 import type { Invoice } from '@workspace/backend/schema';
@@ -7,6 +8,7 @@ import { DataTable, type TablePages } from '@workspace/ui/components/custom/data
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
 import { InvoicesMenu } from '@/components/invoices/invoices-menu';
+import { InvoicesStatus } from '@/components/invoices/invoices-status';
 import { useOrganizations } from '@/hooks/use-organizations';
 import { formatCurrency } from '@/utils/format-currency';
 
@@ -26,7 +28,15 @@ const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, a
   }),
   accessor('amount', {
     header: 'Amount',
-    cell: ({ getValue }) => formatCurrency(getValue())
+    cell: ({ row, getValue }) => formatCurrency(getValue(), row.original.currency)
+  }),
+  accessor('status', {
+    header: 'Status',
+    cell: ({ getValue }) => <InvoicesStatus status={getValue()} />
+  }),
+  accessor('date', {
+    header: 'Date',
+    cell: ({ getValue }) => <span className="text-muted-foreground">{format(parseISO(getValue()), 'MMM dd, yyyy')}</span>
   }),
   created(),
   updated(),

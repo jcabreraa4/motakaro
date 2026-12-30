@@ -41,7 +41,7 @@ export function CompaniesCreate({ organizationId, children }: CompaniesCreatePro
         trigger={children}
         open={open}
         onOpenChange={setOpen}
-        secondary={
+        secondary={() => (
           <Button
             variant="outline"
             onClick={handleImport}
@@ -49,7 +49,7 @@ export function CompaniesCreate({ organizationId, children }: CompaniesCreatePro
             <UploadIcon />
             Import CSV
           </Button>
-        }
+        )}
       >
         {(info, setInfo) => (
           <CompaniesFields

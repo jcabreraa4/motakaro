@@ -2,12 +2,13 @@ import { useMutation, useQuery } from 'convex/react';
 import { format } from 'date-fns';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Organization } from '@workspace/backend/schema';
+import type { Invoice, Organization } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
 import { formatCurrency } from '@/utils/format-currency';
+import { invoicesCurrencies } from '@/utils/invoices-data';
 
 export const organizationFields = [
   { key: 'website', label: 'Website', placeholder: 'https://www.website.com' },
@@ -18,11 +19,21 @@ export const organizationFields = [
   { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
 ] as const;
 
+// Currencies Never Mix
+function sumInvoices(invoices: Invoice[]) {
+  const totals = invoicesCurrencies.flatMap(({ value: currency }) => {
+    const total = invoices.filter((invoice) => invoice.currency === currency).reduce((total, { amount }) => total + amount, 0);
+    return total ? [formatCurrency(total, currency)] : [];
+  });
+  return totals.join(' + ') || formatCurrency(0, 'usd');
+}
+
 export function OrganizationsDetails({ organization }: { organization: Organization }) {
   const updateOrganization = useMutation(api.organizations.update);
 
   const invoices = useQuery(api.invoices.list, { organizationId: organization._id });
-  const paid = invoices?.reduce((total, invoice) => total + invoice.amount, 0);
+  const paid = invoices?.filter(({ status }) => status === 'paid');
+  const totals = paid && sumInvoices(paid);
 
   function handleUpdate(data: Partial<Pick<Organization, (typeof organizationFields)[number]['key']>>) {
     updateOrganization({ id: organization._id, ...data }).catch(showError);
@@ -34,7 +45,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
         <span className="px-2 capitalize">{organization.plan}</span>
       </DetailRow>
       <DetailRow label="Paid">
-        <span className="px-2">{paid !== undefined && formatCurrency(paid)}</span>
+        <span className="px-2">{totals}</span>
       </DetailRow>
       <DetailRow label="Created">
         <span className="px-2">{format(new Date(organization._creationTime), 'MMM dd, yyyy')}</span>

@@ -14,11 +14,12 @@ export interface InvoiceDocumentProps {
   date: string;
   name: string;
   amount: string;
+  status: string;
   organization: string;
   website?: string;
 }
 
-function InvoiceContent({ id, date, name, amount, organization, website }: InvoiceDocumentProps) {
+function InvoiceContent({ id, date, name, amount, status, organization, website }: InvoiceDocumentProps) {
   const { colors, spacing } = usePdfcnTheme();
 
   const label = { color: colors.primary, fontSize: 8, fontWeight: 'bold', letterSpacing: 0.8, marginBottom: 4 };
@@ -69,7 +70,7 @@ function InvoiceContent({ id, date, name, amount, organization, website }: Invoi
               size="sm"
               items={[
                 { key: 'Date', value: date },
-                { key: 'Status', value: 'Paid' }
+                { key: 'Status', value: status }
               ]}
             />
           </View>

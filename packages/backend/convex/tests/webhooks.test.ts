@@ -418,7 +418,7 @@ describe('Convex webhooks', () => {
     // Verify Invoice
     const { page: invoices } = await asAdmin(t).query(api.invoices.browse, firstPage);
     expect(invoices).toHaveLength(1);
-    expect(invoices[0]).toMatchObject({ name: 'Rollout Plan', amount: 950, clerkId: 'payment_123' });
+    expect(invoices[0]).toMatchObject({ name: 'Rollout Plan', amount: 950, currency: 'usd', status: 'paid', clerkId: 'payment_123' });
 
     // Update Invoice
     const { _id: id } = invoices[0]!;
@@ -426,6 +426,10 @@ describe('Convex webhooks', () => {
     await asAdmin(t).mutation(api.invoices.update, { id, name: 'First Month', starred: true });
     expect((await sendClerkEvent(t, payment('paid'))).status).toBe(200);
     await expect(asAdmin(t).query(api.invoices.get, { id })).resolves.toMatchObject({ name: 'First Month', starred: true, note: '', amount: 950 });
+
+    // Keep Payment
+    await expect(asAdmin(t).mutation(api.invoices.update, { id, amount: 1 })).rejects.toThrow('Payments cannot change');
+    await expect(asAdmin(t).mutation(api.invoices.remove, { id })).rejects.toThrow('Payments cannot be deleted');
   });
 
   test('notifies the other side of a meeting', async () => {

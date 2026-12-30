@@ -1,11 +1,10 @@
 import { ConvexError, v } from 'convex/values';
 import { z } from 'zod';
 
-import { sharedAction } from './functions';
-import { askModel, readPage } from './utils/steps';
+import { sharedAction } from '../functions';
+import { askModel, readPage } from '../utils/steps';
 
-// Short Processes with AI
-
+// Note from the Website
 export const summarize = sharedAction({
   args: {
     website: v.string()

@@ -23,7 +23,7 @@ interface RecordSheetProps<Info> {
   onSuccess?: () => void;
   onError?: (error: unknown) => void;
   trigger?: React.ReactNode;
-  secondary?: React.ReactNode; // Second Button
+  secondary?: (setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode; // Second Button
   open?: boolean; // Needs a New Key
   onOpenChange?: (open: boolean) => void;
   children: (info: Info, setInfo: React.Dispatch<React.SetStateAction<Info>>) => React.ReactNode;
@@ -78,7 +78,7 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
         </SheetHeader>
         <div className="grid flex-1 auto-rows-min grid-cols-1 gap-4 overflow-y-auto px-4 lg:gap-5">{children(info, setInfo)}</div>
         <SheetFooter>
-          {secondary}
+          {secondary?.(setInfo)}
           {action === 'update' && (
             <Button
               disabled={JSON.stringify(info) === JSON.stringify(original)}

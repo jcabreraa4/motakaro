@@ -5,7 +5,7 @@ The pieces of the pages that `admins` and `clients` share, for the ones that nee
 ## Structure
 
 - `src/components` has the page of a list, the page of a record, its sheet and its dialog.
-- `src/hooks` has what every page needs, like the lists in parts or the filters in the address.
+- `src/hooks` has what every page needs, like the lists in parts, the filters in the address or the workflows with AI.
 
 ## Patterns
 

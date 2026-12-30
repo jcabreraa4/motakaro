@@ -259,7 +259,7 @@ describe('Convex tenant isolation', () => {
     const { hiddenDocument, organizationA } = await seedTenantDocuments(t);
 
     // Create Invoice
-    const invoice = await t.run(async (ctx) => await ctx.db.insert('invoices', { name: 'Invoice', note: '', amount: 950, starred: false, updated: 1, organizationId: organizationA }));
+    const invoice = await t.run(async (ctx) => await ctx.db.insert('invoices', { name: 'Invoice', note: '', amount: 950, currency: 'usd', status: 'paid', date: '2026-12-30', starred: false, updated: 1, organizationId: organizationA }));
 
     // Verify Access
     for (const id of [hiddenDocument, invoice]) {

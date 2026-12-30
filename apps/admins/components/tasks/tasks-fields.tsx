@@ -2,10 +2,10 @@ import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Task } from '@workspace/backend/schema';
 import { tasksStatuses } from '@workspace/tasks/utils/tasks-data';
 import { DateSelect } from '@workspace/ui/components/custom/date-select';
+import { SelectField } from '@workspace/ui/components/custom/select-field';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Label } from '@workspace/ui/components/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
 import { Separator } from '@workspace/ui/components/separator';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -52,29 +52,13 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
         className="hidden xl:flex"
       />
       <Separator className="hidden xl:flex" />
-      <div className="flex flex-col gap-2">
-        <Label>Status</Label>
-        <Select
-          value={info.status}
-          onValueChange={(value) => setInfo({ ...info, status: value as Task['status'] })}
-        >
-          <SelectTrigger className={cn('w-full', getBorder('status'))}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {tasksStatuses.map((status) => (
-                <SelectItem
-                  key={status.value}
-                  value={status.value}
-                >
-                  {status.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
+      <SelectField
+        label="Status"
+        options={tasksStatuses}
+        value={info.status}
+        onValueChange={(status) => setInfo({ ...info, status })}
+        isChanged={info.status !== original.status}
+      />
       <div className="flex flex-col gap-2">
         <Label htmlFor="due">Due</Label>
         <DateSelect

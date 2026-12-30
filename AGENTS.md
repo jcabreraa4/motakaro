@@ -44,7 +44,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Page of a list    | `ListSection` with `usePages`                                     |
 | Table or grid     | `DataTable` or `DataGrid`                                         |
 | Page of a record  | `RecordPage`, and `RecordSection` when it has details             |
-| Create and update | `RecordSheet` with `TextField` and `SwitchField`                  |
+| Create and update | `RecordSheet` with `TextField`, `SelectField` and `SwitchField`   |
 | Delete            | `RemoveDialog`                                                    |
 | Menu of a row     | `ActionsMenu` with `ActionsItem`, `ActionsStar` and `ActionsOpen` |
 | Status            | `StatusBadge`                                                     |

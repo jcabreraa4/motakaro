@@ -20,6 +20,10 @@ export const meetingsActor = v.union(v.literal('admins'), v.literal('clients'));
 // Tasks
 export const tasksStatus = v.union(v.literal('pending'), v.literal('ongoing'), v.literal('finished'));
 
+// Invoices
+export const invoicesStatus = v.union(v.literal('pending'), v.literal('paid'));
+export const invoicesCurrency = v.union(v.literal('usd'), v.literal('eur'));
+
 // People
 export const peopleStatus = v.union(v.literal('new'), v.literal('contacted'), v.literal('interested'), v.literal('meeting'), v.literal('won'), v.literal('lost'));
 
@@ -505,6 +509,9 @@ export default defineSchema({
     note: v.string(),
 
     amount: v.number(),
+    currency: invoicesCurrency,
+    status: invoicesStatus,
+    date: v.string(), // Day Like 2026-12-31
 
     starred: v.boolean(),
     updated: v.number(),
@@ -521,11 +528,14 @@ export default defineSchema({
   })
     .index('by_clerkId', ['clerkId'])
     .index('by_amount', ['amount'])
+    .index('by_status', ['status'])
+    .index('by_date', ['date'])
     .index('by_starred', ['starred'])
     .index('by_updated', ['updated'])
     .index('by_words', ['words'])
     .index('by_organizationWords', ['organizationWords'])
     .index('by_organizationId', ['organizationId'])
+    .index('by_organizationId_date', ['organizationId', 'date'])
     .searchIndex('search_words', { searchField: 'words' }),
 
   // Agent Threads

@@ -1,10 +1,7 @@
-import { useState } from 'react';
-
-import { useAction } from 'convex/react';
 import { BotIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
+import { useWorkflow } from '@workspace/layout/hooks/use-workflow';
 import { Button } from '@workspace/ui/components/button';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
@@ -19,15 +16,7 @@ interface NoteFieldProps {
 
 // Note with AI Summary
 export function NoteField({ value, onValueChange, isChanged, website }: NoteFieldProps) {
-  const summarize = useAction(api.workflows.summarize);
-
-  const [loading, setLoading] = useState(false);
-
-  async function handleSummarize(website: string) {
-    setLoading(true);
-    await summarize({ website }).then(onValueChange).catch(showConvexError);
-    setLoading(false);
-  }
+  const { runWorkflow, loading } = useWorkflow(api.workflows.companies.summarize);
 
   return (
     <TextField
@@ -49,7 +38,7 @@ export function NoteField({ value, onValueChange, isChanged, website }: NoteFiel
               aria-label="Summarize"
               disabled={loading}
               className="-my-1.5"
-              onClick={() => handleSummarize(website.trim())}
+              onClick={() => runWorkflow({ website: website.trim() }, onValueChange)}
             >
               {loading ? <Spinner /> : <BotIcon />}
             </Button>

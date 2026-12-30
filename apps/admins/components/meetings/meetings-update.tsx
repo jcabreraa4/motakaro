@@ -7,6 +7,7 @@ import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Label } from '@workspace/ui/components/label';
 import { Separator } from '@workspace/ui/components/separator';
+import { cn } from '@workspace/ui/lib/utils';
 
 import { OrganizationsSelect } from '@/components/organizations/organizations-select';
 import { useOrganizations } from '@/hooks/use-organizations';
@@ -20,14 +21,13 @@ interface MeetingsUpdateProps {
 export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
   const updateMeeting = useMutation(api.meetings.update);
 
-  const { organizations } = useOrganizations();
+  const { organizations, getId } = useOrganizations();
 
   const organization = organizations?.find((organization) => organization._id === meeting.organizationId);
   const original = { name: meeting.name, note: meeting.note, starred: meeting.starred, organizationClerkId: organization?.clerkId ?? '' };
 
   async function handleSave({ organizationClerkId, ...info }: typeof original) {
-    const selected = organizations?.find((organization) => organization.clerkId === organizationClerkId);
-    await updateMeeting({ id: meeting._id, ...info, ...(organizationClerkId !== original.organizationClerkId ? { organizationId: selected?._id ?? null } : {}) });
+    await updateMeeting({ id: meeting._id, ...info, ...(organizationClerkId !== original.organizationClerkId ? { organizationId: getId(organizationClerkId) ?? null } : {}) });
   }
 
   return (
@@ -68,6 +68,7 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
               id="organization"
               value={info.organizationClerkId}
               onValueChange={(organizationClerkId) => setInfo({ ...info, organizationClerkId })}
+              className={cn(info.organizationClerkId !== original.organizationClerkId && 'border-red-500')}
             />
           </div>
         </>
