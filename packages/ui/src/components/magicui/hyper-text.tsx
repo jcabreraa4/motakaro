@@ -2,7 +2,7 @@
 
 import { type ComponentType, type RefAttributes, useEffect, useRef, useState } from 'react';
 
-import { AnimatePresence, type DOMMotionComponents, type HTMLMotionProps, type MotionProps, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, type HTMLMotionProps, type MotionProps, motion, useReducedMotion } from 'motion/react';
 
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -23,7 +23,7 @@ const motionElements = {
   span: motion.span
 } as const;
 
-type MotionElementType = Extract<keyof DOMMotionComponents, keyof typeof motionElements>;
+type MotionElementType = 'article' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'li' | 'p' | 'section' | 'span';
 type HyperTextMotionComponent = ComponentType<Omit<HTMLMotionProps<'div'>, 'ref'> & RefAttributes<HTMLElement>>;
 
 interface HyperTextProps extends Omit<MotionProps, 'children'> {
