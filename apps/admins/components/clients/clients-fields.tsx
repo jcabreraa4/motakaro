@@ -17,12 +17,6 @@ interface ClientsFieldsProps<Info> {
 export function ClientsFields<Info extends ClientInfo>({ info, setInfo, original = info }: ClientsFieldsProps<Info>) {
   return (
     <>
-      <SwitchField
-        label="Visible"
-        checked={info.clientVisible}
-        onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
-        isChanged={info.clientVisible !== original.clientVisible}
-      />
       {info.clientNote !== undefined && (
         <TextField
           label="Note"
@@ -38,8 +32,15 @@ export function ClientsFields<Info extends ClientInfo>({ info, setInfo, original
           checked={info.clientStarred}
           onCheckedChange={(clientStarred) => setInfo({ ...info, clientStarred })}
           isChanged={info.clientStarred !== original.clientStarred}
+          className="hidden xl:flex"
         />
       )}
+      <SwitchField
+        label="Visible"
+        checked={info.clientVisible}
+        onCheckedChange={(clientVisible) => setInfo({ ...info, clientVisible })}
+        isChanged={info.clientVisible !== original.clientVisible}
+      />
     </>
   );
 }

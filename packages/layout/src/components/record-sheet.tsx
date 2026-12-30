@@ -88,7 +88,7 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
           <Tabs
             value={view}
             onValueChange={setView}
-            className="hidden px-4 xl:flex"
+            className="px-4"
           >
             <TabsList className="w-full">
               <TabsTrigger value="admin">Admin</TabsTrigger>

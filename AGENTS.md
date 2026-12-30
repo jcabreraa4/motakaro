@@ -50,7 +50,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Status            | `StatusBadge`                                                     |
 | Tooltip           | `TextTooltip` with one word, never `title`                        |
 
-- Sheets only have fields to edit, in up to two groups with a separator between them: the main ones, which are name, note and starred, and the ones that only that record has. In `admins` the ones about the clients, like `clientVisible`, have their own view with `ClientsFields`. On mobile they take the whole width, and there are no separators, starred or view of the clients, and the records with contact details do not have the note either. Name and surname share a line. Changed fields have a red border.
+- Sheets only have fields to edit, in up to two groups with a separator between them: the main ones, which are name, note and starred, and the ones that only that record has. In `admins` the ones about the clients have their own view with `ClientsFields`: note, starred and visible. On mobile they take the whole width, and there are no separators or starred, and the records with contact details do not have the note either. Name and surname share a line. Changed fields have a red border.
 - Toolbars are only for what is edited or viewed as a file. Other records use `RecordSection`.
 - The interface is black, white and grey. The blue of Motakaro is an accent for what is active, unread or public, always with its classes, like `text-motakaro`.
 - Statuses go from white to black as they advance: `outline`, `secondary`, `motakaro`, `green` and `default`. Red is for leaving the process for the worse, like cancelled or lost.
