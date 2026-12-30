@@ -42,7 +42,10 @@ export function ClientsInvite({ children }: { children: React.ReactNode }) {
       onOpenChange={setOpen}
     >
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
+      <SheetContent
+        className="data-[side=right]:w-full"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <SheetHeader>
           <SheetTitle>Invite Client</SheetTitle>
           <SheetDescription className="md:hidden">Specify client information.</SheetDescription>

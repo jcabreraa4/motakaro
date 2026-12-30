@@ -60,7 +60,10 @@ export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onS
       onOpenChange={handleOpen}
     >
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
-      <SheetContent onOpenAutoFocus={(e) => e.preventDefault()}>
+      <SheetContent
+        className="data-[side=right]:w-full"
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
         <SheetHeader>
           <SheetTitle>
             {label} {noun}
