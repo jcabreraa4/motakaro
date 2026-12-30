@@ -72,7 +72,7 @@ const internalSections: Section[] = [
     ]
   },
   {
-    title: 'Database',
+    title: 'Pipeline',
     items: [
       {
         title: 'People',
@@ -176,7 +176,7 @@ const organizationSections: Section[] = [
     ]
   },
   {
-    title: 'Database',
+    title: 'Pipeline',
     items: [
       {
         title: 'People',

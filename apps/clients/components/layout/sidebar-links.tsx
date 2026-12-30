@@ -71,7 +71,7 @@ const sections: Section[] = [
     ]
   },
   {
-    title: 'Database',
+    title: 'Pipeline',
     items: [
       {
         title: 'People',
