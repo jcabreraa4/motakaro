@@ -68,6 +68,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
           />
           {file.organizationId && (
             <>
+              <Separator />
               <SwitchField
                 label="Clients Visible"
                 checked={info.clientVisible}

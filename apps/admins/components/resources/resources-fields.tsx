@@ -35,7 +35,6 @@ export function ResourcesFields({ info, setInfo, original = info }: ResourcesFie
         onValueChange={(note) => setInfo({ ...info, note })}
         isChanged={info.note !== original.note}
         isMultiline
-        className="hidden xl:flex"
       />
       <SwitchField
         label="Starred"
@@ -44,7 +43,7 @@ export function ResourcesFields({ info, setInfo, original = info }: ResourcesFie
         isChanged={info.starred !== original.starred}
         className="hidden xl:flex"
       />
-      <Separator className="hidden xl:flex" />
+      <Separator />
       <div className="flex flex-col gap-2">
         <Label htmlFor="slug">Slug</Label>
         <InputGroup className={cn(info.slug !== original.slug && 'border-red-500')}>

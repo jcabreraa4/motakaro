@@ -95,6 +95,7 @@ export function TasksFields({ info, setInfo, original = info, hasClients }: Task
       </div>
       {hasClients && (
         <>
+          <Separator />
           <SwitchField
             label="Clients Visible"
             checked={info.clientVisible}
