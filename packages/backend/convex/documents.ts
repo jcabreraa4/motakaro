@@ -8,7 +8,7 @@ import { getClientRecord, getRecord, pickFields, verifyClientRecord, verifyRecor
 
 // Fields for Clients
 function toClient(document: Document) {
-  return pickFields(document, ['_id', '_creationTime', 'name', 'note', 'clientStarred', 'updated']);
+  return pickFields(document, ['_id', '_creationTime', 'name', 'clientNote', 'clientStarred', 'updated']);
 }
 
 export type ClientDocument = ReturnType<typeof toClient>;
@@ -144,7 +144,7 @@ export const clientUpdate = clientMutation({
   args: {
     id: v.id('documents'),
     name: v.optional(v.string()),
-    note: v.optional(v.string()),
+    clientNote: v.optional(v.string()),
     clientStarred: v.optional(v.boolean())
   },
   handler: async (ctx, { id, ...args }) => {

@@ -75,7 +75,7 @@ async function toMediaFile(file: Doc<'multimedia'>): Promise<MediaFile> {
 
 // Fields for Clients
 async function toClient(file: Doc<'multimedia'>) {
-  return pickFields(await toMediaFile(file), ['_id', '_creationTime', 'name', 'note', 'bucket', 'type', 'size', 'url', 'clientStarred', 'updated']);
+  return pickFields(await toMediaFile(file), ['_id', '_creationTime', 'name', 'clientNote', 'bucket', 'type', 'size', 'url', 'clientStarred', 'updated']);
 }
 
 export type ClientMediaFile = Awaited<ReturnType<typeof toClient>>;
@@ -326,7 +326,7 @@ export const clientUpdate = clientMutation({
   args: {
     id: v.id('multimedia'),
     name: v.optional(v.string()),
-    note: v.optional(v.string()),
+    clientNote: v.optional(v.string()),
     clientStarred: v.optional(v.boolean())
   },
   handler: async (ctx, { id, ...args }) => {

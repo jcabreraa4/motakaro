@@ -19,7 +19,7 @@ export const documents = defineSection({
     id: document._id,
     name: document.name,
     date: formatDate(document.updated, timeZone),
-    note: document.note || undefined,
+    note: document.clientNote || undefined,
     starred: document.clientStarred
   }),
   read: async ({ convex }, document) => ({ blocks: await convex.query(api.texts.read, { id: document._id }) }),
@@ -28,16 +28,16 @@ export const documents = defineSection({
       .partial()
       .required({ name: true })
       .extend({ markdown: z.string().describe('Whole text, without repeating the name as a title') }),
-    async run({ convex }, { markdown, starred, ...data }) {
+    async run({ convex }, { markdown, note, starred, ...data }) {
       const id = await convex.mutation(api.documents.clientCreate, {});
       if (markdown) await convex.mutation(api.texts.write, { id, markdown });
-      await convex.mutation(api.documents.clientUpdate, { id, ...data, clientStarred: starred });
+      await convex.mutation(api.documents.clientUpdate, { id, ...data, clientNote: note, clientStarred: starred });
       return id;
     }
   },
   update: {
     input: fields.partial(),
-    run: ({ convex }, document, { starred, ...data }) => convex.mutation(api.documents.clientUpdate, { id: document._id, ...data, clientStarred: starred })
+    run: ({ convex }, document, { note, starred, ...data }) => convex.mutation(api.documents.clientUpdate, { id: document._id, ...data, clientNote: note, clientStarred: starred })
   },
   remove: ({ convex }, document) => convex.mutation(api.documents.clientRemove, { id: document._id })
 });

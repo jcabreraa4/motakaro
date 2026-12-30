@@ -37,7 +37,7 @@ export interface Filters {
 export interface Section<T extends RecordData = RecordData, D extends T = T, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
   hasSearch?: boolean; // Searched by the Backend
-  hasSharedNote?: boolean; // Seen by Clients
+  hasSharedNote?: boolean; // Only in the CRM
   list(ctx: RecordsContext, filters: Filters): Promise<T[]>;
   get(access: Access, id: string): Promise<D | null | undefined>; // With More Details
   toRow(record: T, ctx: RecordsContext): Row;

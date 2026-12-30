@@ -16,7 +16,7 @@ interface MultimediaUpdateProps {
 export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdateProps) {
   const updateFile = useMutation(api.multimedia.clientUpdate);
 
-  const original = { name: file.name, note: file.note, clientStarred: file.clientStarred };
+  const original = { name: file.name, clientNote: file.clientNote ?? '', clientStarred: file.clientStarred };
 
   return (
     <RecordSheet
@@ -39,9 +39,9 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
           />
           <TextField
             label="Note"
-            value={info.note}
-            onValueChange={(note) => setInfo({ ...info, note })}
-            isChanged={info.note !== original.note}
+            value={info.clientNote}
+            onValueChange={(clientNote) => setInfo({ ...info, clientNote })}
+            isChanged={info.clientNote !== original.clientNote}
             isMultiline
           />
           <SwitchField

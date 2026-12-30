@@ -97,8 +97,9 @@ describe('Convex tenant isolation', () => {
     if (table !== 'documents' && table !== 'multimedia') lists.push((await client.query(api[table].clientList as typeof api.tasks.clientList, {}))!);
     for (const list of lists) {
       expect(list.map((item) => item!._id)).toEqual([own]);
-      if (table === 'meetings' || table === 'tasks') expect(JSON.stringify(list)).not.toContain('Internal');
-      if (table !== 'notifications') expect(JSON.stringify(list)).not.toContain('"starred"'); // Only of the Team
+      if (table === 'notifications') continue; // Shared with the Team
+      expect(JSON.stringify(list)).not.toContain('Internal');
+      expect(JSON.stringify(list)).not.toContain('"starred"');
     }
 
     // Verify Others
@@ -158,14 +159,17 @@ describe('Convex tenant isolation', () => {
     await withClient.mutation(api.documents.clientUpdate, {
       id: visibleDocument,
       name: 'Updated by organization A',
+      clientNote: 'For the board',
       clientStarred: true
     });
 
     // Verify Document
     await expect(withClient.query(api.documents.clientGet, { id: visibleDocument })).resolves.toMatchObject({
       name: 'Updated by organization A',
+      clientNote: 'For the board',
       clientStarred: true
     });
+    await expect(asAdmin(t).query(api.documents.get, { id: visibleDocument })).resolves.toMatchObject({ note: '' });
   });
 
   test.each(['hiddenDocument', 'foreignDocument'] as const)('prevents a client from syncing a %s', async (name) => {

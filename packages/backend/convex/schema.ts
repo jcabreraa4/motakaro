@@ -319,6 +319,7 @@ export default defineSchema({
     updated: v.number(),
 
     clientVisible: v.boolean(),
+    clientNote: v.optional(v.string()),
     clientStarred: v.boolean(),
 
     // Derived Columns
@@ -355,6 +356,7 @@ export default defineSchema({
     updated: v.number(),
 
     clientVisible: v.boolean(),
+    clientNote: v.optional(v.string()),
     clientStarred: v.boolean(),
 
     // Derived Columns

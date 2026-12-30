@@ -32,14 +32,14 @@ const tasks = defineSection({
 });
 
 // Clients See the Note
-const documents = defineSection({ ...tasks, name: 'document', hasSharedNote: true });
+const companies = defineSection({ ...tasks, name: 'company', hasSharedNote: true });
 
 const invoices = defineSection({ name: 'invoice', list: async () => [], get: async () => null, toRow: ({ _id }) => ({ id: _id }) });
 
 let permission: Permission = 'ask';
 
 const workspace: Workspace = {
-  sections: { tasks, documents, invoices },
+  sections: { tasks, companies, invoices },
   open: async () => ({ convex: {} as never, timeZone: 'Europe/Madrid', names: {} }),
   getPermission: async () => permission,
   isShared: ({ clientVisible }) => !!clientVisible
@@ -109,8 +109,8 @@ describe('approvals', () => {
 
   it('asks to change a note only when a client sees it', async () => {
     expect(await askUpdate('b', { note: 'Pays late' })).toBe('not-applicable');
-    expect(await askUpdate('a', { note: 'Pays late' }, 'documents')).toBe('not-applicable');
-    expect(await askUpdate('b', { note: 'Pays late' }, 'documents')).toBe('user-approval');
+    expect(await askUpdate('a', { note: 'Pays late' }, 'companies')).toBe('not-applicable');
+    expect(await askUpdate('b', { note: 'Pays late' }, 'companies')).toBe('user-approval');
   });
 
   it('asks to create something shared and to delete anything', async () => {

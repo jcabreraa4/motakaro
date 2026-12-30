@@ -22,7 +22,7 @@ export const multimedia = defineSection({
     date: formatDate(file._creationTime, timeZone),
     type: file.type,
     size: file.size,
-    note: file.note || undefined,
+    note: file.clientNote || undefined,
     starred: file.clientStarred
   }),
   read: (ctx, file) => openFile(ctx, file),
@@ -31,17 +31,17 @@ export const multimedia = defineSection({
       .partial()
       .required({ name: true })
       .extend({ path: z.string().describe('Whole path of a file attached to the thread') }),
-    async run(ctx, { path, starred, ...data }) {
+    async run(ctx, { path, note, starred, ...data }) {
       const file = await readAttachment(path, ctx);
       const key = await uploadFile(ctx.convex, file);
       const id = await ctx.convex.mutation(api.multimedia.clientCreate, { name: file.name, key, bucket: 'private', type: file.type, size: file.data.length });
-      await ctx.convex.mutation(api.multimedia.clientUpdate, { id, ...data, clientStarred: starred });
+      await ctx.convex.mutation(api.multimedia.clientUpdate, { id, ...data, clientNote: note, clientStarred: starred });
       return id;
     }
   },
   update: {
     input: fields.partial(),
-    run: ({ convex }, file, { starred, ...data }) => convex.mutation(api.multimedia.clientUpdate, { id: file._id, ...data, clientStarred: starred })
+    run: ({ convex }, file, { note, starred, ...data }) => convex.mutation(api.multimedia.clientUpdate, { id: file._id, ...data, clientNote: note, clientStarred: starred })
   },
   remove: ({ convex }, file) => convex.mutation(api.multimedia.clientRemove, { id: file._id })
 });

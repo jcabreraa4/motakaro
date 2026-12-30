@@ -15,7 +15,7 @@ interface DocumentsUpdateProps {
 export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpdateProps) {
   const updateDocument = useMutation(api.documents.clientUpdate);
 
-  const original = { name: document.name, note: document.note, clientStarred: document.clientStarred };
+  const original = { name: document.name, clientNote: document.clientNote ?? '', clientStarred: document.clientStarred };
 
   return (
     <RecordSheet
@@ -37,9 +37,9 @@ export function DocumentsUpdate({ document, onSuccess, children }: DocumentsUpda
           />
           <TextField
             label="Note"
-            value={info.note}
-            onValueChange={(note) => setInfo({ ...info, note })}
-            isChanged={info.note !== original.note}
+            value={info.clientNote}
+            onValueChange={(clientNote) => setInfo({ ...info, clientNote })}
+            isChanged={info.clientNote !== original.clientNote}
             isMultiline
           />
           <SwitchField
