@@ -48,7 +48,6 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
         onValueChange={(note) => setInfo({ ...info, note })}
         isChanged={info.note !== original.note}
         isMultiline
-        className="hidden xl:flex"
       />
       <SwitchField
         label="Starred"
@@ -57,7 +56,7 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
         isChanged={info.starred !== original.starred}
         className="hidden xl:flex"
       />
-      <Separator className="hidden xl:flex" />
+      <Separator />
       <div className="flex flex-col gap-2">
         <Label>Status</Label>
         <StatusSelect
@@ -76,7 +75,7 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
           className={cn(info.company?._id !== original.company?._id && 'border-red-500')}
         />
       </div>
-      {personFields.map(({ key, label, placeholder }) => (
+      {personFields.map(({ key, label, placeholder, isMain }) => (
         <TextField
           key={key}
           label={label}
@@ -84,6 +83,7 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
           value={info[key]}
           onValueChange={(value) => setInfo({ ...info, [key]: value })}
           isChanged={info[key] !== original[key]}
+          className={cn(!isMain && 'hidden xl:flex')}
         />
       ))}
     </>

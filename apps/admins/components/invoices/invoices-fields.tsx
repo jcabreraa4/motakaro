@@ -52,7 +52,7 @@ export function InvoicesFields({ info, setInfo, original = info, isPayment }: In
       />
       {!isPayment && (
         <>
-          <Separator className="hidden xl:flex" />
+          <Separator />
           <div className="flex flex-col gap-2">
             <Label htmlFor="organization">Organization</Label>
             <OrganizationsSelect

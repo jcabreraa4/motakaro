@@ -10,13 +10,14 @@ import { InlineField } from '@workspace/ui/components/custom/inline-field';
 import { formatCurrency } from '@/utils/format-currency';
 import { invoicesCurrencies } from '@/utils/invoices-data';
 
+// Main Ones on Mobile
 export const organizationFields = [
-  { key: 'website', label: 'Website', placeholder: 'https://www.website.com' },
-  { key: 'industry', label: 'Industry', placeholder: 'Software' },
-  { key: 'language', label: 'Language', placeholder: 'English' },
-  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
-  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
+  { key: 'website', label: 'Website', placeholder: 'https://www.website.com', isMain: true },
+  { key: 'industry', label: 'Industry', placeholder: 'Software', isMain: false },
+  { key: 'language', label: 'Language', placeholder: 'English', isMain: false },
+  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567', isMain: true },
+  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username', isMain: false },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username', isMain: false }
 ] as const;
 
 // Currencies Never Mix

@@ -61,7 +61,7 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          <Separator className="hidden xl:flex" />
+          <Separator />
           <div className="flex flex-col gap-2">
             <Label htmlFor="organization">Organization</Label>
             <OrganizationsSelect

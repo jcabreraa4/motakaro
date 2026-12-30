@@ -8,10 +8,11 @@ import { showError } from '@workspace/sentry/utils/show-error';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
+// Main Ones on Mobile
 export const clientFields = [
-  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
-  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
+  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567', isMain: true },
+  { key: 'twitter', label: 'Twitter', placeholder: 'https://twitter.com/username', isMain: false },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username', isMain: false }
 ] as const;
 
 export function ClientsDetails({ client }: { client: Client }) {

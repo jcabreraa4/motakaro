@@ -1,12 +1,13 @@
 import type { ImportField } from '@workspace/crm/utils/read-csv';
 
+// Main Ones on Mobile
 export const companyFields = [
-  { key: 'website', label: 'Website', placeholder: 'website.com' },
-  { key: 'industry', label: 'Industry', placeholder: 'Software' },
-  { key: 'size', label: 'Size', placeholder: '11-50' },
-  { key: 'country', label: 'Country', placeholder: 'Spain' },
-  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/company/username' }
+  { key: 'website', label: 'Website', placeholder: 'website.com', isMain: true },
+  { key: 'industry', label: 'Industry', placeholder: 'Software', isMain: false },
+  { key: 'size', label: 'Size', placeholder: '11-50', isMain: false },
+  { key: 'country', label: 'Country', placeholder: 'Spain', isMain: false },
+  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567', isMain: true },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/company/username', isMain: false }
 ] as const;
 
 export const companyColumns = [

@@ -81,7 +81,6 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
             onValueChange={(note) => setInfo({ ...info, note })}
             isChanged={info.note !== original.note}
             isMultiline
-            className="hidden xl:flex"
           />
           <SwitchField
             label="Starred"
@@ -90,7 +89,7 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          <Separator className="hidden xl:flex" />
+          <Separator />
           {organization && info.role && (
             <div className="flex flex-col gap-2">
               <Label>Role</Label>
@@ -101,7 +100,7 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
               />
             </div>
           )}
-          {clientFields.map(({ key, label, placeholder }) => (
+          {clientFields.map(({ key, label, placeholder, isMain }) => (
             <TextField
               key={key}
               label={label}
@@ -109,6 +108,7 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
               value={info[key]}
               onValueChange={(value) => setInfo({ ...info, [key]: value })}
               isChanged={info[key] !== original[key]}
+              className={cn(!isMain && 'hidden xl:flex')}
             />
           ))}
         </>

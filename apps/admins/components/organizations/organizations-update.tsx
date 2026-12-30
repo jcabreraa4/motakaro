@@ -7,6 +7,7 @@ import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Separator } from '@workspace/ui/components/separator';
+import { cn } from '@workspace/ui/lib/utils';
 
 import { organizationFields } from '@/components/organizations/organizations-details';
 
@@ -71,8 +72,8 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          <Separator className="hidden xl:flex" />
-          {organizationFields.map(({ key, label, placeholder }) => (
+          <Separator />
+          {organizationFields.map(({ key, label, placeholder, isMain }) => (
             <TextField
               key={key}
               label={label}
@@ -80,6 +81,7 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
               value={info[key]}
               onValueChange={(value) => setInfo({ ...info, [key]: value })}
               isChanged={info[key] !== original[key]}
+              className={cn(!isMain && 'hidden xl:flex')}
             />
           ))}
         </>

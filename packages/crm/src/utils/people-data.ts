@@ -11,11 +11,12 @@ export const peopleStatuses: Option<Person['status']>[] = [
   { value: 'lost', label: 'Lost' }
 ];
 
+// Main Ones on Mobile
 export const personFields = [
-  { key: 'role', label: 'Role', placeholder: 'Head of Sales' },
-  { key: 'email', label: 'Email', placeholder: 'm@example.com' },
-  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567' },
-  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' }
+  { key: 'role', label: 'Role', placeholder: 'Head of Sales', isMain: true },
+  { key: 'email', label: 'Email', placeholder: 'm@example.com', isMain: true },
+  { key: 'phone', label: 'Phone', placeholder: '+1 (555) 123-4567', isMain: true },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username', isMain: false }
 ] as const;
 
 export const personColumns = [

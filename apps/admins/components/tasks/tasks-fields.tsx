@@ -50,7 +50,7 @@ export function TasksFields({ info, setInfo, original = info }: TasksFieldsProps
         isChanged={info.starred !== original.starred}
         className="hidden xl:flex"
       />
-      <Separator className="hidden xl:flex" />
+      <Separator />
       <SelectField
         label="Status"
         options={tasksStatuses}

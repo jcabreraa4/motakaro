@@ -3,6 +3,7 @@ import { companyFields } from '@workspace/crm/utils/companies-data';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Separator } from '@workspace/ui/components/separator';
+import { cn } from '@workspace/ui/lib/utils';
 
 export const emptyCompany = { name: '', note: '', starred: false, website: '', industry: '', size: '', country: '', phone: '', linkedin: '' };
 
@@ -42,8 +43,8 @@ export function CompaniesFields({ info, setInfo, original }: CompaniesFieldsProp
         isChanged={isChanged('starred')}
         className="hidden xl:flex"
       />
-      <Separator className="hidden xl:flex" />
-      {companyFields.map(({ key, label, placeholder }) => (
+      <Separator />
+      {companyFields.map(({ key, label, placeholder, isMain }) => (
         <TextField
           key={key}
           label={label}
@@ -51,6 +52,7 @@ export function CompaniesFields({ info, setInfo, original }: CompaniesFieldsProp
           value={info[key]}
           onValueChange={(value) => setInfo({ ...info, [key]: value })}
           isChanged={isChanged(key)}
+          className={cn(!isMain && 'hidden xl:flex')}
         />
       ))}
     </>

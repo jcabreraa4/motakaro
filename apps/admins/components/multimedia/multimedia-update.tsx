@@ -68,7 +68,7 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
             isChanged={info.starred !== original.starred}
             className="hidden xl:flex"
           />
-          <Separator className="hidden xl:flex" />
+          <Separator />
           <SwitchField
             label="Public"
             description={info.isPublic === original.isPublic ? undefined : info.isPublic ? 'Anyone with the link will be able to open it without signing in.' : 'The current public link will stop working.'}
