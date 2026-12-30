@@ -149,6 +149,26 @@ describe('Convex webhooks', () => {
     expect(meetings[0]).toMatchObject({ calcomId: 'new', link: 'https://meet.example.com/new', start: Date.parse('2026-09-16T10:00:00.000Z') });
   });
 
+  test('keeps the name that the team gives to a meeting', async () => {
+    // Create Meeting
+    const t = createTestBackend();
+    const booking = { uid: 'booking_123', title: 'Client Call', startTime: '2026-09-15T10:00:00.000Z', endTime: '2026-09-15T10:30:00.000Z', organizer: { email: 'admin@example.com' }, attendees: [{ email: 'client@example.com' }] };
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking);
+
+    // Update Name
+    const [meeting] = await asAdmin(t).query(api.meetings.list, {});
+    await asAdmin(t).mutation(api.meetings.update, { id: meeting!._id, name: 'Campaign Review' });
+
+    // Repeat Events
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking);
+    await sendCalcomEvent(t, 'BOOKING_RESCHEDULED', { ...booking, uid: 'booking_456', rescheduleUid: 'booking_123' });
+
+    // Verify Name
+    const meetings = await asAdmin(t).query(api.meetings.list, {});
+    expect(meetings).toHaveLength(1);
+    expect(meetings[0]).toMatchObject({ calcomId: 'booking_456', name: 'Campaign Review' });
+  });
+
   test('saves the recordings of a meeting only for its organization', async () => {
     // Create Backend
     const t = createTestBackend();

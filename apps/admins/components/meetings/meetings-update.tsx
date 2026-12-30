@@ -16,14 +16,14 @@ interface MeetingsUpdateProps {
   children: React.ReactNode;
 }
 
-// Cal.com Fields Fixed
+// Date Stays Fixed
 export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
   const updateMeeting = useMutation(api.meetings.update);
 
   const { organizations } = useOrganizations();
 
   const organization = organizations?.find((organization) => organization._id === meeting.organizationId);
-  const original = { note: meeting.note, starred: meeting.starred, organizationClerkId: organization?.clerkId ?? '' };
+  const original = { name: meeting.name, note: meeting.note, starred: meeting.starred, organizationClerkId: organization?.clerkId ?? '' };
 
   async function handleSave({ organizationClerkId, ...info }: typeof original) {
     const selected = organizations?.find((organization) => organization.clerkId === organizationClerkId);
@@ -40,6 +40,13 @@ export function MeetingsUpdate({ meeting, children }: MeetingsUpdateProps) {
     >
       {(info, setInfo) => (
         <>
+          <TextField
+            label="Name"
+            placeholder="Untitled Meeting"
+            value={info.name}
+            onValueChange={(name) => setInfo({ ...info, name })}
+            isChanged={info.name !== original.name}
+          />
           <TextField
             label="Note"
             value={info.note}

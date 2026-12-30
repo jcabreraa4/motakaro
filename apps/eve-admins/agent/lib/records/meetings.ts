@@ -51,6 +51,7 @@ export const meetings = defineSection({
   },
   update: {
     input: z.object({
+      name: z.string().optional(),
       note: z.string().optional().describe('Internal, the client does not see it'),
       starred: z.boolean().optional(),
       organizationId: recordId('organizations').nullable().optional().describe('Its clients see the meeting'),

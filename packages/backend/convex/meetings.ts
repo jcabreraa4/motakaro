@@ -164,6 +164,7 @@ export const get = adminQuery({
 export const update = adminMutation({
   args: {
     id: v.id('meetings'),
+    name: v.optional(v.string()),
     note: v.optional(v.string()),
     starred: v.optional(v.boolean()),
     organizationId: v.optional(v.union(v.id('organizations'), v.null())) // Null Removes It
@@ -356,7 +357,7 @@ export const internalUpsert = internalMutation({
     organizationId: v.optional(v.string()),
     actor: meetingsActor
   },
-  handler: async (ctx, { organizationId, actor, ...args }) => {
+  handler: async (ctx, { name, organizationId, actor, ...args }) => {
     // Obtain Meeting
     const meeting = await ctx.db
       .query('meetings')
@@ -364,7 +365,7 @@ export const internalUpsert = internalMutation({
       .first();
 
     if (meeting) {
-      // Update Meeting
+      // Update Without Name
       await ctx.db.patch(meeting._id, { ...args, updated: Date.now() });
     } else {
       // Obtain Organization
@@ -374,6 +375,7 @@ export const internalUpsert = internalMutation({
       // Create Meeting
       const meetingId = await ctx.db.insert('meetings', {
         ...args,
+        name,
         note: '',
         starred: false,
         updated: Date.now(),
