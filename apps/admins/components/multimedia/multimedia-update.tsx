@@ -3,7 +3,6 @@ import { useAction, useMutation } from 'convex/react';
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { MultimediaLink } from '@workspace/multimedia/components/multimedia-link';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Separator } from '@workspace/ui/components/separator';
@@ -36,7 +35,6 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
     >
       {(info, setInfo) => (
         <>
-          <MultimediaLink file={file} />
           <TextField
             label="Name"
             placeholder="Untitled File"

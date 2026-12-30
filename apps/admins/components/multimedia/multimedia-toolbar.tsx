@@ -2,11 +2,12 @@ import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
 import { format } from 'date-fns';
-import { DownloadIcon, PenIcon, TrashIcon } from 'lucide-react';
+import { DownloadIcon, LinkIcon, PenIcon, TrashIcon } from 'lucide-react';
 
 import type { MediaFile } from '@workspace/backend/schema';
 import { stringifySize } from '@workspace/render/utils/stringify-size';
 import { ToolbarButton } from '@workspace/ui/components/custom/toolbar';
+import { copyString } from '@workspace/ui/lib/copy-string';
 
 import { MultimediaRemove } from '@/components/multimedia/multimedia-remove';
 import { MultimediaUpdate } from '@/components/multimedia/multimedia-update';
@@ -40,6 +41,13 @@ export function MultimediaToolbar({ file }: { file: MediaFile }) {
         label="Download"
         onClick={() => downloadFile(file._id)}
       />
+      {file.bucket === 'public' && (
+        <ToolbarButton
+          icon={LinkIcon}
+          label="Copy"
+          onClick={() => copyString({ text: file.url, type: 'link' })}
+        />
+      )}
       <p className="ml-auto truncate text-sm text-muted-foreground">
         {stringifySize(file.size)} · {format(new Date(file._creationTime), 'MMM dd, yyyy')}
       </p>
