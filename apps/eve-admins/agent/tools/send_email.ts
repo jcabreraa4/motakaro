@@ -12,6 +12,9 @@ import { env } from '@/env';
 
 const from = 'Tokito from Motakaro <tokito@mail.motakaro.com>';
 
+// Never for a Person
+const signature = /Tokito\b.*\bMotakaro$/;
+
 const permission = withPermission(workspace, always());
 
 export default defineTool({
@@ -20,7 +23,7 @@ export default defineTool({
     z.object({
       to: z.array(z.email()).min(1).max(50).describe('Addresses given by the user, never guessed. All of them see each other'),
       subject: z.string().min(1).describe('In the language of the recipient'),
-      text: z.string().min(1).describe('Whole email in plain text, without Markdown, signed by Tokito unless the user asks for another name'),
+      text: z.string().trim().regex(signature, 'Sign it as Tokito from Motakaro, in the language of the email').describe('Whole email in plain text, without Markdown, signed by Tokito from Motakaro and never by a person'),
       files: z.array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or one of the library, or path of an attached one') })).describe('Files to attach, or an empty list')
     })
   ),

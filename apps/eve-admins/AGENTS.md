@@ -17,6 +17,7 @@ The agent of the Motakaro team, inside the admins app.
 - What a person can do in the app, the agent can do too, except what needs the person, like signing in or paying. When a section changes, its file and `instructions.md` change with it.
 - Every tool that changes, sends or generates something goes through `withPermission`, which follows what the person allows.
 - What reaches people outside, like an email or a post, is read by the person in the chat before, whatever they allow. Its tool checks it with `hasRead`, since the model alone sometimes skips it.
+- Emails are always signed as Tokito from Motakaro, never as a person, and their tool rejects any other signature.
 - A question before a change is written in `toPrompt`, says what will happen in one sentence and never talks about costs.
 - It works in every organization, so its sections say whose each record is, and it asks before what reaches a client.
 - What has a cost for each use is only here, like generating images or finding the contact of a person.
