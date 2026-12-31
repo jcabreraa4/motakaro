@@ -13,8 +13,8 @@ import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup, ItemMedia } from '@workspace/ui/components/item';
 
+import { ClientsInvite } from '@/components/clients/clients-invite';
 import { ClientsUpdate } from '@/components/clients/clients-update';
-import { MembershipsInvite } from '@/components/memberships/memberships-invite';
 import { MembershipsRemove } from '@/components/memberships/memberships-remove';
 
 interface MembershipsItemProps {
@@ -82,7 +82,7 @@ export function MembershipsList({ organization }: { organization: Organization }
     <TitledSection
       title="Clients"
       action={
-        <MembershipsInvite organization={organization}>
+        <ClientsInvite organization={organization}>
           <Button
             variant="ghost"
             size="sm"
@@ -90,7 +90,7 @@ export function MembershipsList({ organization }: { organization: Organization }
             <PlusIcon />
             Invite Client
           </Button>
-        </MembershipsInvite>
+        </ClientsInvite>
       }
     >
       {clients?.length === 0 && <p className="text-sm text-muted-foreground">Nobody has joined yet.</p>}

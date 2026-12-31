@@ -5,7 +5,7 @@ import { useUploadFile } from '@convex-dev/r2/react';
 import { captureException } from '@sentry/nextjs';
 import type { FunctionArgs } from 'convex/server';
 import { ConvexError } from 'convex/values';
-import { Loader2Icon, PlusIcon, TrashIcon } from 'lucide-react';
+import { PlusIcon, TrashIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -15,6 +15,7 @@ import { Button } from '@workspace/ui/components/button';
 import { FileDropzone } from '@workspace/ui/components/custom/file-dropzone';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@workspace/ui/components/dialog';
 import { Field, FieldContent, FieldDescription, FieldLabel } from '@workspace/ui/components/field';
+import { Spinner } from '@workspace/ui/components/spinner';
 import { Switch } from '@workspace/ui/components/switch';
 import { cn } from '@workspace/ui/lib/utils';
 
@@ -172,7 +173,7 @@ export function UploadDialog({ onCreate, onSuccess, children }: UploadDialogProp
                 variant="default"
                 className="w-full"
               >
-                <Loader2Icon className="animate-spin" />
+                <Spinner />
                 Uploading {progress}%
               </Button>
             ) : (

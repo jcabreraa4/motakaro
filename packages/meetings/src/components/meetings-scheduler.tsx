@@ -82,6 +82,7 @@ export function MeetingsScheduler({ loadSlots, value, onValueChange }: MeetingsS
             {times.map((time) => (
               <Button
                 key={time}
+                type="button" // Inside a Form
                 variant={time === value ? 'default' : 'outline'}
                 aria-pressed={time === value}
                 onClick={() => onValueChange(time)}
