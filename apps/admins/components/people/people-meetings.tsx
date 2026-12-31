@@ -8,13 +8,13 @@ import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
 
 // Only Leads of Motakaro
-export function PeopleMeetings({ email }: { email: string }) {
+export function PeopleMeetings({ email }: { email?: string }) {
   const { push } = useRouter();
 
-  const { records: meetings } = usePages(api.meetings.browse, { search: email });
+  const { records: meetings } = usePages(api.meetings.browse, email ? { search: email } : 'skip');
 
   if (!meetings?.length) {
-    return <TitledSection title="Meetings">{meetings && <p className="text-sm text-muted-foreground">There are no meetings.</p>}</TitledSection>;
+    return <TitledSection title="Meetings">{(meetings || !email) && <p className="text-sm text-muted-foreground">{email ? 'There are no meetings.' : 'Add their email to see their meetings.'}</p>}</TitledSection>;
   }
 
   return (
