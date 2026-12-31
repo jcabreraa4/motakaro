@@ -44,7 +44,7 @@ export const companies = defineSection({
   }),
   async read({ convex }, company) {
     const people = await listPages((paginationOpts) => convex.query(api.people.browse, { search: '', companyId: company._id, paginationOpts }));
-    return { people: people.map(({ _id, name, surname, role, status }) => ({ id: _id, name: `${name} ${surname}`.trim(), role, status })) };
+    return { people: people.map(({ _id, name, surname, companies, status }) => ({ id: _id, name: `${name} ${surname}`.trim(), role: companies.find(({ id }) => id === company._id)?.role, status })) };
   },
   create: {
     input: fields.partial().required({ name: true }),

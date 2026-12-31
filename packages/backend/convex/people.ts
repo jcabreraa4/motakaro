@@ -1,14 +1,16 @@
 import { ConvexError, v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import type { Doc, Id } from './_generated/dataModel';
-import type { MutationCtx, QueryCtx } from './_generated/server';
+import type { Doc } from './_generated/dataModel';
+import type { QueryCtx } from './_generated/server';
 import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
-import { type Person, peopleStatus } from './schema';
+import { type Person, peopleCompanies, peopleStatus } from './schema';
 import { type EnrichContact, startEnrichment } from './services/fullenrich';
-import { formatFields, isRepeated, obtainCompany, verifyUnique } from './utils/crm';
+import { findRepeated, formatFields, obtainCompany, verifyUnique } from './utils/crm';
+import { listCompanies, setCompanies, verifyCompanies } from './utils/jobs';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getRecord, getSharedRecord, verifyRecord, verifySharedRecord } from './utils/records';
+import { hasWords } from './utils/words';
 
 const maxSearch = 15 * 60 * 1000;
 
@@ -20,20 +22,15 @@ const fields = {
   role: v.optional(v.string()),
   email: v.optional(v.string()),
   phone: v.optional(v.string()),
-  linkedin: v.optional(v.string())
+  linkedin: v.optional(v.string()),
+  companies: v.optional(peopleCompanies) // All of Them
 };
 
 const enrichFields = v.array(v.union(v.literal('email'), v.literal('phone')));
 
 async function toPerson(ctx: QueryCtx, person: Doc<'people'>): Promise<Person> {
-  const company = person.companyId && (await ctx.db.get(person.companyId));
-  return { ...person, company: company?.name };
-}
-
-// Same Organization
-async function verifyCompany(ctx: MutationCtx, companyId: Id<'companies'>, organizationId?: Id<'organizations'>) {
-  const company = await verifyRecord(ctx, 'companies', companyId);
-  if (company.organizationId !== organizationId) throw new ConvexError('Unauthorized');
+  const companies = await listCompanies(ctx, person);
+  return { ...person, company: companies[0]?.name, companies };
 }
 
 export const browse = sharedQuery({
@@ -47,10 +44,23 @@ export const browse = sharedQuery({
     // Verify Company
     if (companyId && !(await getSharedRecord(ctx, 'companies', companyId))) return emptyPage;
 
-    // Return People
+    // Obtain People
     const scope = companyId ? { companyId } : { organizationId: ctx.organization?._id ?? organizationId };
-    const people = await getPage(ctx, 'people', args, { scope, filter: { status } });
-    return await mapPage(people, (person) => toPerson(ctx, person));
+    const { page, ...result } = await getPage(ctx, 'people', args, { scope, filter: { status } });
+
+    // Obtain People with Other Jobs
+    const jobs =
+      companyId && result.isDone
+        ? await ctx.db
+            .query('jobs')
+            .withIndex('by_companyId', (q) => q.eq('companyId', companyId))
+            .collect()
+        : [];
+    const others = (await Promise.all(jobs.map(({ personId }) => ctx.db.get(personId)))).filter((person) => !!person);
+    const matches = others.filter((person) => (!status || person.status === status) && hasWords(person.words ?? '', args.search));
+
+    // Return People
+    return await mapPage({ ...result, page: [...page, ...matches] }, (person) => toPerson(ctx, person));
   }
 });
 
@@ -72,19 +82,22 @@ export const create = sharedMutation({
     companyId: v.optional(v.id('companies')),
     organizationId: v.optional(v.id('organizations'))
   },
-  handler: async (ctx, args) => {
+  handler: async (ctx, { companyId, companies, ...args }) => {
     // Verify Person
     const organizationId = ctx.organization?._id ?? args.organizationId;
     const data = formatFields(args);
+    companies ??= companyId ? [{ id: companyId, role: data.role }] : [];
     await verifyUnique(ctx, 'people', organizationId, data);
-    if (data.companyId) await verifyCompany(ctx, data.companyId, organizationId);
+    await verifyCompanies(ctx, companies, organizationId);
 
     // Create Person
-    return await ctx.db.insert('people', { surname: '', note: '', status: 'new', starred: false, ...data, updated: Date.now(), organizationId });
+    const id = await ctx.db.insert('people', { surname: '', note: '', status: 'new', starred: false, ...data, updated: Date.now(), organizationId });
+    await setCompanies(ctx, id, companies);
+    return id;
   }
 });
 
-// Skips Existing Ones
+// Existing Ones Only Add Their Company
 export const insert = sharedMutation({
   args: {
     people: v.array(
@@ -109,10 +122,18 @@ export const insert = sharedMutation({
     for (const person of people) {
       // Check Person
       const { company: name, website, ...data } = formatFields(person);
-      if (!data.name || (await isRepeated(ctx, 'people', organizationId, data))) continue;
+      if (!data.name) continue;
+      const companyId = name ? await obtainCompany(ctx, organizationId, { name, website }) : undefined;
+
+      // Add Company
+      const repeated = await findRepeated(ctx, 'people', organizationId, data);
+      if (repeated) {
+        const companies = await listCompanies(ctx, repeated);
+        if (companyId && !companies.some(({ id }) => id === companyId)) await setCompanies(ctx, repeated._id, [...companies, { id: companyId, role: data.role }]);
+        continue;
+      }
 
       // Create Person
-      const companyId = name ? await obtainCompany(ctx, organizationId, { name, website }) : undefined;
       await ctx.db.insert('people', { surname: '', note: '', status: 'new', starred: false, ...data, companyId, updated: Date.now(), organizationId });
       created++;
     }
@@ -131,6 +152,7 @@ export const remove = sharedMutation({
     await verifySharedRecord(ctx, 'people', args.id);
 
     // Remove Person
+    await setCompanies(ctx, args.id, []);
     await ctx.db.delete(args.id);
   }
 });
@@ -140,21 +162,26 @@ export const update = sharedMutation({
     ...fields,
     id: v.id('people'),
     name: v.optional(v.string()),
-    companyId: v.optional(v.union(v.id('companies'), v.null())) // Null Removes It
+    companyId: v.optional(v.union(v.id('companies'), v.null())) // Replaces the Main One
   },
-  handler: async (ctx, { id, companyId, ...args }) => {
+  handler: async (ctx, { id, companyId, companies, ...args }) => {
     // Verify Person
     const person = await verifySharedRecord(ctx, 'people', id);
     const data = formatFields(args);
     await verifyUnique(ctx, 'people', person.organizationId, data, id);
-    if (companyId) await verifyCompany(ctx, companyId, person.organizationId);
+
+    // Replace Main Company
+    if (companyId !== undefined && (companyId ?? undefined) !== person.companyId) {
+      const others = (await listCompanies(ctx, person)).filter((company) => company.id !== person.companyId);
+      const main = others.find((company) => company.id === companyId) ?? (companyId && { id: companyId, role: 'role' in data ? data.role : person.role });
+      companies = main ? [main, ...others.filter((company) => company !== main)] : others;
+    }
+
+    if (companies) await verifyCompanies(ctx, companies, person.organizationId);
 
     // Update Person
-    await ctx.db.patch(id, {
-      ...data,
-      ...(companyId !== undefined ? { companyId: companyId ?? undefined } : {}),
-      updated: Date.now()
-    });
+    await ctx.db.patch(id, { ...data, updated: Date.now() });
+    if (companies) await setCompanies(ctx, id, companies);
   }
 });
 
@@ -223,7 +250,7 @@ export const internalFinish = internalMutation({
     const { organizationId } = person;
     const data: Partial<typeof args> = {};
     for (const [field, value] of Object.entries(formatFields(args)) as [keyof typeof args, string | undefined][]) {
-      if (value && !person[field] && !(await isRepeated(ctx, 'people', organizationId, { [field]: value }))) data[field] = value;
+      if (value && !person[field] && !(await findRepeated(ctx, 'people', organizationId, { [field]: value }))) data[field] = value;
     }
     const companyId = person.companyId ?? (name ? await obtainCompany(ctx, organizationId, formatFields({ name, website })) : undefined);
 
@@ -253,13 +280,25 @@ export const internalSync = internalMutation({
     cursor: v.optional(v.string())
   },
   handler: async (ctx, { companyId, cursor }) => {
-    // Update People
-    const company = await ctx.db.get(companyId);
+    // Obtain People
     const { page, isDone, continueCursor } = await ctx.db
       .query('people')
       .withIndex('by_companyId_starred_updated', (q) => q.eq('companyId', companyId))
       .paginate({ numItems: 200, cursor: cursor ?? null });
-    for (const person of page) await ctx.db.patch(person._id, company ? {} : { companyId: undefined });
+    const jobs = cursor
+      ? []
+      : await ctx.db
+          .query('jobs')
+          .withIndex('by_companyId', (q) => q.eq('companyId', companyId))
+          .collect();
+    const others = (await Promise.all(jobs.map(({ personId }) => ctx.db.get(personId)))).filter((person) => !!person);
+
+    // Update People
+    const company = await ctx.db.get(companyId);
+    for (const person of [...page, ...others]) {
+      if (company) await ctx.db.patch(person._id, {});
+      else await setCompanies(ctx, person._id, await listCompanies(ctx, person)); // Without the Removed One
+    }
 
     // Continue with the Next Ones
     if (!isDone) await ctx.scheduler.runAfter(0, internal.people.internalSync, { companyId, cursor: continueCursor });

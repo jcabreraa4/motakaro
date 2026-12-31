@@ -11,11 +11,11 @@ const fields = z.object({
   name: z.string().min(1).describe('Without the surname'),
   surname: z.string(),
   status: z.enum(['new', 'contacted', 'interested', 'meeting', 'won', 'lost']).describe('Where the sale is, new when they do not say it'),
-  role: z.string().describe('Their job in the company'),
+  role: z.string().describe('Only without companies, since each one has its own'),
   email: z.string(),
   phone: z.string(),
   linkedin: z.string(),
-  companyId: recordId('companies').nullable().describe('Where they work, create the company before when it does not exist'),
+  companies: z.array(z.object({ id: recordId('companies'), role: z.string().optional().describe('Their job there') })).describe('Every company where they work, the main one first. It replaces the previous list, so keep the others. Create a company before when it does not exist'),
   note: z.string(),
   starred: z.boolean()
 });
@@ -37,8 +37,7 @@ export const people = defineSection({
     date: formatDate(person.updated, timeZone),
     status: person.status,
     role: person.role,
-    company: person.company,
-    companyId: person.companyId,
+    companies: person.companies,
     email: person.email,
     phone: person.phone,
     linkedin: person.linkedin,
@@ -47,7 +46,7 @@ export const people = defineSection({
   }),
   create: {
     input: fields.partial().required({ name: true }),
-    run: ({ convex }, { companyId, ...data }) => convex.mutation(api.people.create, { ...data, companyId: companyId ?? undefined })
+    run: ({ convex }, data) => convex.mutation(api.people.create, data)
   },
   update: {
     input: fields.partial(),

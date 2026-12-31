@@ -19,6 +19,7 @@ const empty = 'none';
 
 interface ImportDialogProps<Key extends string> {
   title: string; // Plural Name of the Records
+  hint: string; // About Existing Ones
   fields: readonly (ImportField & { key: Key })[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -26,7 +27,7 @@ interface ImportDialogProps<Key extends string> {
 }
 
 // Creates Records from CSV
-export function ImportDialog<Key extends string>({ title, fields, open, onOpenChange, onImport }: ImportDialogProps<Key>) {
+export function ImportDialog<Key extends string>({ title, hint, fields, open, onOpenChange, onImport }: ImportDialogProps<Key>) {
   const [file, setFile] = useState<CsvFile>();
   const [columns, setColumns] = useState<Record<string, string>>({}); // By Field
   const [progress, setProgress] = useState<number>();
@@ -91,7 +92,7 @@ export function ImportDialog<Key extends string>({ title, fields, open, onOpenCh
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Import {title}</DialogTitle>
-          <DialogDescription>{file ? `Choose the column of each field. The ${noun} that already exist are skipped.` : 'From a CSV file of Excel, Google Sheets or any other tool.'}</DialogDescription>
+          <DialogDescription>{file ? `Choose the column of each field. ${hint}` : 'From a CSV file of Excel, Google Sheets or any other tool.'}</DialogDescription>
         </DialogHeader>
         {file ? (
           <div className="flex max-h-96 flex-col gap-1 overflow-y-auto">

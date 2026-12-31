@@ -53,6 +53,9 @@ export const postsResult = v.object({
 });
 
 // Email and Phone Search
+// First One Is the Main
+export const peopleCompanies = v.array(v.object({ id: v.id('companies'), role: v.optional(v.string()) }));
+
 export const peopleEnrichment = v.object({
   status: v.union(v.literal('searching'), v.literal('found'), v.literal('missing'), v.literal('failed')),
   date: v.number()
@@ -403,7 +406,7 @@ export default defineSchema({
     companyWords: v.optional(v.string()),
 
     // Relationship Columns
-    companyId: v.optional(v.id('companies')),
+    companyId: v.optional(v.id('companies')), // The Main One, the Others in Jobs
     organizationId: v.optional(v.id('organizations'))
   })
     .index('by_organizationId', ['organizationId'])
@@ -416,6 +419,18 @@ export default defineSchema({
     .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
     .index('by_companyId_starred_updated', ['companyId', 'starred', 'updated'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'companyId'] }),
+
+  // Other Companies of a Person
+  jobs: defineTable({
+    // Primary Columns
+    role: v.optional(v.string()),
+    personId: v.id('people'),
+    companyId: v.id('companies'),
+
+    updated: v.number()
+  })
+    .index('by_personId', ['personId'])
+    .index('by_companyId', ['companyId']),
 
   // Organization Companies
   companies: defineTable({
@@ -642,7 +657,8 @@ export type MediaFile = Doc<'multimedia'> & { url: string };
 export type Attachment = Doc<'attachments'>;
 export type Document = Doc<'documents'>;
 export type Cursor = Doc<'cursors'>;
-export type Person = Doc<'people'> & { company?: string }; // Its Name
+export type PersonCompany = Infer<typeof peopleCompanies>[number] & { name: string };
+export type Person = Doc<'people'> & { company?: string; companies: PersonCompany[] }; // Name of the Main One
 export type Company = Doc<'companies'>;
 export type Account = Doc<'accounts'>;
 export type Post = Doc<'posts'>;

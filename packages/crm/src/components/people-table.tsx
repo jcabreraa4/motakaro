@@ -7,6 +7,7 @@ import { PeopleMenu } from '@workspace/crm/components/people-menu';
 import { PeopleStatus } from '@workspace/crm/components/people-status';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
 import { getPersonName } from '@workspace/crm/utils/people-data';
+import { Badge } from '@workspace/ui/components/badge';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { LinkBadge } from '@workspace/ui/components/custom/link-badge';
 import { createColumns } from '@workspace/ui/lib/table-columns';
@@ -21,7 +22,12 @@ const columns = createColumns<Person>(({ accessor, name, updated, actions }) => 
     id: 'company',
     header: 'Company',
     meta: { className: 'hidden md:table-cell' },
-    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() || 'None'}</span>
+    cell: ({ row, getValue }) => (
+      <div className="flex items-center gap-2 text-muted-foreground">
+        <span className="truncate">{getValue() || 'None'}</span>
+        {row.original.companies.length > 1 && <Badge variant="outline">+{row.original.companies.length - 1}</Badge>}
+      </div>
+    )
   }),
   accessor((person) => person.email, {
     id: 'email',

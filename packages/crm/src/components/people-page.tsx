@@ -5,13 +5,12 @@ import { ContactRoundIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Person } from '@workspace/backend/schema';
-import { CompaniesRecord } from '@workspace/crm/components/companies-record';
+import { JobsList } from '@workspace/crm/components/jobs-list';
 import { PeopleDetails } from '@workspace/crm/components/people-details';
 import { PeopleNote } from '@workspace/crm/components/people-note';
 import { getPersonName } from '@workspace/crm/utils/people-data';
 import { RecordPage } from '@workspace/layout/components/record-page';
 import { RecordSection } from '@workspace/layout/components/record-section';
-import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { Separator } from '@workspace/ui/components/separator';
 
 interface PeoplePageProps {
@@ -45,7 +44,7 @@ export function PeoplePage({ preloaded, path, canOpen, renderActions, children }
             </>
           }
         >
-          <TitledSection title="Company">{person.companyId ? <CompaniesRecord id={person.companyId} /> : <p className="text-sm text-muted-foreground">There is no company.</p>}</TitledSection>
+          <JobsList person={person} />
           {children?.(person)}
         </RecordSection>
       )}

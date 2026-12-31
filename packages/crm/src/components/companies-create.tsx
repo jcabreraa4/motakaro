@@ -60,6 +60,7 @@ export function CompaniesCreate({ organizationId, children }: CompaniesCreatePro
       </RecordSheet>
       <ImportDialog
         title="Companies"
+        hint="The companies that already exist are skipped."
         fields={companyColumns}
         open={isImporting}
         onOpenChange={setIsImporting}

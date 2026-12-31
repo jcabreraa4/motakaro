@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
 import { sharedMutation, sharedQuery } from './functions';
-import { findCompany, formatFields, isRepeated, verifyUnique } from './utils/crm';
+import { findCompany, findRepeated, formatFields, verifyUnique } from './utils/crm';
 import { getPage, pageArgs } from './utils/pages';
 import { getSharedRecord, verifySharedRecord } from './utils/records';
 
@@ -79,7 +79,7 @@ export const insert = sharedMutation({
     for (const company of companies) {
       // Check Company
       const data = formatFields(company);
-      if (!data.name || (await isRepeated(ctx, 'companies', organizationId, data)) || (await findCompany(ctx, organizationId, data))) continue;
+      if (!data.name || (await findRepeated(ctx, 'companies', organizationId, data)) || (await findCompany(ctx, organizationId, data))) continue;
 
       // Create Company
       await ctx.db.insert('companies', { note: '', starred: false, ...data, updated: Date.now(), organizationId });

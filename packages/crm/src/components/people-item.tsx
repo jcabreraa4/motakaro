@@ -9,15 +9,17 @@ import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
 import { getPersonName } from '@workspace/crm/utils/people-data';
 
 // In Lists and Chat
-export function PeopleItem({ person }: { person: Person }) {
+export function PeopleItem({ person, companyId = person.companyId }: { person: Person; companyId?: Person['companyId'] }) {
   const getPath = useCrmPath();
   const openPath = useOpenPath();
+
+  const job = person.companies.find(({ id }) => id === companyId);
 
   return (
     <AgentsRecord
       icon={ContactRoundIcon}
       title={getPersonName(person)}
-      description={[person.role, person.company].filter(Boolean).join(' · ') || person.email}
+      description={[job ? job.role : person.role, job?.name].filter(Boolean).join(' · ') || person.email}
       isStarred={person.starred}
       actions={
         <>

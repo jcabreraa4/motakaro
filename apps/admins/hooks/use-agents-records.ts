@@ -52,5 +52,5 @@ export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
 
   const adminNames = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
   const organizationNames = (organizations ?? []).map(({ _id, name }) => [_id, name]);
-  return { sections, previews: { posts: PostsApproval }, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companyId: CompaniesName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
+  return { sections, previews: { posts: PostsApproval }, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
 }

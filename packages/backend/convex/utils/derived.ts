@@ -5,6 +5,7 @@ import { extractType } from '@workspace/render/utils/extract-type';
 
 import type { Doc, Id, TableNames } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
+import { listCompanies } from './jobs';
 import { toWords } from './words';
 
 const lastWords = '\uffff'; // Empty Ones Last
@@ -52,11 +53,12 @@ export const derived: { [Table in TableNames]?: Derive<Table> } = {
       position: isNext({ status }) ? [1, -start] : [0, start] // Next Ones First
     };
   },
-  people: async ({ name, surname, role, email, phone, companyId }, ctx) => {
-    const company = companyId && (await ctx.db.get(companyId));
+  people: async (person, ctx) => {
+    const { name, surname, role, email, phone } = person;
+    const companies = await listCompanies(ctx, person);
     return {
-      words: toWords(name, surname, role, email, phone, ...toDigits(phone), company?.name),
-      companyWords: toWords(company?.name) || lastWords
+      words: toWords(name, surname, role, email, phone, ...toDigits(phone), ...companies.flatMap((company) => [company.name, company.role])),
+      companyWords: toWords(companies[0]?.name) || lastWords
     };
   },
   tasks: async ({ _id, name, status, due, updated }, ctx) => ({

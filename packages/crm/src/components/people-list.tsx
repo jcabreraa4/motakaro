@@ -36,6 +36,7 @@ export function PeopleList({ company }: { company: Company }) {
           <PeopleItem
             key={person._id}
             person={person}
+            companyId={company._id}
           />
         ))}
       </ItemGroup>

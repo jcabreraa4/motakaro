@@ -12,7 +12,12 @@ import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { ActionsOpen } from '@workspace/ui/components/custom/actions-open';
 import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 
-export function CompaniesMenu({ company }: { company: Company }) {
+interface CompaniesMenuProps {
+  company: Company;
+  children?: React.ReactNode; // Instead of Deleting
+}
+
+export function CompaniesMenu({ company, children }: CompaniesMenuProps) {
   const getPath = useCrmPath();
   const updateCompany = useMutation(api.companies.update);
 
@@ -31,14 +36,18 @@ export function CompaniesMenu({ company }: { company: Company }) {
         onUpdate={(starred) => updateCompany({ id: company._id, starred })}
       />
       <ActionsOpen path={getPath('companies', company)} />
-      <DropdownMenuSeparator />
-      <CompaniesRemove id={company._id}>
-        <ActionsItem
-          icon={TrashIcon}
-          label="Delete Company"
-          isKeptOpen
-        />
-      </CompaniesRemove>
+      {children ?? (
+        <>
+          <DropdownMenuSeparator />
+          <CompaniesRemove id={company._id}>
+            <ActionsItem
+              icon={TrashIcon}
+              label="Delete Company"
+              isKeptOpen
+            />
+          </CompaniesRemove>
+        </>
+      )}
     </ActionsMenu>
   );
 }

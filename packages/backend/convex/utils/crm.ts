@@ -42,7 +42,7 @@ interface UniqueFields {
   linkedin?: string;
 }
 
-export async function isRepeated<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, { email, website, linkedin }: UniqueFields, id?: Id<Table>) {
+export async function findRepeated<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, { email, website, linkedin }: UniqueFields, id?: Id<Table>) {
   const records = await Promise.all([
     email &&
       ctx.db
@@ -60,11 +60,11 @@ export async function isRepeated<Table extends CrmTable>(ctx: MutationCtx, table
         .withIndex('by_organizationId_linkedin', (q) => q.eq('organizationId', organizationId).eq('linkedin', linkedin))
         .first()
   ]);
-  return records.some((record) => record && record._id !== id);
+  return records.find((record) => record && record._id !== id) as Doc<Table> | undefined;
 }
 
 export async function verifyUnique<Table extends CrmTable>(ctx: MutationCtx, table: Table, organizationId: Id<'organizations'> | undefined, fields: UniqueFields, id?: Id<Table>) {
-  if (await isRepeated(ctx, table, organizationId, fields, id)) throw new ConvexError(`${names[table]} already exists.`);
+  if (await findRepeated(ctx, table, organizationId, fields, id)) throw new ConvexError(`${names[table]} already exists.`);
 }
 
 // Compares the Website

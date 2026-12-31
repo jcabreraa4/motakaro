@@ -64,6 +64,7 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
       </RecordSheet>
       <ImportDialog
         title="People"
+        hint="The people that already exist only add their company."
         fields={personColumns}
         open={isImporting}
         onOpenChange={setIsImporting}

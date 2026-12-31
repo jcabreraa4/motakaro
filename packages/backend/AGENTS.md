@@ -43,6 +43,7 @@ The database and the server of all the apps, in Convex.
 ## Data
 
 - What a record has once is one of its fields, like the text of a post. What it can have many times goes in its own table, with the id of the record, like the messages of a conversation or the transcripts of a meeting. Only short lists stay as a field, like the attendees of a meeting or the accounts of a post.
+- A person of the CRM can be in several companies, each one with its role. The main one is in the person, to sort, search and find their contact, and the others in `jobs`. Only `setCompanies` of `utils/jobs.ts` writes them, so both always match.
 - What a component or a service already keeps is not copied, only its reference. The text of a document lives in ProseMirror with the id of the document, and a file in R2 with its `key`. Only what is needed to search, sort or list is copied, like the names that come from Clerk.
 - The size of a text is not a reason to separate it.
 - Queries use `withIndex`, so TypeScript checks that the index exists.

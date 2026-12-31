@@ -18,7 +18,7 @@ export const people = defineSection({
   create: {
     input: shared.create!.input.extend({ organizationId: recordId('organizations').nullable().describe('Null only for the ones of Motakaro') }),
     isSensitive: ({ organizationId }) => !!organizationId,
-    run: ({ convex }, { organizationId, companyId, ...data }) => convex.mutation(api.people.create, { ...data, companyId: companyId ?? undefined, organizationId: organizationId ?? undefined })
+    run: ({ convex }, { organizationId, ...data }) => convex.mutation(api.people.create, { ...data, organizationId: organizationId ?? undefined })
   },
   update: {
     input: shared.update!.input.extend({

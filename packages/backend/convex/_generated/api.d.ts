@@ -50,6 +50,7 @@ import type * as utils_access from "../utils/access.js";
 import type * as utils_auth from "../utils/auth.js";
 import type * as utils_crm from "../utils/crm.js";
 import type * as utils_derived from "../utils/derived.js";
+import type * as utils_jobs from "../utils/jobs.js";
 import type * as utils_notifier from "../utils/notifier.js";
 import type * as utils_pages from "../utils/pages.js";
 import type * as utils_records from "../utils/records.js";
@@ -109,6 +110,7 @@ declare const fullApi: ApiFromModules<{
   "utils/auth": typeof utils_auth;
   "utils/crm": typeof utils_crm;
   "utils/derived": typeof utils_derived;
+  "utils/jobs": typeof utils_jobs;
   "utils/notifier": typeof utils_notifier;
   "utils/pages": typeof utils_pages;
   "utils/records": typeof utils_records;

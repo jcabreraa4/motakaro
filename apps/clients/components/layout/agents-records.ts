@@ -25,6 +25,6 @@ export const records: AgentsRecords = {
     notifications: NotificationsRecord
   },
   names: {},
-  fieldNames: { companyId: CompaniesName },
+  fieldNames: { companies: CompaniesName },
   Excerpt: DocumentsExcerpt
 };

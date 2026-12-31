@@ -56,6 +56,8 @@ describe('Convex people and companies', () => {
       await expect(client.mutation(api.companies.remove, { id: company })).rejects.toThrow('Unauthorized');
       await expect(client.mutation(api.people.create, { name: 'Leo', companyId: company })).rejects.toThrow('Unauthorized');
       await expect(client.mutation(api.people.update, { id: own.person, companyId: company })).rejects.toThrow('Unauthorized');
+      await expect(client.mutation(api.people.update, { id: own.person, companies: [{ id: own.company }, { id: company }] })).rejects.toThrow('Unauthorized');
+      await expect(client.mutation(api.people.create, { name: 'Leo', companies: [{ id: company }] })).rejects.toThrow('Unauthorized');
     }
   });
 
@@ -101,6 +103,7 @@ describe('Convex people and companies', () => {
     ];
     await expect(client.mutation(api.people.insert, { people, organizationId: foreignId })).resolves.toBe(5);
     await expect(client.mutation(api.people.insert, { people: people.slice(0, 3) })).resolves.toBe(0);
+    await expect(client.mutation(api.people.insert, { people: [{ name: 'Leo', email: 'leo@acme.com', company: 'Nortia', role: 'Advisor' }] })).resolves.toBe(0);
 
     // Verify People
     const { page } = await asAdmin(t).query(api.people.browse, { ...firstPage, organizationId });
@@ -108,10 +111,66 @@ describe('Convex people and companies', () => {
     expect(page).toHaveLength(6);
     expect(companies).toMatchObject({ Leo: own.company, Eva: own.company });
     expect(companies.Noa).toBe(companies.Max);
+    expect(page.find(({ name }) => name === 'Leo')!.companies).toMatchObject([{ id: own.company }, { id: companies.Noa, role: 'Advisor' }]); // Added to the Existing One
     expect(new Set([companies.Iris, companies.Noa, own.company]).size).toBe(3);
 
     // Insert Companies
     await expect(client.mutation(api.companies.insert, { companies: [{ name: 'Acme', website: 'www.acme.com' }, { name: 'NORTIA' }, { name: 'Faro', website: 'faro.io', size: '11-50' }, { name: 'Faro' }] })).resolves.toBe(1);
+  });
+
+  test('keeps every company of a person with its role, the main one first', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { own } = await seedPeople(t);
+    const client = asClient(t);
+    const nortia = await client.mutation(api.companies.create, { name: 'Nortia' });
+    const faro = await client.mutation(api.companies.create, { name: 'Faro' });
+    const id = own.person;
+    const getCompanies = async () => (await client.query(api.people.get, { id }))!.companies.map(({ name, role }) => [name, role]);
+    const browse = async (args = {}) => (await client.query(api.people.browse, { ...firstPage, ...args })).page.map(({ _id }) => _id);
+
+    // Verify Companies
+    await client.mutation(api.people.update, {
+      id,
+      companies: [
+        { id: own.company, role: 'CEO' },
+        { id: nortia, role: ' Partner ' },
+        { id: faro, role: '' }
+      ]
+    });
+    expect(await getCompanies()).toEqual([
+      ['Acme', 'CEO'],
+      ['Nortia', 'Partner'],
+      ['Faro', undefined]
+    ]);
+    await expect(client.query(api.people.get, { id })).resolves.toMatchObject({ company: 'Acme', role: 'CEO', companyId: own.company });
+    await expect(client.mutation(api.people.update, { id, companies: [{ id: faro }, { id: faro }] })).rejects.toThrow('They are already in this company.');
+
+    // Verify Lists
+    for (const companyId of [own.company, nortia, faro]) expect(await browse({ companyId })).toEqual([id]);
+    for (const search of ['nortia', 'partner', 'faro ceo']) expect(await browse({ search })).toEqual([id]);
+    expect(await browse({ companyId: nortia, status: 'won' })).toEqual([]);
+    expect(await browse({ companyId: nortia, search: 'leo' })).toEqual([]);
+
+    // Verify Main One
+    await client.mutation(api.people.update, { id, companyId: nortia, role: 'CEO' });
+    expect(await getCompanies()).toEqual([
+      ['Nortia', 'Partner'],
+      ['Faro', undefined]
+    ]);
+    await client.mutation(api.people.update, { id, companyId: nortia, role: 'Founder' });
+    await client.mutation(api.people.update, { id, companyId: own.company });
+    expect(await getCompanies()).toEqual([
+      ['Acme', 'Founder'],
+      ['Faro', undefined]
+    ]);
+    await client.mutation(api.people.update, { id, companyId: null });
+    expect(await getCompanies()).toEqual([['Faro', undefined]]);
+
+    // Verify Removal
+    await client.mutation(api.people.update, { id, companies: [{ id: own.company }, { id: nortia }] });
+    await client.mutation(api.people.remove, { id });
+    expect(await t.run((ctx) => ctx.db.query('jobs').collect())).toEqual([]);
   });
 
   test('finds people by any of their data, in every order', async () => {
@@ -143,18 +202,31 @@ describe('Convex people and companies', () => {
     await t.run(async (ctx) => {
       for (let index = 0; index < count; index++) await ctx.db.insert('people', { name: `${index}`, surname: '', note: '', status: 'new', starred: false, updated: 1, companyId: own.company, organizationId });
     });
+    const other = await admin.mutation(api.companies.create, { name: 'Faro', organizationId });
+    const both = await admin.mutation(api.people.create, {
+      name: 'Bea',
+      companies: [
+        { id: other, role: 'CEO' },
+        { id: own.company, role: 'Partner' }
+      ],
+      organizationId
+    });
+    const getWords = () => t.run(async (ctx) => (await ctx.db.get(both))!.words);
     const countPeople = (words: string) => t.run(async (ctx) => (await ctx.db.query('people').collect()).filter((person) => person.organizationId === organizationId && person.companyWords === words).length);
 
     // Verify Name
     await admin.mutation(api.companies.update, { id: own.company, name: 'Nortia' });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(await countPeople('nortia')).toBe(count + 1);
+    expect(await getWords()).toContain('nortia');
 
     // Verify Removal
     await admin.mutation(api.companies.remove, { id: own.company });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(await countPeople('\uffff')).toBe(count + 1);
     await expect(admin.query(api.people.get, { id: own.person })).resolves.not.toHaveProperty('companyId');
+    expect(await getWords()).not.toContain('nortia');
+    await expect(admin.query(api.people.get, { id: both })).resolves.toMatchObject({ companies: [{ id: other, role: 'CEO' }] });
     vi.useRealTimers();
   });
 });
