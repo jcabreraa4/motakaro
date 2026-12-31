@@ -9,16 +9,21 @@
     "typecheck": "bun check --no-script"
   },
   "dependencies": {
+    "@clerk/nextjs": "catalog:",
+    "@clerk/themes": "catalog:",
     "@workspace/assets": "workspace:*",
     "@workspace/branding": "workspace:*",
+    "@workspace/sentry": "workspace:*",
     "@workspace/ui": "workspace:*",
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "@workspace/eslint": "workspace:*",
     "@workspace/typescript": "workspace:*",
     "eslint": "catalog:",

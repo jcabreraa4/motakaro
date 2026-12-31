@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 
 import { useAuth, useClerk } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
 import { setUser } from '@sentry/nextjs';
 import { useMutation, useQuery } from 'convex/react';
 import { BellIcon, BuildingIcon, ChevronsUpDown, CircleUserIcon, LogOutIcon, MoonIcon, SunIcon, UserRoundIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useAccount } from '@workspace/auth/hooks/use-account';
 import { api } from '@workspace/backend/_generated/api';
 import { usePresence } from '@workspace/layout/hooks/use-presence';
 import { showError } from '@workspace/sentry/utils/show-error';
@@ -54,7 +54,8 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
   const { isLoaded, userId, orgId } = useAuth();
   const { isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
-  const { signOut, openUserProfile, openOrganizationProfile } = useClerk();
+  const { signOut } = useClerk();
+  const { openAccount, openOrganization } = useAccount();
 
   const client = useQuery(api.clients.clientGet, isLoaded ? {} : 'skip');
   const updateClient = useMutation(api.clients.clientUpdate);
@@ -113,26 +114,14 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="cursor-pointer"
-                onClick={() =>
-                  openUserProfile({
-                    appearance: {
-                      theme: theme === 'dark' ? dark : undefined
-                    }
-                  })
-                }
+                onClick={openAccount}
               >
                 <CircleUserIcon />
                 Account
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="cursor-pointer"
-                onClick={() =>
-                  openOrganizationProfile({
-                    appearance: {
-                      theme: theme === 'dark' ? dark : undefined
-                    }
-                  })
-                }
+                onClick={openOrganization}
               >
                 <BuildingIcon />
                 Organization

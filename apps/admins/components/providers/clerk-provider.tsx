@@ -1,5 +1,7 @@
 import { ClerkProvider as ClerkNextjsProvider } from '@clerk/nextjs';
 
+import { clerkAppearance } from '@workspace/auth/utils/clerk-appearance';
+
 export function ClerkProvider({ children }: { children: React.ReactNode }) {
-  return <ClerkNextjsProvider>{children}</ClerkNextjsProvider>;
+  return <ClerkNextjsProvider appearance={clerkAppearance}>{children}</ClerkNextjsProvider>;
 }

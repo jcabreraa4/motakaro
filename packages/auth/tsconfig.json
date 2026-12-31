@@ -5,6 +5,7 @@
       "@workspace/assets/*": ["../../packages/assets/*"],
       "@workspace/auth/*": ["./src/*"],
       "@workspace/branding/*": ["../../packages/branding/src/*"],
+      "@workspace/sentry/*": ["../../packages/sentry/src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },

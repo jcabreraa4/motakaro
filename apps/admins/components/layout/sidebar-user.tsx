@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 
 import { useAuth, useClerk } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
 import { setUser } from '@sentry/nextjs';
 import { useMutation, useQuery } from 'convex/react';
 import { BellIcon, ChevronsUpDown, CircleUserIcon, LogOutIcon, MoonIcon, SunIcon, UserRoundIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useAccount } from '@workspace/auth/hooks/use-account';
 import { api } from '@workspace/backend/_generated/api';
 import { usePresence } from '@workspace/layout/hooks/use-presence';
 import { showError } from '@workspace/sentry/utils/show-error';
@@ -54,7 +54,8 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
   const { isLoaded, userId } = useAuth();
   const { isMobile } = useSidebar();
   const { theme, setTheme } = useTheme();
-  const { signOut, openUserProfile } = useClerk();
+  const { signOut } = useClerk();
+  const { openAccount } = useAccount();
 
   const admin = useQuery(api.admins.get, isLoaded ? {} : 'skip');
   const updateAdmin = useMutation(api.admins.update);
@@ -113,13 +114,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="cursor-pointer"
-                onClick={() =>
-                  openUserProfile({
-                    appearance: {
-                      theme: theme === 'dark' ? dark : undefined
-                    }
-                  })
-                }
+                onClick={openAccount}
               >
                 <CircleUserIcon />
                 Account

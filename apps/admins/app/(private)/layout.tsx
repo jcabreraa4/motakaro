@@ -7,6 +7,7 @@ import { auth } from '@clerk/nextjs/server';
 import { SidebarInset, SidebarProvider } from '@workspace/ui/components/sidebar';
 
 import { AgentsInset } from '@/components/layout/agents-inset';
+import { AppContact } from '@/components/layout/app-contact';
 import { AppOnboard } from '@/components/layout/app-onboard';
 import { InsetHeader } from '@/components/layout/inset-header';
 import { SidebarMain } from '@/components/layout/sidebar-main';
@@ -37,6 +38,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         </SidebarInset>
         <AgentsInset />
         <AppOnboard />
+        <AppContact />
       </CrmProvider>
     </SidebarProvider>
   );

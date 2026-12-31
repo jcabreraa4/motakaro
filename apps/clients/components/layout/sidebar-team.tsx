@@ -1,14 +1,13 @@
 'use client';
 
-import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 
-import { useClerk, useOrganization, useOrganizationList } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
+import { useOrganization, useOrganizationList } from '@clerk/nextjs';
 import { useQuery } from 'convex/react';
 import { BuildingIcon, ChevronsUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useAccount } from '@workspace/auth/hooks/use-account';
 import { api } from '@workspace/backend/_generated/api';
 import type { ClientOrganization } from '@workspace/backend/schema';
 import { showError } from '@workspace/sentry/utils/show-error';
@@ -69,8 +68,7 @@ interface TeamSettingsProps {
 }
 
 function TeamSettings({ name, plan, logo }: TeamSettingsProps) {
-  const { theme } = useTheme();
-  const { openOrganizationProfile } = useClerk();
+  const { openOrganization } = useAccount();
 
   return (
     <SidebarMenu>
@@ -78,13 +76,7 @@ function TeamSettings({ name, plan, logo }: TeamSettingsProps) {
         <SidebarMenuButton
           size="lg"
           className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-          onClick={() =>
-            openOrganizationProfile({
-              appearance: {
-                theme: theme === 'dark' ? dark : undefined
-              }
-            })
-          }
+          onClick={openOrganization}
         >
           <TeamData
             name={name}

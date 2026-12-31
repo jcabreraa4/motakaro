@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@clerk/nextjs": "catalog:",
-    "@clerk/themes": "catalog:",
     "@convex-dev/r2": "catalog:",
     "@fast-link/next": "catalog:",
     "@hookform/resolvers": "catalog:",
