@@ -7,7 +7,7 @@ The agent of the Motakaro team, inside the admins app.
 - `agent/instructions.md` says who it is, how it behaves and what each section of the app is.
 - `agent/lib/records` has one file per section, joined in `index.ts`. The sections that are the same in both agents are in `packages/records`.
 - `agent/tools` has one file per tool. The ones for records come from `packages/records` and only receive the `workspace`.
-- `agent/skills` has one file for each kind of work with its own steps, like writing an email. The agent loads it only then, so what applies always stays in `instructions.md`.
+- `agent/skills` has one file for each kind of work with its own steps, like writing an email. What is written differently has its own file, like a LinkedIn post and an X post. The agent loads it only then, so what applies always stays in `instructions.md`.
 - `agent/hooks` has what runs after an event of the conversation, like saving what the agent wrote.
 - `agent/channels` has the routes that the chat calls apart from the conversation, like reading a text aloud.
 
