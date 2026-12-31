@@ -7,6 +7,8 @@ The agent of the Motakaro team, inside the admins app.
 - `agent/instructions.md` says who it is, how it behaves and what each section of the app is.
 - `agent/lib/records` has one file per section, joined in `index.ts`. The sections that are the same in both agents are in `packages/records`.
 - `agent/tools` has one file per tool. The ones for records come from `packages/records` and only receive the `workspace`.
+- `agent/skills` has one file for each kind of work with its own steps, like writing an email. The agent loads it only then, so what applies always stays in `instructions.md`.
+- `agent/hooks` has what runs after an event of the conversation, like saving what the agent wrote.
 - `agent/channels` has the routes that the chat calls apart from the conversation, like reading a text aloud.
 
 ## Patterns
@@ -14,6 +16,7 @@ The agent of the Motakaro team, inside the admins app.
 - The agent acts as the person who writes, with their session, so it never reaches more than they do in the app.
 - What a person can do in the app, the agent can do too, except what needs the person, like signing in or paying. When a section changes, its file and `instructions.md` change with it.
 - Every tool that changes, sends or generates something goes through `withPermission`, which follows what the person allows.
+- What reaches people outside, like an email or a post, is read by the person in the chat before, whatever they allow. Its tool checks it with `hasRead`, since the model alone sometimes skips it.
 - A question before a change is written in `toPrompt`, says what will happen in one sentence and never talks about costs.
 - It works in every organization, so its sections say whose each record is, and it asks before what reaches a client.
 - What has a cost for each use is only here, like generating images or finding the contact of a person.

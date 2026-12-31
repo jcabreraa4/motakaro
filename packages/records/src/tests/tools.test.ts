@@ -80,6 +80,12 @@ describe('inputs', () => {
     expect(schema.safeParse({ section: 'invoices', name: 'New' }).success).toBe(false);
   });
 
+  it('never saves dashes used as punctuation', () => {
+    const accepts = (name: string) => (createRecord(workspace).inputSchema as unknown as z.ZodType).safeParse({ record: { section: 'tasks', name } }).success;
+    expect(['Call Acme, today', 'Slides 1–3', 'B2B-first'].every(accepts)).toBe(true);
+    expect(['Call Acme — today', 'Acme—today', 'Acme – today'].some(accepts)).toBe(false);
+  });
+
   it('only deletes from the sections that allow it', () => {
     const schema = removeRecord(workspace).inputSchema as z.ZodType;
     expect(schema.safeParse({ section: 'tasks', id: 'a', reason: '' }).success).toBe(true);

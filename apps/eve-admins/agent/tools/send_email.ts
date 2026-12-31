@@ -2,27 +2,33 @@ import { defineTool } from 'eve/tools';
 import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
+import { withoutDashes } from '@workspace/records/utils/fields';
 import { withPermission } from '@workspace/records/utils/permission';
 
+import { hasRead, unreadReason } from '@/agent/lib/drafts';
 import { readFile } from '@/agent/lib/multimedia';
 import { workspace } from '@/agent/lib/records';
 import { env } from '@/env';
 
 const from = 'Tokito from Motakaro <tokito@mail.motakaro.com>';
 
+const permission = withPermission(workspace, always());
+
 export default defineTool({
-  description: 'Send an email from Motakaro with Resend. The user reads and approves it before it is sent, so do not ask for permission or write it in the chat first. Answers can not be received.',
-  inputSchema: z.object({
-    to: z.array(z.email()).min(1).max(50).describe('Addresses given by the user, never guessed. All of them see each other'),
-    subject: z.string().min(1).describe('In the language of the recipient'),
-    text: z.string().min(1).describe('Whole email in plain text, without Markdown, signed by Tokito unless the user asks for another name'),
-    files: z.array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or one of the library, or path of an attached one') })).describe('Files to attach, or an empty list')
-  }),
+  description: 'Send an email from Motakaro with Resend, only after the user has read its text in the chat and said yes. Answers can not be received.',
+  inputSchema: withoutDashes(
+    z.object({
+      to: z.array(z.email()).min(1).max(50).describe('Addresses given by the user, never guessed. All of them see each other'),
+      subject: z.string().min(1).describe('In the language of the recipient'),
+      text: z.string().min(1).describe('Whole email in plain text, without Markdown, signed by Tokito unless the user asks for another name'),
+      files: z.array(z.object({ name: z.string().describe('Its title, so the user knows which one it is'), source: z.string().describe('Id of a generated file or one of the library, or path of an attached one') })).describe('Files to attach, or an empty list')
+    })
+  ),
   label: {
     start: ({ subject }) => `Send ${subject}`
   },
   approval: {
-    request: withPermission(workspace, always()),
+    request: (ctx) => (ctx.toolInput && !hasRead(ctx, [ctx.toolInput.subject, ctx.toolInput.text]) ? { type: 'denied', reason: unreadReason } : permission(ctx)),
     prompt: ({ input }) => `To: ${input.to.join(', ')}\nSubject: ${input.subject}\n${input.files.length ? `Files: ${input.files.map((file) => file.name).join(', ')}\n` : ''}\n${input.text}`
   },
   async execute({ to, subject, text, files }, ctx) {

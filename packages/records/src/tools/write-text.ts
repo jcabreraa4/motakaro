@@ -2,6 +2,7 @@ import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import { withoutDashes } from '@workspace/records/utils/fields';
 import { withPermission } from '@workspace/records/utils/permission';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
 
@@ -17,11 +18,13 @@ const prompts = { add: 'Add this text?', replace: 'Replace this text?', delete: 
 export function writeText(workspace: Workspace, sections: string[]) {
   return defineTool({
     description: 'Change the text of a document, live for everyone who has it open. Use read_record before to know its blocks, and change only the ones that need it.',
-    inputSchema: z.object({
-      section: z.enum(sections),
-      id: z.string().describe('Id of the document'),
-      change
-    }),
+    inputSchema: withoutDashes(
+      z.object({
+        section: z.enum(sections),
+        id: z.string().describe('Id of the document'),
+        change
+      })
+    ),
     label: {
       start: ({ section }) => `Writing ${getSection(workspace, section).name}`
     },

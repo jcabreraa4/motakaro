@@ -1,6 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
+import { withoutDashes } from '@workspace/records/utils/fields';
 import { withPermission } from '@workspace/records/utils/permission';
 import { recordSchema } from '@workspace/records/utils/record-schema';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
@@ -11,7 +12,7 @@ const internalFields = ['starred', 'clientStarred', 'read'];
 export function updateRecord(workspace: Workspace) {
   return defineTool({
     description: 'Change some fields of a record. The user sees it in the chat, and approves it before when it reaches someone else, so do not ask for permission.',
-    inputSchema: z.object({ id: z.string(), record: recordSchema(workspace, 'update') }),
+    inputSchema: withoutDashes(z.object({ id: z.string(), record: recordSchema(workspace, 'update') })),
     label: {
       start: ({ record }) => `Updating ${getSection(workspace, record.section).name}`
     },

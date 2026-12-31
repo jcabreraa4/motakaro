@@ -8,6 +8,7 @@ import { localDate, recordId } from '@workspace/records/utils/fields';
 import { listPages } from '@workspace/records/utils/list-pages';
 import { defineSection } from '@workspace/records/workspace';
 
+import { hasRead, unreadReason } from '@/agent/lib/drafts';
 import { listEverywhere } from '@/agent/lib/records/list-everywhere';
 
 const fields = z.object({
@@ -47,14 +48,18 @@ export const posts = defineSection({
         .union([z.literal('now'), localDate])
         .nullable()
         .optional()
-        .describe('Only when they ask to publish or schedule it, and null cancels the scheduled one. Changes in the text, the files or the accounts of a scheduled post return it to a draft, so send its date again')
+        .describe('Only when they ask to publish or schedule it and have read its text in the chat, and null cancels the scheduled one. Changes in the text, the files or the accounts of a scheduled post return it to a draft, so send its date again')
     }),
     isSensitive: ({ publishAt }) => publishAt !== undefined,
     toPrompt({ publishAt }) {
       if (publishAt === null) return 'Cancel this scheduled post?';
       return publishAt && (publishAt === 'now' ? 'Publish this post now?' : 'Schedule this post?');
     },
-    async run({ convex, timeZone }, post, { publishAt, ...data }) {
+    async run({ convex, timeZone, session }, post, { publishAt, ...data }) {
+      // Check Text
+      const { content, twitterContent } = { ...post, ...data };
+      if (publishAt && !hasRead({ session }, [content, twitterContent ?? ''])) throw new Error(unreadReason);
+
       // Check Date
       const date = publishAt && publishAt !== 'now' ? parseDate(publishAt, timeZone) : undefined;
       if (date && date < Date.now()) throw new Error('This date is in the past, check the year');

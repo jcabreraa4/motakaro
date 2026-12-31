@@ -13,3 +13,8 @@ export function recordId<T extends TableNames>(table: T) {
 
 export const localDate = z.string().regex(datePattern).describe('Local time of the user, like 2026-12-31 16:30');
 export const localDay = z.string().regex(dayPattern).describe('Like 2026-12-31');
+
+// Checked Before Saving
+export function withoutDashes<T extends z.ZodType>(schema: T) {
+  return schema.refine((input) => !/—|\s–\s/.test(JSON.stringify(input)), 'Write it again without dashes (— or –)');
+}
