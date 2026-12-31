@@ -38,7 +38,7 @@ export function MeetingsCreate({ children }: { children: React.ReactNode }) {
       fields={
         <>
           {!activeOrganization && (
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-full flex-1 flex-col gap-2 md:min-w-1/4">
               <Label htmlFor="organization">Organization</Label>
               <OrganizationsSelect
                 id="organization"
@@ -47,7 +47,7 @@ export function MeetingsCreate({ children }: { children: React.ReactNode }) {
               />
             </div>
           )}
-          <div className={activeOrganization ? 'flex flex-col gap-2 md:col-span-2' : 'flex flex-col gap-2'}>
+          <div className="flex min-w-full flex-1 flex-col gap-2 md:min-w-1/4">
             <Label htmlFor="client">Client</Label>
             <ClientsSelect
               id="client"

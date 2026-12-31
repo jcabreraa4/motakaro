@@ -64,7 +64,7 @@ export function MeetingsScheduler({ loadSlots, value, onValueChange }: MeetingsS
         onSelect={handleDay}
         disabled={(date) => !slots?.some((slot) => isSameDay(new Date(slot), date))}
         showOutsideDays={false}
-        className="mx-auto rounded-md border [--cell-size:--spacing(10)] md:mx-0"
+        className="mx-auto rounded-md border md:mx-0"
       />
       <section className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">

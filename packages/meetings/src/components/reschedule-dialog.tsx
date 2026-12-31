@@ -32,7 +32,7 @@ export function RescheduleDialog({ meeting, loadSlots, onReschedule, children }:
 
   return (
     <ActionDialog
-      isLarge
+      isMedium
       title="Reschedule Meeting"
       description={`Currently on ${format(new Date(meeting.start), "EEEE, MMMM d 'at' HH:mm")}.`}
       icon={CalendarClockIcon}

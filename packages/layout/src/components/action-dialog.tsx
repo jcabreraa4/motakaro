@@ -14,7 +14,7 @@ interface ActionDialogProps {
   description: React.ReactNode;
   icon: LucideIcon;
   isDestructive?: boolean;
-  isLarge?: boolean;
+  isMedium?: boolean; // Size of Clerk
   isFocused?: boolean; // Ready to Type
   disabled?: boolean;
   success?: string; // Text of the Toast
@@ -27,7 +27,7 @@ interface ActionDialogProps {
 }
 
 // One Action on a Record
-export function ActionDialog({ title, description, icon: Icon, isDestructive, isLarge, isFocused, disabled, success, onOpen, onAction, onSuccess, onError, trigger, children }: ActionDialogProps) {
+export function ActionDialog({ title, description, icon: Icon, isDestructive, isMedium, isFocused, disabled, success, onOpen, onAction, onSuccess, onError, trigger, children }: ActionDialogProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -59,7 +59,7 @@ export function ActionDialog({ title, description, icon: Icon, isDestructive, is
     >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
-        className={cn('max-h-[90svh] overflow-y-auto', isLarge && 'sm:max-w-3xl')}
+        className={cn('flex max-h-[calc(100svh-2rem)] flex-col', isMedium && 'sm:max-w-220 md:h-176')}
         onOpenAutoFocus={(e) => children && !isFocused && e.preventDefault()}
       >
         <DialogHeader>
@@ -67,10 +67,10 @@ export function ActionDialog({ title, description, icon: Icon, isDestructive, is
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form
-          className="contents"
+          className="flex min-h-0 flex-1 flex-col gap-6"
           onSubmit={handleSubmit}
         >
-          {children}
+          {children && <div className="-mx-6 -my-1 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-6 py-1">{children}</div>}
           <DialogFooter>
             <Button
               type="submit"
