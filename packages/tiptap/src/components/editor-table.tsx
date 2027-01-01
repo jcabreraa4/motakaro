@@ -28,7 +28,7 @@ export function EditorTable() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
+      <DropdownMenuTrigger asChild>
         <Button
           size="icon"
           variant="ghost"

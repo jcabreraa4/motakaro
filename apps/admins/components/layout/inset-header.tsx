@@ -28,8 +28,8 @@ function HeaderBreadcrumb() {
   const { breadcrumbs } = useHeader();
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList>
+    <Breadcrumb className="min-w-0">
+      <BreadcrumbList className="flex-nowrap">
         <BreadcrumbItem>
           <FastLink href={`${base}/${section}` as Route}>
             <BreadcrumbPage className="font-medium capitalize select-none">{section}</BreadcrumbPage>
@@ -38,7 +38,7 @@ function HeaderBreadcrumb() {
         {breadcrumbs.map((item, index) => (
           <Fragment key={index}>
             <BreadcrumbSeparator className="hidden lg:block" />
-            <BreadcrumbItem className={cn('hidden select-none lg:block', item.href && 'cursor-pointer')}>
+            <BreadcrumbItem className={cn('hidden min-w-0 truncate select-none lg:block', item.href && 'cursor-pointer')}>
               {item.href ? (
                 <FastLink href={item.href as Route}>
                   <BreadcrumbPage>{item.text}</BreadcrumbPage>
@@ -130,7 +130,7 @@ function AgentsButton({ className }: { className?: string }) {
 export function InsetHeader() {
   return (
     <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b bg-sidebar px-3 md:h-16 md:bg-transparent md:px-4 print:hidden">
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger className="-ml-1" />
         <Separator
           orientation="vertical"

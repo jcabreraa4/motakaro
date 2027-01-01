@@ -43,9 +43,10 @@ function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper
       accessor(getName, {
         id: 'name',
         header: 'Name',
+        meta: { className: 'w-1/2 max-w-0 @4xl:w-2/5' }, // Cut by the Space Left
         cell: ({ row, getValue }) => (
           <div className="flex items-center gap-3.5">
-            <div className="flex w-9 justify-center">
+            <div className="flex w-9 shrink-0 justify-center">
               <div className="relative">
                 {renderIcon(row.original)}
                 {isStarred(row.original) && (
@@ -56,7 +57,7 @@ function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper
                 )}
               </div>
             </div>
-            <span className="max-w-22 truncate font-medium @lg:max-w-35 @4xl:max-w-44 @6xl:max-w-80 @7xl:max-w-120">{getValue()}</span>
+            <span className="truncate font-medium">{getValue()}</span>
           </div>
         )
       }),

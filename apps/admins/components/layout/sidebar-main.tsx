@@ -1,6 +1,7 @@
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@workspace/ui/components/sidebar';
 
 import { SidebarLinks } from '@/components/layout/sidebar-links';
+import { SidebarSearch } from '@/components/layout/sidebar-search';
 import { SidebarTeam } from '@/components/layout/sidebar-team';
 import { SidebarUser } from '@/components/layout/sidebar-user';
 import { getUser } from '@/server/get-user';
@@ -15,6 +16,7 @@ export async function SidebarMain({ ...props }: React.ComponentProps<typeof Side
     >
       <SidebarHeader>
         <SidebarTeam />
+        <SidebarSearch />
       </SidebarHeader>
       <SidebarContent className="gap-0">
         <SidebarLinks />

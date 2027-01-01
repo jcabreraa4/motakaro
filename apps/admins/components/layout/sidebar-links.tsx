@@ -20,7 +20,7 @@ type Section = {
 };
 
 // Organization Sections
-const organizationSections: Section[] = [
+export const organizationSections: Section[] = [
   {
     title: 'Workspace',
     items: [
@@ -89,7 +89,7 @@ const organizationSections: Section[] = [
 ];
 
 // Motakaro Sections
-const internalSections: Section[] = [
+export const internalSections: Section[] = [
   ...organizationSections,
   {
     title: 'Agency',

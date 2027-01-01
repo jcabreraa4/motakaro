@@ -5,10 +5,8 @@ import { type PaginatedQueryArgs, type PaginatedQueryItem, type PaginatedQueryRe
 
 import type { TablePages } from '@workspace/ui/components/custom/data-table';
 
-const pageSize = 50;
-
 // Lists in Parts
-export function usePages<Query extends PaginatedQueryReference>(query: Query, args: Omit<PaginatedQueryArgs<Query>, 'sort'> | 'skip') {
+export function usePages<Query extends PaginatedQueryReference>(query: Query, args: Omit<PaginatedQueryArgs<Query>, 'sort'> | 'skip', pageSize = 50) {
   const { isLoaded } = useAuth();
 
   const [sort, setSort] = useState<TablePages['sort']>();
@@ -19,7 +17,7 @@ export function usePages<Query extends PaginatedQueryReference>(query: Query, ar
   const isLoading = status === 'LoadingFirstPage' || isEmpty || (status === 'LoadingMore' && results.length === 0);
   useEffect(() => {
     if (isEmpty) loadMore(pageSize);
-  }, [isEmpty, loadMore]);
+  }, [isEmpty, loadMore, pageSize]);
 
   // Keep Last Results
   const { search, organizationId } = args as Record<string, unknown>;

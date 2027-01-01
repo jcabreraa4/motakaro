@@ -83,7 +83,7 @@ export function NotificationsPopover<T extends NotificationData>({ notifications
                   notification={notification}
                   className="size-10"
                 />
-                <div className="grid min-w-0 flex-1 gap-0.5">
+                <div className="grid min-w-0 flex-1 grid-cols-1 gap-0.5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="truncate font-medium">{notification.name || 'Untitled Notification'}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">{formatDistanceToNow(new Date(notification._creationTime), { addSuffix: true })}</span>

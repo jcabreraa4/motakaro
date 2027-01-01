@@ -71,7 +71,7 @@ export function PostsCalendar({ calendar: { month, onMonthChange, records }, pat
           <ChevronRightIcon />
         </Button>
       </div>
-      <div className="hidden shrink-0 grow auto-rows-[minmax(--spacing(28),1fr)] grid-cols-7 grid-rows-[auto] gap-px overflow-hidden rounded-md border bg-border @3xl:grid">
+      <div className="hidden shrink-0 grow auto-rows-[minmax(--spacing(28),auto)] grid-cols-7 grid-rows-[auto] gap-px overflow-hidden rounded-md border bg-border @3xl:grid">
         {days.slice(0, 7).map(({ date }) => (
           <p
             key={date.getDay()}

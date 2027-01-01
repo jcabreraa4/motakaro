@@ -19,7 +19,7 @@ type Section = {
   }[];
 };
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     title: 'Workspace',
     items: [
