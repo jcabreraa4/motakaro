@@ -76,12 +76,21 @@ async function toMediaItem(file: Doc<'multimedia'> | null) {
 // One Result per Account
 async function savePost(ctx: MutationCtx, post: Post, changes: PostsResult[]) {
   // Update Post
-  const results = [...post.results.filter(({ accountId }) => !changes.some((change) => change.accountId === accountId)), ...changes];
+  const previous = post.results.filter(({ accountId, published }) => published || post.accountIds.includes(accountId)); // Without Removed Failures
+  const results = [...previous.filter(({ accountId }) => !changes.some((change) => change.accountId === accountId)), ...changes];
   const status = results.every(({ published }) => published) ? 'published' : 'failed';
   await ctx.db.patch(post._id, { results, status, updated: Date.now() });
 
   // Notify Failure
-  if (status === 'failed') await createNotification(ctx, { name: 'Post Failed', content: `${post.name || 'Untitled Post'} was not published in every account.`, starred: true });
+  if (status === 'failed') {
+    const organization = post.organizationId && (await ctx.db.get(post.organizationId));
+    await createNotification(ctx, {
+      name: 'Post Failed',
+      content: `${post.name || 'Untitled Post'} was not published in every account.`,
+      link: `/${organization?.slug ?? 'motakaro'}/posts/${post._id}`,
+      starred: true
+    });
+  }
 }
 
 export const browse = adminQuery({

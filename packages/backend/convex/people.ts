@@ -255,7 +255,7 @@ export const internalFinish = internalMutation({
     const companyId = person.companyId ?? (name ? await obtainCompany(ctx, organizationId, formatFields({ name, website })) : undefined);
 
     // Update Person
-    const status = args.email || args.phone ? 'found' : hasFailed ? 'failed' : 'missing';
+    const status = data.email || data.phone ? 'found' : hasFailed ? 'failed' : 'missing';
     await ctx.db.patch(person._id, { ...data, companyId, enrichment: { status, date: Date.now() }, updated: Date.now() });
   }
 });

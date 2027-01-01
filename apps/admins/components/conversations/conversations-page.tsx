@@ -33,14 +33,17 @@ export function ConversationsPage({ preloaded }: ConversationsPageProps) {
           title={conversation.name}
           details={
             <>
-              <DetailRow label="Created">
-                <p className="px-2">{format(new Date(conversation._creationTime), 'MMM dd, yyyy')}</p>
+              <DetailRow label="Name">
+                <p className="truncate px-2">{conversation.name}</p>
               </DetailRow>
               <DetailRow label="Messages">
                 <p className="px-2">{conversation.messages}</p>
               </DetailRow>
               <DetailRow label="Expires">
                 <p className="px-2">{conversation.expires ? format(new Date(conversation.expires), 'MMM dd, yyyy') : 'Never'}</p>
+              </DetailRow>
+              <DetailRow label="Created">
+                <p className="px-2">{format(new Date(conversation._creationTime), 'MMM dd, yyyy')}</p>
               </DetailRow>
             </>
           }

@@ -15,7 +15,7 @@ export async function createNotification(ctx: MutationCtx, { starred = false, ..
     .query('notifications')
     .withIndex('by_organizationId_link', (q) => q.eq('organizationId', params.organizationId).eq('link', params.link))
     .collect();
-  const previous = notifications.filter((notification) => notification.name === params.name);
+  const previous = notifications.filter(({ name, content }) => name === params.name && (params.link || content === params.content)); // Without a Link Only the Same
   await Promise.all(previous.map((notification) => ctx.db.delete(notification._id)));
 
   // Create Notification

@@ -8,6 +8,7 @@ import { RecordPage } from '@workspace/layout/components/record-page';
 import { RecordSection } from '@workspace/layout/components/record-section';
 import { PostsDetails } from '@workspace/publishing/components/posts-details';
 import { PostsPreview } from '@workspace/publishing/components/posts-preview';
+import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 
 interface PostsPageProps {
   preloaded: Preloaded<typeof api.posts.clientGet>;
@@ -26,7 +27,14 @@ export function PostsPage({ preloaded }: PostsPageProps) {
       {(post) => (
         <RecordSection
           title={post.name || 'Untitled Post'}
-          details={<PostsDetails post={post} />}
+          details={
+            <>
+              <DetailRow label="Name">
+                <p className="truncate px-2">{post.name || 'Untitled Post'}</p>
+              </DetailRow>
+              <PostsDetails post={post} />
+            </>
+          }
         >
           <PostsPreview post={post} />
         </RecordSection>

@@ -189,6 +189,30 @@ describe('Convex posts', () => {
     await expect(admin.action(api.posts.publish, { id })).rejects.toThrow('No accounts selected');
   });
 
+  test('forgets the failure of an account that was changed for another', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, linkedin, twitter } = await seedPosts(t);
+    const admin = asAdmin(t);
+
+    // Publish Post
+    const id = await admin.mutation(api.posts.create, { name: 'Launch', note: '', content: 'Text', accountIds: [linkedin], fileIds: [], starred: false, clientVisible: false, organizationId });
+    await admin.action(api.posts.publish, { id });
+    await runScheduled(t);
+    mockResult(id, { linkedin_a: 'Rejected' });
+    await sendEvent(t, 'post.failed', 'zernio_post');
+    await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({ status: 'failed' });
+    await expect(t.run((ctx) => ctx.db.query('notifications').collect())).resolves.toMatchObject([{ name: 'Post Failed', link: `/org_a/posts/${id}` }]);
+
+    // Change Account
+    await admin.mutation(api.posts.update, { id, accountIds: [twitter] });
+    await admin.action(api.posts.publish, { id });
+    await runScheduled(t);
+    mockResult(id, { twitter_a: null });
+    await sendEvent(t, 'post.published', 'zernio_post');
+    await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({ status: 'published', results: [{ accountId: twitter, published: true }] });
+  });
+
   test('fails when the answer never arrives, unless it is published again', async () => {
     // Create Backend
     const t = createTestBackend();

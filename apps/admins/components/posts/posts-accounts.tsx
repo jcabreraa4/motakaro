@@ -24,6 +24,7 @@ interface PostsAccountsProps {
 export function PostsAccounts({ post, onUpdate }: PostsAccountsProps) {
   const { base } = useLocation();
   const accounts = useQuery(api.accounts.list, { organizationId: post.organizationId });
+  const accountIds = post.accounts.map(({ _id }) => _id); // Without the Removed Ones
 
   return (
     <TitledSection title="Accounts">
@@ -38,15 +39,15 @@ export function PostsAccounts({ post, onUpdate }: PostsAccountsProps) {
       <ToggleGroup
         type="multiple"
         variant="outline"
-        value={post.accountIds}
-        onValueChange={(accountIds) => onUpdate(accountIds as Id<'accounts'>[])}
+        value={accountIds}
+        onValueChange={(next) => onUpdate(next as Id<'accounts'>[])}
         className="flex-wrap"
       >
         {accounts?.map((account) => (
           <ToggleGroupItem
             key={account._id}
             value={account._id}
-            disabled={account.status === 'disconnected' && !post.accountIds.includes(account._id)}
+            disabled={account.status === 'disconnected' && !accountIds.includes(account._id)}
           >
             <AccountsAvatar
               account={account}

@@ -22,7 +22,8 @@ interface MeetingsListProps {
 export function MeetingsList({ name, email }: MeetingsListProps) {
   const { push } = useRouter();
 
-  const { records: meetings } = usePages(api.meetings.browse, email ? { search: email } : 'skip');
+  const { records } = usePages(api.meetings.browse, email ? { search: email } : 'skip');
+  const meetings = records?.filter(({ attendees }) => attendees.some((attendee) => attendee.toLowerCase() === email?.toLowerCase())); // Not Similar Emails
   const { nextMeetings, pastMeetings } = sortMeetings(meetings ?? []);
 
   const action = email && (

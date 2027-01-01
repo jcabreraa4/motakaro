@@ -149,7 +149,7 @@ function PostsCard({ post, account }: { post: PreviewPost; account?: Account }) 
   const result = post.results.find(({ accountId }) => accountId === account?._id);
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-2 @6xl:max-w-none">
+    <div className="flex w-full max-w-150 flex-col gap-2">
       {result && !result.published && <p className="text-sm wrap-break-word text-destructive">{result.error ?? 'It was not published.'}</p>}
       <article className="@container/preview relative overflow-hidden rounded-lg border bg-background">
         <Preview
