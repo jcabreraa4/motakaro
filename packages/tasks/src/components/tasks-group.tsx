@@ -6,6 +6,7 @@ import { ItemGroup } from '@workspace/ui/components/item';
 
 interface TasksGroupProps<T extends TaskData> {
   title: string;
+  action?: React.ReactNode;
   tasks: T[];
   isStarred: (task: T) => boolean;
   hasLate?: boolean; // Only in Admins
@@ -14,11 +15,14 @@ interface TasksGroupProps<T extends TaskData> {
   renderMenu: (task: T) => React.ReactNode;
 }
 
-export function TasksGroup<T extends TaskData>({ title, tasks, isStarred, hasLate, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
+export function TasksGroup<T extends TaskData>({ title, action, tasks, isStarred, hasLate, onOpen, renderDescription, renderMenu }: TasksGroupProps<T>) {
   if (tasks.length === 0) return null;
 
   return (
-    <TitledSection title={title}>
+    <TitledSection
+      title={title}
+      action={action}
+    >
       <ItemGroup>
         {tasks.map((task) => (
           <TasksItem

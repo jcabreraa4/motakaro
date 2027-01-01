@@ -5,6 +5,7 @@ import { api } from '@workspace/backend/_generated/api';
 import type { AdminSection } from '@workspace/backend/utils/sections';
 import { CompaniesName } from '@workspace/crm/components/companies-name';
 import { CompaniesRecord } from '@workspace/crm/components/companies-record';
+import { PeopleName } from '@workspace/crm/components/people-name';
 import { PeopleRecord } from '@workspace/crm/components/people-record';
 import { DocumentsExcerpt } from '@workspace/documents/components/documents-excerpt';
 import { AccountsName } from '@workspace/publishing/components/accounts-name';
@@ -53,5 +54,5 @@ export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
 
   const adminNames = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
   const organizationNames = (organizations ?? []).map(({ _id, name }) => [_id, name]);
-  return { sections, previews: { posts: PostsApproval }, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
+  return { sections, previews: { posts: PostsApproval }, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, personId: PeopleName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
 }

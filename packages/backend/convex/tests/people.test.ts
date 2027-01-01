@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { api } from '../_generated/api';
+import type { Id } from '../_generated/dataModel';
 import { asAdmin, asClient, createTestBackend, firstPage, testEnv } from './test.setup';
 import type { TestBackend } from './test.setup';
 
@@ -79,6 +80,41 @@ describe('Convex people and companies', () => {
     expect(await getStages()).toMatchObject(['new', 'meeting', 'won'].map((status) => ({ status, organizationId })));
     await admin.mutation(api.people.remove, { id: own.person });
     expect(await getStages()).toEqual([]);
+  });
+
+  test('finds the opportunities that nobody follows', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, own, foreign, internal } = await seedPeople(t);
+    const admin = asAdmin(t);
+    const age = (id: typeof own.person, status: 'contacted' | 'interested' | 'meeting') => t.run((ctx) => ctx.db.patch(id, { status, updated: 1 }));
+    const review = async (organizationId?: Id<'organizations'>) => (await admin.query(api.people.review, { before: 100, organizationId })).map(({ _id }) => _id);
+
+    // Verify Statuses
+    await age(own.person, 'contacted');
+    expect(await review(organizationId)).toEqual([]);
+    for (const { person } of [own, foreign, internal]) await age(person, 'interested');
+    expect(await review(organizationId)).toEqual([own.person]);
+    expect(await review()).toEqual([internal.person]);
+    expect((await asClient(t).query(api.people.review, { before: 100 })).map(({ _id }) => _id)).toEqual([own.person]);
+
+    // Verify Tasks
+    const task = await admin.mutation(api.tasks.create, { name: 'Call', note: '', status: 'pending', starred: false, clientVisible: false, clientStarred: false, adminIds: [], personId: own.person, organizationId });
+    expect(await review(organizationId)).toEqual([]);
+    await t.run((ctx) => ctx.db.patch(task, { status: 'finished' }));
+    expect(await review(organizationId)).toEqual([]);
+    await t.run((ctx) => ctx.db.patch(task, { updated: 1 }));
+    expect(await review(organizationId)).toEqual([own.person]);
+
+    // Verify Meetings
+    const meeting = { calcomId: 'call', name: 'Call', note: '', end: 200, organizer: 'admin@example.com', attendees: ['Ana@Acme.com'], starred: false, updated: 1 };
+    const id = await t.run((ctx) => ctx.db.insert('meetings', { ...meeting, start: 150, status: 'scheduled' }));
+    expect(await review()).toEqual([]);
+    expect(await review(organizationId)).toEqual([own.person]);
+    await t.run((ctx) => ctx.db.patch(id, { status: 'cancelled' }));
+    expect(await review()).toEqual([internal.person]);
+    await t.run((ctx) => ctx.db.patch(id, { status: 'finished', start: 50 }));
+    expect(await review()).toEqual([internal.person]);
   });
 
   test('saves and clears what the sale needs', async () => {

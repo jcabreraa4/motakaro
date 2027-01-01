@@ -8,6 +8,7 @@ import { getPersonName } from '@workspace/crm/utils/people-data';
 
 import { MeetingsList } from '@/components/meetings/meetings-list';
 import { PeopleEnrich } from '@/components/people/people-enrich';
+import { TasksList } from '@/components/tasks/tasks-list';
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
 
@@ -26,14 +27,17 @@ export function PeoplePage({ preloaded }: PeoplePageProps) {
       canOpen={(person) => person.organizationId === organizationId} // Hide Other Organizations
       renderActions={(person) => <PeopleEnrich person={person} />}
     >
-      {(person) =>
-        isInternal && (
-          <MeetingsList
-            name={getPersonName(person)}
-            email={person.email}
-          />
-        )
-      }
+      {(person) => (
+        <>
+          <TasksList person={person} />
+          {isInternal && (
+            <MeetingsList
+              name={getPersonName(person)}
+              email={person.email}
+            />
+          )}
+        </>
+      )}
     </CrmPage>
   );
 }

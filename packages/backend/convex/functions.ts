@@ -63,6 +63,16 @@ triggers.register('people', async (ctx, { id, oldDoc, newDoc }) => {
   for (const stage of stages) await ctx.db.delete(stage._id);
 });
 
+// Keeps the Tasks of a Removed Prospect
+triggers.register('people', async (ctx, { id, newDoc }) => {
+  if (newDoc) return;
+  const tasks = await ctx.db
+    .query('tasks')
+    .withIndex('by_personId', (q) => q.eq('personId', id))
+    .collect();
+  for (const task of tasks) await ctx.db.patch(task._id, { personId: undefined });
+});
+
 // Base Mutations
 export const mutation = customMutation(rawMutation, customCtx(triggers.wrapDB));
 export const internalMutation = customMutation(rawInternalMutation, customCtx(triggers.wrapDB));

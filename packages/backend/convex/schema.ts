@@ -288,9 +288,11 @@ export default defineSchema({
     position: v.optional(v.array(v.number())),
 
     // Relationship Columns
+    personId: v.optional(v.id('people')), // Created from a Prospect
     organizationId: v.optional(v.id('organizations'))
   })
     .index('by_status', ['status'])
+    .index('by_personId', ['personId'])
     .index('by_organizationId_dueWords', ['organizationId', 'dueWords'])
     .index('by_organizationId_status', ['organizationId', 'status'])
     .index('by_organizationId_words', ['organizationId', 'words'])
@@ -673,7 +675,7 @@ export type Organization = Doc<'organizations'>;
 export type Membership = Doc<'memberships'>;
 export type Invitation = Doc<'invitations'>;
 export type Meeting = Doc<'meetings'>;
-export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[] };
+export type Task = Doc<'tasks'> & { adminIds: Id<'admins'>[]; person?: string }; // Name of the Prospect
 export type Assignment = Doc<'assignments'>;
 export type Notification = Doc<'notifications'>;
 export type MediaFile = Doc<'multimedia'> & { url: string };

@@ -16,6 +16,7 @@ const labels: Record<string, string> = {
   linkedin: 'LinkedIn',
   lostReason: 'Reason',
   organizationId: 'Organization',
+  personId: 'Prospect',
   publishAt: 'Publish',
   start: 'Date',
   twitterContent: 'Text for X',

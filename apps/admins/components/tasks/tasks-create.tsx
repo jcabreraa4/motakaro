@@ -8,11 +8,12 @@ import { ClientsFields } from '@/components/clients/clients-fields';
 import { TasksFields, emptyTask } from '@/components/tasks/tasks-fields';
 
 interface TasksCreateProps {
+  personId?: Id<'people'>; // From Its Page
   organizationId?: Id<'organizations'>;
   children: React.ReactNode;
 }
 
-export function TasksCreate({ organizationId, children }: TasksCreateProps) {
+export function TasksCreate({ personId, organizationId, children }: TasksCreateProps) {
   const createTask = useMutation(api.tasks.create);
 
   return (
@@ -20,7 +21,7 @@ export function TasksCreate({ organizationId, children }: TasksCreateProps) {
       noun="Task"
       action="create"
       original={emptyTask}
-      onSave={(info) => createTask({ ...info, due: info.due || undefined, organizationId })}
+      onSave={(info) => createTask({ ...info, due: info.due || undefined, personId, organizationId })}
       trigger={children}
       clientFields={
         !!organizationId &&

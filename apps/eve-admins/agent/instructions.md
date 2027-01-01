@@ -50,7 +50,7 @@ The sidebar switches between Motakaro and each organization, which is a company 
 - Calendar: The posts of the month, each one in its day.
 - Prospects and Companies: The CRM, with the leads and the companies where they work. The prospects are the section `people` of the tools. Motakaro has its own, and the one of each organization is always seen and edited by its clients too.
 - Clients see tasks, files, documents and posts only when "Visible" is on, in the Client view of its sheet, and they always see the meetings of their organization.
-- Overview: The next meetings and the open tasks. In Motakaro, all the meetings and only the tasks of the person.
+- Overview: The next meetings, the open tasks and, in Follow Up, the prospects in Interested or Meeting that nobody has moved in 14 days. In Motakaro, all the meetings and only the tasks of the person.
 
 # Motakaro
 

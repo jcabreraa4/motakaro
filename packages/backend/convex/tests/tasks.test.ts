@@ -90,6 +90,29 @@ describe('Convex tasks', () => {
     }
   });
 
+  test('shows the open tasks of a prospect and keeps them without it', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationA } = await seedTasks(t);
+    const admin = asAdmin(t);
+    const personId = await admin.mutation(api.people.create, { name: 'Ana', surname: 'Pérez', organizationId: organizationA });
+
+    // Create Tasks
+    const open = await admin.mutation(api.tasks.create, { ...task, personId, organizationId: organizationA });
+    await admin.mutation(api.tasks.create, { ...task, status: 'finished', personId, organizationId: organizationA });
+    await expect(admin.mutation(api.tasks.create, { ...task, personId })).rejects.toThrow('Unauthorized');
+
+    // Verify Tasks
+    await expect(admin.query(api.tasks.list, { personId })).resolves.toMatchObject([{ _id: open, person: 'Ana Pérez' }]);
+    expect(await asClient(t).query(api.tasks.clientList, {})).not.toContainEqual(expect.objectContaining({ personId }));
+
+    // Remove Prospect
+    await admin.mutation(api.people.remove, { id: personId });
+    const kept = await admin.query(api.tasks.get, { id: open });
+    expect(kept).toMatchObject({ _id: open });
+    expect(kept?.personId).toBeUndefined();
+  });
+
   test('removes the date and the assignees only when they are cleared', async () => {
     // Create Backend
     const t = createTestBackend();

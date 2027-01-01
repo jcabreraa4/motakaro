@@ -22,7 +22,12 @@ export function TasksRecord({ id }: { id: string }) {
               task={task}
               isStarred={task.starred}
               hasLate
-              description={organizations?.find((organization) => organization._id === task.organizationId)?.name ?? 'Motakaro'}
+              description={
+                <>
+                  {organizations?.find((organization) => organization._id === task.organizationId)?.name ?? 'Motakaro'}
+                  {task.person && ` · For ${task.person}`}
+                </>
+              }
               actions={
                 <>
                   <TasksStatus status={task.status} />

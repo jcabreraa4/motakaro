@@ -6,6 +6,8 @@ import { useAuth } from '@clerk/nextjs';
 import { useQuery } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { PeopleGroup } from '@workspace/crm/components/people-group';
+import { useQuietPeople } from '@workspace/crm/hooks/use-quiet-people';
 import { useCalendar } from '@workspace/layout/hooks/use-calendar';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
 import { OverviewAgenda } from '@workspace/overview/components/overview-agenda';
@@ -24,7 +26,9 @@ export default function Page() {
   const calendar = useCalendar(api.meetings.clientList, isLoaded ? {} : 'skip');
   const tasks = useQuery(api.tasks.clientList, isLoaded ? {} : 'skip');
 
-  if (!client || !meetings || !tasks) return <GenericLoader />;
+  const people = useQuietPeople(isLoaded ? {} : 'skip');
+
+  if (!client || !meetings || !tasks || !people) return <GenericLoader />;
 
   return (
     <OverviewAgenda
@@ -32,6 +36,7 @@ export default function Page() {
       meetings={meetings}
       calendar={calendar}
       tasks={tasks}
+      people={people}
       renderMeetings={(shownMeetings) => (
         <MeetingsGroup
           title="Meetings"
@@ -46,6 +51,12 @@ export default function Page() {
           tasks={shownTasks}
           isStarred={(task) => task.clientStarred}
           renderMenu={(task) => <TasksMenu task={task} />}
+        />
+      )}
+      renderPeople={(shownPeople) => (
+        <PeopleGroup
+          title="Follow Up"
+          people={shownPeople}
         />
       )}
     />

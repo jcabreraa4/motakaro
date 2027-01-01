@@ -13,16 +13,18 @@ import { Button } from '@workspace/ui/components/button';
 import { DatesCalendar } from '@workspace/ui/components/custom/dates-calendar';
 import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 
-interface OverviewAgendaProps<M extends MeetingData, T extends TaskData> {
+interface OverviewAgendaProps<M extends MeetingData, T extends TaskData, P> {
   name: string;
   meetings: M[]; // Only the Next Ones
   calendar: MonthCalendar<M>;
   tasks: T[]; // Only the Open Ones
+  people: P[]; // Only the Quiet Ones
   renderMeetings: (meetings: M[]) => React.ReactNode;
   renderTasks: (tasks: T[]) => React.ReactNode;
+  renderPeople: (people: P[]) => React.ReactNode;
 }
 
-export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name, meetings, calendar, tasks, renderMeetings, renderTasks }: OverviewAgendaProps<M, T>) {
+export function OverviewAgenda<M extends MeetingData, T extends TaskData, P>({ name, meetings, calendar, tasks, people, renderMeetings, renderTasks, renderPeople }: OverviewAgendaProps<M, T, P>) {
   const [day, setDay] = useState<Date>();
 
   const openTasks = sortTasks(tasks);
@@ -33,6 +35,8 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
 
   const shownMeetings = day ? activeMeetings.filter((meeting) => isSameDay(new Date(meeting.start), day)).sort((a, b) => a.start - b.start) : nextMeetings;
   const shownTasks = day ? openTasks.filter((task) => task.due && isSameDay(parseISO(task.due), day)) : openTasks;
+
+  const shownPeople = day ? [] : people;
 
   function handleMonth(month: Date) {
     setDay(undefined); // Not Loaded Yet
@@ -71,7 +75,7 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
               </Button>
             </div>
           )}
-          {shownMeetings.length === 0 && shownTasks.length === 0 && (
+          {shownMeetings.length === 0 && shownTasks.length === 0 && shownPeople.length === 0 && (
             <EmptySection
               icon={CalendarIcon}
               title={day ? 'Nothing This Day' : 'Nothing Upcoming'}
@@ -80,6 +84,7 @@ export function OverviewAgenda<M extends MeetingData, T extends TaskData>({ name
           )}
           {renderMeetings(shownMeetings)}
           {renderTasks(shownTasks)}
+          {renderPeople(shownPeople)}
         </div>
       </div>
     </InsetSection>

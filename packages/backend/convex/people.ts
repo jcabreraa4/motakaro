@@ -85,6 +85,49 @@ export const list = adminQuery({
   }
 });
 
+// Opportunities That Nobody Follows
+export const review = sharedQuery({
+  args: {
+    before: v.number(), // Last Movement
+    organizationId: v.optional(v.id('organizations'))
+  },
+  handler: async (ctx, { before, ...args }) => {
+    // Obtain Opportunities
+    const organizationId = ctx.organization?._id ?? args.organizationId;
+    const people = await Promise.all(
+      (['interested', 'meeting'] as const).map((status) =>
+        ctx.db
+          .query('people')
+          .withIndex('by_organizationId_status', (q) => q.eq('organizationId', organizationId).eq('status', status))
+          .filter((q) => q.lt(q.field('updated'), before))
+          .collect()
+      )
+    );
+
+    // Obtain Attendees
+    const meetings = organizationId
+      ? [] // Only Motakaro Meets Its Prospects
+      : await ctx.db
+          .query('meetings')
+          .withIndex('by_start', (q) => q.gte('start', before))
+          .collect();
+    const attendees = new Set(meetings.filter(({ status }) => status !== 'cancelled' && status !== 'rejected').flatMap((meeting) => meeting.attendees.map((email) => email.toLowerCase())));
+
+    // Return Quiet Ones
+    const quiet = await Promise.all(
+      people.flat().map(async (person) => {
+        if (person.email && attendees.has(person.email)) return [];
+        const tasks = await ctx.db
+          .query('tasks')
+          .withIndex('by_personId', (q) => q.eq('personId', person._id))
+          .collect();
+        return tasks.some((task) => task.status !== 'finished' || task.updated >= before) ? [] : [await toPerson(ctx, person)];
+      })
+    );
+    return quiet.flat().sort((a, b) => a.updated - b.updated);
+  }
+});
+
 export const get = sharedQuery({
   args: {
     id: v.string()

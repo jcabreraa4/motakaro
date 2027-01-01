@@ -46,6 +46,7 @@ The database and the server of all the apps, in Convex.
 - A person of the CRM can be in several companies, each one with its role. The main one is in the person, to sort, search and find their contact, and the others in `jobs`. Only `setCompanies` of `utils/jobs.ts` writes them, so both always match.
 - Each status of a person is also saved in `stages` with its date, by the trigger of `functions.ts`, since the metrics of a period need it and it cannot be known later. An opportunity starts when a person is interested or in a meeting, so whoever is lost before does not count in `analytics.ts`.
 - Whoever books in the landing is saved as a prospect of Motakaro, unless their email is already of a prospect or a client. Any booking with Motakaro also moves its prospects to Meeting when they are New, Contacted or Interested, and never back from Won or Lost.
+- A task can be about a prospect of its organization, and stays without it when the prospect is removed. An opportunity without changes, open tasks or meetings in 14 days is in Follow Up of Overview, with `people.review`.
 - What a component or a service already keeps is not copied, only its reference. The text of a document lives in ProseMirror with the id of the document, and a file in R2 with its `key`. Only what is needed to search, sort or list is copied, like the names that come from Clerk.
 - The size of a text is not a reason to separate it.
 - Queries use `withIndex`, so TypeScript checks that the index exists.

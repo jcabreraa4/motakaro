@@ -1,4 +1,4 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import type { Doc, Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx } from './_generated/server';
@@ -18,7 +18,8 @@ function getAssignments(ctx: QueryCtx | MutationCtx, taskId: Id<'tasks'>) {
 
 async function toAdmin(ctx: QueryCtx, task: Doc<'tasks'>): Promise<Task> {
   const assignments = await getAssignments(ctx, task._id);
-  return { ...task, adminIds: assignments.map((assignment) => assignment.adminId) };
+  const person = task.personId && (await ctx.db.get(task.personId));
+  return { ...task, adminIds: assignments.map((assignment) => assignment.adminId), person: person ? `${person.name} ${person.surname}`.trim() : undefined };
 }
 
 async function setAssignments(ctx: MutationCtx, taskId: Id<'tasks'>, adminIds: Id<'admins'>[]) {
@@ -56,9 +57,10 @@ export const browse = adminQuery({
 export const list = adminQuery({
   args: {
     mine: v.optional(v.boolean()), // Of Every Organization
+    personId: v.optional(v.id('people')),
     organizationId: v.optional(v.id('organizations'))
   },
-  handler: async (ctx, { mine, organizationId }) => {
+  handler: async (ctx, { mine, personId, organizationId }) => {
     // Return Own Tasks
     if (mine) {
       const admin = await getClerkRecord(ctx, 'admins', ctx.identity.subject);
@@ -76,13 +78,22 @@ export const list = adminQuery({
       const assignedTasks = await Promise.all(tasks.flat().map(async (task) => ({ task, assignments: await getAssignments(ctx, task._id) })));
 
       // Keep Assignment Order
-      return assignedTasks
+      const ownTasks = assignedTasks
         .flatMap(({ task, assignments }) => {
           const own = assignments.find((assignment) => assignment.adminId === admin._id);
-          return own ? [{ assigned: own._creationTime, task: { ...task, adminIds: assignments.map((assignment) => assignment.adminId) } }] : [];
+          return own ? [{ assigned: own._creationTime, task }] : [];
         })
-        .sort((a, b) => a.assigned - b.assigned)
-        .map(({ task }) => task);
+        .sort((a, b) => a.assigned - b.assigned);
+      return await Promise.all(ownTasks.map(({ task }) => toAdmin(ctx, task)));
+    }
+
+    // Return Prospect Tasks
+    if (personId) {
+      const tasks = await ctx.db
+        .query('tasks')
+        .withIndex('by_personId', (q) => q.eq('personId', personId))
+        .collect();
+      return await Promise.all(tasks.filter((task) => task.status !== 'finished').map((task) => toAdmin(ctx, task)));
     }
 
     // Return Organization Tasks
@@ -119,9 +130,14 @@ export const create = adminMutation({
     clientStarred: v.boolean(),
     due: v.optional(v.string()),
     adminIds: v.array(v.id('admins')),
+    personId: v.optional(v.id('people')),
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { adminIds, ...args }) => {
+    // Verify Prospect
+    const person = args.personId && (await verifyRecord(ctx, 'people', args.personId));
+    if (person && person.organizationId !== args.organizationId) throw new ConvexError('Unauthorized');
+
     // Create Task
     const id = await ctx.db.insert('tasks', { ...args, updated: Date.now() });
     await setAssignments(ctx, id, adminIds);
