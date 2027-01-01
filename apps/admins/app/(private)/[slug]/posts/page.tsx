@@ -3,11 +3,13 @@
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { PlusIcon, SendIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { PostData } from '@workspace/backend/schema';
 import { ListSection } from '@workspace/layout/components/list-section';
+import { SelectionRemove } from '@workspace/layout/components/selection-remove';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
 import { PostsTable, createPostsColumns } from '@workspace/publishing/components/posts-table';
@@ -26,6 +28,8 @@ export default function Page() {
   const { push } = useRouter();
   const { base } = useLocation();
   const { organizationId } = useOrganizations();
+
+  const removePost = useMutation(api.posts.remove);
 
   const [searchFilter, setSearchFilter] = useParams('search');
   const [statusFilter, setStatusFilter] = useParams('status');
@@ -62,6 +66,12 @@ export default function Page() {
           posts={posts}
           pages={pages}
           path={`${base}/posts`}
+          renderSelection={(posts) => (
+            <SelectionRemove
+              records={posts}
+              onRemove={removePost}
+            />
+          )}
         />
       )}
     </ListSection>

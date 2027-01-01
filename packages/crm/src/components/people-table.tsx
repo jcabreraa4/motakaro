@@ -1,12 +1,16 @@
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { ContactRoundIcon } from 'lucide-react';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Person } from '@workspace/backend/schema';
 import { PeopleMenu } from '@workspace/crm/components/people-menu';
 import { PeopleStatus } from '@workspace/crm/components/people-status';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
-import { getPersonName } from '@workspace/crm/utils/people-data';
+import { getPersonName, peopleStatuses } from '@workspace/crm/utils/people-data';
+import { SelectionRemove } from '@workspace/layout/components/selection-remove';
+import { SelectionStatus } from '@workspace/layout/components/selection-status';
 import { Badge } from '@workspace/ui/components/badge';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { LinkBadge } from '@workspace/ui/components/custom/link-badge';
@@ -53,6 +57,8 @@ const columns = createColumns<Person>(({ accessor, name, updated, actions }) => 
 export function PeopleTable({ people, pages }: { people: Person[]; pages: TablePages }) {
   const { push } = useRouter();
   const getPath = useCrmPath();
+  const updatePerson = useMutation(api.people.update);
+  const removePerson = useMutation(api.people.remove);
 
   return (
     <DataTable
@@ -60,6 +66,19 @@ export function PeopleTable({ people, pages }: { people: Person[]; pages: TableP
       records={people}
       pages={pages}
       onOpen={(person) => push(getPath('prospects', person))}
+      renderSelection={(people) => (
+        <>
+          <SelectionStatus
+            options={peopleStatuses}
+            records={people}
+            onUpdate={updatePerson}
+          />
+          <SelectionRemove
+            records={people}
+            onRemove={removePerson}
+          />
+        </>
+      )}
     />
   );
 }

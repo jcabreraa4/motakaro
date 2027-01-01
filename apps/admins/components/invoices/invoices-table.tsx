@@ -1,9 +1,12 @@
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { format, parseISO } from 'date-fns';
 import { WalletIcon } from 'lucide-react';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Invoice } from '@workspace/backend/schema';
+import { SelectionRemove } from '@workspace/layout/components/selection-remove';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { createColumns } from '@workspace/ui/lib/table-columns';
 
@@ -49,6 +52,7 @@ const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, a
 export function InvoicesTable({ invoices, pages }: { invoices: Invoice[]; pages: TablePages }) {
   const { push } = useRouter();
   const { getName } = useOrganizations();
+  const removeInvoice = useMutation(api.invoices.remove);
 
   return (
     <DataTable
@@ -56,6 +60,12 @@ export function InvoicesTable({ invoices, pages }: { invoices: Invoice[]; pages:
       records={invoices.map((invoice) => ({ ...invoice, organization: getName(invoice.organizationId) }))}
       pages={pages}
       onOpen={({ _id }) => push(`/motakaro/invoices/${_id}`)}
+      renderSelection={(invoices) => (
+        <SelectionRemove
+          records={invoices}
+          onRemove={removeInvoice}
+        />
+      )}
     />
   );
 }

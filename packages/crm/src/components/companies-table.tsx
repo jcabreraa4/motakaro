@@ -1,10 +1,13 @@
 import { useRouter } from 'next/navigation';
 
+import { useMutation } from 'convex/react';
 import { BuildingIcon } from 'lucide-react';
 
+import { api } from '@workspace/backend/_generated/api';
 import type { Company } from '@workspace/backend/schema';
 import { CompaniesMenu } from '@workspace/crm/components/companies-menu';
 import { useCrmPath } from '@workspace/crm/hooks/use-crm-path';
+import { SelectionRemove } from '@workspace/layout/components/selection-remove';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
 import { LinkBadge } from '@workspace/ui/components/custom/link-badge';
 import { createColumns } from '@workspace/ui/lib/table-columns';
@@ -39,6 +42,7 @@ const columns = createColumns<Company>(({ accessor, name, updated, actions }) =>
 export function CompaniesTable({ companies, pages }: { companies: Company[]; pages: TablePages }) {
   const { push } = useRouter();
   const getPath = useCrmPath();
+  const removeCompany = useMutation(api.companies.remove);
 
   return (
     <DataTable
@@ -46,6 +50,12 @@ export function CompaniesTable({ companies, pages }: { companies: Company[]; pag
       records={companies}
       pages={pages}
       onOpen={(company) => push(getPath('companies', company))}
+      renderSelection={(companies) => (
+        <SelectionRemove
+          records={companies}
+          onRemove={removeCompany}
+        />
+      )}
     />
   );
 }

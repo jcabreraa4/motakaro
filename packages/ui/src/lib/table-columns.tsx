@@ -1,4 +1,4 @@
-import { type ColumnDef, type ColumnHelper, type Row, createColumnHelper, createSortedRowModel, rowSortingFeature, tableFeatures } from '@tanstack/react-table';
+import { type ColumnDef, type ColumnHelper, type Row, createColumnHelper, createSortedRowModel, rowSelectionFeature, rowSortingFeature, tableFeatures } from '@tanstack/react-table';
 import { format } from 'date-fns';
 import { StarIcon } from 'lucide-react';
 
@@ -12,6 +12,7 @@ export interface TableRecord {
 }
 
 export const features = tableFeatures({
+  rowSelectionFeature,
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   columnMeta: {} as { className?: string }, // Hidden by the Width of the Table

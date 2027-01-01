@@ -65,9 +65,10 @@ interface PostsTableProps<T extends ClientPost> {
   posts: T[];
   pages: TablePages;
   path: string; // Page with All of Them
+  renderSelection?: (posts: T[]) => React.ReactNode; // Only in Admins
 }
 
-export function PostsTable<T extends ClientPost>({ columns, posts, pages, path }: PostsTableProps<T>) {
+export function PostsTable<T extends ClientPost>({ columns, posts, pages, path, renderSelection }: PostsTableProps<T>) {
   const { push } = useRouter();
 
   return (
@@ -76,6 +77,7 @@ export function PostsTable<T extends ClientPost>({ columns, posts, pages, path }
       records={posts}
       pages={pages}
       onOpen={(post) => push(`${path}/${post._id}` as Route)}
+      renderSelection={renderSelection}
     />
   );
 }
