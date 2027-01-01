@@ -1,8 +1,6 @@
-import { ConvexError } from 'convex/values';
-
 function getKey(key: string) {
   const keyValue = process.env[key];
-  if (!keyValue) throw new ConvexError(`Missing environment variable: ${key}`);
+  if (!keyValue) throw new Error(`Missing environment variable: ${key}`); // Never Shown
   return keyValue;
 }
 

@@ -71,6 +71,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 - Placeholders have four kinds: "Untitled Document" for the name of a record, "Add Phone" for what is edited in the page, "Write a message..." for long texts, and an example for the rest, with `https://example.com` for links.
 - An empty list says "There are no invoices." with `EmptyText`. Buttons never have a text below to explain them, it goes in the description of their dialog.
 - Toasts have about three words and end with a period: "Document updated successfully." Unexpected errors go through `showError`.
+- The reasons of other services, like a balance or a key, are only for admins. Clients and visitors see "Something went wrong.", so they never go in a `ConvexError` or in the error of a tool that they can reach.
 
 ## Environment Variables
 

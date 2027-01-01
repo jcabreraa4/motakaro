@@ -22,6 +22,9 @@ export default defineTool({
       prompt: query,
       maxOutputTokens: 16,
       abortSignal: ctx.abortSignal
+    }).catch((error: unknown) => {
+      console.error('Search failed', error);
+      throw new Error('Search not available'); // The Reason Is Internal
     });
 
     // Return Pages
