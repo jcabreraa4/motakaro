@@ -52,6 +52,17 @@ triggers.register('attachments', async (ctx, { oldDoc, newDoc }) => {
   if (target === 'library' && (await ctx.db.get(multimediaId))) await ctx.db.patch(multimediaId, {});
 });
 
+// Saved for the Metrics
+triggers.register('people', async (ctx, { id, oldDoc, newDoc }) => {
+  if (newDoc && newDoc.status !== oldDoc?.status) await ctx.db.insert('stages', { status: newDoc.status, date: Date.now(), personId: id, organizationId: newDoc.organizationId });
+  if (newDoc) return;
+  const stages = await ctx.db
+    .query('stages')
+    .withIndex('by_personId', (q) => q.eq('personId', id))
+    .collect();
+  for (const stage of stages) await ctx.db.delete(stage._id);
+});
+
 // Base Mutations
 export const mutation = customMutation(rawMutation, customCtx(triggers.wrapDB));
 export const internalMutation = customMutation(rawInternalMutation, customCtx(triggers.wrapDB));

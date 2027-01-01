@@ -97,7 +97,7 @@ describe('Convex webhooks', () => {
         endTime: '2026-09-15T10:30:00.000Z',
         videoCallData: { url: 'https://meet.example.com/booking-123' },
         organizer: { email: 'admin@example.com' },
-        attendees: [{ email: 'client@example.com' }],
+        attendees: [{ name: 'Ana Pérez Gil', email: 'Client@example.com' }],
         responses: {
           notes: { value: 'Discuss project goals' },
           website: { value: 'https://client.example.com' },
@@ -121,11 +121,16 @@ describe('Convex webhooks', () => {
       name: 'Discovery call',
       link: 'https://meet.example.com/booking-123',
       organizer: 'admin@example.com',
-      attendees: ['client@example.com'],
+      attendees: ['Client@example.com'],
       status: 'scheduled',
       note: '',
       message: 'Discuss project goals'
     });
+
+    // Verify Prospect
+    const again = body.replace('booking_123', 'booking_456');
+    await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(again) }, body: again });
+    await expect(t.run((ctx) => ctx.db.query('people').collect())).resolves.toMatchObject([{ name: 'Ana', surname: 'Pérez Gil', email: 'client@example.com', status: 'meeting' }]);
   });
 
   test('keeps the new time and link of a rescheduled meeting', async () => {

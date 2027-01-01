@@ -421,6 +421,19 @@ export default defineSchema({
     .index('by_companyId_starred_updated', ['companyId', 'starred', 'updated'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'companyId'] }),
 
+  // Each Status of a Person
+  stages: defineTable({
+    // Primary Columns
+    status: peopleStatus,
+    date: v.number(),
+
+    // Relationship Columns
+    personId: v.id('people'),
+    organizationId: v.optional(v.id('organizations'))
+  })
+    .index('by_personId', ['personId'])
+    .index('by_organizationId_date', ['organizationId', 'date']),
+
   // Other Companies of a Person
   jobs: defineTable({
     // Primary Columns

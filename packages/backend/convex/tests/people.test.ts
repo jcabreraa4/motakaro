@@ -61,6 +61,24 @@ describe('Convex people and companies', () => {
     }
   });
 
+  test('keeps when each status started', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, own } = await seedPeople(t);
+    const admin = asAdmin(t);
+    const getStages = () => t.run(async (ctx) => (await ctx.db.query('stages').collect()).filter((stage) => stage.personId === own.person));
+
+    // Update Person
+    await admin.mutation(api.people.update, { id: own.person, status: 'meeting' });
+    await admin.mutation(api.people.update, { id: own.person, name: 'Ana', status: 'meeting' });
+    await asClient(t).mutation(api.people.update, { id: own.person, status: 'won' });
+
+    // Verify Stages
+    expect(await getStages()).toMatchObject(['new', 'meeting', 'won'].map((status) => ({ status, organizationId })));
+    await admin.mutation(api.people.remove, { id: own.person });
+    expect(await getStages()).toEqual([]);
+  });
+
   test('never repeats a person or a company in the same organization', async () => {
     // Create Backend
     const t = createTestBackend();

@@ -7,6 +7,7 @@ import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, inte
 import { listRecordings, obtainTranscript } from './recordings';
 import { type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './services/calcom';
+import { findRepeated, formatFields } from './utils/crm';
 import { createNotification } from './utils/notifier';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getClientRecord, getRecord, pickFields, verifyMeeting, verifyRecord } from './utils/records';
@@ -109,6 +110,22 @@ async function notifyMeeting(ctx: MutationCtx, meeting: Doc<'meetings'>, change:
     link: actor === 'admins' ? `/meetings/${meeting._id}` : `/motakaro/meetings/${meeting._id}`,
     organizationId: actor === 'admins' ? meeting.organizationId : undefined
   });
+}
+
+// Booked Before Being Known
+async function saveProspect(ctx: MutationCtx, guest: string, address = '') {
+  // Check Guest
+  const { email } = formatFields({ email: address });
+  if (!email) return;
+  const client = await ctx.db
+    .query('clients')
+    .withIndex('by_email', (q) => q.eq('email', email))
+    .first();
+  if (client || (await findRepeated(ctx, 'people', undefined, { email }))) return; // Their Page Already Shows It
+
+  // Create Prospect
+  const [name, ...surname] = guest.trim().split(/\s+/);
+  await ctx.db.insert('people', { name: name || email.split('@')[0]!, surname: surname.join(' '), email, note: '', status: 'meeting', starred: false, updated: Date.now() });
 }
 
 export const browse = adminQuery({
@@ -380,9 +397,10 @@ export const internalUpsert = internalMutation({
     website: v.optional(v.string()),
     attribution: v.optional(v.string()),
     organizationId: v.optional(v.string()),
+    guest: v.string(), // Name of the First Attendee
     actor: meetingsActor
   },
-  handler: async (ctx, { name, organizationId, actor, ...args }) => {
+  handler: async (ctx, { name, organizationId, guest, actor, ...args }) => {
     // Obtain Meeting
     const meeting = await ctx.db
       .query('meetings')
@@ -406,6 +424,9 @@ export const internalUpsert = internalMutation({
         updated: Date.now(),
         organizationId: organization?._id
       });
+
+      // Save Prospect
+      if (!organizationId) await saveProspect(ctx, guest, args.attendees[0]); // Booked in the Landing
 
       // Notify Meeting
       await notifyMeeting(ctx, (await ctx.db.get(meetingId))!, 'booked', organizationId ? actor : 'clients'); // Proved by Its Token

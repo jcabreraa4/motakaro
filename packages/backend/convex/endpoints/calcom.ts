@@ -47,6 +47,7 @@ export const calcomSync = httpAction(async (ctx, request) => {
       website: payload.responses?.website?.value,
       attribution: payload.responses?.attribution?.value,
       organizationId: await verifyToken(payload.metadata?.organization),
+      guest: payload.attendees[0]?.name ?? '',
       actor: payload.metadata?.actor === 'admins' ? 'admins' : 'clients'
     });
   } else if (trigger === 'BOOKING_RESCHEDULED') {
