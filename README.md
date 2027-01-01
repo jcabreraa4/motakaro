@@ -29,7 +29,7 @@ Motakaro is a B2B agency that creates content and ads, detects who is ready to b
 - **Landing** (`motakaro.com`): explains the service, books the first call and answers questions with a chatbot.
 - **Clients** (`app.motakaro.com`): each organization follows the work and shares it with the team.
 - **Admins** (`admins.motakaro.com`): the team manages its own work and the one of every organization.
-- **Shared work**: tasks, meetings with recordings and transcripts, files, documents edited live, LinkedIn and X posts with their preview, prospects and companies. Everything is found from one search.
+- **Shared work**: tasks, meetings with recordings and transcripts, files, documents edited live, LinkedIn and X posts with their preview, prospects and companies, with the analytics of the pipeline. Everything is found from one search.
 - **Agents**: they find, create and change those records from the chat, with the permission that each person gives them. The team also writes to its own from Telegram.
 - **Desktop**: both apps also install on the computer with Tauri.
 

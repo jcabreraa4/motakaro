@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@clerk/nextjs": "catalog:",
     "@fast-link/next": "catalog:",
     "@workspace/agents": "workspace:*",
     "@workspace/backend": "workspace:*",
@@ -25,6 +26,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-dropzone": "catalog:",
+    "recharts": "catalog:",
     "sonner": "catalog:"
   },
   "devDependencies": {

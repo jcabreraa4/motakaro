@@ -53,6 +53,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Other actions     | `ActionDialog`, like publishing, cancelling or booking            |
 | Image or video    | `MediaDialog`                                                     |
 | Menu of a row     | `ActionsMenu` with `ActionsItem`, `ActionsStar` and `ActionsOpen` |
+| Several rows      | `renderSelection` with `SelectionRemove` and `SelectionStatus`    |
 | Status            | `StatusBadge`                                                     |
 | Tooltip           | `TextTooltip` with one word, never `title`                        |
 
@@ -60,10 +61,12 @@ This file has what applies everywhere. Each app and package adds only its own ru
 - The page of a record has its data on the left, always with the name first and the creation date last, then its actions, and on the right the note first, without a title, and its lists below.
 - What opens somewhere, like an email or a LinkedIn, has its `link` with `getFieldLink`, so it opens from the page.
 - Tables never scroll sideways. Each column that is not the name, the status or the actions appears when the table, not the screen, is wide enough, like `hidden @2xl:table-cell`, and long texts are cut with `truncate`.
+- Tables whose records can be deleted from their menu also let several be selected, except on mobile.
 - Creating and editing a record is a sheet, and one action on a record that exists is a dialog. Dialogs have three kinds: the default one, for deleting and other simple actions, the medium one with `isMedium`, for what needs space, like booking a call, with the size of the dialogs of Clerk, and `MediaDialog` for images and videos. `ActionDialog` has a title, one sentence, its fields and one button as wide as the dialog with the text of the title. The ones with their own steps, like uploading files, use the `Dialog` of shadcn with the default size.
 - Toolbars are only for what is edited or viewed as a file. Other records use `RecordSection`.
 - The interface is black, white and grey. The blue of Motakaro is an accent for what is active, unread or public, always with its classes, like `text-motakaro`.
 - Statuses go from white to black as they advance: `outline`, `secondary`, `motakaro`, `green` and `default`. Red is for leaving the process for the worse, like cancelled or lost.
+- Charts use the same greys, with the main series in `--primary`, and what has no data yet says "No Data".
 
 ## Texts
 

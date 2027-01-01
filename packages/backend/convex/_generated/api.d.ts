@@ -10,6 +10,7 @@
 
 import type * as accounts from "../accounts.js";
 import type * as admins from "../admins.js";
+import type * as analytics from "../analytics.js";
 import type * as attachments from "../attachments.js";
 import type * as clients from "../clients.js";
 import type * as companies from "../companies.js";
@@ -42,6 +43,7 @@ import type * as services_calcom from "../services/calcom.js";
 import type * as services_clerk from "../services/clerk.js";
 import type * as services_fullenrich from "../services/fullenrich.js";
 import type * as services_zernio from "../services/zernio.js";
+import type * as stages from "../stages.js";
 import type * as tasks from "../tasks.js";
 import type * as texts from "../texts.js";
 import type * as threads from "../threads.js";
@@ -71,6 +73,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   accounts: typeof accounts;
   admins: typeof admins;
+  analytics: typeof analytics;
   attachments: typeof attachments;
   clients: typeof clients;
   companies: typeof companies;
@@ -103,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "services/clerk": typeof services_clerk;
   "services/fullenrich": typeof services_fullenrich;
   "services/zernio": typeof services_zernio;
+  stages: typeof stages;
   tasks: typeof tasks;
   texts: typeof texts;
   threads: typeof threads;

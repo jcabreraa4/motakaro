@@ -54,7 +54,7 @@ triggers.register('attachments', async (ctx, { oldDoc, newDoc }) => {
 
 // Saved for the Metrics
 triggers.register('people', async (ctx, { id, oldDoc, newDoc }) => {
-  if (newDoc && newDoc.status !== oldDoc?.status) await ctx.db.insert('stages', { status: newDoc.status, date: Date.now(), personId: id, organizationId: newDoc.organizationId });
+  if (newDoc && newDoc.status !== oldDoc?.status) await ctx.db.insert('stages', { status: newDoc.status, previous: oldDoc?.status, date: Date.now(), personId: id, organizationId: newDoc.organizationId });
   if (newDoc) return;
   const stages = await ctx.db
     .query('stages')

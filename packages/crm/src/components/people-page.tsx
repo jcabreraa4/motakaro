@@ -6,6 +6,7 @@ import { ContactRoundIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import type { Person } from '@workspace/backend/schema';
 import { JobsList } from '@workspace/crm/components/jobs-list';
+import { PeopleActivity } from '@workspace/crm/components/people-activity';
 import { PeopleDetails } from '@workspace/crm/components/people-details';
 import { getPersonName } from '@workspace/crm/utils/people-data';
 import { RecordNote } from '@workspace/layout/components/record-note';
@@ -47,6 +48,7 @@ export function PeoplePage({ preloaded, path, canOpen, renderActions, children }
         >
           <JobsList person={person} />
           {children?.(person)}
+          <PeopleActivity person={person} />
         </RecordSection>
       )}
     </RecordPage>

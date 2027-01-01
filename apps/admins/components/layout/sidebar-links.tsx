@@ -3,7 +3,7 @@
 import type { Route } from 'next';
 
 import { FastLink } from '@fast-link/next';
-import { BotIcon, Building2Icon, BuildingIcon, CalendarDaysIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, SendIcon, Share2Icon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
+import { BotIcon, Building2Icon, BuildingIcon, CalendarDaysIcon, ChartColumnIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, LayoutDashboardIcon, ListTodoIcon, type LucideIcon, NewspaperIcon, SendIcon, Share2Icon, Undo2Icon, UsersIcon, WalletIcon } from 'lucide-react';
 
 import { SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@workspace/ui/components/sidebar';
 import { cn } from '@workspace/ui/lib/utils';
@@ -83,6 +83,11 @@ export const organizationSections: Section[] = [
         title: 'Companies',
         url: '/companies',
         icon: BuildingIcon
+      },
+      {
+        title: 'Analytics',
+        url: '/analytics',
+        icon: ChartColumnIcon
       }
     ]
   }

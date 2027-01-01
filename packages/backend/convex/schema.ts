@@ -429,6 +429,7 @@ export default defineSchema({
   stages: defineTable({
     // Primary Columns
     status: peopleStatus,
+    previous: v.optional(peopleStatus), // Empty When Created
     date: v.number(),
 
     // Relationship Columns
@@ -436,7 +437,7 @@ export default defineSchema({
     organizationId: v.optional(v.id('organizations'))
   })
     .index('by_personId', ['personId'])
-    .index('by_organizationId_date', ['organizationId', 'date']),
+    .index('by_organizationId_status_date', ['organizationId', 'status', 'date']),
 
   // Other Companies of a Person
   jobs: defineTable({

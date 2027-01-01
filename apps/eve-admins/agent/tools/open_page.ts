@@ -11,7 +11,7 @@ const internal = { clients: 'clients', organizations: 'organizations', invoices:
 
 export default openPage(workspace, {
   origin: env.CORS_ORIGINS.split(',')[0],
-  sections: { ...internal, overview: null, todolist: null, meetings: 'meetings', multimedia: 'multimedia', documents: 'documents', posts: 'posts', calendar: null, accounts: null, prospects: 'people', companies: 'companies' },
+  sections: { ...internal, overview: null, todolist: null, meetings: 'meetings', multimedia: 'multimedia', documents: 'documents', posts: 'posts', calendar: null, accounts: null, prospects: 'people', companies: 'companies', analytics: null },
   input: {
     organization: z.string().describe('Slug of the organization, or motakaro. It is the first part of the open page, so stay in the same one unless they name another')
   },
