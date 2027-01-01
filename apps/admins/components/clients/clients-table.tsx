@@ -27,7 +27,8 @@ const columns = createColumns<Client>(({ accessor, name, created, updated, actio
   }),
   accessor('email', {
     header: 'Email',
-    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue()}</span>
+    meta: { className: 'hidden @2xl:table-cell' },
+    cell: ({ getValue }) => <span className="block max-w-55 truncate text-muted-foreground">{getValue()}</span>
   }),
   created(),
   updated(),

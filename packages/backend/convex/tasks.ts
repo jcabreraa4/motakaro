@@ -64,13 +64,25 @@ export const list = adminQuery({
       const admin = await getClerkRecord(ctx, 'admins', ctx.identity.subject);
       if (!admin) return [];
 
-      const assignments = await ctx.db
-        .query('assignments')
-        .withIndex('by_adminId', (q) => q.eq('adminId', admin._id))
-        .collect();
-      const tasks = await Promise.all(assignments.map((assignment) => ctx.db.get(assignment.taskId)));
-      const openTasks = tasks.filter((task) => task !== null).filter((task) => task.status !== 'finished');
-      return await Promise.all(openTasks.map((task) => toAdmin(ctx, task)));
+      // Read Open Tasks
+      const tasks = await Promise.all(
+        openStatuses.map((status) =>
+          ctx.db
+            .query('tasks')
+            .withIndex('by_status', (q) => q.eq('status', status))
+            .collect()
+        )
+      );
+      const assignedTasks = await Promise.all(tasks.flat().map(async (task) => ({ task, assignments: await getAssignments(ctx, task._id) })));
+
+      // Keep Assignment Order
+      return assignedTasks
+        .flatMap(({ task, assignments }) => {
+          const own = assignments.find((assignment) => assignment.adminId === admin._id);
+          return own ? [{ assigned: own._creationTime, task: { ...task, adminIds: assignments.map((assignment) => assignment.adminId) } }] : [];
+        })
+        .sort((a, b) => a.assigned - b.assigned)
+        .map(({ task }) => task);
     }
 
     // Return Organization Tasks

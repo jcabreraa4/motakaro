@@ -2,9 +2,9 @@ import { useAction, useMutation } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { MediaFile } from '@workspace/backend/schema';
+import { MainFields } from '@workspace/layout/components/main-fields';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Separator } from '@workspace/ui/components/separator';
 
 import { ClientsFields } from '@/components/clients/clients-fields';
@@ -47,26 +47,11 @@ export function MultimediaUpdate({ file, onSuccess, children }: MultimediaUpdate
     >
       {(info, setInfo) => (
         <>
-          <TextField
-            label="Name"
-            placeholder="Untitled File"
-            value={info.name}
-            onValueChange={(name) => setInfo({ ...info, name })}
-            isChanged={info.name !== original.name}
-          />
-          <TextField
-            label="Note"
-            value={info.note}
-            onValueChange={(note) => setInfo({ ...info, note })}
-            isChanged={info.note !== original.note}
-            isMultiline
-          />
-          <SwitchField
-            label="Starred"
-            checked={info.starred}
-            onCheckedChange={(starred) => setInfo({ ...info, starred })}
-            isChanged={info.starred !== original.starred}
-            className="hidden xl:flex"
+          <MainFields
+            noun="File"
+            info={info}
+            setInfo={setInfo}
+            original={original}
           />
           <Separator />
           <SwitchField

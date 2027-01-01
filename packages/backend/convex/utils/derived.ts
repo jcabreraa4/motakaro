@@ -6,6 +6,7 @@ import { extractType } from '@workspace/render/utils/extract-type';
 import type { Doc, Id, TableNames } from '../_generated/dataModel';
 import type { QueryCtx } from '../_generated/server';
 import { listCompanies } from './jobs';
+import type { BrowsedTable } from './pages';
 import { toWords } from './words';
 
 const lastWords = '\uffff'; // Empty Ones Last
@@ -33,7 +34,7 @@ async function getAssigneeWords(ctx: QueryCtx, taskId: Id<'tasks'>) {
 }
 
 // Updated on Every Write
-export const derived: { [Table in TableNames]?: Derive<Table> } = {
+export const derived: { [Table in BrowsedTable]: Derive<Table> } = {
   companies: ({ name, website, industry, country }) => ({ words: toWords(name, website, industry, country) }),
   clients: ({ name, surname, email, clerkId }) => ({ words: toWords(name, surname, email, clerkId) }),
   conversations: ({ name, note }) => ({ words: toWords(name, note) }),
@@ -78,8 +79,8 @@ export const derived: { [Table in TableNames]?: Derive<Table> } = {
 };
 
 // Null Without Changes
-export async function getChanges<Table extends TableNames>(ctx: QueryCtx, table: Table, record: Doc<Table>) {
-  const fields = await derived[table]!(record, ctx);
+export async function getChanges<Table extends BrowsedTable>(ctx: QueryCtx, table: Table, record: Doc<Table>) {
+  const fields = await derived[table](record, ctx);
   const isChanged = Object.entries(fields).some(([name, value]) => compareValues(value as Value, record[name as keyof Doc<Table>] as Value) !== 0);
   return isChanged ? fields : null;
 }

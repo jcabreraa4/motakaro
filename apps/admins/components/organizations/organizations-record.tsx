@@ -1,5 +1,5 @@
 import { useQuery } from 'convex/react';
-import { BuildingIcon } from 'lucide-react';
+import { Building2Icon } from 'lucide-react';
 
 import { AgentsLoader, AgentsRecord } from '@workspace/agents/components/agents-record';
 import { api } from '@workspace/backend/_generated/api';
@@ -15,7 +15,7 @@ export function OrganizationsRecord({ id }: { id: string }) {
     <AgentsLoader record={organization}>
       {(organization) => (
         <AgentsRecord
-          icon={BuildingIcon}
+          icon={Building2Icon}
           image={organization.logo}
           title={organization.name}
           description={<span className="capitalize">{organization.plan}</span>}

@@ -27,7 +27,7 @@ export function PeopleItem({ person, companyId = person.companyId }: { person: P
           <PeopleMenu person={person} />
         </>
       }
-      onOpen={() => openPath(getPath('people', person))}
+      onOpen={() => openPath(getPath('prospects', person))}
     />
   );
 }

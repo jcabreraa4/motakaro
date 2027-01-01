@@ -35,7 +35,7 @@ export function InlineField({ label, value = '', placeholder, required, isMultil
       placeholder={placeholder}
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
-      className={cn('border-transparent bg-transparent px-2 shadow-none hover:bg-muted focus-visible:bg-transparent dark:bg-transparent', className)}
+      className={cn('border-transparent bg-transparent px-2 text-ellipsis shadow-none hover:bg-muted focus-visible:bg-transparent dark:bg-transparent', className)}
     />
   );
 }

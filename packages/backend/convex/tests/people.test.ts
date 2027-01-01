@@ -70,8 +70,8 @@ describe('Convex people and companies', () => {
     // Verify People
     await admin.mutation(api.people.update, { id: own.person, linkedin: 'https://www.linkedin.com/in/Ana-Perez/?trk=1' });
     await expect(admin.query(api.people.get, { id: own.person })).resolves.toMatchObject({ email: 'ana@acme.com', linkedin: 'https://linkedin.com/in/ana-perez' });
-    await expect(admin.mutation(api.people.create, { name: 'Ana', email: 'ANA@acme.com', organizationId })).rejects.toThrow('Person already exists.');
-    await expect(admin.mutation(api.people.create, { name: 'Ana', linkedin: 'linkedin.com/in/ana-perez', organizationId })).rejects.toThrow('Person already exists.');
+    await expect(admin.mutation(api.people.create, { name: 'Ana', email: 'ANA@acme.com', organizationId })).rejects.toThrow('Prospect already exists.');
+    await expect(admin.mutation(api.people.create, { name: 'Ana', linkedin: 'linkedin.com/in/ana-perez', organizationId })).rejects.toThrow('Prospect already exists.');
 
     // Verify Companies
     await expect(admin.query(api.companies.get, { id: own.company })).resolves.toMatchObject({ website: 'acme.com' });

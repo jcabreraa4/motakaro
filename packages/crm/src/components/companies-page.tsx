@@ -1,16 +1,15 @@
 'use client';
 
-import type { Preloaded } from 'convex/react';
+import { type Preloaded, useMutation } from 'convex/react';
 import { BuildingIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Company } from '@workspace/backend/schema';
 import { CompaniesDetails } from '@workspace/crm/components/companies-details';
-import { CompaniesNote } from '@workspace/crm/components/companies-note';
 import { PeopleList } from '@workspace/crm/components/people-list';
+import { RecordNote } from '@workspace/layout/components/record-note';
 import { RecordPage } from '@workspace/layout/components/record-page';
 import { RecordSection } from '@workspace/layout/components/record-section';
-import { Separator } from '@workspace/ui/components/separator';
 
 interface CompaniesPageProps {
   preloaded: Preloaded<typeof api.companies.get>;
@@ -19,6 +18,8 @@ interface CompaniesPageProps {
 }
 
 export function CompaniesPage({ preloaded, path, canOpen }: CompaniesPageProps) {
+  const updateCompany = useMutation(api.companies.update);
+
   return (
     <RecordPage
       preloaded={preloaded}
@@ -31,13 +32,13 @@ export function CompaniesPage({ preloaded, path, canOpen }: CompaniesPageProps) 
     >
       {(company) => (
         <RecordSection
-          aside={
-            <>
-              <h1 className="truncate text-2xl leading-11 font-semibold">{company.name}</h1>
-              <CompaniesDetails company={company} />
-              <Separator />
-              <CompaniesNote company={company} />
-            </>
+          title={company.name}
+          details={<CompaniesDetails company={company} />}
+          note={
+            <RecordNote
+              value={company.note}
+              onSave={(note) => updateCompany({ id: company._id, note })}
+            />
           }
         >
           <PeopleList company={company} />

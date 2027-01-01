@@ -5,14 +5,9 @@ import { PostsStatus } from '@workspace/publishing/components/posts-status';
 import { getPostDate } from '@workspace/publishing/utils/posts-data';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
 
-interface PostsDetailsProps {
-  post: ClientPost;
-  children?: React.ReactNode;
-}
-
-export function PostsDetails({ post, children }: PostsDetailsProps) {
+export function PostsDetails({ post }: { post: ClientPost }) {
   return (
-    <section className="flex flex-col gap-0.5">
+    <>
       <DetailRow label="Status">
         <div className="px-2">
           <PostsStatus status={post.status} />
@@ -24,7 +19,6 @@ export function PostsDetails({ post, children }: PostsDetailsProps) {
       <DetailRow label="Created">
         <p className="px-2">{format(new Date(post._creationTime), 'MMM dd, yyyy')}</p>
       </DetailRow>
-      {children}
-    </section>
+    </>
   );
 }

@@ -20,13 +20,13 @@ const fields = z.object({
   starred: z.boolean()
 });
 
-export function listPeople({ convex }: RecordsContext, search = '', organizationId?: Id<'organizations'>) {
-  return listPages((paginationOpts) => convex.query(api.people.browse, { search, organizationId, paginationOpts }));
+export function listPeople(ctx: RecordsContext, search = '', organizationId?: Id<'organizations'>) {
+  return listPages(ctx, (paginationOpts) => ctx.convex.query(api.people.browse, { search, organizationId, paginationOpts }));
 }
 
 // Shared by Both Agents
 export const people = defineSection({
-  name: 'person',
+  name: 'prospect',
   hasSearch: true,
   hasSharedNote: true,
   list: (ctx, { search }) => listPeople(ctx, search),

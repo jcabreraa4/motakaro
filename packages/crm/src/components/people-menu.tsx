@@ -21,21 +21,21 @@ export function PeopleMenu({ person }: { person: Person }) {
       <PeopleUpdate person={person}>
         <ActionsItem
           icon={PenIcon}
-          label="Update Person"
+          label="Update Prospect"
           isKeptOpen
         />
       </PeopleUpdate>
       <ActionsStar
-        noun="Person"
+        noun="Prospect"
         isStarred={person.starred}
         onUpdate={(starred) => updatePerson({ id: person._id, starred })}
       />
-      <ActionsOpen path={getPath('people', person)} />
+      <ActionsOpen path={getPath('prospects', person)} />
       <DropdownMenuSeparator />
       <PeopleRemove id={person._id}>
         <ActionsItem
           icon={TrashIcon}
-          label="Delete Person"
+          label="Delete Prospect"
           isKeptOpen
         />
       </PeopleRemove>

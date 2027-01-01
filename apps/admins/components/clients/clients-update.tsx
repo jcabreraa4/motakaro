@@ -3,14 +3,15 @@ import { useAction, useMutation } from 'convex/react';
 import { api } from '@workspace/backend/_generated/api';
 import type { Client, Membership, Organization } from '@workspace/backend/schema';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
+import { NoteField } from '@workspace/tiptap/components/note-field';
+import { SelectField } from '@workspace/ui/components/custom/select-field';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
-import { Label } from '@workspace/ui/components/label';
 import { Separator } from '@workspace/ui/components/separator';
 import { cn } from '@workspace/ui/lib/utils';
 
 import { clientFields } from '@/components/clients/clients-details';
-import { MembershipsRole } from '@/components/memberships/memberships-role';
+import { membershipsRoles } from '@/components/memberships/memberships-role';
 
 const nameFields = [
   { key: 'name', label: 'Name', placeholder: 'John' },
@@ -75,12 +76,10 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
               />
             ))}
           </div>
-          <TextField
-            label="Note"
+          <NoteField
             value={info.note}
             onValueChange={(note) => setInfo({ ...info, note })}
             isChanged={info.note !== original.note}
-            isMultiline
           />
           <SwitchField
             label="Starred"
@@ -91,14 +90,13 @@ export function ClientsUpdate({ client, organization, children }: ClientsUpdateP
           />
           <Separator />
           {organization && info.role && (
-            <div className="flex flex-col gap-2">
-              <Label>Role</Label>
-              <MembershipsRole
-                value={info.role}
-                onValueChange={(role) => setInfo({ ...info, role })}
-                className={cn(info.role !== original.role && 'border-red-500')}
-              />
-            </div>
+            <SelectField
+              label="Role"
+              options={membershipsRoles}
+              value={info.role}
+              onValueChange={(role) => setInfo({ ...info, role })}
+              isChanged={info.role !== original.role}
+            />
           )}
           {clientFields.map(({ key, label, placeholder, isMain }) => (
             <TextField

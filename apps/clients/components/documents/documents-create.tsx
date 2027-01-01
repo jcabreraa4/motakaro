@@ -1,4 +1,4 @@
-import { cloneElement } from 'react';
+import { cloneElement, useState } from 'react';
 
 import { useMutation } from 'convex/react';
 import { toast } from 'sonner';
@@ -9,22 +9,24 @@ import { showError } from '@workspace/sentry/utils/show-error';
 
 interface DocumentsCreateProps {
   onSuccess?: (id: Id<'documents'>) => void;
-  children: React.ReactNode;
+  children: React.ReactElement<{ disabled?: boolean; onClick?: () => void }>;
 }
 
 export function DocumentsCreate({ onSuccess, children }: DocumentsCreateProps) {
   const createDocument = useMutation(api.documents.clientCreate);
 
-  function handleCreate() {
-    createDocument()
+  const [loading, setLoading] = useState(false);
+
+  async function handleCreate() {
+    setLoading(true);
+    await createDocument()
       .then((id) => {
         toast.success('Document created successfully.');
         onSuccess?.(id);
       })
       .catch(showError);
+    setLoading(false);
   }
 
-  return cloneElement(children as React.ReactElement<{ onClick: () => void }>, {
-    onClick: handleCreate
-  });
+  return cloneElement(children, { disabled: loading, onClick: handleCreate });
 }

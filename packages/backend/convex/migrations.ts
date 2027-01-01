@@ -1,11 +1,11 @@
 import { v } from 'convex/values';
 
 import { internal } from './_generated/api';
-import type { TableNames } from './_generated/dataModel';
 import { internalMutation } from './functions';
 import { derived, getChanges } from './utils/derived';
+import type { BrowsedTable } from './utils/pages';
 
-const tables = Object.keys(derived) as TableNames[];
+const tables = Object.keys(derived) as BrowsedTable[];
 
 const maxBytes = 2 * 1024 * 1024; // For Long Notes
 

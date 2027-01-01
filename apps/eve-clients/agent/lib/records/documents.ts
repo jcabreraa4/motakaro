@@ -13,7 +13,7 @@ const fields = z.object({
 
 export const documents = defineSection({
   name: 'document',
-  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.documents.clientBrowse, { search: '', paginationOpts })),
+  list: (ctx) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.documents.clientBrowse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.documents.clientGet, { id }),
   toRow: (document, { timeZone }) => ({
     id: document._id,

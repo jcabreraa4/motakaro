@@ -1,8 +1,9 @@
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Person } from '@workspace/backend/schema';
 import { CompaniesSelect } from '@workspace/crm/components/companies-select';
-import { StatusSelect } from '@workspace/crm/components/status-select';
-import { type CompanyOption, personFields } from '@workspace/crm/utils/people-data';
+import { type CompanyOption, peopleStatuses, personFields } from '@workspace/crm/utils/people-data';
+import { NoteField } from '@workspace/tiptap/components/note-field';
+import { SelectField } from '@workspace/ui/components/custom/select-field';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Label } from '@workspace/ui/components/label';
@@ -42,12 +43,10 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
           />
         ))}
       </div>
-      <TextField
-        label="Note"
+      <NoteField
         value={info.note}
         onValueChange={(note) => setInfo({ ...info, note })}
         isChanged={info.note !== original.note}
-        isMultiline
       />
       <SwitchField
         label="Starred"
@@ -57,14 +56,13 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
         className="hidden xl:flex"
       />
       <Separator />
-      <div className="flex flex-col gap-2">
-        <Label>Status</Label>
-        <StatusSelect
-          value={info.status}
-          onValueChange={(status) => setInfo({ ...info, status })}
-          className={cn('w-full', info.status !== original.status && 'border-red-500')}
-        />
-      </div>
+      <SelectField
+        label="Status"
+        options={peopleStatuses}
+        value={info.status}
+        onValueChange={(status) => setInfo({ ...info, status })}
+        isChanged={info.status !== original.status}
+      />
       <div className="flex flex-col gap-2">
         <Label htmlFor="company">Company</Label>
         <CompaniesSelect

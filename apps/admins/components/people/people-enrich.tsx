@@ -11,7 +11,7 @@ import { Button } from '@workspace/ui/components/button';
 import { Spinner } from '@workspace/ui/components/spinner';
 import { ToggleGroup, ToggleGroupItem } from '@workspace/ui/components/toggle-group';
 
-const messages = { missing: 'Nothing was found.', failed: 'The search failed.' };
+const messages = { missing: 'Nothing was found last time.', failed: 'The last search failed.' };
 
 // Finds Contact Data
 export function PeopleEnrich({ person }: { person: Person }) {
@@ -25,45 +25,47 @@ export function PeopleEnrich({ person }: { person: Person }) {
 
   if (!missing.length) return null;
 
+  function getDescription() {
+    if (!canSearch) return 'Add their LinkedIn, or their surname and company.';
+    if (status === 'missing' || status === 'failed') return `${messages[status]} Choose what to search again.`;
+    return `Choose what you need from ${person.name}.`;
+  }
+
   return (
-    <section className="flex flex-col gap-2">
-      <ActionDialog
-        title="Find Contact"
-        description={`Choose what you need from ${person.name}.`}
-        icon={SearchIcon}
-        disabled={!fields.length}
-        onOpen={() => setFields(missing.slice(0, 1).map(({ field }) => field))} // The Cheapest One
-        onAction={() => enrichPerson({ id: person._id, fields })}
-        trigger={
-          <Button
-            variant="outline"
-            disabled={status === 'searching' || !canSearch}
-          >
-            {status === 'searching' ? <Spinner /> : <SearchIcon />}
-            {status === 'searching' ? 'Searching' : 'Find Contact'}
-          </Button>
-        }
-      >
-        <ToggleGroup
-          type="multiple"
+    <ActionDialog
+      title="Find Contact"
+      description={getDescription()}
+      icon={SearchIcon}
+      disabled={!fields.length || !canSearch}
+      onOpen={() => setFields(missing.slice(0, 1).map(({ field }) => field))} // The Cheapest One
+      onAction={() => enrichPerson({ id: person._id, fields })}
+      trigger={
+        <Button
           variant="outline"
-          value={fields}
-          onValueChange={(value) => setFields(value as ContactField[])}
-          className="w-full"
+          disabled={status === 'searching'}
         >
-          {missing.map(({ field, label }) => (
-            <ToggleGroupItem
-              key={field}
-              value={field}
-              className="flex-1"
-            >
-              {label}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </ActionDialog>
-      {!canSearch && <p className="text-sm text-muted-foreground">Add their LinkedIn, or their surname and company.</p>}
-      {(status === 'missing' || status === 'failed') && <p className="text-sm text-muted-foreground">{messages[status]}</p>}
-    </section>
+          {status === 'searching' ? <Spinner /> : <SearchIcon />}
+          {status === 'searching' ? 'Searching' : 'Find Contact'}
+        </Button>
+      }
+    >
+      <ToggleGroup
+        type="multiple"
+        variant="outline"
+        value={fields}
+        onValueChange={(value) => setFields(value as ContactField[])}
+        className="w-full"
+      >
+        {missing.map(({ field, label }) => (
+          <ToggleGroupItem
+            key={field}
+            value={field}
+            className="flex-1"
+          >
+            {label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </ActionDialog>
   );
 }

@@ -26,7 +26,7 @@ export function CancelDialog({ onCancel, children }: CancelDialogProps) {
     >
       <TextField
         label="Reason"
-        placeholder="Optional"
+        placeholder="Write a reason..."
         value={reason}
         onValueChange={setReason}
       />

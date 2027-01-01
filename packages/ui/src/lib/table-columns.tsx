@@ -13,7 +13,7 @@ export interface TableRecord {
 export const features = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  columnMeta: {} as { className?: string },
+  columnMeta: {} as { className?: string }, // Hidden by the Width of the Table
   tableMeta: {} as { onOpen?: (record: never) => void }
 });
 
@@ -55,12 +55,12 @@ function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper
                 )}
               </div>
             </div>
-            <span className="w-35 max-w-120 truncate font-medium md:w-fit">{getValue()}</span>
+            <span className="max-w-22 truncate font-medium @lg:max-w-35 @4xl:max-w-44 @6xl:max-w-80 @7xl:max-w-120">{getValue()}</span>
           </div>
         )
       }),
-    created: () => date('_creationTime', 'Created', 'hidden lg:table-cell'),
-    updated: () => date('updated', 'Updated', 'hidden md:table-cell'),
+    created: () => date('_creationTime', 'Created', 'hidden @5xl:table-cell'),
+    updated: () => date('updated', 'Updated', 'hidden @4xl:table-cell'),
     actions: (renderMenu: (record: T, onOpen: () => void) => React.ReactNode) =>
       display({
         id: 'actions',

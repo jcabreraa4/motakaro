@@ -24,7 +24,7 @@ const names = {
   multimedia: 'File',
   notifications: 'Notification',
   organizations: 'Organization',
-  people: 'Person',
+  people: 'Prospect',
   posts: 'Post',
   resources: 'Resource',
   tasks: 'Task'

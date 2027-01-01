@@ -9,6 +9,7 @@ import { Button } from '@workspace/ui/components/button';
 import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
 import { ActionsMenu } from '@workspace/ui/components/custom/actions-menu';
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { ListItem } from '@workspace/ui/components/custom/list-item';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup, ItemMedia } from '@workspace/ui/components/item';
@@ -93,7 +94,7 @@ export function MembershipsList({ organization }: { organization: Organization }
         </ClientsInvite>
       }
     >
-      {clients?.length === 0 && <p className="text-sm text-muted-foreground">Nobody has joined yet.</p>}
+      {clients?.length === 0 && <EmptyText noun="clients" />}
       <ItemGroup>
         {clients?.map((client) => (
           <MembershipsItem

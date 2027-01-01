@@ -2,6 +2,7 @@ import { useQuery } from 'convex/react';
 
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import { api } from '@workspace/backend/_generated/api';
+import type { AdminSection } from '@workspace/backend/utils/sections';
 import { CompaniesName } from '@workspace/crm/components/companies-name';
 import { CompaniesRecord } from '@workspace/crm/components/companies-record';
 import { PeopleRecord } from '@workspace/crm/components/people-record';
@@ -27,7 +28,7 @@ import { ResourcesRecord } from '@/components/resources/resources-record';
 import { TasksRecord } from '@/components/tasks/tasks-record';
 import { useOrganizations } from '@/hooks/use-organizations';
 
-const sections: AgentsRecords['sections'] = {
+const sections = {
   meetings: MeetingsRecord,
   tasks: TasksRecord,
   documents: DocumentsRecord,
@@ -44,7 +45,7 @@ const sections: AgentsRecords['sections'] = {
   conversations: ConversationsRecord,
   notifications: NotificationsRecord,
   admins: AdminsRecord
-};
+} satisfies Record<AdminSection, AgentsRecords['sections'][string]>;
 
 export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
   const { organizations } = useOrganizations();

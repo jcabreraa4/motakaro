@@ -1,9 +1,10 @@
+import type { ClientSection } from '@workspace/backend/utils/sections';
 import { accounts } from '@workspace/records/sections/accounts';
 import { companies } from '@workspace/records/sections/companies';
 import { people } from '@workspace/records/sections/people';
 import { posts } from '@workspace/records/sections/posts';
 import { readTimeZone } from '@workspace/records/utils/dates';
-import type { Workspace } from '@workspace/records/workspace';
+import type { Section, Workspace } from '@workspace/records/workspace';
 
 import { runConvex } from '@/agent/lib/convex';
 import { getPermission } from '@/agent/lib/permission';
@@ -15,7 +16,7 @@ import { tasks } from '@/agent/lib/records/tasks';
 
 // Sections of the Agent
 export const workspace: Workspace = {
-  sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, notifications },
+  sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, notifications } satisfies Record<ClientSection, Section>,
   open: async (ctx) => ({ convex: await runConvex(ctx), timeZone: readTimeZone(ctx.session.auth.current?.attributes.timeZone), names: {} }),
   getPermission: async (ctx) => getPermission(await runConvex(ctx)),
   isShared: () => false // Motakaro Sees Everything

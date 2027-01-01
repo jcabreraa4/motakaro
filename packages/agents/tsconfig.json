@@ -6,6 +6,7 @@
       "@workspace/assets/*": ["../../packages/assets/*"],
       "@workspace/layout/*": ["../../packages/layout/src/*"],
       "@workspace/sentry/*": ["../../packages/sentry/src/*"],
+      "@workspace/tiptap/*": ["../../packages/tiptap/src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },

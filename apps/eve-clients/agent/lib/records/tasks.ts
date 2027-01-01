@@ -7,7 +7,7 @@ import { defineSection } from '@workspace/records/workspace';
 // Written by the Motakaro Team
 export const tasks = defineSection({
   name: 'task',
-  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.tasks.clientBrowse, { search: '', paginationOpts })),
+  list: (ctx) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.tasks.clientBrowse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.tasks.clientGet, { id }),
   toRow: (task) => ({
     id: task._id,

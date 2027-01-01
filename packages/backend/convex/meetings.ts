@@ -126,7 +126,7 @@ export const browse = adminQuery({
 export const list = adminQuery({
   args: {
     range: v.optional(datesRange),
-    clientId: v.optional(v.id('clients')),
+    clientId: v.optional(v.id('clients')), // Only from Older Apps
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, { clientId, ...args }) => {

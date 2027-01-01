@@ -6,9 +6,11 @@ import { api } from '@workspace/backend/_generated/api';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
-import { PostsGrid } from '@workspace/publishing/components/posts-grid';
+import { PostsTable, createPostsColumns } from '@workspace/publishing/components/posts-table';
 import { postsStatuses } from '@workspace/publishing/utils/posts-data';
 import { findOption } from '@workspace/ui/lib/find-option';
+
+const columns = createPostsColumns();
 
 export default function Page() {
   const [searchFilter, setSearchFilter] = useParams('search');
@@ -27,7 +29,8 @@ export default function Page() {
       filter={{ options: postsStatuses, value: statusFilter, onValueChange: setStatusFilter }}
     >
       {(posts) => (
-        <PostsGrid
+        <PostsTable
+          columns={columns}
           posts={posts}
           pages={pages}
           path="/posts"

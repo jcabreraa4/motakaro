@@ -5,7 +5,6 @@ import type { Person } from '@workspace/backend/schema';
 import { PeopleFields, type PersonInfo } from '@workspace/crm/components/people-fields';
 import { getPersonCompany } from '@workspace/crm/utils/people-data';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
 
 export function PeopleUpdate({ person, children }: { person: Person; children: React.ReactNode }) {
   const updatePerson = useMutation(api.people.update);
@@ -25,12 +24,11 @@ export function PeopleUpdate({ person, children }: { person: Person; children: R
 
   return (
     <RecordSheet
-      noun="Person"
+      noun="Prospect"
       action="update"
       original={original}
       isValid={(info) => !!info.name.trim()}
       onSave={({ company, ...info }) => updatePerson({ id: person._id, ...info, companyId: company?._id ?? null })}
-      onError={showConvexError}
       trigger={children}
     >
       {(info, setInfo) => (

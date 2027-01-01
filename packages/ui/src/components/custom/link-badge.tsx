@@ -20,7 +20,7 @@ export function LinkBadge({ text, href }: LinkBadgeProps) {
         rel="noreferrer"
         onClick={(e) => e.stopPropagation()}
       >
-        {text}
+        <span className="max-w-50 truncate">{text}</span>
       </a>
     </Badge>
   );

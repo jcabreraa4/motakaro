@@ -76,7 +76,7 @@ export function MeetingsScheduler({ loadSlots, value, onValueChange }: MeetingsS
             <Spinner className="size-6" />
           </div>
         ) : !times?.length ? (
-          <p className="flex h-40 items-center justify-center text-sm text-muted-foreground">No times available this month.</p>
+          <p className="flex h-40 items-center justify-center text-sm text-muted-foreground">There are no times this month.</p>
         ) : (
           <div className="grid max-h-70 grid-cols-3 gap-2 overflow-y-auto p-px">
             {times.map((time) => (

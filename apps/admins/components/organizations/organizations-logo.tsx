@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useAction } from 'convex/react';
-import { BuildingIcon, CameraIcon } from 'lucide-react';
+import { Building2Icon, CameraIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -45,7 +45,7 @@ export function OrganizationsLogo({ organization }: { organization: Organization
           alt={organization.name}
         />
         <AvatarFallback>
-          <BuildingIcon />
+          <Building2Icon />
         </AvatarFallback>
       </Avatar>
       <span className={cn('absolute inset-0 flex items-center justify-center bg-black/50 text-white opacity-0 transition-opacity group-hover:opacity-100', loading && 'opacity-100')}>{loading ? <Spinner /> : <CameraIcon className="size-4" />}</span>

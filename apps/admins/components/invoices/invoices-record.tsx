@@ -1,6 +1,6 @@
 import { useQuery } from 'convex/react';
 import { format, parseISO } from 'date-fns';
-import { ReceiptTextIcon } from 'lucide-react';
+import { WalletIcon } from 'lucide-react';
 
 import { AgentsLoader, AgentsRecord } from '@workspace/agents/components/agents-record';
 import { api } from '@workspace/backend/_generated/api';
@@ -17,7 +17,7 @@ export function InvoicesRecord({ id }: { id: string }) {
     <AgentsLoader record={invoice}>
       {(invoice) => (
         <AgentsRecord
-          icon={ReceiptTextIcon}
+          icon={WalletIcon}
           title={invoice.name || 'Untitled Invoice'}
           description={`${formatCurrency(invoice.amount, invoice.currency)} · ${format(parseISO(invoice.date), 'MMM dd, yyyy')}`}
           isStarred={invoice.starred}

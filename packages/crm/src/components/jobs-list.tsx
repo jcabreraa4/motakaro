@@ -13,6 +13,7 @@ import { useJobs } from '@workspace/crm/hooks/use-jobs';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { ActionsItem } from '@workspace/ui/components/custom/actions-item';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { StatusBadge } from '@workspace/ui/components/custom/status-badge';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
@@ -97,7 +98,7 @@ export function JobsList({ person }: { person: Person }) {
         </JobsCreate>
       }
     >
-      {person.companies.length === 0 && <p className="text-sm text-muted-foreground">There are no companies.</p>}
+      {person.companies.length === 0 && <EmptyText noun="companies" />}
       <ItemGroup>
         {person.companies.map((job) => (
           <JobsItem

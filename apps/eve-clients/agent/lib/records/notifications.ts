@@ -7,7 +7,7 @@ import { defineSection } from '@workspace/records/workspace';
 
 export const notifications = defineSection({
   name: 'notification',
-  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.notifications.clientBrowse, { search: '', paginationOpts })),
+  list: (ctx) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.notifications.clientBrowse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.notifications.clientGet, { id }),
   toRow: (notification, { timeZone }) => ({
     id: notification._id,

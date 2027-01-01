@@ -3,7 +3,7 @@
   "extends": ["//"],
   "boundaries": {
     "dependencies": {
-      "allow": ["@workspace/ui", "@workspace/sentry", "@workspace/assets", "@workspace/eslint", "@workspace/typescript"]
+      "allow": ["@workspace/ui", "@workspace/sentry", "@workspace/tiptap", "@workspace/assets", "@workspace/eslint", "@workspace/typescript"]
     }
   }
 }

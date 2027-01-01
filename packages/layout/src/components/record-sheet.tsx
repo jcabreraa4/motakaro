@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { PlusIcon, RotateCcwIcon, SaveIcon, SendIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { showError } from '@workspace/sentry/utils/show-error';
+import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@workspace/ui/components/sheet';
 import { Spinner } from '@workspace/ui/components/spinner';
@@ -34,7 +34,7 @@ interface RecordSheetProps<Info> {
 }
 
 // Creates, Invites or Updates
-export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showError, trigger, secondary, open, onOpenChange, clientFields, children }: RecordSheetProps<Info>) {
+export function RecordSheet<Info>({ noun, action, original, isValid, onSave, onSuccess, onError = showConvexError, trigger, secondary, open, onOpenChange, clientFields, children }: RecordSheetProps<Info>) {
   const { label, hint, target, icon: Icon } = actions[action];
 
   const [isOpen, setIsOpen] = useState(false);

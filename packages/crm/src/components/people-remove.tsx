@@ -9,7 +9,7 @@ export function PeopleRemove({ id, children }: { id: Id<'people'>; children: Rea
 
   return (
     <RemoveDialog
-      noun="Person"
+      noun="Prospect"
       onRemove={() => removePerson({ id })}
     >
       {children}

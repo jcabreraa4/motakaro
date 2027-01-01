@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { hasWords, toWords } from '@workspace/backend/utils/words';
 import { localDay } from '@workspace/records/utils/fields';
-import { type Workspace, getSection } from '@workspace/records/workspace';
+import { type RecordsContext, type Workspace, getSection } from '@workspace/records/workspace';
 
 const maxRows = 50;
 
@@ -23,7 +23,7 @@ export function listRecords(workspace: Workspace) {
     async execute({ section: name, search, from, to, ...filters }, toolCtx) {
       // Obtain Records
       const section = getSection(workspace, name);
-      const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
+      const ctx: RecordsContext = { ...toolCtx, ...(await workspace.open(toolCtx)) };
       const records = await section.list(ctx, { ...filters, search });
 
       // Filter Records
@@ -35,7 +35,9 @@ export function listRecords(workspace: Workspace) {
 
       // Return Closest First
       const sorted = rows.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') * (from ? 1 : -1));
-      return { total: rows.length, records: sorted.slice(0, maxRows) };
+      const advice = section.hasSearch ? 'Repeat it with a search' : workspace.filters ? 'Repeat it with an organization, or tell the user' : 'Tell the user';
+      const warning = ctx.isCut ? `There are too many records and some were not read. ${advice}` : undefined;
+      return { total: rows.length, records: sorted.slice(0, maxRows), warning };
     }
   });
 }

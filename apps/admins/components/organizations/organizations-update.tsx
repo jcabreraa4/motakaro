@@ -2,7 +2,7 @@ import { useAction, useMutation } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Organization } from '@workspace/backend/schema';
-import { NoteField } from '@workspace/crm/components/note-field';
+import { SummaryField } from '@workspace/crm/components/summary-field';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
@@ -59,7 +59,7 @@ export function OrganizationsUpdate({ organization, children }: OrganizationsUpd
             onValueChange={(name) => setInfo({ ...info, name })}
             isChanged={info.name !== original.name}
           />
-          <NoteField
+          <SummaryField
             value={info.note}
             onValueChange={(note) => setInfo((info) => ({ ...info, note }))} // The Summary Arrives Later
             isChanged={info.note !== original.note}

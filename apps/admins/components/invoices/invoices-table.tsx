@@ -1,7 +1,7 @@
 import { useRouter } from 'next/navigation';
 
 import { format, parseISO } from 'date-fns';
-import { ReceiptTextIcon } from 'lucide-react';
+import { WalletIcon } from 'lucide-react';
 
 import type { Invoice } from '@workspace/backend/schema';
 import { DataTable, type TablePages } from '@workspace/ui/components/custom/data-table';
@@ -20,14 +20,16 @@ const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, a
   name({
     isStarred: (invoice) => invoice.starred,
     getName: (invoice) => invoice.name || 'Untitled Invoice',
-    renderIcon: () => <ReceiptTextIcon />
+    renderIcon: () => <WalletIcon />
   }),
   accessor('organization', {
     header: 'Organization',
-    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue()}</span>
+    meta: { className: 'hidden @2xl:table-cell' },
+    cell: ({ getValue }) => <span className="block max-w-35 truncate text-muted-foreground">{getValue()}</span>
   }),
   accessor('amount', {
     header: 'Amount',
+    meta: { className: 'hidden @lg:table-cell' },
     cell: ({ row, getValue }) => formatCurrency(getValue(), row.original.currency)
   }),
   accessor('status', {
@@ -36,6 +38,7 @@ const columns = createColumns<InvoiceRow>(({ accessor, name, created, updated, a
   }),
   accessor('date', {
     header: 'Date',
+    meta: { className: 'hidden @3xl:table-cell' },
     cell: ({ getValue }) => <span className="text-muted-foreground">{format(parseISO(getValue()), 'MMM dd, yyyy')}</span>
   }),
   created(),

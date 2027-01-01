@@ -351,3 +351,21 @@
     }
   }
 }
+
+/* Small Editor */
+.tiptap.rich-text {
+  white-space: pre-wrap;
+
+  > * {
+    margin-block: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 0 0.25rem;
+  }
+
+  li p {
+    margin-block: 0;
+  }
+}

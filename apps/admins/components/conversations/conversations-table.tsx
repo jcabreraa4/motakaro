@@ -16,6 +16,7 @@ const columns = createColumns<Conversation>(({ accessor, name, created, updated,
   }),
   accessor('messages', {
     header: 'Messages',
+    meta: { className: 'hidden @2xl:table-cell' },
     cell: ({ getValue }) => <span className="text-muted-foreground">{getValue()}</span>
   }),
   created(),

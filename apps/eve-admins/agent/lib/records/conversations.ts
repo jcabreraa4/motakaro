@@ -8,7 +8,7 @@ import { defineSection } from '@workspace/records/workspace';
 // Written by Visitors
 export const conversations = defineSection({
   name: 'conversation',
-  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.conversations.browse, { search: '', paginationOpts })),
+  list: (ctx) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.conversations.browse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.conversations.get, { id }),
   toRow: (conversation, { timeZone }) => ({
     id: conversation._id,

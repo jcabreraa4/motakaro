@@ -6,6 +6,7 @@
       "@workspace/meetings/*": ["../../packages/meetings/src/*"],
       "@workspace/overview/*": ["./src/*"],
       "@workspace/tasks/*": ["../../packages/tasks/src/*"],
+      "@workspace/tiptap/*": ["../../packages/tiptap/src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },

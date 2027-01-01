@@ -14,7 +14,7 @@ const fields = z.object({
 
 export const multimedia = defineSection({
   name: 'file',
-  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.multimedia.clientBrowse, { search: '', paginationOpts })),
+  list: (ctx) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.multimedia.clientBrowse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.multimedia.clientGet, { id }),
   toRow: (file, { timeZone }) => ({
     id: file._id,

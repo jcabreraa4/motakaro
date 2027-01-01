@@ -1,18 +1,17 @@
 'use client';
 
-import type { Preloaded } from 'convex/react';
+import { type Preloaded, useMutation } from 'convex/react';
 import { SendIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { RecordNote } from '@workspace/layout/components/record-note';
 import { RecordPage } from '@workspace/layout/components/record-page';
 import { RecordSection } from '@workspace/layout/components/record-section';
 import { PostsDetails } from '@workspace/publishing/components/posts-details';
 import { PostsPreview } from '@workspace/publishing/components/posts-preview';
-import { Separator } from '@workspace/ui/components/separator';
 
 import { PostsActions } from '@/components/posts/posts-actions';
 import { PostsEditor } from '@/components/posts/posts-editor';
-import { PostsNote } from '@/components/posts/posts-note';
 import { PostsSettings } from '@/components/posts/posts-settings';
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
@@ -24,6 +23,7 @@ interface PostsPageProps {
 export function PostsPage({ preloaded }: PostsPageProps) {
   const { base } = useLocation();
   const { organizationId } = useOrganizations();
+  const updatePost = useMutation(api.posts.update);
 
   return (
     <RecordPage
@@ -40,20 +40,22 @@ export function PostsPage({ preloaded }: PostsPageProps) {
 
         return (
           <RecordSection
-            aside={
+            title={post.name || 'Untitled Post'}
+            details={
               <>
-                <h1 className="truncate text-2xl leading-11 font-semibold">{post.name || 'Untitled Post'}</h1>
-                {isOpen && <PostsActions post={post} />}
-                <PostsDetails post={post}>
-                  <PostsSettings post={post} />
-                </PostsDetails>
-                <Separator className="@3xl:hidden" />
-                <PostsNote post={post} />
+                <PostsSettings post={post} />
+                <PostsDetails post={post} />
               </>
             }
+            actions={isOpen && <PostsActions post={post} />}
+            note={
+              <RecordNote
+                value={post.note}
+                onSave={(note) => updatePost({ id: post._id, note })}
+              />
+            }
           >
-            {isOpen && <PostsEditor post={post} />}
-            <PostsPreview post={post} />
+            {isOpen ? <PostsEditor post={post} /> : <PostsPreview post={post} />}
           </RecordSection>
         );
       }}

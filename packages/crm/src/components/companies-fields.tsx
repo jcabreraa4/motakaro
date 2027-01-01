@@ -1,4 +1,4 @@
-import { NoteField } from '@workspace/crm/components/note-field';
+import { SummaryField } from '@workspace/crm/components/summary-field';
 import { companyFields } from '@workspace/crm/utils/companies-data';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
 import { TextField } from '@workspace/ui/components/custom/text-field';
@@ -30,7 +30,7 @@ export function CompaniesFields({ info, setInfo, original }: CompaniesFieldsProp
         onValueChange={(name) => setInfo({ ...info, name })}
         isChanged={isChanged('name')}
       />
-      <NoteField
+      <SummaryField
         value={info.note}
         onValueChange={(note) => setInfo((info) => ({ ...info, note }))} // The Summary Arrives Later
         isChanged={isChanged('note')}

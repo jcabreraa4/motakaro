@@ -21,10 +21,10 @@ const columns = createColumns<Person>(({ accessor, name, updated, actions }) => 
   accessor((person) => person.company, {
     id: 'company',
     header: 'Company',
-    meta: { className: 'hidden md:table-cell' },
+    meta: { className: 'hidden @2xl:table-cell' },
     cell: ({ row, getValue }) => (
       <div className="flex items-center gap-2 text-muted-foreground">
-        <span className="truncate">{getValue() || 'None'}</span>
+        <span className="max-w-40 truncate">{getValue() || 'None'}</span>
         {row.original.companies.length > 1 && <Badge variant="outline">+{row.original.companies.length - 1}</Badge>}
       </div>
     )
@@ -33,7 +33,7 @@ const columns = createColumns<Person>(({ accessor, name, updated, actions }) => 
     id: 'email',
     header: 'Email',
     enableSorting: false,
-    meta: { className: 'hidden xl:table-cell' },
+    meta: { className: 'hidden @4xl:table-cell' },
     cell: ({ getValue }) => (
       <LinkBadge
         text={getValue()}
@@ -59,7 +59,7 @@ export function PeopleTable({ people, pages }: { people: Person[]; pages: TableP
       columns={columns}
       records={people}
       pages={pages}
-      onOpen={(person) => push(getPath('people', person))}
+      onOpen={(person) => push(getPath('prospects', person))}
     />
   );
 }

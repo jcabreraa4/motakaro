@@ -289,6 +289,7 @@ export default defineSchema({
     // Relationship Columns
     organizationId: v.optional(v.id('organizations'))
   })
+    .index('by_status', ['status'])
     .index('by_organizationId_dueWords', ['organizationId', 'dueWords'])
     .index('by_organizationId_status', ['organizationId', 'status'])
     .index('by_organizationId_words', ['organizationId', 'words'])
@@ -515,6 +516,9 @@ export default defineSchema({
     .index('by_organizationId_updated', ['organizationId', 'updated'])
     .index('by_organizationId_starred_updated', ['organizationId', 'starred', 'updated'])
     .index('by_organizationId_clientVisible_date', ['organizationId', 'clientVisible', 'date'])
+    .index('by_organizationId_clientVisible_words', ['organizationId', 'clientVisible', 'words'])
+    .index('by_organizationId_clientVisible_status', ['organizationId', 'clientVisible', 'status'])
+    .index('by_organizationId_clientVisible_updated', ['organizationId', 'clientVisible', 'updated'])
     .searchIndex('search_words', { searchField: 'words', filterFields: ['organizationId', 'clientVisible'] }),
 
   // Organization Invoices

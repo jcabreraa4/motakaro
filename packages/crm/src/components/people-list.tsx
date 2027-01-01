@@ -6,6 +6,7 @@ import { PeopleCreate } from '@workspace/crm/components/people-create';
 import { PeopleItem } from '@workspace/crm/components/people-item';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { Button } from '@workspace/ui/components/button';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
 
@@ -14,7 +15,7 @@ export function PeopleList({ company }: { company: Company }) {
 
   return (
     <TitledSection
-      title="People"
+      title="Prospects"
       action={
         <PeopleCreate
           organizationId={company.organizationId}
@@ -25,12 +26,12 @@ export function PeopleList({ company }: { company: Company }) {
             size="sm"
           >
             <PlusIcon />
-            Create Person
+            Create Prospect
           </Button>
         </PeopleCreate>
       }
     >
-      {people?.length === 0 && <p className="text-sm text-muted-foreground">There are no people.</p>}
+      {people?.length === 0 && <EmptyText noun="prospects" />}
       <ItemGroup>
         {people?.map((person) => (
           <PeopleItem

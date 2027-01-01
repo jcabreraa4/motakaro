@@ -51,7 +51,7 @@ export function RescheduleDialog({ meeting, loadSlots, onReschedule, children }:
       />
       <TextField
         label="Reason"
-        placeholder="Optional"
+        placeholder="Write a reason..."
         value={reason}
         onValueChange={setReason}
       />

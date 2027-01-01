@@ -29,7 +29,7 @@ export const people = defineSection({
         .describe('Only when they ask to find their email or phone, and never the ones they already have. The phone costs ten times more than the email, so only when they want it. Needs their LinkedIn, or their surname and company')
     }),
     isSensitive: ({ findContact }) => !!findContact,
-    toPrompt: ({ findContact }) => findContact && `Find the ${findContact.join(' and ')} of this person?`,
+    toPrompt: ({ findContact }) => findContact && `Find the ${findContact.join(' and ')} of this prospect?`,
     async run(ctx, person, { findContact, ...data }) {
       if (Object.keys(data).length) await shared.update!.run(ctx, person, data);
       if (!findContact) return;

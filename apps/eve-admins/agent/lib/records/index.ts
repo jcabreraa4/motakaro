@@ -1,9 +1,10 @@
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { AdminSection } from '@workspace/backend/utils/sections';
 import { readTimeZone } from '@workspace/records/utils/dates';
 import { recordId } from '@workspace/records/utils/fields';
-import type { Workspace } from '@workspace/records/workspace';
+import type { Section, Workspace } from '@workspace/records/workspace';
 
 import { runConvex } from '@/agent/lib/convex';
 import { getPermission } from '@/agent/lib/permission';
@@ -26,7 +27,7 @@ import { tasks } from '@/agent/lib/records/tasks';
 
 // Sections of the Agent
 export const workspace: Workspace = {
-  sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, resources, clients, organizations, invitations, invoices, conversations, notifications, admins },
+  sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, resources, clients, organizations, invitations, invoices, conversations, notifications, admins } satisfies Record<AdminSection, Section>,
   filters: {
     organizationId: recordId('organizations').nullable().optional().describe('Null for the internal records of Motakaro, or omit it for all of them. Resources, conversations and notifications are only internal'),
     mine: z.boolean().optional().describe('Only the open tasks assigned to the user')

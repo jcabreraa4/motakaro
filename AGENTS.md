@@ -17,6 +17,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 
 - **Admin**: Person of the Motakaro team.
 - **Client**: Person of an organization, always "Client" in the interface. All the people of an organization can do the same, except the billing.
+- **Prospect**: Person of the CRM who is not a client yet, always "Prospect" in the interface. In the code they are `people`.
 - **Organization**: Company that works with the agency. Its records have its `organizationId`, and the ones without it belong to Motakaro itself.
 - **Record**: Row of any section, such as a task, a document or a meeting.
 
@@ -44,7 +45,10 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Page of a list    | `ListSection` with `usePages`                                     |
 | Table or grid     | `DataTable` or `DataGrid`                                         |
 | Page of a record  | `RecordPage`, and `RecordSection` when it has details             |
-| Create and update | `RecordSheet` with `TextField`, `SelectField` and `SwitchField`   |
+| Field of a record | `DetailField` when it is edited in the page, or `DetailRow`       |
+| Note              | `RecordNote` in the page and `NoteField` in the sheet             |
+| Empty list        | `EmptyText`                                                       |
+| Create and update | `RecordSheet` with `MainFields`, `TextField`, `SelectField`, ...  |
 | Delete            | `RemoveDialog`                                                    |
 | Other actions     | `ActionDialog`, like publishing, cancelling or booking            |
 | Image or video    | `MediaDialog`                                                     |
@@ -53,6 +57,8 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Tooltip           | `TextTooltip` with one word, never `title`                        |
 
 - Sheets only have fields to edit, in up to two groups with a separator between them: the main ones, which are name, note and starred, and the ones that only that record has. In `admins` the ones about the clients have their own view with `ClientsFields`, always complete: note, starred and visible. On mobile they take the whole width, without the starred of the team, which is also in the menu of the row, and with only the main fields of the second group, marked with `isMain` when there are many, since the rest are edited in the page of the record. Name and surname share a line. Changed fields have a red border.
+- The page of a record has its data on the left, always with the name first and the creation date last, then its actions, and on the right the note first, without a title, and its lists below.
+- Tables never scroll sideways. Each column that is not the name, the status or the actions appears when the table, not the screen, is wide enough, like `hidden @2xl:table-cell`, and long texts are cut with `truncate`.
 - Creating and editing a record is a sheet, and one action on a record that exists is a dialog. Dialogs have three kinds: the default one, for deleting and other simple actions, the medium one with `isMedium`, for what needs space, like booking a call, with the size of the dialogs of Clerk, and `MediaDialog` for images and videos. `ActionDialog` has a title, one sentence, its fields and one button as wide as the dialog with the text of the title. The ones with their own steps, like uploading files, use the `Dialog` of shadcn with the default size.
 - Toolbars are only for what is edited or viewed as a file. Other records use `RecordSection`.
 - The interface is black, white and grey. The blue of Motakaro is an accent for what is active, unread or public, always with its classes, like `text-motakaro`.
@@ -61,7 +67,8 @@ This file has what applies everywhere. Each app and package adds only its own ru
 ## Texts
 
 - One name per concept, the same in the code, the interface and the agents.
-- Records without a name are "Untitled Document", and other placeholders are examples.
+- Placeholders have four kinds: "Untitled Document" for the name of a record, "Add Phone" for what is edited in the page, "Write a message..." for long texts, and an example for the rest, with `https://example.com` for links.
+- An empty list says "There are no invoices." with `EmptyText`. Buttons never have a text below to explain them, it goes in the description of their dialog.
 - Toasts have about three words and end with a period: "Document updated successfully." Unexpected errors go through `showError`.
 
 ## Environment Variables

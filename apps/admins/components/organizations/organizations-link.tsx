@@ -1,5 +1,5 @@
 import { FastLink } from '@fast-link/next';
-import { BuildingIcon } from 'lucide-react';
+import { Building2Icon } from 'lucide-react';
 
 import type { Organization } from '@workspace/backend/schema';
 import { Avatar, AvatarFallback, AvatarImage } from '@workspace/ui/components/avatar';
@@ -27,7 +27,7 @@ export function OrganizationsLink({ organization, className }: OrganizationsLink
             alt={organization.name}
           />
           <AvatarFallback>
-            <BuildingIcon />
+            <Building2Icon />
           </AvatarFallback>
         </Avatar>
         <span className="truncate">{organization.name}</span>

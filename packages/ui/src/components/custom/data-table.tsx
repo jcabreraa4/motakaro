@@ -41,7 +41,7 @@ export function DataTable<T extends TableRecord>({ columns, records, pages, onOp
   });
 
   return (
-    <section className="h-0 flex-1 overflow-auto *:data-[slot=table-container]:overflow-visible">
+    <section className="@container h-0 flex-1 overflow-auto *:data-[slot=table-container]:overflow-visible">
       <Table>
         <TableHeader className="sticky top-0 z-20 bg-background">
           <TableRow className="border-none hover:bg-transparent">

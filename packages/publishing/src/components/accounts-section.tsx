@@ -9,6 +9,7 @@ import { AccountsConnect } from '@workspace/publishing/components/accounts-conne
 import { AccountsItem } from '@workspace/publishing/components/accounts-item';
 import { platforms } from '@workspace/publishing/utils/platforms';
 import { Button } from '@workspace/ui/components/button';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { ItemGroup } from '@workspace/ui/components/item';
@@ -44,7 +45,7 @@ export function AccountsSection({ organizationId }: { organizationId?: Id<'organ
               </AccountsConnect>
             }
           >
-            {connected.length === 0 && <p className="text-sm text-muted-foreground">There are no accounts.</p>}
+            {connected.length === 0 && <EmptyText noun="accounts" />}
             <ItemGroup>
               {connected.map((account) => (
                 <AccountsItem

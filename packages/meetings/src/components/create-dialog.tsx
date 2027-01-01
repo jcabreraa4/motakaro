@@ -69,7 +69,7 @@ export function CreateDialog({ loadSlots, onOpen, onCreate, disabled, fields, ch
         <TextField
           isMultiline
           label="Message"
-          placeholder="What would you like to talk about?"
+          placeholder="Write a message..."
           value={message}
           onValueChange={setMessage}
           className="w-full"

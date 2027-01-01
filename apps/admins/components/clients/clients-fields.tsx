@@ -1,5 +1,5 @@
+import { NoteField } from '@workspace/tiptap/components/note-field';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { TextField } from '@workspace/ui/components/custom/text-field';
 
 interface ClientInfo {
   clientVisible: boolean;
@@ -18,12 +18,10 @@ export function ClientsFields<Info extends ClientInfo>({ info, setInfo, original
   return (
     <>
       {info.clientNote !== undefined && (
-        <TextField
-          label="Note"
+        <NoteField
           value={info.clientNote}
           onValueChange={(clientNote) => setInfo({ ...info, clientNote })}
           isChanged={info.clientNote !== original.clientNote}
-          isMultiline
         />
       )}
       {info.clientStarred !== undefined && (

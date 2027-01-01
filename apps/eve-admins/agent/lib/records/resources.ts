@@ -30,7 +30,7 @@ async function publishThumbnail({ convex }: RecordsContext, thumbnail?: string) 
 
 export const resources = defineSection({
   name: 'resource',
-  list: ({ convex }) => listPages((paginationOpts) => convex.query(api.resources.browse, { search: '', paginationOpts })),
+  list: (ctx) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.resources.browse, { search: '', paginationOpts })),
   get: ({ convex }, id) => convex.query(api.resources.get, { id }),
   toRow: (resource, { timeZone }) => ({
     id: resource._id,

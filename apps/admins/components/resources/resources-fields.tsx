@@ -1,7 +1,7 @@
 import { CopyIcon, LinkIcon } from 'lucide-react';
 
+import { MainFields } from '@workspace/layout/components/main-fields';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { TextField } from '@workspace/ui/components/custom/text-field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@workspace/ui/components/input-group';
 import { Label } from '@workspace/ui/components/label';
 import { Separator } from '@workspace/ui/components/separator';
@@ -22,26 +22,11 @@ interface ResourcesFieldsProps {
 export function ResourcesFields({ info, setInfo, original = info }: ResourcesFieldsProps) {
   return (
     <>
-      <TextField
-        label="Name"
-        placeholder="Untitled Resource"
-        value={info.name}
-        onValueChange={(name) => setInfo({ ...info, name })}
-        isChanged={info.name !== original.name}
-      />
-      <TextField
-        label="Note"
-        value={info.note}
-        onValueChange={(note) => setInfo({ ...info, note })}
-        isChanged={info.note !== original.note}
-        isMultiline
-      />
-      <SwitchField
-        label="Starred"
-        checked={info.starred}
-        onCheckedChange={(starred) => setInfo({ ...info, starred })}
-        isChanged={info.starred !== original.starred}
-        className="hidden xl:flex"
+      <MainFields
+        noun="Resource"
+        info={info}
+        setInfo={setInfo}
+        original={original}
       />
       <Separator />
       <div className="flex flex-col gap-2">
@@ -49,7 +34,7 @@ export function ResourcesFields({ info, setInfo, original = info }: ResourcesFie
         <InputGroup className={cn(info.slug !== original.slug && 'border-red-500')}>
           <InputGroupInput
             id="slug"
-            placeholder="From the Name"
+            placeholder="untitled-resource"
             value={info.slug}
             onChange={(e) => setInfo({ ...info, slug: e.target.value })}
           />
@@ -61,7 +46,7 @@ export function ResourcesFields({ info, setInfo, original = info }: ResourcesFie
         <InputGroup className={cn(info.thumbnail !== original.thumbnail && 'border-red-500')}>
           <InputGroupInput
             id="thumbnail"
-            placeholder="https://www.thumbnail.com"
+            placeholder="https://example.com/image.png"
             value={info.thumbnail}
             onChange={(e) => setInfo({ ...info, thumbnail: e.target.value })}
           />

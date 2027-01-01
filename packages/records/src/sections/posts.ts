@@ -10,7 +10,7 @@ const maxExcerpt = 200; // Whole Text in Read
 export const posts = defineSection({
   name: 'post',
   hasSearch: true,
-  list: ({ convex }, { search = '' }) => listPages((paginationOpts) => convex.query(api.posts.clientBrowse, { search, paginationOpts })),
+  list: (ctx, { search = '' }) => listPages(ctx, (paginationOpts) => ctx.convex.query(api.posts.clientBrowse, { search, paginationOpts })),
   get: ({ convex }, id) => convex.query(api.posts.clientGet, { id }),
   toRow: (post: ClientPost, { timeZone }) => ({
     id: post._id,

@@ -25,12 +25,8 @@ export function PostsPage({ preloaded }: PostsPageProps) {
     >
       {(post) => (
         <RecordSection
-          aside={
-            <>
-              <h1 className="truncate text-2xl leading-11 font-semibold">{post.name || 'Untitled Post'}</h1>
-              <PostsDetails post={post} />
-            </>
-          }
+          title={post.name || 'Untitled Post'}
+          details={<PostsDetails post={post} />}
         >
           <PostsPreview post={post} />
         </RecordSection>

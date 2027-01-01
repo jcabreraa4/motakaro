@@ -4,6 +4,7 @@
     "paths": {
       "@workspace/layout/*": ["./src/*"],
       "@workspace/sentry/*": ["../../packages/sentry/src/*"],
+      "@workspace/tiptap/*": ["../../packages/tiptap/src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     }
   },

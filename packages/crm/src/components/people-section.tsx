@@ -22,7 +22,7 @@ export function PeopleSection({ organizationId }: { organizationId?: Id<'organiz
   return (
     <ListSection
       icon={ContactRoundIcon}
-      title="People"
+      title="Prospects"
       records={people}
       search={searchFilter}
       onSearch={setSearchFilter}
@@ -34,7 +34,7 @@ export function PeopleSection({ organizationId }: { organizationId?: Id<'organiz
             className="min-w-50"
           >
             <PlusIcon />
-            Create Person
+            Create Prospect
           </Button>
         </PeopleCreate>
       )}

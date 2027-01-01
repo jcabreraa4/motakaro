@@ -1,29 +1,58 @@
 import { useRouter } from 'next/navigation';
 
-import { useQuery } from 'convex/react';
+import { CalendarPlusIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Client } from '@workspace/backend/schema';
+import { usePages } from '@workspace/layout/hooks/use-pages';
 import { MeetingsGroup } from '@workspace/meetings/components/meetings-group';
 import { sortMeetings } from '@workspace/meetings/utils/sort-meetings';
+import { Button } from '@workspace/ui/components/button';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 
+import { MeetingsCreate } from '@/components/meetings/meetings-create';
 import { MeetingsMenu } from '@/components/meetings/meetings-menu';
 
-export function MeetingsList({ client }: { client: Client }) {
+interface MeetingsListProps {
+  name: string;
+  email: string | undefined;
+}
+
+// Meetings of a Client or a Prospect
+export function MeetingsList({ name, email }: MeetingsListProps) {
   const { push } = useRouter();
 
-  const meetings = useQuery(api.meetings.list, { clientId: client._id });
-  const nextMeetings = meetings ? sortMeetings(meetings).nextMeetings : [];
+  const { records: meetings } = usePages(api.meetings.browse, email ? { search: email } : 'skip');
+  const { nextMeetings, pastMeetings } = sortMeetings(meetings ?? []);
 
-  if (nextMeetings.length === 0) {
-    return <TitledSection title="Meetings">{meetings && <p className="text-sm text-muted-foreground">There are no upcoming meetings.</p>}</TitledSection>;
+  const action = email && (
+    <MeetingsCreate guest={{ name, email }}>
+      <Button
+        variant="ghost"
+        size="sm"
+      >
+        <CalendarPlusIcon />
+        Book Meeting
+      </Button>
+    </MeetingsCreate>
+  );
+
+  if (!meetings?.length) {
+    return (
+      <TitledSection
+        title="Meetings"
+        action={action}
+      >
+        {(meetings || !email) && <EmptyText noun="meetings" />}
+      </TitledSection>
+    );
   }
 
   return (
     <MeetingsGroup
       title="Meetings"
-      meetings={nextMeetings}
+      action={action}
+      meetings={[...nextMeetings, ...pastMeetings]}
       onOpen={(meeting) => push(`/motakaro/meetings/${meeting._id}`)}
       renderMenu={(meeting) => <MeetingsMenu meeting={meeting} />}
     />

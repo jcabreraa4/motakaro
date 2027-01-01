@@ -2,7 +2,6 @@ import { useAction } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { TextField } from '@workspace/ui/components/custom/text-field';
 
 // Letters, Digits and Hyphens
@@ -25,7 +24,6 @@ export function OrganizationsCreate({ children }: { children: React.ReactNode })
       original={{ name: '', slug: '' }}
       isValid={(info) => !!info.name.trim() && !!info.slug}
       onSave={(info) => createOrganization({ name: info.name.trim(), slug: info.slug })}
-      onError={showConvexError}
       trigger={children}
     >
       {(info, setInfo) => (

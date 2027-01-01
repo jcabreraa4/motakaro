@@ -13,6 +13,7 @@
     "@fast-link/next": "catalog:",
     "@sentry/nextjs": "catalog:",
     "@workspace/sentry": "workspace:*",
+    "@workspace/tiptap": "workspace:*",
     "@workspace/ui": "workspace:*",
     "convex": "catalog:",
     "date-fns": "catalog:",

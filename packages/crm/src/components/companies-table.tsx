@@ -18,7 +18,7 @@ const columns = createColumns<Company>(({ accessor, name, updated, actions }) =>
   accessor((company) => company.website, {
     id: 'website',
     header: 'Website',
-    meta: { className: 'hidden md:table-cell' },
+    meta: { className: 'hidden @2xl:table-cell' },
     cell: ({ getValue }) => (
       <LinkBadge
         text={getValue()}
@@ -29,8 +29,8 @@ const columns = createColumns<Company>(({ accessor, name, updated, actions }) =>
   accessor((company) => company.industry, {
     id: 'industry',
     header: 'Industry',
-    meta: { className: 'hidden lg:table-cell' },
-    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() ?? 'None'}</span>
+    meta: { className: 'hidden @5xl:table-cell' },
+    cell: ({ getValue }) => <span className="block max-w-40 truncate text-muted-foreground">{getValue() ?? 'None'}</span>
   }),
   updated(),
   actions((company) => <CompaniesMenu company={company} />)

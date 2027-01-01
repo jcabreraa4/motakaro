@@ -14,7 +14,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <PeoplePage
       preloaded={person}
-      path="/people"
+      path="/prospects"
     />
   );
 }

@@ -74,8 +74,8 @@ const sections: Section[] = [
     title: 'Pipeline',
     items: [
       {
-        title: 'People',
-        url: '/people',
+        title: 'Prospects',
+        url: '/prospects',
         icon: ContactRoundIcon
       },
       {

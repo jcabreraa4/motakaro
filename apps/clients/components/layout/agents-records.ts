@@ -1,4 +1,5 @@
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
+import type { ClientSection } from '@workspace/backend/utils/sections';
 import { CompaniesName } from '@workspace/crm/components/companies-name';
 import { CompaniesRecord } from '@workspace/crm/components/companies-record';
 import { PeopleRecord } from '@workspace/crm/components/people-record';
@@ -23,7 +24,7 @@ export const records: AgentsRecords = {
     people: PeopleRecord,
     companies: CompaniesRecord,
     notifications: NotificationsRecord
-  },
+  } satisfies Record<ClientSection, AgentsRecords['sections'][string]>,
   names: {},
   fieldNames: { companies: CompaniesName },
   Excerpt: DocumentsExcerpt

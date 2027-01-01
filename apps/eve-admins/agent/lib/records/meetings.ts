@@ -9,8 +9,8 @@ import { defineSection } from '@workspace/records/workspace';
 
 export const meetings = defineSection({
   name: 'meeting',
-  async list({ convex }, { organizationId }) {
-    const meetings = await listPages((paginationOpts) => convex.query(api.meetings.browse, { search: '', organizationId: (organizationId as Id<'organizations'>) ?? undefined, paginationOpts }));
+  async list(ctx, { organizationId }) {
+    const meetings = await listPages(ctx, (paginationOpts) => ctx.convex.query(api.meetings.browse, { search: '', organizationId: (organizationId as Id<'organizations'>) ?? undefined, paginationOpts }));
     return organizationId === null ? meetings.filter((meeting) => !meeting.organizationId) : meetings;
   },
   get: ({ convex }, id) => convex.query(api.meetings.get, { id }),

@@ -6,10 +6,11 @@ import { useRouter } from 'next/navigation';
 import { PlusIcon, SendIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import type { PostData } from '@workspace/backend/schema';
 import { ListSection } from '@workspace/layout/components/list-section';
 import { usePages } from '@workspace/layout/hooks/use-pages';
 import { useParams } from '@workspace/layout/hooks/use-params';
-import { PostsGrid } from '@workspace/publishing/components/posts-grid';
+import { PostsTable, createPostsColumns } from '@workspace/publishing/components/posts-table';
 import { postsStatuses } from '@workspace/publishing/utils/posts-data';
 import { Button } from '@workspace/ui/components/button';
 import { findOption } from '@workspace/ui/lib/find-option';
@@ -18,6 +19,8 @@ import { PostsCreate } from '@/components/posts/posts-create';
 import { PostsMenu } from '@/components/posts/posts-menu';
 import { useLocation } from '@/hooks/use-location';
 import { useOrganizations } from '@/hooks/use-organizations';
+
+const columns = createPostsColumns<PostData>({ isStarred: (post) => post.starred, renderMenu: (post) => <PostsMenu post={post} /> });
 
 export default function Page() {
   const { push } = useRouter();
@@ -54,12 +57,11 @@ export default function Page() {
       )}
     >
       {(posts) => (
-        <PostsGrid
+        <PostsTable
+          columns={columns}
           posts={posts}
           pages={pages}
           path={`${base}/posts`}
-          isStarred={(post) => post.starred}
-          renderMenu={(post) => <PostsMenu post={post} />}
         />
       )}
     </ListSection>

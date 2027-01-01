@@ -10,6 +10,7 @@ import { openPage } from '../tools/open-page';
 import { removeRecord } from '../tools/remove-record';
 import { updateRecord } from '../tools/update-record';
 import { writeText } from '../tools/write-text';
+import { listPages } from '../utils/list-pages';
 import { recordSchema } from '../utils/record-schema';
 import { type Workspace, defineSection } from '../workspace';
 
@@ -63,6 +64,15 @@ describe('list records', () => {
     const { total } = (await listRecords({ ...workspace, sections: { people } }).execute({ section: 'people', search: '600123456' } as never, ctx)) as { total: number };
     expect(total).toBe(3);
     expect(list).toHaveBeenCalledWith(expect.anything(), { search: '600123456' });
+  });
+
+  it('warns when there are too many records to read', async () => {
+    const getPage = vi.fn(async () => ({ page: Array.from({ length: 200 }, () => records[0]!), isDone: false, continueCursor: 'next' }));
+    const people = defineSection({ ...tasks, hasSearch: true, list: (ctx) => listPages(ctx, getPage) });
+    const result = await listRecords({ ...workspace, sections: { people } }).execute({ section: 'people' } as never, ctx);
+    expect(result).toMatchObject({ total: 1000, warning: expect.stringContaining('a search') });
+    expect(getPage).toHaveBeenCalledTimes(5);
+    expect(await listRecords(workspace).execute({ section: 'tasks' } as never, ctx)).toMatchObject({ warning: undefined });
   });
 
   it('includes the last day and starts by the closest one', async () => {

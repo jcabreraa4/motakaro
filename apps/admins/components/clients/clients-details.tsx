@@ -4,9 +4,9 @@ import { toast } from 'sonner';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Client } from '@workspace/backend/schema';
-import { showError } from '@workspace/sentry/utils/show-error';
+import { showConvexError } from '@workspace/sentry/utils/show-error';
+import { DetailField } from '@workspace/ui/components/custom/detail-field';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
-import { InlineField } from '@workspace/ui/components/custom/inline-field';
 
 // Main Ones on Mobile
 export const clientFields = [
@@ -22,51 +22,40 @@ export function ClientsDetails({ client }: { client: Client }) {
   function handleRename(data: Partial<Pick<Client, 'name' | 'surname'>>) {
     renameClient({ clerkId: client.clerkId, name: client.name, surname: client.surname, ...data })
       .then(() => toast.success('Client renamed successfully.'))
-      .catch(showError);
+      .catch(showConvexError);
   }
 
   function handleUpdate(data: Partial<Pick<Client, (typeof clientFields)[number]['key']>>) {
-    updateClient({ id: client._id, ...data }).catch(showError);
+    updateClient({ id: client._id, ...data }).catch(showConvexError);
   }
 
   return (
-    <section className="flex flex-col gap-0.5">
+    <>
+      <DetailField
+        required
+        label="Name"
+        value={client.name}
+        onSave={(name) => handleRename({ name })}
+      />
+      <DetailField
+        label="Surname"
+        value={client.surname}
+        onSave={(surname) => handleRename({ surname })}
+      />
       <DetailRow label="Email">
         <p className="truncate px-2">{client.email}</p>
       </DetailRow>
+      {clientFields.map(({ key, label }) => (
+        <DetailField
+          key={key}
+          label={label}
+          value={client[key]}
+          onSave={(value) => handleUpdate({ [key]: value })}
+        />
+      ))}
       <DetailRow label="Created">
         <p className="px-2">{format(new Date(client._creationTime), 'MMM dd, yyyy')}</p>
       </DetailRow>
-      <DetailRow label="Name">
-        <InlineField
-          required
-          label="Name"
-          value={client.name}
-          placeholder="Add Name"
-          onSave={(name) => handleRename({ name })}
-        />
-      </DetailRow>
-      <DetailRow label="Surname">
-        <InlineField
-          label="Surname"
-          value={client.surname}
-          placeholder="Add Surname"
-          onSave={(surname) => handleRename({ surname })}
-        />
-      </DetailRow>
-      {clientFields.map(({ key, label }) => (
-        <DetailRow
-          key={key}
-          label={label}
-        >
-          <InlineField
-            label={label}
-            value={client[key]}
-            placeholder={`Add ${label}`}
-            onSave={(value) => handleUpdate({ [key]: value })}
-          />
-        </DetailRow>
-      ))}
-    </section>
+    </>
   );
 }

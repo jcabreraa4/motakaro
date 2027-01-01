@@ -19,110 +19,6 @@ type Section = {
   }[];
 };
 
-// Motakaro Sections
-const internalSections: Section[] = [
-  {
-    title: 'Workspace',
-    items: [
-      {
-        title: 'Overview',
-        url: '/overview',
-        icon: LayoutDashboardIcon
-      },
-      {
-        title: 'Todolist',
-        url: '/todolist',
-        icon: ListTodoIcon
-      },
-      {
-        title: 'Meetings',
-        url: '/meetings',
-        icon: HeadsetIcon
-      },
-      {
-        title: 'Multimedia',
-        url: '/multimedia',
-        icon: ImageIcon
-      },
-      {
-        title: 'Documents',
-        url: '/documents',
-        icon: FileTextIcon
-      }
-    ]
-  },
-  {
-    title: 'Publishing',
-    items: [
-      {
-        title: 'Posts',
-        url: '/posts',
-        icon: SendIcon
-      },
-      {
-        title: 'Calendar',
-        url: '/calendar',
-        icon: CalendarDaysIcon
-      },
-      {
-        title: 'Accounts',
-        url: '/accounts',
-        icon: Share2Icon
-      }
-    ]
-  },
-  {
-    title: 'Pipeline',
-    items: [
-      {
-        title: 'People',
-        url: '/people',
-        icon: ContactRoundIcon
-      },
-      {
-        title: 'Companies',
-        url: '/companies',
-        icon: BuildingIcon
-      }
-    ]
-  },
-  {
-    title: 'Agency',
-    items: [
-      {
-        title: 'Clients',
-        url: '/clients',
-        icon: UsersIcon
-      },
-      {
-        title: 'Organizations',
-        url: '/organizations',
-        icon: Building2Icon
-      },
-      {
-        title: 'Invoices',
-        url: '/invoices',
-        icon: WalletIcon
-      }
-    ]
-  },
-  {
-    title: 'Landing',
-    items: [
-      {
-        title: 'Chatbot',
-        url: '/chatbot',
-        icon: BotIcon
-      },
-      {
-        title: 'Resources',
-        url: '/resources',
-        icon: NewspaperIcon
-      }
-    ]
-  }
-];
-
 // Organization Sections
 const organizationSections: Section[] = [
   {
@@ -179,14 +75,54 @@ const organizationSections: Section[] = [
     title: 'Pipeline',
     items: [
       {
-        title: 'People',
-        url: '/people',
+        title: 'Prospects',
+        url: '/prospects',
         icon: ContactRoundIcon
       },
       {
         title: 'Companies',
         url: '/companies',
         icon: BuildingIcon
+      }
+    ]
+  }
+];
+
+// Motakaro Sections
+const internalSections: Section[] = [
+  ...organizationSections,
+  {
+    title: 'Agency',
+    items: [
+      {
+        title: 'Clients',
+        url: '/clients',
+        icon: UsersIcon
+      },
+      {
+        title: 'Organizations',
+        url: '/organizations',
+        icon: Building2Icon
+      },
+      {
+        title: 'Invoices',
+        url: '/invoices',
+        icon: WalletIcon
+      }
+    ]
+  },
+  {
+    title: 'Landing',
+    items: [
+      {
+        title: 'Chatbot',
+        url: '/chatbot',
+        icon: BotIcon
+      },
+      {
+        title: 'Resources',
+        url: '/resources',
+        icon: NewspaperIcon
       }
     ]
   }

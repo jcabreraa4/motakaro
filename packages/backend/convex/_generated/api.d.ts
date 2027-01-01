@@ -54,6 +54,7 @@ import type * as utils_jobs from "../utils/jobs.js";
 import type * as utils_notifier from "../utils/notifier.js";
 import type * as utils_pages from "../utils/pages.js";
 import type * as utils_records from "../utils/records.js";
+import type * as utils_sections from "../utils/sections.js";
 import type * as utils_signer from "../utils/signer.js";
 import type * as utils_steps from "../utils/steps.js";
 import type * as utils_uploads from "../utils/uploads.js";
@@ -114,6 +115,7 @@ declare const fullApi: ApiFromModules<{
   "utils/notifier": typeof utils_notifier;
   "utils/pages": typeof utils_pages;
   "utils/records": typeof utils_records;
+  "utils/sections": typeof utils_sections;
   "utils/signer": typeof utils_signer;
   "utils/steps": typeof utils_steps;
   "utils/uploads": typeof utils_uploads;

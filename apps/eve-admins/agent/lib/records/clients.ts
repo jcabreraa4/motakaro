@@ -8,10 +8,10 @@ import { defineSection } from '@workspace/records/workspace';
 // Created Through Invitations
 export const clients = defineSection({
   name: 'client',
-  async list({ convex }, { organizationId }) {
-    if (!organizationId) return await listPages((paginationOpts) => convex.query(api.clients.browse, { search: '', paginationOpts }));
-    const organization = await convex.query(api.organizations.get, { id: organizationId });
-    return organization ? await convex.query(api.memberships.list, { organizationId: organization._id }) : [];
+  async list(ctx, { organizationId }) {
+    if (!organizationId) return await listPages(ctx, (paginationOpts) => ctx.convex.query(api.clients.browse, { search: '', paginationOpts }));
+    const organization = await ctx.convex.query(api.organizations.get, { id: organizationId });
+    return organization ? await ctx.convex.query(api.memberships.list, { organizationId: organization._id }) : [];
   },
   get: ({ convex }, id) => convex.query(api.clients.get, { id }),
   toRow: (client, { timeZone }) => ({

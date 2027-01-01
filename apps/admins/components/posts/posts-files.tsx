@@ -4,6 +4,7 @@ import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { PostData } from '@workspace/backend/schema';
 import { MultimediaPreview } from '@workspace/multimedia/components/multimedia-preview';
 import { Button } from '@workspace/ui/components/button';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { MediaPicker } from '@workspace/ui/components/custom/media-picker';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { Spinner } from '@workspace/ui/components/spinner';
@@ -30,7 +31,7 @@ export function PostsFiles({ post, onUpdate }: PostsFilesProps) {
           onSelect={(id) => onUpdate([...new Set([...post.fileIds, id as Id<'multimedia'>])])}
           renderTrigger={(isUploading) => (
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               disabled={isUploading}
             >
@@ -41,7 +42,7 @@ export function PostsFiles({ post, onUpdate }: PostsFilesProps) {
         />
       }
     >
-      {post.files.length === 0 && <p className="text-sm text-muted-foreground">There are no files.</p>}
+      {post.files.length === 0 && <EmptyText noun="files" />}
       <div className="grid grid-cols-2 gap-3 @5xl:grid-cols-3">
         {post.files.map((file) => (
           <div

@@ -6,7 +6,7 @@ import { toWords } from './words';
 
 // Unique per Organization
 
-const names = { people: 'Person', companies: 'Company' };
+const names = { people: 'Prospect', companies: 'Company' };
 
 type CrmTable = keyof typeof names;
 

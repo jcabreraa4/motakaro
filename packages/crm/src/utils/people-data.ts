@@ -42,7 +42,7 @@ export type ContactField = (typeof contactOptions)[number]['field'];
 export type CompanyOption = Pick<Company, '_id' | 'name'>;
 
 export function getPersonName({ name, surname }: Pick<Person, 'name' | 'surname'>) {
-  return `${name} ${surname}`.trim() || 'Untitled Person';
+  return `${name} ${surname}`.trim() || 'Untitled Prospect';
 }
 
 export function getPersonCompany({ companyId, company }: Person): CompanyOption | null {

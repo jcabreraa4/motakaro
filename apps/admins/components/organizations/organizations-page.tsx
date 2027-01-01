@@ -1,26 +1,27 @@
 'use client';
 
-import type { Preloaded } from 'convex/react';
+import { type Preloaded, useMutation } from 'convex/react';
 import { Building2Icon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
+import { RecordNote } from '@workspace/layout/components/record-note';
 import { RecordPage } from '@workspace/layout/components/record-page';
 import { RecordSection } from '@workspace/layout/components/record-section';
-import { Separator } from '@workspace/ui/components/separator';
 
 import { InvitationsList } from '@/components/invitations/invitations-list';
 import { InvoicesList } from '@/components/invoices/invoices-list';
 import { MembershipsList } from '@/components/memberships/memberships-list';
 import { OrganizationsDetails } from '@/components/organizations/organizations-details';
-import { OrganizationsHeader } from '@/components/organizations/organizations-header';
+import { OrganizationsLogo } from '@/components/organizations/organizations-logo';
 import { OrganizationsMap } from '@/components/organizations/organizations-map';
-import { OrganizationsNote } from '@/components/organizations/organizations-note';
 
 interface OrganizationsPageProps {
   preloaded: Preloaded<typeof api.organizations.get>;
 }
 
 export function OrganizationsPage({ preloaded }: OrganizationsPageProps) {
+  const updateOrganization = useMutation(api.organizations.update);
+
   return (
     <RecordPage
       preloaded={preloaded}
@@ -32,14 +33,15 @@ export function OrganizationsPage({ preloaded }: OrganizationsPageProps) {
     >
       {(organization) => (
         <RecordSection
-          aside={
-            <>
-              <OrganizationsHeader organization={organization} />
-              <OrganizationsDetails organization={organization} />
-              <OrganizationsMap organization={organization} />
-              <Separator />
-              <OrganizationsNote organization={organization} />
-            </>
+          title={organization.name}
+          image={<OrganizationsLogo organization={organization} />}
+          details={<OrganizationsDetails organization={organization} />}
+          actions={<OrganizationsMap organization={organization} />}
+          note={
+            <RecordNote
+              value={organization.note}
+              onSave={(note) => updateOrganization({ id: organization._id, note })}
+            />
           }
         >
           <MembershipsList organization={organization} />

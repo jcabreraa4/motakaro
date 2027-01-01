@@ -25,8 +25,8 @@ const columns = createColumns<MeetingRow>(({ accessor, name, actions }) => [
   }),
   accessor('organization', {
     header: 'Organization',
-    meta: { className: 'hidden md:table-cell' },
-    cell: ({ row, getValue }) => <span className="text-muted-foreground">{row.original.organizationId ? getValue() : 'None'}</span>
+    meta: { className: 'hidden @2xl:table-cell' },
+    cell: ({ row, getValue }) => <span className="block max-w-35 truncate text-muted-foreground">{row.original.organizationId ? getValue() : 'None'}</span>
   }),
   accessor('status', {
     header: 'Status',
@@ -34,7 +34,7 @@ const columns = createColumns<MeetingRow>(({ accessor, name, actions }) => [
   }),
   accessor('start', {
     header: 'Date',
-    meta: { className: 'hidden md:table-cell' },
+    meta: { className: 'hidden @3xl:table-cell' },
     cell: ({ getValue }) => <span className="text-muted-foreground">{format(getValue(), 'MMM dd, yyyy · HH:mm')}</span>
   }),
   actions((meeting) => <MeetingsMenu meeting={meeting} />)

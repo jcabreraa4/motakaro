@@ -9,7 +9,6 @@ import { CompaniesFields, emptyCompany } from '@workspace/crm/components/compani
 import { ImportDialog } from '@workspace/crm/components/import-dialog';
 import { companyColumns } from '@workspace/crm/utils/companies-data';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 
 interface CompaniesCreateProps {
@@ -37,7 +36,6 @@ export function CompaniesCreate({ organizationId, children }: CompaniesCreatePro
         original={emptyCompany}
         isValid={(info) => !!info.name.trim()}
         onSave={(info) => createCompany({ ...info, organizationId })}
-        onError={showConvexError}
         trigger={children}
         open={open}
         onOpenChange={setOpen}

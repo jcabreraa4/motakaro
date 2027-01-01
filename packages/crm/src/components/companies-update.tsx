@@ -4,7 +4,6 @@ import { api } from '@workspace/backend/_generated/api';
 import type { Company } from '@workspace/backend/schema';
 import { CompaniesFields, type CompanyInfo } from '@workspace/crm/components/companies-fields';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
 
 export function CompaniesUpdate({ company, children }: { company: Company; children: React.ReactNode }) {
   const updateCompany = useMutation(api.companies.update);
@@ -28,7 +27,6 @@ export function CompaniesUpdate({ company, children }: { company: Company; child
       original={original}
       isValid={(info) => !!info.name.trim()}
       onSave={(info) => updateCompany({ id: company._id, ...info })}
-      onError={showConvexError}
       trigger={children}
     >
       {(info, setInfo) => (

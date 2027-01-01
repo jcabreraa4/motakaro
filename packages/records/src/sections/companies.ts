@@ -18,8 +18,8 @@ const fields = z.object({
   starred: z.boolean()
 });
 
-export function listCompanies({ convex }: RecordsContext, search = '', organizationId?: Id<'organizations'>) {
-  return listPages((paginationOpts) => convex.query(api.companies.browse, { search, organizationId, paginationOpts }));
+export function listCompanies(ctx: RecordsContext, search = '', organizationId?: Id<'organizations'>) {
+  return listPages(ctx, (paginationOpts) => ctx.convex.query(api.companies.browse, { search, organizationId, paginationOpts }));
 }
 
 // Shared by Both Agents
@@ -42,8 +42,8 @@ export const companies = defineSection({
     note: company.note || undefined,
     starred: company.starred
   }),
-  async read({ convex }, company) {
-    const people = await listPages((paginationOpts) => convex.query(api.people.browse, { search: '', companyId: company._id, paginationOpts }));
+  async read(ctx, company) {
+    const people = await listPages(ctx, (paginationOpts) => ctx.convex.query(api.people.browse, { search: '', companyId: company._id, paginationOpts }));
     return { people: people.map(({ _id, name, surname, companies, status }) => ({ id: _id, name: `${name} ${surname}`.trim(), role: companies.find(({ id }) => id === company._id)?.role, status })) };
   },
   create: {

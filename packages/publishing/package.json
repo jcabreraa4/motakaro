@@ -6,17 +6,20 @@
   "scripts": {
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\" --ignore-path ../../.prettierignore",
-    "typecheck": "bun check --no-script"
+    "typecheck": "bun check --no-script",
+    "test": "vitest run"
   },
   "dependencies": {
     "@clerk/nextjs": "catalog:",
     "@fast-link/next": "catalog:",
+    "@tiptap/core": "catalog:",
+    "@tiptap/starter-kit": "catalog:",
     "@workspace/agents": "workspace:*",
     "@workspace/backend": "workspace:*",
     "@workspace/layout": "workspace:*",
     "@workspace/multimedia": "workspace:*",
-    "@workspace/render": "workspace:*",
     "@workspace/sentry": "workspace:*",
+    "@workspace/tiptap": "workspace:*",
     "@workspace/ui": "workspace:*",
     "convex": "catalog:",
     "date-fns": "catalog:",
@@ -32,7 +35,8 @@
     "@workspace/eslint": "workspace:*",
     "@workspace/typescript": "workspace:*",
     "eslint": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   },
   "exports": {
     "./*": [

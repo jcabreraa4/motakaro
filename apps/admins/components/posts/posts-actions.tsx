@@ -1,25 +1,14 @@
-import { useMutation } from 'convex/react';
 import { CalendarClockIcon, CalendarXIcon, SendIcon } from 'lucide-react';
-import { toast } from 'sonner';
 
-import { api } from '@workspace/backend/_generated/api';
 import type { Post } from '@workspace/backend/schema';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 
+import { PostsCancel } from '@/components/posts/posts-cancel';
 import { PostsPublish } from '@/components/posts/posts-publish';
 import { PostsSchedule } from '@/components/posts/posts-schedule';
 
 export function PostsActions({ post }: { post: Post }) {
-  const cancelPost = useMutation(api.posts.cancel);
-
   const isScheduled = post.status === 'scheduled';
-
-  function handleCancel() {
-    cancelPost({ id: post._id })
-      .then(() => toast.success('Post cancelled successfully.'))
-      .catch(showConvexError);
-  }
 
   return (
     <section className="grid grid-cols-2 gap-2">
@@ -39,13 +28,12 @@ export function PostsActions({ post }: { post: Post }) {
         </Button>
       </PostsSchedule>
       {isScheduled && (
-        <Button
-          variant="outline"
-          onClick={handleCancel}
-        >
-          <CalendarXIcon />
-          Cancel
-        </Button>
+        <PostsCancel post={post}>
+          <Button variant="outline">
+            <CalendarXIcon />
+            Cancel
+          </Button>
+        </PostsCancel>
       )}
     </section>
   );

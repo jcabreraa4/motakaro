@@ -2,12 +2,12 @@ import { BotIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
 import { useWorkflow } from '@workspace/layout/hooks/use-workflow';
+import { NoteField } from '@workspace/tiptap/components/note-field';
 import { Button } from '@workspace/ui/components/button';
-import { TextField } from '@workspace/ui/components/custom/text-field';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
 import { Spinner } from '@workspace/ui/components/spinner';
 
-interface NoteFieldProps {
+interface SummaryFieldProps {
   value: string;
   onValueChange: (value: string) => void;
   isChanged: boolean;
@@ -15,18 +15,16 @@ interface NoteFieldProps {
 }
 
 // Note with AI Summary
-export function NoteField({ value, onValueChange, isChanged, website }: NoteFieldProps) {
+export function SummaryField({ value, onValueChange, isChanged, website }: SummaryFieldProps) {
   const { runWorkflow, loading } = useWorkflow(api.workflows.companies.summarize);
 
   return (
-    <TextField
-      label="Note"
+    <NoteField
       placeholder={loading ? 'Reading the website...' : undefined}
       value={value}
       onValueChange={onValueChange}
       isChanged={isChanged}
       disabled={loading}
-      isMultiline
       action={
         website?.trim() &&
         !value && (

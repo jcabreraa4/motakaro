@@ -11,7 +11,7 @@ interface Access {
   names: Record<string, string>; // Names of Related Records
 }
 
-export type RecordsContext = Access & Pick<ToolContext, 'session' | 'getSandbox'>;
+export type RecordsContext = Access & Pick<ToolContext, 'session' | 'getSandbox'> & { isCut?: boolean }; // Set by `listPages`
 
 export interface RecordData {
   _id: string;

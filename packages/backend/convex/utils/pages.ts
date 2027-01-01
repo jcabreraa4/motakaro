@@ -14,7 +14,7 @@ export const pageArgs = {
 };
 
 type PageArgs = Infer<ReturnType<typeof v.object<typeof pageArgs>>>;
-type BrowsedTable = { [Table in TableNames]: 'words' extends keyof Doc<Table> ? Table : never }[TableNames];
+export type BrowsedTable = { [Table in TableNames]: 'words' extends keyof Doc<Table> ? Table : never }[TableNames];
 
 interface PageOptions<Table extends TableNames> {
   scope?: Partial<Doc<Table>>; // Whose Records Are

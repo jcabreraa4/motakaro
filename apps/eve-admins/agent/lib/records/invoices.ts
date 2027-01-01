@@ -18,7 +18,7 @@ const payment = z.object({
 
 export const invoices = defineSection({
   name: 'invoice',
-  list: ({ convex }, { organizationId }) => (organizationId ? convex.query(api.invoices.list, { organizationId: organizationId as Id<'organizations'> }) : listPages((paginationOpts) => convex.query(api.invoices.browse, { search: '', paginationOpts }))),
+  list: (ctx, { organizationId }) => (organizationId ? ctx.convex.query(api.invoices.list, { organizationId: organizationId as Id<'organizations'> }) : listPages(ctx, (paginationOpts) => ctx.convex.query(api.invoices.browse, { search: '', paginationOpts }))),
   get: ({ convex }, id) => convex.query(api.invoices.get, { id }),
   toRow: (invoice, { names }) => ({
     id: invoice._id,

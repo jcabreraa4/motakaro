@@ -9,7 +9,6 @@ import { ImportDialog } from '@workspace/crm/components/import-dialog';
 import { PeopleFields, emptyPerson } from '@workspace/crm/components/people-fields';
 import { type CompanyOption, personColumns } from '@workspace/crm/utils/people-data';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
-import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 
 interface PeopleCreateProps {
@@ -33,12 +32,11 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
   return (
     <>
       <RecordSheet
-        noun="Person"
+        noun="Prospect"
         action="create"
         original={{ ...emptyPerson, company: company ?? null }}
         isValid={(info) => !!info.name.trim()}
         onSave={({ company, ...info }) => createPerson({ ...info, companyId: company?._id, organizationId })}
-        onError={showConvexError}
         trigger={children}
         open={open}
         onOpenChange={setOpen}
@@ -63,8 +61,8 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
         )}
       </RecordSheet>
       <ImportDialog
-        title="People"
-        hint="The people that already exist only add their company."
+        title="Prospects"
+        hint="The prospects that already exist only add their company."
         fields={personColumns}
         open={isImporting}
         onOpenChange={setIsImporting}

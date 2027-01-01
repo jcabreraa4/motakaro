@@ -2,7 +2,7 @@ import type { ImportField } from '@workspace/crm/utils/read-csv';
 
 // Main Ones on Mobile
 export const companyFields = [
-  { key: 'website', label: 'Website', placeholder: 'website.com', isMain: true },
+  { key: 'website', label: 'Website', placeholder: 'https://example.com', isMain: true },
   { key: 'industry', label: 'Industry', placeholder: 'Software', isMain: false },
   { key: 'size', label: 'Size', placeholder: '11-50', isMain: false },
   { key: 'country', label: 'Country', placeholder: 'Spain', isMain: false },

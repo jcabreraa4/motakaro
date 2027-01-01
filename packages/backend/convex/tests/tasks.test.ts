@@ -53,6 +53,11 @@ describe('Convex tasks', () => {
     expect(await read('Grace')).toEqual([visible]);
     expect(await read('admin_123')).toEqual([]);
 
+    // Verify Assignment Order
+    await asAdmin(t).mutation(api.tasks.update, { id: visible, status: 'ongoing' });
+    await asAdmin(t).mutation(api.tasks.update, { id: internal, status: 'pending' });
+    expect(await read('Ada')).toEqual([visible, internal]);
+
     // Verify Finished Tasks
     await asAdmin(t).mutation(api.tasks.update, { id: visible, status: 'finished' });
     expect(await read('Ada')).toEqual([internal]);

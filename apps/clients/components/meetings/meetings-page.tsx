@@ -6,8 +6,8 @@ import { HeadsetIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import { RecordPage } from '@workspace/layout/components/record-page';
 import { RecordSection } from '@workspace/layout/components/record-section';
+import { MeetingsDate } from '@workspace/meetings/components/meetings-date';
 import { MeetingsDetails } from '@workspace/meetings/components/meetings-details';
-import { MeetingsHeader } from '@workspace/meetings/components/meetings-header';
 import { MeetingsMessage } from '@workspace/meetings/components/meetings-message';
 import { MeetingsRecordings } from '@workspace/meetings/components/meetings-recordings';
 import { MeetingsTranscript } from '@workspace/meetings/components/meetings-transcript';
@@ -31,13 +31,10 @@ export function MeetingsPage({ preloaded }: MeetingsPageProps) {
     >
       {(meeting) => (
         <RecordSection
-          aside={
-            <>
-              <MeetingsHeader meeting={meeting} />
-              <MeetingsActions meeting={meeting} />
-              <MeetingsDetails meeting={meeting} />
-            </>
-          }
+          title={meeting.name || 'Untitled Meeting'}
+          image={<MeetingsDate meeting={meeting} />}
+          details={<MeetingsDetails meeting={meeting} />}
+          actions={<MeetingsActions meeting={meeting} />}
         >
           <MeetingsAttendees meeting={meeting} />
           <MeetingsMessage meeting={meeting} />

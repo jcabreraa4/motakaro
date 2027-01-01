@@ -37,7 +37,7 @@ export function createTasksColumns<T extends TaskData>({ isStarred, hasLate, get
           accessor((task) => getAssignees(task)?.map(toFullName).join(', ') || undefined, {
             id: 'assignees',
             header: 'Assignees',
-            meta: { className: 'hidden lg:table-cell' },
+            meta: { className: 'hidden @3xl:table-cell' },
             cell: ({ row, getValue }) => {
               const assignees = getAssignees(row.original);
               if (!assignees) return null; // Still Loading
@@ -62,7 +62,7 @@ export function createTasksColumns<T extends TaskData>({ isStarred, hasLate, get
     accessor((task) => task.due, {
       id: 'due',
       header: 'Due',
-      meta: { className: 'hidden md:table-cell' },
+      meta: { className: 'hidden @2xl:table-cell' },
       cell: ({ row: { original: task } }) => <span className={cn('text-muted-foreground', hasLate && isLate(task) && 'text-destructive')}>{task.due ? format(parseISO(task.due), 'MMM dd, yyyy') : 'None'}</span>
     }),
     actions(renderMenu)

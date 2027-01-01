@@ -10,6 +10,7 @@ import type { MonthCalendar } from '@workspace/layout/hooks/use-calendar';
 import { PlatformIcon } from '@workspace/publishing/components/platform-icon';
 import { getPostPlatforms } from '@workspace/publishing/utils/posts-data';
 import { Button } from '@workspace/ui/components/button';
+import { EmptyText } from '@workspace/ui/components/custom/empty-text';
 import { cn } from '@workspace/ui/lib/utils';
 
 function CalendarPost({ post, path }: { post: ClientPost; path: string }) {
@@ -96,7 +97,7 @@ export function PostsCalendar({ calendar: { month, onMonthChange, records }, pat
         ))}
       </div>
       <div className="flex flex-col gap-4 @3xl:hidden">
-        {posts.length === 0 && <p className="text-sm text-muted-foreground">There are no posts this month.</p>}
+        {posts.length === 0 && <EmptyText noun="posts this month" />}
         {days
           .filter(({ posts }) => posts.length)
           .map(({ date, posts }) => (

@@ -1,6 +1,12 @@
 import type { Membership } from '@workspace/backend/schema';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@workspace/ui/components/select';
+import type { Option } from '@workspace/ui/lib/find-option';
 import { cn } from '@workspace/ui/lib/utils';
+
+export const membershipsRoles: Option<Membership['role']>[] = [
+  { value: 'org:member', label: 'Member' },
+  { value: 'org:admin', label: 'Admin' }
+];
 
 interface MembershipsRoleProps {
   value: Membership['role'];
@@ -22,8 +28,14 @@ export function MembershipsRole({ value, onValueChange, className }: Memberships
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          <SelectItem value="org:member">Member</SelectItem>
-          <SelectItem value="org:admin">Admin</SelectItem>
+          {membershipsRoles.map((role) => (
+            <SelectItem
+              key={role.value}
+              value={role.value}
+            >
+              {role.label}
+            </SelectItem>
+          ))}
         </SelectGroup>
       </SelectContent>
     </Select>

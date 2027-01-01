@@ -15,6 +15,7 @@
     "@workspace/backend": "workspace:*",
     "@workspace/layout": "workspace:*",
     "@workspace/sentry": "workspace:*",
+    "@workspace/tiptap": "workspace:*",
     "@workspace/ui": "workspace:*",
     "convex": "catalog:",
     "date-fns": "catalog:",

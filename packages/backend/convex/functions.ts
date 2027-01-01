@@ -2,16 +2,17 @@ import { customAction, customCtx, customMutation, customQuery } from 'convex-hel
 import { Triggers } from 'convex-helpers/server/triggers';
 import { ConvexError, v } from 'convex/values';
 
-import type { DataModel, TableNames } from './_generated/dataModel';
+import type { DataModel } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, action, query, internalMutation as rawInternalMutation, mutation as rawMutation } from './_generated/server';
 import { env } from './env';
 import { getClientOrganization, verifyAdminAuth, verifyClientAuth, verifyClientOrganization, verifyIdentity } from './utils/auth';
 import { derived, getChanges } from './utils/derived';
+import type { BrowsedTable } from './utils/pages';
 
 const triggers = new Triggers<DataModel>();
 
 // Update Derived Fields
-for (const table of Object.keys(derived) as TableNames[]) {
+for (const table of Object.keys(derived) as BrowsedTable[]) {
   triggers.register(table, async (ctx, { id, newDoc }) => {
     if (!newDoc) return;
     const changes = await getChanges(ctx, table, newDoc);

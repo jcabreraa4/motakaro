@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { ArrowLeftIcon, ArrowRightIcon, LinkIcon, MailIcon, PhoneIcon, RocketIcon } from 'lucide-react';
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, LinkIcon, MailIcon, PhoneIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { showError } from '@workspace/sentry/utils/show-error';
@@ -8,9 +8,28 @@ import { Button } from '@workspace/ui/components/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@workspace/ui/components/dialog';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@workspace/ui/components/input-group';
 import { Label } from '@workspace/ui/components/label';
+import { Spinner } from '@workspace/ui/components/spinner';
+import { cn } from '@workspace/ui/lib/utils';
+
+const steps = [
+  {
+    description: 'Check how we can reach you.',
+    fields: [
+      { key: 'email', label: 'Email', type: 'email', placeholder: 'm@example.com', icon: MailIcon },
+      { key: 'phone', label: 'Phone', type: 'tel', placeholder: '+1 (555) 123-4567', icon: PhoneIcon }
+    ]
+  },
+  {
+    description: 'Add your profiles, so everyone knows who you are.',
+    fields: [
+      { key: 'linkedin', label: 'LinkedIn', type: 'url', placeholder: 'https://linkedin.com/in/username', icon: LinkIcon },
+      { key: 'twitter', label: 'Twitter', type: 'url', placeholder: 'https://twitter.com/username', icon: LinkIcon }
+    ]
+  }
+] as const;
 
 interface PersonOnboardProps {
-  person: { email: string; onboarded: boolean; phone?: string; twitter?: string; linkedin?: string };
+  person: { name: string; email: string; onboarded: boolean; phone?: string; twitter?: string; linkedin?: string };
   onUpdate: (data: { onboarded: boolean; phone: string; twitter: string; linkedin: string }) => Promise<unknown>;
 }
 
@@ -18,126 +37,93 @@ interface PersonOnboardProps {
 export function PersonOnboard({ person, onUpdate }: PersonOnboardProps) {
   const [step, setStep] = useState(0);
   const [info, setInfo] = useState({ phone: person.phone ?? '', twitter: person.twitter ?? '', linkedin: person.linkedin ?? '' });
+  const [loading, setLoading] = useState(false);
 
-  function handleUpdate() {
-    onUpdate({ onboarded: true, ...info })
-      .then(() => toast.success('Onboarding completed successfully.'))
+  const { description, fields } = steps[step]!;
+  const isLast = step === steps.length - 1;
+
+  async function handleNext(e: React.SubmitEvent) {
+    e.preventDefault();
+    if (!isLast) return setStep(step + 1);
+
+    setLoading(true);
+    await onUpdate({ onboarded: true, ...info })
+      .then(() => toast.success('Welcome to Motakaro.'))
       .catch(showError);
-  }
-
-  function nextStep() {
-    setStep(step + 1);
-  }
-
-  function prevStep() {
-    setStep(step - 1);
+    setLoading(false);
   }
 
   return (
     <Dialog open={!person.onboarded}>
-      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        {step === 0 && (
-          <>
-            <DialogHeader>
-              <DialogTitle>User Onboarding</DialogTitle>
-              <DialogDescription>Contact Information</DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email">Email Address</Label>
-                <InputGroup>
-                  <InputGroupInput
-                    disabled
-                    id="email"
-                    type="email"
-                    value={person.email}
-                  />
-                  <InputGroupAddon>
-                    <MailIcon />
-                  </InputGroupAddon>
-                </InputGroup>
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="phone">Phone Number</Label>
-                <InputGroup>
-                  <InputGroupInput
-                    id="phone"
-                    type="tel"
-                    placeholder="+1 (555) 123-4567"
-                    value={info.phone}
-                    onChange={(e) => setInfo({ ...info, phone: e.target.value })}
-                  />
-                  <InputGroupAddon>
-                    <PhoneIcon />
-                  </InputGroupAddon>
-                </InputGroup>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button
-                className="w-full"
-                onClick={nextStep}
+      <DialogContent
+        showCloseButton={false}
+        onOpenAutoFocus={(e) => e.preventDefault()}
+      >
+        <form
+          noValidate
+          onSubmit={handleNext}
+          className="flex flex-col gap-6"
+        >
+          <div
+            aria-hidden
+            className="flex gap-1.5"
+          >
+            {steps.map((_, index) => (
+              <span
+                key={index}
+                className={cn('h-1 flex-1 rounded-full bg-muted transition-colors', index <= step && 'bg-motakaro')}
+              />
+            ))}
+          </div>
+          <DialogHeader>
+            <DialogTitle className="text-xl">{person.name ? `Welcome, ${person.name}` : 'Welcome'}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-4">
+            {fields.map(({ key, label, type, placeholder, icon: Icon }) => (
+              <div
+                key={key}
+                className="flex flex-col gap-2"
               >
-                <ArrowRightIcon />
-                Next Step
-              </Button>
-            </DialogFooter>
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <DialogHeader>
-              <DialogTitle>User Onboarding</DialogTitle>
-              <DialogDescription>Social Media Profiles</DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="twitter">Twitter Profile</Label>
+                <Label htmlFor={key}>{label}</Label>
                 <InputGroup>
                   <InputGroupInput
-                    id="twitter"
-                    value={info.twitter}
-                    placeholder="https://twitter.com/username"
-                    onChange={(e) => setInfo({ ...info, twitter: e.target.value })}
+                    id={key}
+                    type={type}
+                    disabled={key === 'email'}
+                    placeholder={placeholder}
+                    value={key === 'email' ? person.email : info[key]}
+                    onChange={(e) => setInfo({ ...info, [key]: e.target.value })}
                   />
                   <InputGroupAddon>
-                    <LinkIcon />
+                    <Icon />
                   </InputGroupAddon>
                 </InputGroup>
               </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="linkedin">LinkedIn Profile</Label>
-                <InputGroup>
-                  <InputGroupInput
-                    id="linkedin"
-                    value={info.linkedin}
-                    placeholder="https://linkedin.com/in/username"
-                    onChange={(e) => setInfo({ ...info, linkedin: e.target.value })}
-                  />
-                  <InputGroupAddon>
-                    <LinkIcon />
-                  </InputGroupAddon>
-                </InputGroup>
-              </div>
-            </div>
-            <DialogFooter className="flex-row">
+            ))}
+          </div>
+          <DialogFooter className="flex-row">
+            {step > 0 && (
               <Button
+                type="button"
+                variant="outline"
                 className="flex-1"
-                onClick={prevStep}
+                onClick={() => setStep(step - 1)}
               >
                 <ArrowLeftIcon />
-                Previous Step
+                Back
               </Button>
-              <Button
-                className="flex-1"
-                onClick={handleUpdate}
-              >
-                <RocketIcon />
-                End Onboarding
-              </Button>
-            </DialogFooter>
-          </>
-        )}
+            )}
+            <Button
+              type="submit"
+              disabled={loading}
+              className="flex-1"
+            >
+              {loading ? <Spinner /> : isLast ? <CheckIcon /> : <ArrowRightIcon />}
+              {isLast ? 'Finish' : 'Continue'}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

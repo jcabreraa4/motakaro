@@ -1,10 +1,9 @@
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Task } from '@workspace/backend/schema';
+import { MainFields } from '@workspace/layout/components/main-fields';
 import { tasksStatuses } from '@workspace/tasks/utils/tasks-data';
 import { DateSelect } from '@workspace/ui/components/custom/date-select';
 import { SelectField } from '@workspace/ui/components/custom/select-field';
-import { SwitchField } from '@workspace/ui/components/custom/switch-field';
-import { TextField } from '@workspace/ui/components/custom/text-field';
 import { Label } from '@workspace/ui/components/label';
 import { Separator } from '@workspace/ui/components/separator';
 import { cn } from '@workspace/ui/lib/utils';
@@ -29,26 +28,11 @@ export function TasksFields({ info, setInfo, original = info }: TasksFieldsProps
 
   return (
     <>
-      <TextField
-        label="Name"
-        placeholder="Untitled Task"
-        value={info.name}
-        onValueChange={(name) => setInfo({ ...info, name })}
-        isChanged={info.name !== original.name}
-      />
-      <TextField
-        label="Note"
-        value={info.note}
-        onValueChange={(note) => setInfo({ ...info, note })}
-        isChanged={info.note !== original.note}
-        isMultiline
-      />
-      <SwitchField
-        label="Starred"
-        checked={info.starred}
-        onCheckedChange={(starred) => setInfo({ ...info, starred })}
-        isChanged={info.starred !== original.starred}
-        className="hidden xl:flex"
+      <MainFields
+        noun="Task"
+        info={info}
+        setInfo={setInfo}
+        original={original}
       />
       <Separator />
       <SelectField
