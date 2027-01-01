@@ -1,5 +1,7 @@
 import { ConvexError, type Infer, v } from 'convex/values';
 
+import { isNext } from '@workspace/meetings/utils/is-next';
+
 import { api, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalQuery } from './_generated/server';
@@ -372,6 +374,17 @@ export const internalName = internalQuery({
   }
 });
 
+// Never Goes Back
+async function advanceProspects(ctx: MutationCtx, attendees: string[]) {
+  for (const email of attendees) {
+    const person = await ctx.db
+      .query('people')
+      .withIndex('by_organizationId_email', (q) => q.eq('organizationId', undefined).eq('email', email.toLowerCase()))
+      .first();
+    if (person && ['new', 'contacted', 'interested'].includes(person.status)) await ctx.db.patch(person._id, { status: 'meeting', updated: Date.now() });
+  }
+}
+
 export const internalMark = internalMutation({
   args: {
     id: v.id('meetings'),
@@ -425,8 +438,9 @@ export const internalUpsert = internalMutation({
         organizationId: organization?._id
       });
 
-      // Save Prospect
+      // Save Prospects
       if (!organizationId) await saveProspect(ctx, guest, args.attendees[0]); // Booked in the Landing
+      if (!organization && isNext(args)) await advanceProspects(ctx, args.attendees);
 
       // Notify Meeting
       await notifyMeeting(ctx, (await ctx.db.get(meetingId))!, 'booked', organizationId ? actor : 'clients'); // Proved by Its Token

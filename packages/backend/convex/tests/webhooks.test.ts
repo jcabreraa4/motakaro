@@ -275,6 +275,42 @@ describe('Convex webhooks', () => {
     await expect(list({ organizationId })).resolves.toEqual(['landing']);
   });
 
+  test('moves to meeting only the prospects of Motakaro that were not there yet', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const organizationId = await t.run((ctx) => ctx.db.insert('organizations', { clerkId: 'org_a', name: 'A', slug: 'a', logo: '', plan: 'inactive', onboarded: true, starred: false, updated: 1 }));
+
+    // Create Prospects
+    const statuses = ['new', 'contacted', 'interested', 'won', 'lost'] as const;
+    for (const status of statuses) await asAdmin(t).mutation(api.people.create, { name: status, status, email: `${status}@example.com` });
+    await asAdmin(t).mutation(api.people.create, { name: 'foreign', email: 'new@example.com', organizationId });
+    const read = () => t.run(async (ctx) => Object.fromEntries((await ctx.db.query('people').collect()).map(({ name, status }) => [name, status])));
+
+    // Send Webhook
+    const book = async (uid: string, emails: string[], organization?: string) => {
+      const body = JSON.stringify({
+        triggerEvent: 'BOOKING_CREATED',
+        payload: { uid, title: uid, startTime: '2026-09-15T10:00:00.000Z', endTime: '2026-09-15T10:30:00.000Z', organizer: { email: 'admin@example.com' }, attendees: emails.map((email) => ({ email })), metadata: { organization } }
+      });
+      expect((await t.fetch('/calcom-sync', { method: 'POST', headers: { 'X-Cal-Signature-256': await signCalcomPayload(body) }, body })).status).toBe(200);
+    };
+
+    // Verify Organization
+    const before = { new: 'new', contacted: 'contacted', interested: 'interested', won: 'won', lost: 'lost', foreign: 'new' };
+    await book('organization', ['new@example.com'], await createToken(organizationId));
+    expect(await read()).toEqual(before);
+
+    // Verify Motakaro
+    await book('landing', ['New@example.com']);
+    expect(await read()).toEqual({ ...before, new: 'meeting' });
+    await book(
+      'admins',
+      statuses.map((status) => `${status}@example.com`),
+      await createToken('motakaro')
+    );
+    expect(await read()).toEqual({ ...before, new: 'meeting', contacted: 'meeting', interested: 'meeting' });
+  });
+
   test('returns the organizations and meetings of a client', async () => {
     // Create Backend
     const t = createTestBackend();
