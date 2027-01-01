@@ -12,7 +12,6 @@ export const env = createEnv({
   },
   client: {
     // System
-    NEXT_PUBLIC_VIDEO_URL: z.url().optional(),
     NEXT_PUBLIC_CLIENTS_URL: z.url(),
 
     // Convex
@@ -30,7 +29,6 @@ export const env = createEnv({
   // Client Destructuring
   experimental__runtimeEnv: {
     // System
-    NEXT_PUBLIC_VIDEO_URL: process.env.NEXT_PUBLIC_VIDEO_URL,
     NEXT_PUBLIC_CLIENTS_URL: process.env.NEXT_PUBLIC_CLIENTS_URL,
 
     // Convex

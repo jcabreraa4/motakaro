@@ -1,5 +1,3 @@
-import Image from 'next/image';
-
 import HeaderImage from '@workspace/assets/header.webp';
 import { VideoPlayer } from '@workspace/ui/components/custom/video-player';
 import { VelocityScroll } from '@workspace/ui/components/magicui/velocity-scroll';
@@ -8,9 +6,6 @@ import { Heading1, Heading2, Heading3 } from '@/components/layout/app-heading';
 import { SectionContent, SectionInner, SectionWrapper } from '@/components/layout/app-section';
 import { ContactLink } from '@/components/motakaro/contact-link';
 import { PlaybookLink } from '@/components/motakaro/playbook-link';
-import { env } from '@/env';
-
-const video = env.NEXT_PUBLIC_VIDEO_URL;
 
 const industries = ['DataOps', 'B2B Consulting', 'Fintech', 'Cyber Security', 'RevOps', 'MarTech', 'FinOps', 'Enterprise IT'];
 
@@ -28,21 +23,12 @@ export function MainHeader() {
             </div>
           </div>
           <div className="flex aspect-video w-full items-center justify-center overflow-hidden">
-            {video ? (
-              <VideoPlayer
-                src={video}
-                poster={HeaderImage.src}
-                className="aspect-video w-full rounded-lg"
-                videoClassName="cursor-pointer object-cover"
-              />
-            ) : (
-              <Image
-                preload
-                src={HeaderImage}
-                alt="Header Image"
-                className="pointer-events-none aspect-video w-full rounded-lg border object-cover select-none"
-              />
-            )}
+            <VideoPlayer
+              src="/intro.mp4"
+              poster={HeaderImage.src}
+              className="aspect-video w-full rounded-lg"
+              videoClassName="cursor-pointer object-cover"
+            />
           </div>
         </SectionContent>
         <VelocityScroll>
