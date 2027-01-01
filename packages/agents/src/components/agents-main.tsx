@@ -4,7 +4,6 @@ import type { UseEveAgentReturn } from 'eve/react';
 import { Undo2Icon, UsersIcon, XIcon } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { AgentsChat } from '@workspace/agents/components/agents-chat';
 import { AgentsInput } from '@workspace/agents/components/agents-input';
 import type { Permission } from '@workspace/agents/components/agents-permission';
@@ -42,12 +41,14 @@ function AgentsHeader() {
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b bg-sidebar px-3 md:h-16 md:bg-transparent md:px-4">
       <p className="text-sm font-medium select-none">Ghost Agents</p>
-      <AgentsButton
-        label="Close"
+      <Button
+        size="icon-sm"
+        variant="ghost"
+        aria-label="Close"
         onClick={() => setOpen(false)}
       >
         <XIcon className="size-5" />
-      </AgentsButton>
+      </Button>
     </header>
   );
 }
