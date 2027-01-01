@@ -38,7 +38,7 @@ export function AccountTelegram({ isConnected, onConnect, onDisconnect }: Accoun
             className="text-[13px]"
           >
             {!isConnected && <PlusIcon />}
-            {isConnected ? 'Disconnect' : 'Connect'} Telegram
+            {isConnected ? 'Disconnect' : 'Connect Telegram'}
           </Button>
         </div>
       </AccountRow>
