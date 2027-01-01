@@ -13,13 +13,18 @@ import { Label } from '@workspace/ui/components/label';
 import { OrganizationsSelect } from '@/components/organizations/organizations-select';
 import { useOrganizations } from '@/hooks/use-organizations';
 
-const emptyInfo = { organizationClerkId: '', guests: [] as Guest[] };
+interface MeetingsCreateProps {
+  guest?: Guest; // Selected from the Start
+  children: React.ReactNode;
+}
 
-export function MeetingsCreate({ children }: { children: React.ReactNode }) {
+export function MeetingsCreate({ guest, children }: MeetingsCreateProps) {
   const loadSlots = useAction(api.meetings.slots);
   const createMeeting = useAction(api.meetings.create);
 
   const { organizations, activeOrganization } = useOrganizations();
+
+  const emptyInfo = { organizationClerkId: '', guests: guest ? [guest] : [] };
 
   const [info, setInfo] = useState(emptyInfo);
   const [search, setSearch] = useState('');

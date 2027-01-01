@@ -6,16 +6,20 @@ import { ItemGroup } from '@workspace/ui/components/item';
 
 interface MeetingsGroupProps<T extends MeetingData> {
   title: string;
+  action?: React.ReactNode;
   meetings: T[];
   onOpen: (meeting: T) => void;
   renderMenu: (meeting: T) => React.ReactNode;
 }
 
-export function MeetingsGroup<T extends MeetingData>({ title, meetings, onOpen, renderMenu }: MeetingsGroupProps<T>) {
+export function MeetingsGroup<T extends MeetingData>({ title, action, meetings, onOpen, renderMenu }: MeetingsGroupProps<T>) {
   if (meetings.length === 0) return null;
 
   return (
-    <TitledSection title={title}>
+    <TitledSection
+      title={title}
+      action={action}
+    >
       <ItemGroup>
         {meetings.map((meeting) => (
           <MeetingsItem
