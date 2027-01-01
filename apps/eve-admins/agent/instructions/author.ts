@@ -1,11 +1,11 @@
 import { defineDynamic, defineInstructions } from 'eve/instructions';
 
-import { describeAuthor } from '@/agent/lib/clerk';
+import { describeAuthor, readUserId } from '@/agent/lib/clerk';
 
 // When the Person Changes
 export default defineDynamic(async (ctx) => {
-  const userId = ctx.session.auth.current?.attributes.userId;
-  if (typeof userId !== 'string') return null;
+  const userId = await readUserId(ctx);
+  if (!userId) return null;
 
   // Obtain Author
   const author = await ctx.memo(userId, () => describeAuthor(userId)).catch(() => null);

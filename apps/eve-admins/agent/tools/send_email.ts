@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { withoutDashes } from '@workspace/records/utils/fields';
 import { withPermission } from '@workspace/records/utils/permission';
 
+import { runConvex } from '@/agent/lib/convex';
 import { hasRead, unreadReason } from '@/agent/lib/drafts';
 import { readFile } from '@/agent/lib/multimedia';
 import { workspace } from '@/agent/lib/records';
@@ -35,6 +36,9 @@ export default defineTool({
     prompt: ({ input }) => `To: ${input.to.join(', ')}\nSubject: ${input.subject}\n${input.files.length ? `Files: ${input.files.map((file) => file.name).join(', ')}\n` : ''}\n${input.text}`
   },
   async execute({ to, subject, text, files }, ctx) {
+    // Verify Access
+    await runConvex(ctx);
+
     // Obtain Files
     const sources = await Promise.all(files.map((file) => readFile(file.source, ctx)));
     const attachments = sources.map(({ name, data }) => ({ filename: name, content: Buffer.from(data).toString('base64') }));

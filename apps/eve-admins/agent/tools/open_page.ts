@@ -4,11 +4,13 @@ import { api } from '@workspace/backend/_generated/api';
 import { openPage } from '@workspace/records/tools/open-page';
 
 import { workspace } from '@/agent/lib/records';
+import { env } from '@/env';
 
 // Only in Motakaro
 const internal = { clients: 'clients', organizations: 'organizations', invoices: 'invoices', resources: 'resources', chatbot: 'conversations', notifications: 'notifications' };
 
 export default openPage(workspace, {
+  origin: env.CORS_ORIGINS.split(',')[0],
   sections: { ...internal, overview: null, todolist: null, meetings: 'meetings', multimedia: 'multimedia', documents: 'documents', posts: 'posts', calendar: null, accounts: null, people: 'people', companies: 'companies' },
   input: {
     organization: z.string().describe('Slug of the organization, or motakaro. It is the first part of the open page, so stay in the same one unless they name another')

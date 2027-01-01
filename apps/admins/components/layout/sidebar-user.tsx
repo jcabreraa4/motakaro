@@ -114,7 +114,7 @@ export function SidebarUser({ name, email, avatar }: SidebarUserProps) {
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="cursor-pointer"
-                onClick={openAccount}
+                onClick={() => openAccount(['Contact', 'Connections'])}
               >
                 <CircleUserIcon />
                 Account

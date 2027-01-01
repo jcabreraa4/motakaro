@@ -1,7 +1,7 @@
 import { ConvexHttpClient } from 'convex/browser';
 import type { ToolContext } from 'eve/tools';
 
-import { sessionToken } from '@/agent/lib/clerk';
+import { readToken } from '@/agent/lib/clerk';
 import { env } from '@/env';
 
 export function createConvex(token: string) {
@@ -12,7 +12,7 @@ export function createConvex(token: string) {
 
 // Acts as the Person
 export async function runConvex({ session }: Pick<ToolContext, 'session'>) {
-  const sessionId = session.auth.current?.attributes.sessionId;
-  if (typeof sessionId !== 'string') throw new Error('Unauthorized');
-  return createConvex(await sessionToken(sessionId));
+  const token = await readToken({ session });
+  if (!token) throw new Error('Unauthorized');
+  return createConvex(token);
 }

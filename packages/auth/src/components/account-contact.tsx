@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
 
 import { PhoneIcon, PlusIcon } from 'lucide-react';
 
-import { useAccountStore } from '@workspace/auth/store/account-store';
+import { AccountRow, AccountSection } from '@workspace/auth/components/account-section';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { Input } from '@workspace/ui/components/input';
@@ -46,8 +45,7 @@ function ContactRow({ label, noun, value = '', placeholder, onSave }: ContactRow
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t py-4 md:flex-row md:gap-6">
-      <span className="w-44 shrink-0 font-medium md:mt-2">{label}</span>
+    <AccountRow label={label}>
       {isEditing ? (
         <form
           onSubmit={handleSubmit}
@@ -96,7 +94,7 @@ function ContactRow({ label, noun, value = '', placeholder, onSave }: ContactRow
           </Button>
         </div>
       )}
-    </div>
+    </AccountRow>
   );
 }
 
@@ -105,30 +103,23 @@ interface AccountContactProps {
   onUpdate: (data: Contact) => Promise<unknown>;
 }
 
-// Drawn Inside Clerk, with Its Style
 export function AccountContact({ person, onUpdate }: AccountContactProps) {
-  const { icon, page } = useAccountStore();
-
   return (
-    <>
-      {icon && createPortal(<PhoneIcon className="size-4" />, icon)}
-      {page &&
-        createPortal(
-          <section className="text-[13px]/[18px]">
-            <h1 className="mb-4 text-[17px]/6 font-semibold">Contact details</h1>
-            {contactFields.map(({ key, label, noun, placeholder }) => (
-              <ContactRow
-                key={key}
-                label={label}
-                noun={noun}
-                value={person[key]}
-                placeholder={placeholder}
-                onSave={(value) => onUpdate({ [key]: value })}
-              />
-            ))}
-          </section>,
-          page
-        )}
-    </>
+    <AccountSection
+      name="Contact"
+      title="Contact details"
+      icon={PhoneIcon}
+    >
+      {contactFields.map(({ key, label, noun, placeholder }) => (
+        <ContactRow
+          key={key}
+          label={label}
+          noun={noun}
+          value={person[key]}
+          placeholder={placeholder}
+          onSave={(value) => onUpdate({ [key]: value })}
+        />
+      ))}
+    </AccountSection>
   );
 }

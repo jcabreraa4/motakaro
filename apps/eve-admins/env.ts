@@ -34,6 +34,9 @@ export const env = z
     // Resend
     RESEND_API_KEY: z.string().min(1),
 
+    // Telegram
+    TELEGRAM_BOT_TOKEN: z.string().min(1),
+
     // Sentry
     SENTRY_DSN: z.url().optional() // Production Only
   })

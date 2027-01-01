@@ -36,6 +36,9 @@
     // Resend
     "RESEND_API_KEY",
 
+    // Telegram
+    "TELEGRAM_BOT_TOKEN",
+
     // Sentry
     "SENTRY_DSN"
   ],

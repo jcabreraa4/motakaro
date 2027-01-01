@@ -2,8 +2,10 @@ import type { ToolContext } from 'eve/tools';
 
 import { api } from '@workspace/backend/_generated/api';
 import { downloadFile, readAttachment, uploadFile } from '@workspace/records/utils/files';
+import { isTelegram } from '@workspace/records/utils/medium';
 
 import { runConvex } from '@/agent/lib/convex';
+import { sendFile } from '@/agent/lib/telegram';
 
 type FileContext = Pick<ToolContext, 'session' | 'getSandbox'>;
 
@@ -43,7 +45,7 @@ export async function saveFile(file: { name: string; type: string; data: Uint8Ar
 
   // Create File
   const { name, type, data } = file;
-  return await convex.mutation(api.multimedia.create, {
+  const id = await convex.mutation(api.multimedia.create, {
     name: `${name}.${type.split('/')[1]!.replace('mpeg', 'mp3')}`,
     key: await uploadFile(convex, file),
     bucket: 'private',
@@ -51,4 +53,8 @@ export async function saveFile(file: { name: string; type: string; data: Uint8Ar
     size: data.length,
     target: thread._id
   });
+
+  // Show in Telegram
+  if (isTelegram(ctx)) await sendFile(String(ctx.session.auth.current!.attributes.chat_id), file);
+  return id;
 }

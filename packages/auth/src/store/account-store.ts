@@ -1,16 +1,19 @@
 import { create } from 'zustand';
 
+export type AccountSectionName = 'Contact' | 'Connections';
+
+interface AccountPlace {
+  icon?: HTMLElement;
+  page?: HTMLElement;
+}
+
 interface AccountStore {
-  icon: HTMLElement | null;
-  page: HTMLElement | null;
-  setIcon: (icon: HTMLElement | null) => void;
-  setPage: (page: HTMLElement | null) => void;
+  places: Partial<Record<AccountSectionName, AccountPlace>>;
+  setPlace: (name: AccountSectionName, place: AccountPlace) => void;
 }
 
 // Places Given by Clerk
 export const useAccountStore = create<AccountStore>((set) => ({
-  icon: null,
-  page: null,
-  setIcon: (icon) => set({ icon }),
-  setPage: (page) => set({ page })
+  places: {},
+  setPlace: (name, place) => set(({ places }) => ({ places: { ...places, [name]: { ...places[name], ...place } } }))
 }));

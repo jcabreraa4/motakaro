@@ -2,7 +2,9 @@ import { createClerkClient } from '@clerk/backend';
 import type { AuthFn } from 'eve/channels/auth';
 
 import { readTimeZone } from '@workspace/records/utils/dates';
+import { type Caller, isTelegram } from '@workspace/records/utils/medium';
 
+import { readCode } from '@/agent/lib/telegram';
 import { env } from '@/env';
 
 const origin = env.CORS_ORIGINS.split(',');
@@ -51,4 +53,57 @@ export async function sessionToken(sessionId: string) {
 export async function describeAuthor(userId: string) {
   const { fullName, primaryEmailAddress } = await clerk.users.getUser(userId);
   return `${fullName} (${primaryEmailAddress?.emailAddress})`;
+}
+
+// Telegram Saved as the External Id
+
+export async function findOwner(userId: string) {
+  return await clerk.users.getUser(userId);
+}
+
+async function findByTelegram(telegramId: string) {
+  const { data } = await clerk.users.getUserList({ externalId: [telegramId] });
+  return data[0];
+}
+
+export async function connectTelegram(code: string, telegramId: string) {
+  // Verify Link
+  const { userId, isValid } = readCode(code);
+  const owner = await findOwner(userId).catch(() => null);
+  if (!owner || !isValid(owner)) return false;
+
+  // Move Telegram
+  const previous = await findByTelegram(telegramId);
+  if (previous) await disconnectTelegram(previous.id);
+  await clerk.users.updateUser(owner.id, { externalId: telegramId });
+  return true;
+}
+
+export async function disconnectTelegram(userId: string) {
+  await clerk.users.updateUser(userId, { externalId: '' });
+}
+
+// Null for Strangers
+export async function findTelegramSession(telegramId: string) {
+  const user = await findByTelegram(telegramId);
+  if (!user) return null;
+
+  // Obtain Last Session
+  const { data: sessions } = await clerk.sessions.getSessionList({ userId: user.id, status: 'active' });
+  const session = sessions.sort((a, b) => b.lastActiveAt - a.lastActiveAt)[0];
+  return { userId: user.id, token: session && (await sessionToken(session.id)) };
+}
+
+// Who Writes
+
+export async function readUserId({ session }: Caller) {
+  const { userId, user_id: telegramId } = session.auth.current?.attributes ?? {};
+  const id = isTelegram({ session }) ? (await findByTelegram(String(telegramId)))?.id : userId;
+  return typeof id === 'string' ? id : null;
+}
+
+export async function readToken({ session }: Caller) {
+  const { sessionId, user_id: telegramId } = session.auth.current?.attributes ?? {};
+  if (isTelegram({ session })) return (await findTelegramSession(String(telegramId)))?.token;
+  if (typeof sessionId === 'string') return await sessionToken(sessionId);
 }
