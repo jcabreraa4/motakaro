@@ -231,6 +231,19 @@ describe('Convex posts', () => {
     mockResult(id, { twitter_a: null });
     await sendEvent(t, 'post.published', 'zernio_post');
     await expect(admin.query(api.posts.get, { id })).resolves.toMatchObject({ status: 'published', results: [{ accountId: twitter, published: true }] });
+
+    // Delete Account
+    const other = await admin.mutation(api.posts.create, { name: '', note: '', content: 'Text', accountIds: [linkedin, twitter], starred: false, clientVisible: false, organizationId });
+    await admin.action(api.posts.publish, { id: other });
+    await runScheduled(t);
+    mockResult(other, { linkedin_a: 'No permission', twitter_a: 'No balance' });
+    await sendEvent(t, 'post.failed', 'zernio_post');
+    await t.run((ctx) => ctx.db.delete(linkedin));
+    await admin.action(api.posts.publish, { id: other });
+    await runScheduled(t);
+    mockResult(other, { twitter_a: null });
+    await sendEvent(t, 'post.published', 'zernio_post');
+    await expect(admin.query(api.posts.get, { id: other })).resolves.toMatchObject({ status: 'published' });
   });
 
   test('fails when the answer never arrives, unless it is published again', async () => {

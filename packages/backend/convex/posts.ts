@@ -77,7 +77,8 @@ async function toMediaItem(file: Doc<'multimedia'> | null) {
 // One Result per Account
 async function savePost(ctx: MutationCtx, post: Post, changes: PostsResult[]) {
   // Update Post
-  const previous = post.results.filter(({ accountId, published }) => published || post.accountIds.includes(accountId)); // Without Removed Failures
+  const accounts = (await Promise.all(post.accountIds.map((id) => ctx.db.get(id)))).filter((account) => account !== null);
+  const previous = post.results.filter(({ accountId, published }) => published || accounts.some(({ _id }) => _id === accountId)); // Without Removed Failures
   const results = [...previous.filter(({ accountId }) => !changes.some((change) => change.accountId === accountId)), ...changes];
   const status = results.every(({ published }) => published) ? 'published' : 'failed';
   await ctx.db.patch(post._id, { results, status, updated: Date.now() });

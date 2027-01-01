@@ -109,7 +109,7 @@ function LinkedinPreview({ text, files, account }: PreviewProps) {
 }
 
 function TwitterPreview({ text, files, thread, account }: PreviewProps) {
-  const texts = [text, ...thread];
+  const texts = [text, ...thread.filter((text) => text.trim())]; // Empty Ones Are Not Published
 
   return (
     <div className="px-4 py-3">

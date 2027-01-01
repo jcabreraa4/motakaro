@@ -8,10 +8,12 @@ import { ActionDialog } from '@workspace/layout/components/action-dialog';
 export function PostsPublish({ post, children }: { post: Post; children: React.ReactNode }) {
   const publishPost = useAction(api.posts.publish);
 
+  const isRepeated = post.status === 'failed' && !!post.twitterThread?.length;
+
   return (
     <ActionDialog
       title="Publish Post"
-      description="It will be public in its networks now."
+      description={isRepeated ? 'The whole thread will be published again, so first delete what is already in X.' : 'It will be public in its networks now.'}
       icon={SendIcon}
       success="Publishing post."
       onAction={() => publishPost({ id: post._id })}

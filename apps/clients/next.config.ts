@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/crm', '@workspace/documents', '@workspace/layout', '@workspace/meetings', '@workspace/multimedia', '@workspace/notifications', '@workspace/overview', '@workspace/publishing', '@workspace/render', '@workspace/sentry', '@workspace/tasks', '@workspace/tiptap', '@workspace/ui'],
   allowedDevOrigins: ['*.cabrerajorge.com'],
+  redirects: async () => [{ source: '/people/:path*', destination: '/prospects/:path*', permanent: true }], // Older Links
   images: {
     remotePatterns: [
       {

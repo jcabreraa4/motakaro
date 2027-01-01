@@ -8,6 +8,7 @@ description: Use when the user wants to write, change, schedule or publish a pos
 2. Create the post as a draft with its accounts and write its whole text in the chat, with where it goes. Its text goes in `content` when it is only for X, and in `twitterContent` when the same post also goes to LinkedIn. End by asking if they want to change something, publish it or schedule it.
 3. Wait for their answer in another message. Asking you to write and publish it is not a yes, since they have not read it yet, whatever access you have.
 4. When they ask for a change, update the draft and show the whole text again. When they say yes, publish or schedule it with update_record.
+5. When a thread fails, publishing it again repeats all of it. Ask them to delete first what is already in X.
 
 ## Text
 

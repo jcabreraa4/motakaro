@@ -8,7 +8,7 @@ const bold = (text: string) => serialize({ type: 'doc', content: [{ type: 'parag
 
 describe('Post format', () => {
   it('keeps any plain text as it was', () => {
-    for (const text of ['', 'Hola', 'One\n\nTwo\n', '• One\n• Two\n\n1. First\n2. Second\nEnd', '3. Alone', '#tag @name ñandú 👩‍💻 * _ **no**']) expect(serialize(parse(text))).toBe(text);
+    for (const text of ['', 'Hola', 'One\n\nTwo\n', '• One\n• Two\n\n1. First\n2. Second\nEnd', '3. Alone', '01. One\n02. Two', '#tag @name ñandú 👩‍💻 * _ **no**']) expect(serialize(parse(text))).toBe(text);
   });
 
   it('writes bold with other letters, also with accents, and reads them back', () => {

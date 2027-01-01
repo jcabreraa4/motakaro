@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { type Editor, EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { BoldIcon, ItalicIcon, ListIcon, ListOrderedIcon } from 'lucide-react';
@@ -53,6 +53,14 @@ interface RichFieldProps {
 
 // Small Editor with the Basics
 export function RichField({ label, value, placeholder, format, onChange, onSave, disabled = false, tools, action, children, className }: RichFieldProps) {
+  const loaded = useRef<{ value: string; text: string }>(undefined);
+
+  // Untouched Values Stay Exact
+  function readValue(editor: Editor) {
+    const text = format.serialize(editor.getJSON());
+    return text === loaded.current?.text ? loaded.current.value : text;
+  }
+
   const editor = useEditor({
     immediatelyRender: false,
     extensions: format.extensions,
@@ -61,9 +69,9 @@ export function RichField({ label, value, placeholder, format, onChange, onSave,
     editorProps: {
       attributes: { role: 'textbox', 'aria-label': label, 'aria-multiline': 'true', class: 'rich-text h-full outline-none' }
     },
-    onUpdate: ({ editor }) => onChange?.(format.serialize(editor.getJSON())),
+    onUpdate: ({ editor }) => onChange?.(readValue(editor)),
     onBlur: ({ editor }) => {
-      const next = format.serialize(editor.getJSON());
+      const next = readValue(editor);
       if (next !== value) onSave?.(next);
     }
   });
@@ -72,8 +80,13 @@ export function RichField({ label, value, placeholder, format, onChange, onSave,
 
   // Changes from Outside
   useEffect(() => {
-    if (!editor || editor.isFocused || format.serialize(editor.getJSON()) === value) return;
-    editor.commands.setContent(format.parse(value), { emitUpdate: false });
+    if (!editor) return;
+    const text = format.serialize(editor.getJSON());
+    if (text !== value) {
+      if (loaded.current && text !== loaded.current.text) return; // Being Written
+      editor.chain().setMeta('addToHistory', false).setContent(format.parse(value), { emitUpdate: false }).run();
+    }
+    loaded.current = { value, text: format.serialize(editor.getJSON()) };
   }, [editor, format, value]);
 
   useEffect(() => {

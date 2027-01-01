@@ -13,7 +13,7 @@ import { Video } from '@workspace/tiptap/video';
 
 type Style = Record<string, string | null>;
 
-const Image = ImageResize.extend({
+export const Image = ImageResize.extend({
   markdownTokenName: 'image',
   parseMarkdown: ({ href, text }: MarkdownToken, { createNode }: MarkdownParseHelpers) => createNode('imageResize', { src: href, alt: text }),
 

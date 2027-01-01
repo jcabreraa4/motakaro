@@ -66,7 +66,7 @@ function parse(text: string): JSONContent {
 
   for (const line of text.split('\n')) {
     const last = content.at(-1);
-    const number = Number(line.match(/^(\d+)\. /)?.[1]);
+    const number = Number(line.match(/^([1-9]\d*)\. /)?.[1]);
 
     if (line.startsWith(bullet)) {
       const item = toItem(line.slice(bullet.length));
