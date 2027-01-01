@@ -7,6 +7,7 @@ import type { Invoice, Organization } from '@workspace/backend/schema';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { DetailField } from '@workspace/ui/components/custom/detail-field';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
+import { getFieldLink } from '@workspace/ui/lib/field-link';
 
 import { OrganizationsStatus } from '@/components/organizations/organizations-status';
 import { formatCurrency } from '@/utils/format-currency';
@@ -70,6 +71,7 @@ export function OrganizationsDetails({ organization }: { organization: Organizat
           key={key}
           label={label}
           value={organization[key]}
+          link={getFieldLink(key, organization[key])}
           onSave={(value) => handleUpdate({ [key]: value })}
         />
       ))}

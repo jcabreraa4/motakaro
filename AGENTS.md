@@ -45,7 +45,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Page of a list    | `ListSection` with `usePages`                                     |
 | Table or grid     | `DataTable` or `DataGrid`                                         |
 | Page of a record  | `RecordPage`, and `RecordSection` when it has details             |
-| Field of a record | `DetailField` when it is edited in the page, or `DetailRow`       |
+| Field of a record | `DetailField` or `DetailSelect` when it is edited, or `DetailRow` |
 | Note              | `RecordNote` in the page and `NoteField` in the sheet             |
 | Empty list        | `EmptyText`                                                       |
 | Create and update | `RecordSheet` with `MainFields`, `TextField`, `SelectField`, ...  |
@@ -58,6 +58,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 
 - Sheets only have fields to edit, in up to two groups with a separator between them: the main ones, which are name, note and starred, and the ones that only that record has. In `admins` the ones about the clients have their own view with `ClientsFields`, always complete: note, starred and visible. On mobile they take the whole width, without the starred of the team, which is also in the menu of the row, and with only the main fields of the second group, marked with `isMain` when there are many, since the rest are edited in the page of the record. Name and surname share a line. Changed fields have a red border.
 - The page of a record has its data on the left, always with the name first and the creation date last, then its actions, and on the right the note first, without a title, and its lists below.
+- What opens somewhere, like an email or a LinkedIn, has its `link` with `getFieldLink`, so it opens from the page.
 - Tables never scroll sideways. Each column that is not the name, the status or the actions appears when the table, not the screen, is wide enough, like `hidden @2xl:table-cell`, and long texts are cut with `truncate`.
 - Creating and editing a record is a sheet, and one action on a record that exists is a dialog. Dialogs have three kinds: the default one, for deleting and other simple actions, the medium one with `isMedium`, for what needs space, like booking a call, with the size of the dialogs of Clerk, and `MediaDialog` for images and videos. `ActionDialog` has a title, one sentence, its fields and one button as wide as the dialog with the text of the title. The ones with their own steps, like uploading files, use the `Dialog` of shadcn with the default size.
 - Toolbars are only for what is edited or viewed as a file. Other records use `RecordSection`.

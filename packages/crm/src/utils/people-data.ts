@@ -11,6 +11,15 @@ export const peopleStatuses: Option<Person['status']>[] = [
   { value: 'lost', label: 'Lost' }
 ];
 
+export const peopleSources: Option<NonNullable<Person['source']> | 'none'>[] = [
+  { value: 'none', label: 'None' },
+  { value: 'website', label: 'Website' },
+  { value: 'outbound', label: 'Outbound' },
+  { value: 'social', label: 'Social' },
+  { value: 'referral', label: 'Referral' },
+  { value: 'event', label: 'Event' }
+];
+
 // Main Ones on Mobile
 export const personFields = [
   { key: 'role', label: 'Role', placeholder: 'Head of Sales', isMain: true },
@@ -47,4 +56,21 @@ export function getPersonName({ name, surname }: Pick<Person, 'name' | 'surname'
 
 export function getPersonCompany({ companyId, company }: Person): CompanyOption | null {
   return companyId ? { _id: companyId, name: company ?? '' } : null;
+}
+
+// Whole Numbers in the Currency of the Organization
+export function formatValue(value?: number) {
+  return value === undefined ? '' : new Intl.NumberFormat('en-US').format(value);
+}
+
+// Null When Empty and Undefined When Wrong
+export function parseValue(text: string) {
+  if (!text.trim()) return null;
+  if (!/^[\d.,\s$€]*\d[\d.,\s$€]*$/.test(text)) return undefined;
+  return Number(
+    text
+      .replace(/[\s$€]/g, '')
+      .replace(/[.,]\d{1,2}$/, '')
+      .replace(/\D/g, '')
+  );
 }

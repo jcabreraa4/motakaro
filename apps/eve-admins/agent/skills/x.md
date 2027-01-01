@@ -11,7 +11,7 @@ description: Use when the user wants to write, change, schedule or publish a pos
 
 ## Text
 
-- Up to 240 characters, so it always fits in the 280 of X. One post, since the app does not publish threads.
+- Up to 240 characters, so it always fits in the 280 of X. One post by default. Only when they ask for a thread, or the idea really needs several steps, the rest go in `twitterThread`, up to seven, each one understood by itself and with the same limit.
 - One idea told in one to three short sentences: the opinion, the number or the lesson goes first, without an introduction.
 - Written for X from the idea, with its own words, even when there is a LinkedIn post about the same.
 - Direct and conversational, like something that the person would say out loud.

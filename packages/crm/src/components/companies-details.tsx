@@ -7,6 +7,7 @@ import { companyFields } from '@workspace/crm/utils/companies-data';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { DetailField } from '@workspace/ui/components/custom/detail-field';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
+import { getFieldLink } from '@workspace/ui/lib/field-link';
 
 export function CompaniesDetails({ company }: { company: Company }) {
   const updateCompany = useMutation(api.companies.update);
@@ -28,6 +29,7 @@ export function CompaniesDetails({ company }: { company: Company }) {
           key={key}
           label={label}
           value={company[key]}
+          link={getFieldLink(key, company[key])}
           onSave={(value) => handleUpdate({ [key]: value })}
         />
       ))}

@@ -11,13 +11,14 @@ interface SelectFieldProps<T extends string> {
   value: T;
   onValueChange: (value: T) => void;
   isChanged?: boolean; // Marks the Changes
+  className?: string;
 }
 
-export function SelectField<T extends string>({ label, options, value, onValueChange, isChanged }: SelectFieldProps<T>) {
+export function SelectField<T extends string>({ label, options, value, onValueChange, isChanged, className }: SelectFieldProps<T>) {
   const id = useId();
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn('flex flex-col gap-2', className)}>
       <Label htmlFor={id}>{label}</Label>
       <Select
         value={value}

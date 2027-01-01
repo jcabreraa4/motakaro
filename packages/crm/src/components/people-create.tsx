@@ -6,7 +6,7 @@ import { UploadIcon } from 'lucide-react';
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import { ImportDialog } from '@workspace/crm/components/import-dialog';
-import { PeopleFields, emptyPerson } from '@workspace/crm/components/people-fields';
+import { PeopleFields, emptyPerson, isPersonValid, toPersonData } from '@workspace/crm/components/people-fields';
 import { type CompanyOption, personColumns } from '@workspace/crm/utils/people-data';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 import { Button } from '@workspace/ui/components/button';
@@ -35,8 +35,8 @@ export function PeopleCreate({ organizationId, company, children }: PeopleCreate
         noun="Prospect"
         action="create"
         original={{ ...emptyPerson, company: company ?? null }}
-        isValid={(info) => !!info.name.trim()}
-        onSave={({ company, ...info }) => createPerson({ ...info, companyId: company?._id, organizationId })}
+        isValid={isPersonValid}
+        onSave={(info) => createPerson({ ...toPersonData(info), organizationId })}
         trigger={children}
         open={open}
         onOpenChange={setOpen}

@@ -15,6 +15,9 @@ const fields = z.object({
   email: z.string(),
   phone: z.string(),
   linkedin: z.string(),
+  source: z.enum(['website', 'outbound', 'social', 'referral', 'event']).nullable().describe('How they arrived, only when it is known'),
+  value: z.number().int().nonnegative().nullable().describe('What the sale is worth, without the currency'),
+  lostReason: z.string().describe('Why the sale was lost, only with the status lost'),
   companies: z.array(z.object({ id: recordId('companies'), role: z.string().optional().describe('Their job there') })).describe('Every company where they work, the main one first. It replaces the previous list, so keep the others. Create a company before when it does not exist'),
   note: z.string(),
   starred: z.boolean()
@@ -41,6 +44,9 @@ export const people = defineSection({
     email: person.email,
     phone: person.phone,
     linkedin: person.linkedin,
+    source: person.source,
+    value: person.value,
+    lostReason: person.lostReason,
     note: person.note || undefined,
     starred: person.starred
   }),

@@ -20,9 +20,10 @@ export const posts = defineSection({
     excerpt: post.content.slice(0, maxExcerpt),
     accounts: post.accounts.map(({ platform, name }) => `${name} (${platform})`)
   }),
-  read: async (_, { content, twitterContent, accounts, files, results }) => ({
+  read: async (_, { content, twitterContent, twitterThread, accounts, files, results }) => ({
     content,
     twitterContent,
+    twitterThread,
     accounts: accounts.map(({ _id, platform, name, status }) => ({ id: _id, platform, name, status, result: results.find(({ accountId }) => accountId === _id) })),
     files: files.map(({ _id, name, type }) => ({ id: _id, name, type }))
   })

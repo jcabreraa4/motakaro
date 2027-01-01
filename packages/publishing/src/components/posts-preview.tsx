@@ -11,7 +11,7 @@ import { Button } from '@workspace/ui/components/button';
 import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { cn } from '@workspace/ui/lib/utils';
 
-type PreviewPost = Pick<PostData, 'content' | 'twitterContent' | 'accounts' | 'files' | 'results'>; // Errors Only in Admins
+type PreviewPost = Pick<PostData, 'content' | 'twitterContent' | 'twitterThread' | 'accounts' | 'files' | 'results'>; // Errors Only in Admins
 
 const foldedLength = 210; // Approximate in LinkedIn
 
@@ -51,6 +51,7 @@ function PreviewFiles({ files, className }: { files: PreviewPost['files']; class
 interface PreviewProps {
   text: string;
   files: PreviewPost['files'];
+  thread: string[]; // Only in X
   account?: Account;
 }
 
@@ -107,36 +108,50 @@ function LinkedinPreview({ text, files, account }: PreviewProps) {
   );
 }
 
-function TwitterPreview({ text, files, account }: PreviewProps) {
+function TwitterPreview({ text, files, thread, account }: PreviewProps) {
+  const texts = [text, ...thread];
+
   return (
-    <div className="flex gap-3 px-4 py-3">
-      {account && (
-        <AccountsAvatar
-          account={account}
-          className="size-10"
-        />
-      )}
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div>
-          <p className="flex gap-1 text-sm">
-            <span className="truncate font-bold">{account?.name}</span>
-            <span className="shrink-0 text-muted-foreground">@{account?.username.replace(/^@/, '')} · now</span>
-          </p>
-          <p className={cn('text-sm leading-5 wrap-break-word whitespace-pre-wrap', !text && 'text-muted-foreground')}>{text || 'There is no text.'}</p>
+    <div className="px-4 py-3">
+      {texts.map((text, index) => (
+        <div
+          key={index}
+          className="flex gap-3"
+        >
+          <div className="flex shrink-0 flex-col items-center gap-1">
+            {account && (
+              <AccountsAvatar
+                account={account}
+                className="size-10"
+              />
+            )}
+            {index < texts.length - 1 && <div className="mb-1 w-0.5 flex-1 rounded-full bg-border" />}
+          </div>
+          <div className={cn('flex min-w-0 flex-1 flex-col gap-3', index < texts.length - 1 && 'pb-5')}>
+            <div>
+              <p className="flex gap-1 text-sm">
+                <span className="truncate font-bold">{account?.name}</span>
+                <span className="shrink-0 text-muted-foreground">@{account?.username.replace(/^@/, '')} · now</span>
+              </p>
+              <p className={cn('text-sm leading-5 wrap-break-word whitespace-pre-wrap', !text && 'text-muted-foreground')}>{text || 'There is no text.'}</p>
+            </div>
+            {index === 0 && (
+              <PreviewFiles
+                files={files}
+                className="rounded-2xl border"
+              />
+            )}
+            <div className="flex max-w-sm justify-between text-muted-foreground">
+              {twitterActions.map((Icon, index) => (
+                <Icon
+                  key={index}
+                  className="size-4"
+                />
+              ))}
+            </div>
+          </div>
         </div>
-        <PreviewFiles
-          files={files}
-          className="rounded-2xl border"
-        />
-        <div className="flex max-w-sm justify-between text-muted-foreground">
-          {twitterActions.map((Icon, index) => (
-            <Icon
-              key={index}
-              className="size-4"
-            />
-          ))}
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
@@ -155,6 +170,7 @@ function PostsCard({ post, account }: { post: PreviewPost; account?: Account }) 
         <Preview
           text={getPostText(post, account?.platform).trim()}
           files={post.files}
+          thread={post.twitterThread ?? []}
           account={account}
         />
         {account && (

@@ -3,50 +3,56 @@ import { useState } from 'react';
 import type { Account } from '@workspace/backend/schema';
 import { getLength, limits, postFormat } from '@workspace/publishing/utils/post-format';
 import { RichField } from '@workspace/tiptap/components/rich-field';
-import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 import { cn } from '@workspace/ui/lib/utils';
 
-interface PostsTextProps {
-  title: string;
+interface PostsFieldProps {
+  label: string;
   value?: string;
   placeholder: string;
   platform: Account['platform']; // Whose Limit Counts
   tools?: React.ReactNode;
+  action?: React.ReactNode; // After the Length
   children?: React.ReactNode; // Its Files
   onChange: (value: string) => void;
   onSave: (value: string) => void;
 }
 
 // Saves When Leaving
-export function PostsText({ title, value = '', placeholder, platform, tools, children, onChange, onSave }: PostsTextProps) {
-  const [text, setText] = useState(value);
+export function PostsField({ label, value = '', placeholder, platform, tools, action, children, onChange, onSave }: PostsFieldProps) {
+  const [draft, setDraft] = useState<string>();
 
-  const length = getLength(text, platform);
+  const length = getLength(draft ?? value, platform);
   const limit = limits[platform];
 
   function handleChange(text: string) {
-    setText(text);
+    setDraft(text);
     onChange(text);
   }
 
+  function handleSave(text: string) {
+    setDraft(undefined);
+    onSave(text);
+  }
+
   return (
-    <TitledSection title={title}>
-      <RichField
-        label={title}
-        value={value}
-        format={postFormat}
-        placeholder={placeholder}
-        onChange={handleChange}
-        onSave={onSave}
-        tools={tools}
-        action={
+    <RichField
+      label={label}
+      value={value}
+      format={postFormat}
+      placeholder={placeholder}
+      onChange={handleChange}
+      onSave={handleSave}
+      tools={tools}
+      action={
+        <div className="flex items-center">
           <span className={cn('px-2 text-sm text-muted-foreground tabular-nums', length > limit && 'text-destructive')}>
             {length} / {limit}
           </span>
-        }
-      >
-        {children}
-      </RichField>
-    </TitledSection>
+          {action}
+        </div>
+      }
+    >
+      {children}
+    </RichField>
   );
 }

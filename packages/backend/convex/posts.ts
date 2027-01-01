@@ -24,6 +24,7 @@ const datesRange = v.object({ from: v.number(), to: v.number() });
 const contentArgs = {
   content: v.optional(v.string()),
   twitterContent: v.optional(v.string()),
+  twitterThread: v.optional(v.array(v.string())),
   accountIds: v.optional(v.array(v.id('accounts'))),
   fileIds: v.optional(v.array(v.id('multimedia')))
 };
@@ -43,7 +44,7 @@ async function toPostData(ctx: QueryCtx, post: Post): Promise<PostData> {
 async function toClient(ctx: QueryCtx, post: Post) {
   const data = await toPostData(ctx, post);
   const results = data.results.map((result) => pickFields(result, ['accountId', 'published', 'url']));
-  return { ...pickFields(data, ['_id', '_creationTime', 'name', 'content', 'twitterContent', 'status', 'date', 'accounts', 'files', 'updated']), results };
+  return { ...pickFields(data, ['_id', '_creationTime', 'name', 'content', 'twitterContent', 'twitterThread', 'status', 'date', 'accounts', 'files', 'updated']), results };
 }
 
 export type ClientPost = Awaited<ReturnType<typeof toClient>>;
@@ -292,12 +293,20 @@ export const internalPrepare = internalQuery({
     if (!accounts.length) throw new ConvexError('No accounts selected.');
     if (accounts.some(({ status }) => status === 'disconnected')) throw new ConvexError('Account disconnected.');
 
+    // Obtain Options of X
+    const mediaItems = await Promise.all(post.fileIds.map(async (id) => toMediaItem(await ctx.db.get(id))));
+    const thread = (post.twitterThread ?? []).filter((content) => content.trim());
+    const options = {
+      ...(post.twitterContent ? { customContent: post.twitterContent } : {}),
+      ...(thread.length ? { platformOptions: { threadItems: [{ content: post.twitterContent || post.content, mediaItems }, ...thread.map((content) => ({ content }))] } } : {})
+    };
+
     // Return Post of Zernio
     return {
       externalId: post._id,
       content: post.content,
-      mediaItems: await Promise.all(post.fileIds.map(async (id) => toMediaItem(await ctx.db.get(id)))),
-      platforms: accounts.map(({ platform, zernioId }) => ({ platform, accountId: zernioId, ...(platform === 'twitter' && post.twitterContent ? { customContent: post.twitterContent } : {}) }))
+      mediaItems,
+      platforms: accounts.map(({ platform, zernioId }) => (platform === 'twitter' ? { platform, accountId: zernioId, ...options } : { platform, accountId: zernioId }))
     };
   }
 });

@@ -1,7 +1,7 @@
 import type { Id } from '@workspace/backend/_generated/dataModel';
 import type { Person } from '@workspace/backend/schema';
 import { CompaniesSelect } from '@workspace/crm/components/companies-select';
-import { type CompanyOption, peopleStatuses, personFields } from '@workspace/crm/utils/people-data';
+import { type CompanyOption, parseValue, peopleSources, peopleStatuses, personFields } from '@workspace/crm/utils/people-data';
 import { NoteField } from '@workspace/tiptap/components/note-field';
 import { SelectField } from '@workspace/ui/components/custom/select-field';
 import { SwitchField } from '@workspace/ui/components/custom/switch-field';
@@ -10,9 +10,18 @@ import { Label } from '@workspace/ui/components/label';
 import { Separator } from '@workspace/ui/components/separator';
 import { cn } from '@workspace/ui/lib/utils';
 
-export const emptyPerson = { name: '', surname: '', note: '', starred: false, status: 'new' as Person['status'], company: null as CompanyOption | null, role: '', email: '', phone: '', linkedin: '' };
+export const emptyPerson = { name: '', surname: '', note: '', starred: false, status: 'new' as Person['status'], company: null as CompanyOption | null, role: '', email: '', phone: '', linkedin: '', source: 'none' as (typeof peopleSources)[number]['value'], value: '', lostReason: '' };
 
 export type PersonInfo = typeof emptyPerson;
+
+export function isPersonValid({ name, value }: PersonInfo) {
+  return !!name.trim() && parseValue(value) !== undefined;
+}
+
+// For the Backend
+export function toPersonData({ company, source, value, ...info }: PersonInfo) {
+  return { ...info, companyId: company?._id, source: source === 'none' ? null : source, value: parseValue(value) };
+}
 
 const nameFields = [
   { key: 'name', label: 'Name', placeholder: 'John' },
@@ -63,6 +72,15 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
         onValueChange={(status) => setInfo({ ...info, status })}
         isChanged={info.status !== original.status}
       />
+      {info.status === 'lost' && (
+        <TextField
+          label="Reason"
+          placeholder="Too expensive"
+          value={info.lostReason}
+          onValueChange={(lostReason) => setInfo({ ...info, lostReason })}
+          isChanged={info.lostReason !== original.lostReason}
+        />
+      )}
       <div className="flex flex-col gap-2">
         <Label htmlFor="company">Company</Label>
         <CompaniesSelect
@@ -84,6 +102,22 @@ export function PeopleFields({ info, setInfo, original = info, organizationId }:
           className={cn(!isMain && 'hidden xl:flex')}
         />
       ))}
+      <SelectField
+        label="Source"
+        options={peopleSources}
+        value={info.source}
+        onValueChange={(source) => setInfo({ ...info, source })}
+        isChanged={info.source !== original.source}
+        className="hidden xl:flex"
+      />
+      <TextField
+        label="Value"
+        placeholder="5,000"
+        value={info.value}
+        onValueChange={(value) => setInfo({ ...info, value })}
+        isChanged={info.value !== original.value}
+        className="hidden xl:flex"
+      />
     </>
   );
 }

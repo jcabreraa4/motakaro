@@ -29,11 +29,12 @@ const required = ['name', 'surname', 'note']; // Others Accept Empty
 
 export function formatFields<Fields extends object>(fields: Fields) {
   const entries = Object.entries(fields).map(([name, value]) => {
+    if (value === null) return [name, undefined];
     if (typeof value !== 'string') return [name, value];
     const text = formats[name]?.(value.trim()) ?? value.trim();
     return [name, required.includes(name) ? text : text || undefined];
   });
-  return Object.fromEntries(entries) as Fields;
+  return Object.fromEntries(entries) as { [Name in keyof Fields]: Exclude<Fields[Name], null> };
 }
 
 interface UniqueFields {

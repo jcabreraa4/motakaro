@@ -14,10 +14,12 @@ const labels: Record<string, string> = {
   content: 'Text',
   fileIds: 'Files',
   linkedin: 'LinkedIn',
+  lostReason: 'Reason',
   organizationId: 'Organization',
   publishAt: 'Publish',
   start: 'Date',
-  twitterContent: 'Text for X'
+  twitterContent: 'Text for X',
+  twitterThread: 'Thread'
 };
 
 function capitalize(text: string) {
@@ -37,11 +39,12 @@ interface AgentsFieldsProps {
 // Fields to Save
 export function AgentsFields({ fields: { markdown, ...fields }, records: { names, fieldNames } }: AgentsFieldsProps) {
   function describe(field: string, value: unknown): string {
+    if (field === 'twitterThread') return (value as string[]).join('\n\n') || 'None';
     if (Array.isArray(value)) return value.map((item) => describe(field, item)).join(', ') || 'None';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
     if (value === null || value === '') return 'None';
     if (field === 'start' || field === 'publishAt') return format(new Date(String(value).replace(' ', 'T')), 'EEE, MMM dd · HH:mm');
-    if (field === 'status') return capitalize(String(value));
+    if (field === 'status' || field === 'source') return capitalize(String(value));
     return names[String(value)] ?? String(value);
   }
 

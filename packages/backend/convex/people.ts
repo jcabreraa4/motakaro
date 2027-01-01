@@ -4,7 +4,7 @@ import { internal } from './_generated/api';
 import type { Doc } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
 import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
-import { type Person, peopleCompanies, peopleStatus } from './schema';
+import { type Person, peopleCompanies, peopleSource, peopleStatus } from './schema';
 import { type EnrichContact, startEnrichment } from './services/fullenrich';
 import { findRepeated, formatFields, obtainCompany, verifyUnique } from './utils/crm';
 import { listCompanies, setCompanies, verifyCompanies } from './utils/jobs';
@@ -23,6 +23,9 @@ const fields = {
   email: v.optional(v.string()),
   phone: v.optional(v.string()),
   linkedin: v.optional(v.string()),
+  value: v.optional(v.union(v.number(), v.null())),
+  source: v.optional(v.union(peopleSource, v.null())),
+  lostReason: v.optional(v.string()),
   companies: v.optional(peopleCompanies) // All of Them
 };
 

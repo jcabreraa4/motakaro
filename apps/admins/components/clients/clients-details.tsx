@@ -7,6 +7,7 @@ import type { Client } from '@workspace/backend/schema';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 import { DetailField } from '@workspace/ui/components/custom/detail-field';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
+import { getFieldLink } from '@workspace/ui/lib/field-link';
 
 // Main Ones on Mobile
 export const clientFields = [
@@ -42,7 +43,10 @@ export function ClientsDetails({ client }: { client: Client }) {
         value={client.surname}
         onSave={(surname) => handleRename({ surname })}
       />
-      <DetailRow label="Email">
+      <DetailRow
+        label="Email"
+        link={getFieldLink('email', client.email)}
+      >
         <p className="truncate px-2">{client.email}</p>
       </DetailRow>
       {clientFields.map(({ key, label }) => (
@@ -50,6 +54,7 @@ export function ClientsDetails({ client }: { client: Client }) {
           key={key}
           label={label}
           value={client[key]}
+          link={getFieldLink(key, client[key])}
           onSave={(value) => handleUpdate({ [key]: value })}
         />
       ))}

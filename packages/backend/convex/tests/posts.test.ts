@@ -189,6 +189,26 @@ describe('Convex posts', () => {
     await expect(admin.action(api.posts.publish, { id })).rejects.toThrow('No accounts selected');
   });
 
+  test('publishes a thread only in X', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId, linkedin, twitter, fileId } = await seedPosts(t);
+    const admin = asAdmin(t);
+
+    // Publish Post
+    const id = await admin.mutation(api.posts.create, { name: 'Launch', note: '', content: 'Text', twitterThread: ['Second', ' ', 'Third'], accountIds: [linkedin, twitter], fileIds: [fileId], starred: false, clientVisible: false, organizationId });
+    await admin.action(api.posts.publish, { id });
+    await runScheduled(t);
+
+    // Verify Platforms
+    const mediaItems = [expect.objectContaining({ title: 'Photo' })];
+    expect(sent('POST /posts')).toMatchObject([{ content: 'Text', mediaItems }]);
+    expect((sent('POST /posts')[0] as { platforms: object[] }).platforms).toEqual([
+      { platform: 'linkedin', accountId: 'linkedin_a' },
+      { platform: 'twitter', accountId: 'twitter_a', platformOptions: { threadItems: [{ content: 'Text', mediaItems }, { content: 'Second' }, { content: 'Third' }] } }
+    ]);
+  });
+
   test('forgets the failure of an account that was changed for another', async () => {
     // Create Backend
     const t = createTestBackend();

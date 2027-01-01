@@ -26,6 +26,7 @@ export const invoicesCurrency = v.union(v.literal('usd'), v.literal('eur'));
 
 // People
 export const peopleStatus = v.union(v.literal('new'), v.literal('contacted'), v.literal('interested'), v.literal('meeting'), v.literal('won'), v.literal('lost'));
+export const peopleSource = v.union(v.literal('website'), v.literal('outbound'), v.literal('social'), v.literal('referral'), v.literal('event'));
 
 // Messages
 export const messagesRole = v.union(v.literal('user'), v.literal('assistant'));
@@ -400,6 +401,9 @@ export default defineSchema({
     email: v.optional(v.string()),
     phone: v.optional(v.string()),
     linkedin: v.optional(v.string()),
+    value: v.optional(v.number()), // Expected from the Sale
+    source: v.optional(peopleSource), // How They Arrived
+    lostReason: v.optional(v.string()),
     enrichment: v.optional(peopleEnrichment), // The Last One
 
     // Derived Columns
@@ -514,6 +518,7 @@ export default defineSchema({
     // Additional Columns
     date: v.optional(v.number()), // Publication Date
     twitterContent: v.optional(v.string()), // Shorter Text for X
+    twitterThread: v.optional(v.array(v.string())), // Posts After the First One
 
     // Derived Columns
     words: v.optional(v.string()),

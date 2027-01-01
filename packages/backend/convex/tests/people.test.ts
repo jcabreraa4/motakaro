@@ -79,6 +79,19 @@ describe('Convex people and companies', () => {
     expect(await getStages()).toEqual([]);
   });
 
+  test('saves and clears what the sale needs', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { own } = await seedPeople(t);
+    const admin = asAdmin(t);
+
+    // Update Person
+    await admin.mutation(api.people.update, { id: own.person, value: 5000, source: 'referral', lostReason: ' Price ' });
+    await expect(admin.query(api.people.get, { id: own.person })).resolves.toMatchObject({ value: 5000, source: 'referral', lostReason: 'Price' });
+    await admin.mutation(api.people.update, { id: own.person, value: null, source: null, lostReason: '' });
+    await expect(admin.query(api.people.get, { id: own.person })).resolves.toSatisfy((person) => !('value' in person) && !('source' in person) && !('lostReason' in person));
+  });
+
   test('never repeats a person or a company in the same organization', async () => {
     // Create Backend
     const t = createTestBackend();

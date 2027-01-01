@@ -7,13 +7,15 @@ import { api } from '@workspace/backend/_generated/api';
 import type { PostData } from '@workspace/backend/schema';
 import { PostsPreview } from '@workspace/publishing/components/posts-preview';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
+import { TitledSection } from '@workspace/ui/components/custom/titled-section';
 
 import { PostsAccounts } from '@/components/posts/posts-accounts';
 import { PostsAttach } from '@/components/posts/posts-attach';
+import { PostsField } from '@/components/posts/posts-field';
 import { PostsFiles } from '@/components/posts/posts-files';
-import { PostsText } from '@/components/posts/posts-text';
+import { PostsThread } from '@/components/posts/posts-thread';
 
-type PostContent = Partial<Pick<PostData, 'content' | 'twitterContent' | 'accountIds' | 'fileIds'>>;
+type PostContent = Partial<Pick<PostData, 'content' | 'twitterContent' | 'twitterThread' | 'accountIds' | 'fileIds'>>;
 
 // Preview While Writing
 export function PostsEditor({ post }: { post: PostData }) {
@@ -23,12 +25,14 @@ export function PostsEditor({ post }: { post: PostData }) {
     if (current) store.setQuery(api.posts.get, { id }, { ...current, ...content });
   });
 
-  const [draft, setDraft] = useState<Pick<PostContent, 'content' | 'twitterContent'>>({});
+  const [draft, setDraft] = useState<Pick<PostContent, 'content' | 'twitterContent' | 'twitterThread'>>({});
 
   const platforms = post.accounts.map(({ platform }) => platform);
+  const hasTwitter = platforms.includes('twitter');
   const isOnlyTwitter = platforms.length !== 0 && platforms.every((platform) => platform === 'twitter');
 
   function handleUpdate(content: PostContent) {
+    setDraft({});
     updatePost({ id: post._id, ...content })
       .then(() => post.status === 'scheduled' && toast.info('Schedule it again.')) // Changes Return to Draft
       .catch(showConvexError);
@@ -41,33 +45,44 @@ export function PostsEditor({ post }: { post: PostData }) {
           post={post}
           onUpdate={(accountIds) => handleUpdate({ accountIds })}
         />
-        <PostsText
-          title="Text"
-          value={post.content}
-          placeholder="Write a post..."
-          platform={isOnlyTwitter ? 'twitter' : 'linkedin'}
-          onChange={(content) => setDraft({ ...draft, content })}
-          onSave={(content) => handleUpdate({ content })}
-          tools={
-            <PostsAttach
+        <TitledSection title="Text">
+          <PostsField
+            label="Text"
+            value={post.content}
+            placeholder="Write a post..."
+            platform={isOnlyTwitter ? 'twitter' : 'linkedin'}
+            onChange={(content) => setDraft({ ...draft, content })}
+            onSave={(content) => handleUpdate({ content })}
+            tools={
+              <PostsAttach
+                post={post}
+                onUpdate={(fileIds) => handleUpdate({ fileIds })}
+              />
+            }
+          >
+            <PostsFiles
               post={post}
               onUpdate={(fileIds) => handleUpdate({ fileIds })}
             />
-          }
-        >
-          <PostsFiles
-            post={post}
-            onUpdate={(fileIds) => handleUpdate({ fileIds })}
-          />
-        </PostsText>
-        {(post.twitterContent || (platforms.includes('twitter') && !isOnlyTwitter)) && (
-          <PostsText
-            title="Text for X"
-            value={post.twitterContent}
-            placeholder="Same as Text"
-            platform="twitter"
-            onChange={(twitterContent) => setDraft({ ...draft, twitterContent })}
-            onSave={(twitterContent) => handleUpdate({ twitterContent })}
+          </PostsField>
+        </TitledSection>
+        {(post.twitterContent || (hasTwitter && !isOnlyTwitter)) && (
+          <TitledSection title="Text for X">
+            <PostsField
+              label="Text for X"
+              value={post.twitterContent}
+              placeholder="Same as Text"
+              platform="twitter"
+              onChange={(twitterContent) => setDraft({ ...draft, twitterContent })}
+              onSave={(twitterContent) => handleUpdate({ twitterContent })}
+            />
+          </TitledSection>
+        )}
+        {(hasTwitter || !!post.twitterThread?.length) && (
+          <PostsThread
+            thread={post.twitterThread ?? []}
+            onChange={(twitterThread) => setDraft({ ...draft, twitterThread })}
+            onSave={(twitterThread) => handleUpdate({ twitterThread })}
           />
         )}
       </div>

@@ -15,6 +15,7 @@ const fields = z.object({
   name: z.string().describe('Only for the app, it is not published'),
   content: z.string().describe('Plain text without markdown, up to 3000 characters in LinkedIn and 280 in X'),
   twitterContent: z.string().describe('Shorter text only for X, when content does not fit'),
+  twitterThread: z.array(z.string()).describe('Only for a thread in X: the posts after the first one, in order, up to 280 characters each. The first one is the text above'),
   accountIds: z.array(recordId('accounts')).describe('Where it is published, only accounts of the same organization'),
   fileIds: z.array(recordId('multimedia')).describe('Images, a video or a PDF, in their order'),
   note: z.string().describe('Internal, the client does not see it'),
@@ -57,8 +58,8 @@ export const posts = defineSection({
     },
     async run({ convex, timeZone, session }, post, { publishAt, ...data }) {
       // Check Text
-      const { content, twitterContent } = { ...post, ...data };
-      if (publishAt && !hasRead({ session }, [content, twitterContent ?? ''])) throw new Error(unreadReason);
+      const { content, twitterContent = '', twitterThread = [] } = { ...post, ...data };
+      if (publishAt && !hasRead({ session }, [content, twitterContent, ...twitterThread])) throw new Error(unreadReason);
 
       // Check Date
       const date = publishAt && publishAt !== 'now' ? parseDate(publishAt, timeZone) : undefined;

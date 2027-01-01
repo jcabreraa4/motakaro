@@ -125,7 +125,7 @@ async function saveProspect(ctx: MutationCtx, guest: string, address = '') {
 
   // Create Prospect
   const [name, ...surname] = guest.trim().split(/\s+/);
-  await ctx.db.insert('people', { name: name || email.split('@')[0]!, surname: surname.join(' '), email, note: '', status: 'meeting', starred: false, updated: Date.now() });
+  await ctx.db.insert('people', { name: name || email.split('@')[0]!, surname: surname.join(' '), email, note: '', status: 'meeting', source: 'website', starred: false, updated: Date.now() });
 }
 
 export const browse = adminQuery({

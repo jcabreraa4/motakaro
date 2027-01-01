@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { StarIcon } from 'lucide-react';
 
 import { CornerIcon } from '@workspace/ui/components/custom/corner-icon';
+import { formatAgo } from '@workspace/ui/lib/format-ago';
 
 export interface TableRecord {
   _id: string;
@@ -28,12 +29,12 @@ interface NameOptions<T> {
 
 // Shared by Every Table
 function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper<TableFeatures, T>) {
-  const date = (id: '_creationTime' | 'updated', header: string, className: string) =>
+  const date = (id: '_creationTime' | 'updated', header: string, className: string, toText: (date: number) => string) =>
     accessor((record) => record[id], {
       id,
       header,
       meta: { className },
-      cell: ({ getValue }) => <span className="text-muted-foreground">{format(getValue()!, 'MMM dd, yyyy')}</span>
+      cell: ({ getValue }) => <span className="text-muted-foreground">{toText(getValue()!)}</span>
     });
 
   return {
@@ -59,8 +60,8 @@ function createHelper<T extends TableRecord>({ accessor, display }: ColumnHelper
           </div>
         )
       }),
-    created: () => date('_creationTime', 'Created', 'hidden @5xl:table-cell'),
-    updated: () => date('updated', 'Updated', 'hidden @4xl:table-cell'),
+    created: () => date('_creationTime', 'Created', 'hidden @5xl:table-cell', (date) => format(date, 'MMM dd, yyyy')),
+    updated: () => date('updated', 'Updated', 'hidden @4xl:table-cell', formatAgo),
     actions: (renderMenu: (record: T, onOpen: () => void) => React.ReactNode) =>
       display({
         id: 'actions',

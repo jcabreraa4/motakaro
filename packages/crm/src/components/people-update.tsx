@@ -2,8 +2,8 @@ import { useMutation } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Person } from '@workspace/backend/schema';
-import { PeopleFields, type PersonInfo } from '@workspace/crm/components/people-fields';
-import { getPersonCompany } from '@workspace/crm/utils/people-data';
+import { PeopleFields, type PersonInfo, isPersonValid, toPersonData } from '@workspace/crm/components/people-fields';
+import { formatValue, getPersonCompany } from '@workspace/crm/utils/people-data';
 import { RecordSheet } from '@workspace/layout/components/record-sheet';
 
 export function PeopleUpdate({ person, children }: { person: Person; children: React.ReactNode }) {
@@ -19,7 +19,10 @@ export function PeopleUpdate({ person, children }: { person: Person; children: R
     role: person.role ?? '',
     email: person.email ?? '',
     phone: person.phone ?? '',
-    linkedin: person.linkedin ?? ''
+    linkedin: person.linkedin ?? '',
+    source: person.source ?? 'none',
+    value: formatValue(person.value),
+    lostReason: person.lostReason ?? ''
   };
 
   return (
@@ -27,8 +30,8 @@ export function PeopleUpdate({ person, children }: { person: Person; children: R
       noun="Prospect"
       action="update"
       original={original}
-      isValid={(info) => !!info.name.trim()}
-      onSave={({ company, ...info }) => updatePerson({ id: person._id, ...info, companyId: company?._id ?? null })}
+      isValid={isPersonValid}
+      onSave={(info) => updatePerson({ id: person._id, ...toPersonData(info), companyId: info.company?._id ?? null })}
       trigger={children}
     >
       {(info, setInfo) => (
