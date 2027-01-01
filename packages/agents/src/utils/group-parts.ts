@@ -16,7 +16,7 @@ export function openRequest(part: EveMessagePart) {
 
 // Media Is an Answer
 export function isMedia(part: EveMessagePart) {
-  if (part.type !== 'tool' || !['generate_image', 'generate_video', 'generate_audio', 'generate_music'].includes(part.name)) return false;
+  if (part.type !== 'tool' || !['generate_image', 'generate_video', 'create_video', 'generate_audio', 'generate_music'].includes(part.name)) return false;
   return part.state === 'completed' && 'id' in (part.output as object); // Missing When Interrupted
 }
 
@@ -26,9 +26,9 @@ export function isAnalytics(part: EveMessagePart) {
 }
 
 // Still Working
-export function isActive(part?: EveMessagePart) {
-  if (part?.type === 'tool') return !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state);
-  return part?.type === 'reasoning' && part.state === 'streaming';
+export function isActive(part: EveMessagePart) {
+  if (part.type === 'tool') return !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state);
+  return part.type === 'reasoning' && part.state === 'streaming';
 }
 
 function isHidden(part: EveMessagePart) {

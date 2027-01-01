@@ -27,7 +27,7 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
 
   const { input, output } = part as unknown as GeneratedMedia;
   const isImage = part.name === 'generate_image';
-  const isVideo = part.name === 'generate_video';
+  const isVideo = ['generate_video', 'create_video'].includes(part.name);
   const isAudio = !isImage && !isVideo; // Voices and Music
   const url = `/api/multimedia/${output.id}`;
   const style = { aspectRatio: input.ratio?.replace(':', '/') };

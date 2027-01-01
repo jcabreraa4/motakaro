@@ -20,6 +20,7 @@
 @source '../../../render/src/**/*.{ts,tsx}'; /* packages/render */
 @source '../../../tasks/src/**/*.{ts,tsx}'; /* packages/tasks */
 @source '../../../tiptap/src/**/*.{ts,tsx}'; /* packages/tiptap */
+@source '../../../videos/src/**/*.{ts,tsx}'; /* packages/videos */
 @source '../**/*.{ts,tsx}'; /* packages/ui */
 
 /* Tailwind Theme */

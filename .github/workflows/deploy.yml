@@ -64,6 +64,19 @@ jobs:
       - name: Package Dependencies
         run: bun install --frozen-lockfile
 
+      # Only the Agent Creates Videos
+      - name: Install Node 26
+        if: matrix.app == 'eve-admins'
+        uses: actions/setup-node@v6
+        with:
+          node-version: 26
+
+      - name: Prepare Videos
+        if: matrix.app == 'eve-admins'
+        run: bun run --filter eve-admins videos
+        env:
+          NODE_ENV: production
+
       - name: Pull Env Variables
         run: bunx vercel pull --yes --environment=production --token=$VERCEL_TOKEN
 

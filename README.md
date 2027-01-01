@@ -43,6 +43,7 @@ Motakaro is a B2B agency that creates content and ads, detects who is ready to b
 - **Clerk**: users, organizations and billing.
 - **Eve + OpenRouter**: the agents and the models they use.
 - **Trigger.dev**: work that is too long for Convex, like saving a recording.
+- **Remotion + Vercel Sandbox**: videos made with code, created in a machine that exists only for a minute.
 - **Cloudflare R2**: files.
 - **Sentry**: errors and performance.
 
@@ -63,6 +64,7 @@ packages/
   ui             # components and styles without a topic
   layout         # pieces of the pages of both apps
   records        # tools of the agents
+  videos         # scenes of the videos that the agent creates
   ...            # one package per topic: meetings, documents, crm, publishing...
 ```
 

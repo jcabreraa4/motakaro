@@ -3,13 +3,13 @@ import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigg
 
 interface AgentsStepsProps {
   isRunning: boolean;
-  isWaiting: boolean; // Between Two Steps
+  current: number; // None Between Two Steps
   children: React.ReactNode[];
 }
 
 // Current Before All
-export function AgentsSteps({ isRunning, isWaiting, children }: AgentsStepsProps) {
-  if (isRunning && isWaiting) {
+export function AgentsSteps({ isRunning, current, children }: AgentsStepsProps) {
+  if (isRunning && current === -1) {
     return (
       <AgentsLine
         title="Thinking"
@@ -18,7 +18,8 @@ export function AgentsSteps({ isRunning, isWaiting, children }: AgentsStepsProps
     );
   }
 
-  if (isRunning || children.length === 1) return <Trace>{children.at(-1)}</Trace>;
+  if (isRunning) return <Trace>{children[current]}</Trace>;
+  if (children.length === 1) return <Trace>{children}</Trace>;
 
   return (
     <Trace>

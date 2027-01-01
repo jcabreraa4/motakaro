@@ -10,6 +10,9 @@
       ],
       "@workspace/records/*": [
         "../../packages/records/src/*"
+      ],
+      "@workspace/videos/*": [
+        "../../packages/videos/src/*"
       ]
     }
   },

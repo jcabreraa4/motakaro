@@ -37,7 +37,7 @@ function AgentsPart({ agent, part, isStreaming, records, onSave }: AgentsPartPro
         interaction={request}
         preview={
           part.type === 'tool' &&
-          hasPreview(part) && (
+          hasPreview(part, records) && (
             <AgentsPreview
               part={part}
               records={records}
@@ -181,7 +181,7 @@ function AgentMessage({ agent, message, author, records, onSave, onSpeak, onBran
               <AgentsSteps
                 key={index}
                 isRunning={isStreaming && index === groups.length - 1}
-                isWaiting={!isActive(group.parts.at(-1))}
+                current={group.parts.map(isActive).lastIndexOf(true)}
               >
                 {parts}
               </AgentsSteps>

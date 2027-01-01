@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   typedRoutes: true,
-  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/crm', '@workspace/documents', '@workspace/layout', '@workspace/meetings', '@workspace/multimedia', '@workspace/notifications', '@workspace/overview', '@workspace/pdf', '@workspace/publishing', '@workspace/render', '@workspace/sentry', '@workspace/tasks', '@workspace/tiptap', '@workspace/ui'],
+  transpilePackages: ['@workspace/agents', '@workspace/auth', '@workspace/branding', '@workspace/crm', '@workspace/documents', '@workspace/layout', '@workspace/meetings', '@workspace/multimedia', '@workspace/notifications', '@workspace/overview', '@workspace/pdf', '@workspace/publishing', '@workspace/render', '@workspace/sentry', '@workspace/tasks', '@workspace/tiptap', '@workspace/ui', '@workspace/videos'],
   allowedDevOrigins: ['*.cabrerajorge.com'],
   redirects: async () => [{ source: '/:slug/people/:path*', destination: '/:slug/prospects/:path*', permanent: true }], // Older Links
   images: {

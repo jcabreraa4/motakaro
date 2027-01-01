@@ -35,6 +35,9 @@ interface AgentsPreviewProps {
 
 // Shows the Real Record
 export function AgentsPreview({ part, records }: AgentsPreviewProps) {
+  const ToolPreview = records.toolPreviews?.[part.name];
+  if (ToolPreview) return <ToolPreview input={part.input} />;
+
   if (part.name === 'send_email') {
     const { to, subject, text, files } = part.input as EmailInput;
 

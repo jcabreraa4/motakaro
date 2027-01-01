@@ -1,3 +1,5 @@
+import dynamic from 'next/dynamic';
+
 import { useQuery } from 'convex/react';
 
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
@@ -30,6 +32,9 @@ import { ResourcesRecord } from '@/components/resources/resources-record';
 import { TasksRecord } from '@/components/tasks/tasks-record';
 import { useOrganizations } from '@/hooks/use-organizations';
 
+// Loaded When a Video Is Asked
+const VideosApproval = dynamic(() => import('@/components/videos/videos-approval').then(({ VideosApproval }) => VideosApproval), { ssr: false });
+
 const sections = {
   meetings: MeetingsRecord,
   tasks: TasksRecord,
@@ -55,5 +60,5 @@ export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
 
   const adminNames = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
   const organizationNames = (organizations ?? []).map(({ _id, name }) => [_id, name]);
-  return { sections, previews: { posts: PostsApproval }, Analytics: AnalyticsRecord, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, personId: PeopleName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
+  return { sections, previews: { posts: PostsApproval }, toolPreviews: { create_video: VideosApproval }, Analytics: AnalyticsRecord, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, personId: PeopleName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
 }

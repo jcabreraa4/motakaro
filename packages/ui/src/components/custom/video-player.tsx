@@ -4,11 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import { MaximizeIcon, MinimizeIcon, PauseIcon, PictureInPicture2Icon, PlayIcon, Volume2Icon, VolumeXIcon } from 'lucide-react';
 
-import { Button } from '@workspace/ui/components/button';
-import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
+import { PlayerBar, PlayerButton, PlayerStart, PlayerTime } from '@workspace/ui/components/custom/player-controls';
 import { Slider } from '@workspace/ui/components/slider';
-import { Spinner } from '@workspace/ui/components/spinner';
-import { formatTime } from '@workspace/ui/lib/format-time';
 import { cn } from '@workspace/ui/lib/utils';
 
 const speeds = [1, 1.25, 1.5, 2];
@@ -16,30 +13,6 @@ const hideDelay = 2500; // Without Moving the Mouse
 const skipSeconds = 5;
 
 type VideoRef = React.RefObject<HTMLVideoElement | null>;
-
-interface PlayerButtonProps {
-  label: string;
-  className?: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}
-
-function PlayerButton({ label, className, onClick, children }: PlayerButtonProps) {
-  return (
-    <TextTooltip text={label}>
-      <Button
-        type="button"
-        size="icon-sm"
-        variant="ghost"
-        aria-label={label}
-        className={className}
-        onClick={onClick}
-      >
-        {children}
-      </Button>
-    </TextTooltip>
-  );
-}
 
 // Renders Alone While Playing
 function PlayerProgress({ videoRef, isPlaying, duration }: { videoRef: VideoRef; isPlaying: boolean; duration: number }) {
@@ -68,22 +41,11 @@ function PlayerProgress({ videoRef, isPlaying, duration }: { videoRef: VideoRef;
   }
 
   return (
-    <>
-      <Slider
-        aria-label="Time"
-        min={0}
-        max={duration || 1}
-        step={0.1}
-        value={[time]}
-        disabled={!duration}
-        className="min-w-0 flex-1 cursor-pointer"
-        onValueChange={([time]) => handleSeek(time!)}
-      />
-      <span className="px-1 text-xs text-muted-foreground tabular-nums">
-        {formatTime(time)}
-        <span className="hidden @sm:inline"> / {formatTime(duration)}</span>
-      </span>
-    </>
+    <PlayerTime
+      time={time}
+      duration={duration}
+      onSeek={handleSeek}
+    />
   );
 }
 
@@ -242,63 +204,60 @@ export function VideoPlayer({ ref, name, className, videoClassName, style, ...pr
           setIsMuted(e.currentTarget.muted);
         }}
       />
-      {(!hasStarted || (isWaiting && isPlaying)) && <div className="pointer-events-none absolute inset-0 m-auto flex size-12 items-center justify-center rounded-full border bg-background/85 shadow-sm backdrop-blur-md print:hidden">{hasStarted ? <Spinner /> : <PlayIcon className="size-5 translate-x-px fill-current" />}</div>}
-      <div className="@container pointer-events-none absolute inset-x-0 bottom-0 print:hidden">
-        <div
-          data-slot="video-controls"
-          className={cn('pointer-events-auto m-2 flex items-center gap-1 rounded-lg border bg-background/85 p-1 shadow-sm backdrop-blur-md transition-opacity @md:m-3', !isVisible && 'pointer-events-none opacity-0')}
-          onPointerDown={handleShow}
+      {(!hasStarted || (isWaiting && isPlaying)) && <PlayerStart isLoading={hasStarted} />}
+      <PlayerBar
+        isVisible={isVisible}
+        onPointerDown={handleShow}
+      >
+        <PlayerButton
+          label={isPlaying ? 'Pause' : 'Play'}
+          onClick={handlePlay}
         >
+          {isPlaying ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
+        </PlayerButton>
+        <PlayerProgress
+          videoRef={videoRef}
+          isPlaying={isPlaying}
+          duration={duration}
+        />
+        <PlayerButton
+          label={isMuted ? 'Unmute' : 'Mute'}
+          onClick={handleMute}
+        >
+          {isMuted ? <VolumeXIcon /> : <Volume2Icon />}
+        </PlayerButton>
+        <Slider
+          aria-label="Volume"
+          min={0}
+          max={1}
+          step={0.05}
+          value={[isMuted ? 0 : volume]}
+          className="mr-2 hidden w-16 cursor-pointer @lg:flex"
+          onValueChange={([volume]) => handleVolume(volume!)}
+        />
+        <PlayerButton
+          label="Speed"
+          className="hidden w-11 text-xs tabular-nums @md:inline-flex"
+          onClick={handleSpeed}
+        >
+          {speed}x
+        </PlayerButton>
+        {canFloat && (
           <PlayerButton
-            label={isPlaying ? 'Pause' : 'Play'}
-            onClick={handlePlay}
+            label="Float"
+            className="hidden @md:inline-flex"
+            onClick={handleFloat}
           >
-            {isPlaying ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
+            <PictureInPicture2Icon />
           </PlayerButton>
-          <PlayerProgress
-            videoRef={videoRef}
-            isPlaying={isPlaying}
-            duration={duration}
-          />
-          <PlayerButton
-            label={isMuted ? 'Unmute' : 'Mute'}
-            onClick={handleMute}
-          >
-            {isMuted ? <VolumeXIcon /> : <Volume2Icon />}
-          </PlayerButton>
-          <Slider
-            aria-label="Volume"
-            min={0}
-            max={1}
-            step={0.05}
-            value={[isMuted ? 0 : volume]}
-            className="mr-2 hidden w-16 cursor-pointer @lg:flex"
-            onValueChange={([volume]) => handleVolume(volume!)}
-          />
-          <PlayerButton
-            label="Speed"
-            className="hidden w-11 text-xs tabular-nums @md:inline-flex"
-            onClick={handleSpeed}
-          >
-            {speed}x
-          </PlayerButton>
-          {canFloat && (
-            <PlayerButton
-              label="Float"
-              className="hidden @md:inline-flex"
-              onClick={handleFloat}
-            >
-              <PictureInPicture2Icon />
-            </PlayerButton>
-          )}
-          <PlayerButton
-            label={isFullscreen ? 'Exit' : 'Fullscreen'}
-            onClick={handleFullscreen}
-          >
-            {isFullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
-          </PlayerButton>
-        </div>
-      </div>
+        )}
+        <PlayerButton
+          label={isFullscreen ? 'Exit' : 'Fullscreen'}
+          onClick={handleFullscreen}
+        >
+          {isFullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
+        </PlayerButton>
+      </PlayerBar>
     </div>
   );
 }

@@ -1,0 +1,41 @@
+{
+  "name": "@workspace/videos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\" --ignore-path ../../.prettierignore",
+    "typecheck": "bun check --no-script",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@remotion/google-fonts": "catalog:",
+    "@remotion/media": "catalog:",
+    "@remotion/player": "catalog:",
+    "@remotion/vercel": "catalog:",
+    "@vercel/sandbox": "catalog:",
+    "@workspace/ui": "workspace:*",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "remotion": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@workspace/eslint": "workspace:*",
+    "@workspace/typescript": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx"
+    ]
+  }
+}
