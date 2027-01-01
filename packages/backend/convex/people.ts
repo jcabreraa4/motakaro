@@ -3,7 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import { internal } from './_generated/api';
 import type { Doc } from './_generated/dataModel';
 import type { QueryCtx } from './_generated/server';
-import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
+import { adminAction, adminQuery, internalMutation, sharedMutation, sharedQuery } from './functions';
 import { type Person, peopleCompanies, peopleSource, peopleStatus } from './schema';
 import { type EnrichContact, startEnrichment } from './services/fullenrich';
 import { findNamesake, findRepeated, formatFields, obtainCompany, verifyUnique } from './utils/crm';
@@ -64,6 +64,24 @@ export const browse = sharedQuery({
 
     // Return People
     return await mapPage({ ...result, page: [...page, ...matches] }, (person) => toPerson(ctx, person));
+  }
+});
+
+export const list = adminQuery({
+  args: {
+    emails: v.array(v.string())
+  },
+  handler: async (ctx, args) => {
+    // Return Prospects of Motakaro
+    const people = await Promise.all(
+      args.emails.map((email) =>
+        ctx.db
+          .query('people')
+          .withIndex('by_organizationId_email', (q) => q.eq('organizationId', undefined).eq('email', email.toLowerCase()))
+          .first()
+      )
+    );
+    return people.filter((person) => person !== null);
   }
 });
 

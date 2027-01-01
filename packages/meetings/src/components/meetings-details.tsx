@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { MeetingsStatus } from '@workspace/meetings/components/meetings-status';
 import type { MeetingData } from '@workspace/meetings/utils/meetings-data';
 import { DetailRow } from '@workspace/ui/components/custom/detail-row';
+import { getFieldLink } from '@workspace/ui/lib/field-link';
 
 export function MeetingsDetails({ meeting }: { meeting: MeetingData }) {
   const reason = meeting.cancellation || meeting.rejection || meeting.rescheduling;
@@ -26,7 +27,10 @@ export function MeetingsDetails({ meeting }: { meeting: MeetingData }) {
         <p className="truncate px-2">{meeting.organizer}</p>
       </DetailRow>
       {meeting.website && (
-        <DetailRow label="Website">
+        <DetailRow
+          label="Website"
+          link={getFieldLink('website', meeting.website)}
+        >
           <p className="truncate px-2">{meeting.website}</p>
         </DetailRow>
       )}

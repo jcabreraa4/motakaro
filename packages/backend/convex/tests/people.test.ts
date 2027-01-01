@@ -45,6 +45,8 @@ describe('Convex people and companies', () => {
     await client.mutation(api.people.remove, { id });
 
     // Verify Others
+    await expect(client.query(api.people.list, { emails: ['ana@acme.com'] })).rejects.toThrow('Unauthorized');
+    await expect(asAdmin(t).query(api.people.list, { emails: ['Ana@Acme.com', 'leo@acme.com'] })).resolves.toMatchObject([{ _id: internal.person }]);
     for (const { person, company } of [foreign, internal]) {
       expect(await people({ companyId: company })).toEqual([]);
       expect(await people({ search: person })).toEqual([]);

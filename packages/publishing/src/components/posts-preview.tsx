@@ -81,7 +81,7 @@ function LinkedinPreview({ text, files, account }: PreviewProps) {
         </div>
       </div>
       <p className={cn('px-4 py-3 text-sm leading-5 wrap-break-word whitespace-pre-wrap', !text && 'text-muted-foreground')}>
-        {isFolded ? `${folded.trimEnd()}… ` : text || 'There is no text.'}
+        {isFolded ? `${folded.trimEnd()} …` : text || 'There is no text.'}
         {isFolded && (
           <button
             type="button"
