@@ -45,12 +45,14 @@ interface RichFieldProps {
   onChange?: (value: string) => void;
   onSave?: (value: string) => void; // When Leaving
   disabled?: boolean;
+  tools?: React.ReactNode; // After the Buttons
   action?: React.ReactNode; // End of the Toolbar
+  children?: React.ReactNode; // Below the Text
   className?: string;
 }
 
 // Small Editor with the Basics
-export function RichField({ label, value, placeholder, format, onChange, onSave, disabled = false, action, className }: RichFieldProps) {
+export function RichField({ label, value, placeholder, format, onChange, onSave, disabled = false, tools, action, children, className }: RichFieldProps) {
   const editor = useEditor({
     immediatelyRender: false,
     extensions: format.extensions,
@@ -81,7 +83,10 @@ export function RichField({ label, value, placeholder, format, onChange, onSave,
   return (
     <div className={cn('flex flex-col rounded-md border text-base shadow-xs transition-colors has-[.ProseMirror-focused]:border-ring has-[.ProseMirror-focused]:ring-3 has-[.ProseMirror-focused]:ring-ring/50 md:text-sm dark:bg-input/30', disabled && 'opacity-50', className)}>
       <div className="flex h-9 items-center justify-between gap-2 border-b px-1">
-        {editor && <RichToolbar editor={editor} />}
+        <div className="flex items-center gap-0.5">
+          {editor && <RichToolbar editor={editor} />}
+          {tools}
+        </div>
         {action}
       </div>
       <div
@@ -94,6 +99,7 @@ export function RichField({ label, value, placeholder, format, onChange, onSave,
           className="h-full"
         />
       </div>
+      {children}
     </div>
   );
 }

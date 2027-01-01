@@ -11,12 +11,14 @@ interface PostsTextProps {
   value?: string;
   placeholder: string;
   platform: Account['platform']; // Whose Limit Counts
+  tools?: React.ReactNode;
+  children?: React.ReactNode; // Its Files
   onChange: (value: string) => void;
   onSave: (value: string) => void;
 }
 
 // Saves When Leaving
-export function PostsText({ title, value = '', placeholder, platform, onChange, onSave }: PostsTextProps) {
+export function PostsText({ title, value = '', placeholder, platform, tools, children, onChange, onSave }: PostsTextProps) {
   const [text, setText] = useState(value);
 
   const length = getLength(text, platform);
@@ -36,12 +38,15 @@ export function PostsText({ title, value = '', placeholder, platform, onChange, 
         placeholder={placeholder}
         onChange={handleChange}
         onSave={onSave}
+        tools={tools}
         action={
           <span className={cn('px-2 text-sm text-muted-foreground tabular-nums', length > limit && 'text-destructive')}>
             {length} / {limit}
           </span>
         }
-      />
+      >
+        {children}
+      </RichField>
     </TitledSection>
   );
 }

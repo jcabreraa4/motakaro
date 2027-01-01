@@ -9,6 +9,7 @@ import { PostsPreview } from '@workspace/publishing/components/posts-preview';
 import { showConvexError } from '@workspace/sentry/utils/show-error';
 
 import { PostsAccounts } from '@/components/posts/posts-accounts';
+import { PostsAttach } from '@/components/posts/posts-attach';
 import { PostsFiles } from '@/components/posts/posts-files';
 import { PostsText } from '@/components/posts/posts-text';
 
@@ -47,7 +48,18 @@ export function PostsEditor({ post }: { post: PostData }) {
           platform={isOnlyTwitter ? 'twitter' : 'linkedin'}
           onChange={(content) => setDraft({ ...draft, content })}
           onSave={(content) => handleUpdate({ content })}
-        />
+          tools={
+            <PostsAttach
+              post={post}
+              onUpdate={(fileIds) => handleUpdate({ fileIds })}
+            />
+          }
+        >
+          <PostsFiles
+            post={post}
+            onUpdate={(fileIds) => handleUpdate({ fileIds })}
+          />
+        </PostsText>
         {(post.twitterContent || (platforms.includes('twitter') && !isOnlyTwitter)) && (
           <PostsText
             title="Text for X"
@@ -58,10 +70,6 @@ export function PostsEditor({ post }: { post: PostData }) {
             onSave={(twitterContent) => handleUpdate({ twitterContent })}
           />
         )}
-        <PostsFiles
-          post={post}
-          onUpdate={(fileIds) => handleUpdate({ fileIds })}
-        />
       </div>
       <PostsPreview post={{ ...post, ...draft }} />
     </div>
