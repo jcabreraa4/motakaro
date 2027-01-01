@@ -1,5 +1,6 @@
 'use client';
 
+import { format } from 'date-fns';
 import { BuildingIcon, ContactRoundIcon, FileTextIcon, HeadsetIcon, ImageIcon, SendIcon } from 'lucide-react';
 
 import { api } from '@workspace/backend/_generated/api';
@@ -46,7 +47,7 @@ export function SidebarSearch() {
             args={{ search }}
             path="/meetings"
             getName={(meeting) => meeting.name}
-            getDetail={(meeting) => meeting.attendees[0]}
+            getDetail={(meeting) => format(meeting.start, 'MMM dd, yyyy')}
             onOpen={onOpen}
           />
           <SearchResults
