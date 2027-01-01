@@ -38,15 +38,14 @@ export const meetings = defineSection({
   }),
   create: {
     input: z.object({
-      clientId: recordId('clients').describe('Client who receives the invitation'),
-      organizationId: recordId('organizations'),
+      organizationId: recordId('organizations').nullable().describe('Its clients see the meeting. Null with people from outside, like a lead'),
       start: localDate.describe('One of the times of find_times'),
-      guests: z.array(z.email()).describe('Other people to invite'),
+      guests: z.array(z.email()).min(1).describe('Everyone who comes, the clients of the organization first'),
       message: z.string().describe('The attendees read it')
     }),
     isSensitive: () => true, // Cal.com Emails the Attendees
-    async run({ convex, timeZone }, { start, ...data }) {
-      await convex.action(api.meetings.create, { ...data, start: parseDate(start, timeZone), timeZone });
+    async run({ convex, timeZone }, { start, organizationId, ...data }) {
+      await convex.action(api.meetings.create, { ...data, organizationId: organizationId ?? undefined, start: parseDate(start, timeZone), timeZone });
     }
   },
   update: {

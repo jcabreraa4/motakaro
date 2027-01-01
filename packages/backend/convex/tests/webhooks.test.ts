@@ -446,6 +446,7 @@ describe('Convex webhooks', () => {
     await sendCalcomEvent(t, 'BOOKING_CREATED', booking('client', '21', { organization, actor: 'clients' }));
     await sendCalcomEvent(t, 'BOOKING_CREATED', booking('admin', '22', { organization, actor: 'admins' }));
     await sendCalcomEvent(t, 'BOOKING_CREATED', booking('admin', '22', { organization, actor: 'admins' }));
+    await sendCalcomEvent(t, 'BOOKING_CREATED', booking('outside', '23', { organization: await createToken('motakaro'), actor: 'admins' })); // Booked by the Team
     const [landing, client, admin] = await Promise.all(['landing', 'client', 'admin'].map(obtainId));
     expect(await listNotifications(t)).toEqual([
       { name: 'New Website Booking', content: 'lead@example.com booked a meeting for Dec 20.', starred: true, link: `/motakaro/meetings/${landing}`, to: 'motakaro' },

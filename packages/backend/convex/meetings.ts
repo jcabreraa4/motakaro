@@ -2,10 +2,10 @@ import { ConvexError, type Infer, v } from 'convex/values';
 
 import { api, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
-import { type ActionCtx, type MutationCtx, type QueryCtx } from './_generated/server';
+import { type ActionCtx, type MutationCtx, type QueryCtx, internalQuery } from './_generated/server';
 import { adminAction, adminMutation, adminQuery, clientAction, clientQuery, internalMutation } from './functions';
 import { listRecordings, obtainTranscript } from './recordings';
-import { type Client, type Meeting, meetingsActor, meetingsStatus } from './schema';
+import { type Meeting, meetingsActor, meetingsStatus } from './schema';
 import { cancelBooking, createBooking, listSlots, rescheduleBooking } from './services/calcom';
 import { createNotification } from './utils/notifier';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
@@ -198,16 +198,19 @@ export const slots = adminAction({
 export const create = adminAction({
   args: {
     ...createArgs,
-    clientId: v.id('clients'),
-    organizationId: v.id('organizations')
+    clientId: v.optional(v.id('clients')), // Only from Older Apps
+    organizationId: v.optional(v.id('organizations')) // Empty for People from Outside
   },
   handler: async (ctx, { clientId, organizationId, ...args }) => {
-    // Obtain Client
-    const client: Client | null | undefined = await ctx.runQuery(api.clients.get, { id: clientId });
-    if (!client) throw new ConvexError('Client not found');
+    // Obtain Guests
+    const client: { email: string } | null | undefined = clientId && (await ctx.runQuery(api.clients.get, { id: clientId }));
+    const emails = [client?.email, ...args.guests].map((email) => email?.trim().toLowerCase()).filter((email) => !!email);
+    const [email, ...guests] = [...new Set(emails)] as string[];
+    if (!email) throw new ConvexError('Add a guest first.');
 
     // Create Booking
-    await createBooking({ ...args, name: `${client.name} ${client.surname}`.trim(), email: client.email, token: await createToken(organizationId), actor: 'admins' });
+    const name: string = await ctx.runQuery(internal.meetings.internalName, { email });
+    await createBooking({ ...args, guests, name, email, token: await createToken(organizationId ?? 'motakaro'), actor: 'admins' });
   }
 });
 
@@ -328,7 +331,29 @@ export const clientCancel = clientAction({
   }
 });
 
-// Internal Mutations
+// Internal Functions
+
+// Client, Person of the CRM or Email
+export const internalName = internalQuery({
+  args: {
+    email: v.string()
+  },
+  handler: async (ctx, { email }) => {
+    // Obtain Guest
+    const client = await ctx.db
+      .query('clients')
+      .withIndex('by_email', (q) => q.eq('email', email))
+      .first();
+    const person = await ctx.db
+      .query('people')
+      .withIndex('by_organizationId_email', (q) => q.eq('organizationId', undefined).eq('email', email))
+      .first();
+
+    // Return Name
+    const guest = client ?? person;
+    return guest ? `${guest.name} ${guest.surname}`.trim() : email.split('@')[0]!;
+  }
+});
 
 export const internalMark = internalMutation({
   args: {
@@ -383,7 +408,7 @@ export const internalUpsert = internalMutation({
       });
 
       // Notify Meeting
-      await notifyMeeting(ctx, (await ctx.db.get(meetingId))!, 'booked', organization ? actor : 'clients');
+      await notifyMeeting(ctx, (await ctx.db.get(meetingId))!, 'booked', organizationId ? actor : 'clients'); // Proved by Its Token
     }
   }
 });

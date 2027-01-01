@@ -62,6 +62,26 @@ describe('Convex meetings', () => {
     expect(calcom).not.toHaveBeenCalled();
   });
 
+  test('books with several clients and with people from outside', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationA } = await seedMeetings(t);
+    await asAdmin(t).mutation(api.people.create, { name: 'Ana', surname: 'Pérez', email: 'ana@lead.com' });
+
+    // Verify Organization
+    await asAdmin(t).action(api.meetings.create, { ...booking, guests: ['Grace@example.com', 'alan@example.com', 'grace@example.com'], organizationId: organizationA });
+    expect(obtainBody()).toMatchObject({ attendee: { name: 'Grace Hopper', email: 'grace@example.com' }, guests: ['alan@example.com'], metadata: { organization: await createToken(organizationA), actor: 'admins' } });
+
+    // Verify Outside
+    await asAdmin(t).action(api.meetings.create, { ...booking, guests: ['ana@lead.com'] });
+    expect(obtainBody()).toMatchObject({ attendee: { name: 'Ana Pérez', email: 'ana@lead.com' }, guests: [], metadata: { organization: await createToken('motakaro') } });
+    await asAdmin(t).action(api.meetings.create, { ...booking, guests: ['leo@other.com'] });
+    expect(obtainBody()).toMatchObject({ attendee: { name: 'leo', email: 'leo@other.com' } });
+
+    // Verify Empty
+    await expect(asAdmin(t).action(api.meetings.create, { ...booking, guests: [] })).rejects.toThrow('Add a guest first.');
+  });
+
   test('lets clients manage only the meetings of their organization', async () => {
     // Create Backend
     const t = createTestBackend();

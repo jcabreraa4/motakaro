@@ -9,27 +9,26 @@ import { TextField } from '@workspace/ui/components/custom/text-field';
 export interface BookingData {
   start: number;
   timeZone: string;
-  guests: string[];
   message: string;
 }
 
 interface CreateDialogProps {
   loadSlots: LoadSlots;
+  onOpen: () => void; // Resets the Fields
   onCreate: (booking: BookingData) => Promise<unknown>;
   disabled?: boolean;
-  fields?: React.ReactNode;
+  fields: React.ReactNode; // Who Comes
   children: React.ReactNode;
 }
 
-const emptyInfo = { guests: '', message: '' };
-
-export function CreateDialog({ loadSlots, onCreate, disabled, fields, children }: CreateDialogProps) {
-  const [info, setInfo] = useState(emptyInfo);
+export function CreateDialog({ loadSlots, onOpen, onCreate, disabled, fields, children }: CreateDialogProps) {
+  const [message, setMessage] = useState('');
   const [start, setStart] = useState<number>();
   const [attempt, setAttempt] = useState(0); // Loads the Times Again
 
   function handleOpen() {
-    setInfo(emptyInfo);
+    onOpen();
+    setMessage('');
     setStart(undefined);
   }
 
@@ -37,8 +36,7 @@ export function CreateDialog({ loadSlots, onCreate, disabled, fields, children }
     return onCreate({
       start: start!,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      guests: info.guests.split(/[\s,]+/).filter(Boolean),
-      message: info.message.trim()
+      message: message.trim()
     });
   }
 
@@ -66,21 +64,14 @@ export function CreateDialog({ loadSlots, onCreate, disabled, fields, children }
         value={start}
         onValueChange={setStart}
       />
-      <div className="flex flex-wrap gap-4">
+      <div className="flex flex-wrap gap-4 md:gap-x-5">
         {fields}
-        <TextField
-          label="Guests"
-          placeholder="Emails separated by commas"
-          value={info.guests}
-          onValueChange={(guests) => setInfo({ ...info, guests })}
-          className="min-w-full flex-1 md:min-w-1/4"
-        />
         <TextField
           isMultiline
           label="Message"
           placeholder="What would you like to talk about?"
-          value={info.message}
-          onValueChange={(message) => setInfo({ ...info, message })}
+          value={message}
+          onValueChange={setMessage}
           className="w-full"
         />
       </div>

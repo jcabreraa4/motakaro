@@ -1,17 +1,19 @@
 import { useState } from 'react';
 
-import { useAction } from 'convex/react';
+import { useAction, useQuery } from 'convex/react';
 
 import { api } from '@workspace/backend/_generated/api';
-import type { Id } from '@workspace/backend/_generated/dataModel';
-import { type BookingData, CreateDialog } from '@workspace/meetings/components/create-dialog';
+import { hasWords, toWords } from '@workspace/backend/utils/words';
+import { getPersonName } from '@workspace/crm/utils/people-data';
+import { usePages } from '@workspace/layout/hooks/use-pages';
+import { CreateDialog } from '@workspace/meetings/components/create-dialog';
+import { type Guest, GuestsField } from '@workspace/meetings/components/guests-field';
 import { Label } from '@workspace/ui/components/label';
 
-import { ClientsSelect } from '@/components/clients/clients-select';
 import { OrganizationsSelect } from '@/components/organizations/organizations-select';
 import { useOrganizations } from '@/hooks/use-organizations';
 
-const emptyInfo = { organizationClerkId: '', clientId: '' as Id<'clients'> | '' };
+const emptyInfo = { organizationClerkId: '', guests: [] as Guest[] };
 
 export function MeetingsCreate({ children }: { children: React.ReactNode }) {
   const loadSlots = useAction(api.meetings.slots);
@@ -20,42 +22,46 @@ export function MeetingsCreate({ children }: { children: React.ReactNode }) {
   const { organizations, activeOrganization } = useOrganizations();
 
   const [info, setInfo] = useState(emptyInfo);
+  const [search, setSearch] = useState('');
 
-  // Motakaro Chooses the Organization
+  // Empty for People from Outside
   const organization = activeOrganization ?? organizations?.find((organization) => organization.clerkId === info.organizationClerkId);
+  const clients = useQuery(api.memberships.list, organization ? { organizationId: organization._id } : 'skip');
+  const { records: people } = usePages(api.people.browse, !organization && search ? { search } : 'skip');
+  const known = (organization ? clients : people)?.flatMap((guest) => (guest.email ? { name: getPersonName(guest), email: guest.email.toLowerCase() } : []));
+  const options = known?.filter(({ name, email }) => hasWords(toWords(name, email), search));
 
-  async function handleCreate(booking: BookingData) {
-    if (!organization || !info.clientId) return;
-    await createMeeting({ ...booking, clientId: info.clientId, organizationId: organization._id });
-    setInfo(emptyInfo);
+  // Removes the Previous Clients
+  function handleOrganization(organizationClerkId: string) {
+    setInfo({ organizationClerkId, guests: info.guests.filter((guest) => !known?.some(({ email }) => email === guest.email)) });
   }
 
   return (
     <CreateDialog
       loadSlots={loadSlots}
-      onCreate={handleCreate}
-      disabled={!organization || !info.clientId}
+      onOpen={() => setInfo(emptyInfo)}
+      onCreate={(booking) => createMeeting({ ...booking, guests: info.guests.map(({ email }) => email), organizationId: organization?._id })}
+      disabled={!info.guests.length}
       fields={
         <>
           {!activeOrganization && (
-            <div className="flex min-w-full flex-1 flex-col gap-2 md:min-w-1/4">
+            // Width of the Calendar
+            <div className="flex w-full flex-col gap-2 md:w-62.5">
               <Label htmlFor="organization">Organization</Label>
               <OrganizationsSelect
                 id="organization"
                 value={info.organizationClerkId}
-                onValueChange={(value) => setInfo({ organizationClerkId: value, clientId: '' })}
+                onValueChange={handleOrganization}
               />
             </div>
           )}
-          <div className="flex min-w-full flex-1 flex-col gap-2 md:min-w-1/4">
-            <Label htmlFor="client">Client</Label>
-            <ClientsSelect
-              id="client"
-              organizationId={organization?._id}
-              value={info.clientId}
-              onValueChange={(clientId) => setInfo({ ...info, clientId })}
-            />
-          </div>
+          <GuestsField
+            value={info.guests}
+            onValueChange={(guests) => setInfo({ ...info, guests })}
+            options={options}
+            onSearch={setSearch}
+            className="min-w-full flex-1 md:min-w-0"
+          />
         </>
       }
     >

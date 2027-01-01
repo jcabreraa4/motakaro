@@ -9,7 +9,7 @@ export async function signText(text: string, secret = env.CALCOM_WEBHOOK_SECRET,
     .join('');
 }
 
-// Organization Tokens
+// Tokens of an Organization or Motakaro
 
 // Proves Its Origin
 export async function createToken(organizationId: string) {
