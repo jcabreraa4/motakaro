@@ -133,7 +133,8 @@ describe('Convex people and companies', () => {
       { name: ' ', email: 'nobody@acme.com' }
     ];
     await expect(client.mutation(api.people.insert, { people, organizationId: foreignId })).resolves.toBe(5);
-    await expect(client.mutation(api.people.insert, { people: people.slice(0, 3) })).resolves.toBe(0);
+    await expect(client.mutation(api.people.insert, { people })).resolves.toBe(0);
+    await expect(client.mutation(api.people.insert, { people: [{ name: 'Max', company: 'Nortia', phone: '+34 611 111 111' }] })).resolves.toBe(0); // Without One Before
     await expect(client.mutation(api.people.insert, { people: [{ name: 'Leo', email: 'leo@acme.com', company: 'Nortia', role: 'Advisor' }] })).resolves.toBe(0);
 
     // Verify People

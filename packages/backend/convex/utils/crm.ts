@@ -92,3 +92,13 @@ export async function obtainCompany(ctx: MutationCtx, organizationId: Id<'organi
   const company = await findCompany(ctx, organizationId, fields);
   return company ? company._id : await ctx.db.insert('companies', { ...fields, note: '', starred: false, updated: Date.now(), organizationId });
 }
+
+// Same Name in the Same Company
+export async function findNamesake(ctx: MutationCtx, organizationId: Id<'organizations'> | undefined, { name, surname, phone }: { name: string; surname?: string; phone?: string }, companyId?: Id<'companies'>) {
+  const words = toWords(name, surname);
+  const people = await ctx.db
+    .query('people')
+    .withIndex('by_organizationId_words', (q) => q.eq('organizationId', organizationId).gte('words', words).lt('words', `${words}\uffff`))
+    .take(100);
+  return people.find((person) => toWords(person.name, person.surname) === words && person.companyId === companyId && (!phone || !person.phone || phone === person.phone));
+}

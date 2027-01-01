@@ -6,7 +6,7 @@ import type { QueryCtx } from './_generated/server';
 import { adminAction, internalMutation, sharedMutation, sharedQuery } from './functions';
 import { type Person, peopleCompanies, peopleSource, peopleStatus } from './schema';
 import { type EnrichContact, startEnrichment } from './services/fullenrich';
-import { findRepeated, formatFields, obtainCompany, verifyUnique } from './utils/crm';
+import { findNamesake, findRepeated, formatFields, obtainCompany, verifyUnique } from './utils/crm';
 import { listCompanies, setCompanies, verifyCompanies } from './utils/jobs';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getRecord, getSharedRecord, verifyRecord, verifySharedRecord } from './utils/records';
@@ -129,7 +129,7 @@ export const insert = sharedMutation({
       const companyId = name ? await obtainCompany(ctx, organizationId, { name, website }) : undefined;
 
       // Add Company
-      const repeated = await findRepeated(ctx, 'people', organizationId, data);
+      const repeated = data.email || data.linkedin ? await findRepeated(ctx, 'people', organizationId, data) : await findNamesake(ctx, organizationId, data, companyId);
       if (repeated) {
         const companies = await listCompanies(ctx, repeated);
         if (companyId && !companies.some(({ id }) => id === companyId)) await setCompanies(ctx, repeated._id, [...companies, { id: companyId, role: data.role }]);
