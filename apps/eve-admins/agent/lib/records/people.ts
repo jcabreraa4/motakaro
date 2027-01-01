@@ -34,7 +34,7 @@ export const people = defineSection({
       if (Object.keys(data).length) await shared.update!.run(ctx, person, data);
       if (!findContact) return;
 
-      // Find Contact
+      // Enrich Prospect
       await ctx.convex.action(api.people.enrich, { id: person._id, fields: findContact });
       return 'Searching. Their page fills in by itself in about a minute, so tell them and finish without waiting';
     }

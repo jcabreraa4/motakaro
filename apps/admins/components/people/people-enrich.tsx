@@ -13,7 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from '@workspace/ui/components/toggle-gr
 
 const messages = { missing: 'Nothing was found last time.', failed: 'The last search failed.' };
 
-// Finds Contact Data
+// Finds Email and Phone
 export function PeopleEnrich({ person }: { person: Person }) {
   const enrichPerson = useAction(api.people.enrich);
 
@@ -33,7 +33,7 @@ export function PeopleEnrich({ person }: { person: Person }) {
 
   return (
     <ActionDialog
-      title="Find Contact"
+      title="Enrich Prospect"
       description={getDescription()}
       icon={SearchIcon}
       disabled={!fields.length || !canSearch}
@@ -45,7 +45,7 @@ export function PeopleEnrich({ person }: { person: Person }) {
           disabled={status === 'searching'}
         >
           {status === 'searching' ? <Spinner /> : <SearchIcon />}
-          {status === 'searching' ? 'Searching' : 'Find Contact'}
+          {status === 'searching' ? 'Enriching' : 'Enrich Prospect'}
         </Button>
       }
     >
