@@ -31,7 +31,6 @@ export function MultimediaRender({ file, onDownload }: MultimediaRenderProps) {
         />
       ) : type === 'video' ? (
         <RenderVideo
-          controls
           src={file.url}
           onError={() => setFailedUrl(file.url)}
         />

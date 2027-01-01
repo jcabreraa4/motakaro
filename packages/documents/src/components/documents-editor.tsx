@@ -6,8 +6,8 @@ import { EditorContent, useEditor } from '@tiptap/react';
 import { api } from '@workspace/backend/_generated/api';
 import type { Cursor } from '@workspace/backend/schema';
 import { useCursors } from '@workspace/documents/hooks/use-cursors';
+import { editorExtensions } from '@workspace/tiptap/components/editor-video';
 import { Cursors } from '@workspace/tiptap/cursors';
-import { extensions } from '@workspace/tiptap/extensions';
 import { useTiptap } from '@workspace/tiptap/hooks/use-tiptap';
 
 interface DocumentsEditorProps {
@@ -57,7 +57,7 @@ export function DocumentsEditor({ id }: DocumentsEditorProps) {
           class: 'focus:outline-none min-h-263.5 xl:px-14 xl:py-10'
         }
       },
-      extensions: realtime.extension ? [...extensions, realtime.extension, Cursors] : extensions,
+      extensions: realtime.extension ? [...editorExtensions, realtime.extension, Cursors] : editorExtensions,
       immediatelyRender: false,
       editable: !realtime.isLoading && realtime.initialContent !== null
     },

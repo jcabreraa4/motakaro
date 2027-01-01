@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import HeaderImage from '@workspace/assets/header.webp';
+import { VideoPlayer } from '@workspace/ui/components/custom/video-player';
 import { VelocityScroll } from '@workspace/ui/components/magicui/velocity-scroll';
 
 import { Heading1, Heading2, Heading3 } from '@/components/layout/app-heading';
@@ -28,12 +29,11 @@ export function MainHeader() {
           </div>
           <div className="flex aspect-video w-full items-center justify-center overflow-hidden">
             {video ? (
-              <video
-                controls
+              <VideoPlayer
                 src={video}
-                preload="metadata"
                 poster={HeaderImage.src}
-                className="aspect-video w-full cursor-pointer rounded-lg object-cover"
+                className="aspect-video w-full rounded-lg"
+                videoClassName="cursor-pointer object-cover"
               />
             ) : (
               <Image

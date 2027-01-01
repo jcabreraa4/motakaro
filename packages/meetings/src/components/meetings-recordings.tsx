@@ -12,10 +12,7 @@ export function MeetingsRecordings({ meeting }: { meeting: MeetingData }) {
           key={url}
           className="relative aspect-video"
         >
-          <RenderVideo
-            controls
-            src={url}
-          />
+          <RenderVideo src={url} />
         </div>
       ))}
     </TitledSection>

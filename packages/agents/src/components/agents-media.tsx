@@ -8,6 +8,7 @@ import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { MediaDialog } from '@workspace/ui/components/custom/media-dialog';
+import { VideoPlayer } from '@workspace/ui/components/custom/video-player';
 import { Dialog, DialogClose, DialogTrigger } from '@workspace/ui/components/dialog';
 
 interface GeneratedMedia {
@@ -65,14 +66,12 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
           />
         )}
         {isVideo && (
-          <video
-            controls
+          <VideoPlayer
             ref={videoRef}
             src={url}
-            preload="metadata"
-            aria-label={input.name}
+            name={input.name}
             style={style}
-            className="w-full rounded-xl border bg-muted"
+            className="w-full rounded-xl"
           />
         )}
         {isImage && (
@@ -148,10 +147,11 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
         }
       >
         {isVideo ? (
-          <video
-            controls
+          <VideoPlayer
             src={url}
-            aria-label={input.name}
+            name={input.name}
+            className="w-fit"
+            videoClassName="max-h-[80vh] w-auto max-w-[90vw]"
           />
         ) : (
           <img

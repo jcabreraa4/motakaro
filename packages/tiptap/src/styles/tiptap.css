@@ -55,9 +55,7 @@
   }
 
   /* Videos Styling */
-  video {
-    display: block;
-    height: auto;
+  [data-slot='video-player'] {
     margin: 1.5rem 0;
     max-width: 100%;
 
@@ -73,7 +71,11 @@
   [data-resize-container] {
     margin: 1.5rem 0;
 
-    video {
+    .react-renderer {
+      max-width: 100%;
+    }
+
+    [data-slot='video-player'] {
       margin: 0;
     }
 
@@ -85,9 +87,13 @@
       justify-content: flex-end;
     }
 
-    &.ProseMirror-selectednode video {
+    &.ProseMirror-selectednode [data-slot='video-player'] {
       outline: 3px solid var(--primary);
     }
+  }
+
+  [data-resize-wrapper] {
+    min-width: 0;
   }
 
   [data-resize-handle] {
@@ -346,7 +352,7 @@
     }
 
     img,
-    video {
+    [data-slot='video-player'] {
       break-inside: avoid;
     }
   }

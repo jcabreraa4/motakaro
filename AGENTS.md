@@ -51,7 +51,8 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Create and update | `RecordSheet` with `MainFields`, `TextField`, `SelectField`, ...  |
 | Delete            | `RemoveDialog`                                                    |
 | Other actions     | `ActionDialog`, like publishing, cancelling or booking            |
-| Image or video    | `MediaDialog`                                                     |
+| Expanded media    | `MediaDialog`                                                     |
+| Video             | `VideoPlayer`, never the one of the browser                       |
 | Menu of a row     | `ActionsMenu` with `ActionsItem`, `ActionsStar` and `ActionsOpen` |
 | Several rows      | `renderSelection` with `SelectionRemove` and `SelectionStatus`    |
 | Status            | `StatusBadge`                                                     |
