@@ -11,16 +11,13 @@ import { useTone } from '@workspace/videos/utils/video-tones';
 export function SceneList({ scene, beat }: SceneProps<'list'>) {
   const frame = useCurrentFrame();
   const { fps, width } = useVideoConfig();
-  const { background, ink, accent, accentInk } = useTone(scene.tone);
+  const { accent, accentInk } = useTone(scene.tone);
   const longest = Math.max(...scene.items.map((item) => item.length));
   const fontSize = Math.min(72, (width * 0.84) / (longest * 0.56 + 1.8));
   const times = scene.items.map((_, index) => Math.round((1 + index) * beat));
 
   return (
-    <VideoPage
-      background={background}
-      ink={ink}
-    >
+    <VideoPage tone={scene.tone}>
       <VideoText
         text={scene.text}
         max={120}

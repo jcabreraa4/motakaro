@@ -15,6 +15,7 @@ The videos that the agent of `admins` creates with scenes: texts, lists, images,
 - Every scene works in all the ratios and with any color, so its sizes come from the width and the height of the video.
 - Every movement comes from the frame, never from CSS animations or timers, which are not in the file.
 - Scenes change on the beat of the music, and the music grows in one of those changes. A new song needs its tempo measured, and no voices.
+- The transition and the background are one for the whole video, in `video-transition.tsx` and `video-background.tsx`, and every scene gets them from `VideoPage`. A transition starts in the cut, with the scene that leaves over the next one. Shaders take too long in the machine that creates the file, so backgrounds are only CSS.
 - The first frame already has its text, since it is the cover in LinkedIn.
 - `video-script.ts`, `video-timeline.ts` and `video-input.ts` never import React, because the agent uses them.
 - The colors are fixed and not from the theme of the app, because the video is the same in light and dark.

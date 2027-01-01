@@ -7,6 +7,8 @@ import { getTimeline } from '@workspace/videos/utils/video-timeline';
 const script: VideoScript = {
   ratio: '9:16',
   music: 'warm',
+  transition: 'slide',
+  background: 'gradient',
   scenes: [
     { kind: 'hook', text: 'Not on your buyers radar?', tone: 'dark' },
     { kind: 'phrase', text: 'We build B2B revenue systems.', tone: 'light' },

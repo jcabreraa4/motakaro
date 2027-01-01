@@ -1,6 +1,6 @@
 import { Easing, interpolate } from 'remotion';
 
-const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+export const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 // Holds Each Value Until the Next Move
 export function keyframes(frame: number, points: [number, number][]) {

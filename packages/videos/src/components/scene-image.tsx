@@ -4,20 +4,15 @@ import { VideoPage } from '@workspace/videos/components/video-page';
 import { VideoSound } from '@workspace/videos/components/video-sound';
 import { VideoText } from '@workspace/videos/components/video-text';
 import type { SceneProps } from '@workspace/videos/utils/video-scene';
-import { useTone } from '@workspace/videos/utils/video-tones';
 
 export function SceneImage({ scene, images }: SceneProps<'image'>) {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  const { background, ink } = useTone(scene.tone);
   const src = images[scene.image];
   const shown = spring({ frame, fps, config: { damping: 20, stiffness: 120, mass: 0.9 } });
 
   return (
-    <VideoPage
-      background={background}
-      ink={ink}
-    >
+    <VideoPage tone={scene.tone}>
       {src && (
         <Img
           src={src}

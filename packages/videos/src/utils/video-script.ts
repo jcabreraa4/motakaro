@@ -20,6 +20,8 @@ export const videoScript = z.object({
     .regex(/^#[0-9a-f]{6}$/i)
     .optional()
     .describe('Main color of the brand, like #016ff4. Only for other brands than Motakaro'),
+  transition: z.enum(['slide', 'zoom', 'cut']).describe('How the scenes change: one pushes the other, the camera goes through the text, or a dry cut for the most sober ones'),
+  background: z.enum(['gradient', 'plain']).describe('Behind the scenes: a soft gradient of the color of the brand that moves, or a plain color when there are many images'),
   scenes: z.array(sceneSchema).min(2).max(12).describe('In order, starting with a hook and ending with a close, one idea in each. They last 2 to 4 seconds a hook, 3 to 6 a phrase, 1 plus one for each word a cycle, 4 to 6 a list, 3 an image, 8 the app and 4 a close')
 });
 

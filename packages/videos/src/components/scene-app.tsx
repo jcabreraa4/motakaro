@@ -7,6 +7,7 @@ import { Cursor } from '@workspace/videos/components/app/cursor';
 import { ProspectsTable } from '@workspace/videos/components/app/prospects-table';
 import { VideoSound } from '@workspace/videos/components/video-sound';
 import { VideoText } from '@workspace/videos/components/video-text';
+import { useContentMoves } from '@workspace/videos/components/video-transition';
 import { enter, keyframes } from '@workspace/videos/utils/keyframes';
 import type { SceneProps } from '@workspace/videos/utils/video-scene';
 
@@ -97,6 +98,7 @@ const cursor = [
 export function SceneApp({ scene }: SceneProps<'app'>) {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
+  const moves = useContentMoves();
   const isWide = width > height;
   const camera = isWide ? wide : narrow;
   const scale = keyframes(frame, camera.scale);
@@ -108,57 +110,59 @@ export function SceneApp({ scene }: SceneProps<'app'>) {
 
   return (
     <AbsoluteFill style={{ backgroundColor: '#ededed', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', width: '100%', display: 'flex', justifyContent: 'center', color: ui.ink, opacity: 1 - enter(frame, 22, 8), ...(isWide ? { top: 66 } : { bottom: height / 2 + 330 }) }}>
-        <VideoText
-          text={scene.text}
-          max={84}
-          delay={2}
-        />
-      </div>
-      <div style={{ position: 'absolute', ...screen, transformOrigin: '0 0', transform: `translate(${x}px, ${y + (1 - enter(frame, 0, 16)) * 180}px) scale(${scale})`, opacity: enter(frame, 0, 8) }}>
-        <div style={{ ...screen, display: 'flex', overflow: 'hidden', fontSize: 14, lineHeight: 1.45, color: ui.ink, backgroundColor: ui.sidebar, borderRadius: 14 * isWindow, boxShadow: '0 24px 60px rgb(0 0 0 / 0.16)' }}>
-          <AppSidebar active="Prospects" />
-          <div style={{ flex: 1, display: 'flex', padding: '8px 8px 8px 0', minWidth: 0 }}>
-            <div style={{ ...card, flex: 1, minWidth: 0, borderRadius: 12, overflow: 'hidden' }}>
-              <AppHeader
-                title="Prospects"
-                isAgentHovered={frame > 34}
-              />
-              <div style={{ padding: 16 }}>
-                <AppToolbar
-                  action="Create Prospect"
-                  hasSpace={panel < panelWidth / 2}
+      <AbsoluteFill style={moves}>
+        <div style={{ position: 'absolute', width: '100%', display: 'flex', justifyContent: 'center', color: ui.ink, opacity: 1 - enter(frame, 22, 8), ...(isWide ? { top: 66 } : { bottom: height / 2 + 330 }) }}>
+          <VideoText
+            text={scene.text}
+            max={84}
+            delay={2}
+          />
+        </div>
+        <div style={{ position: 'absolute', ...screen, transformOrigin: '0 0', transform: `translate(${x}px, ${y + (1 - enter(frame, 0, 16)) * 180}px) scale(${scale})`, opacity: enter(frame, 0, 8) }}>
+          <div style={{ ...screen, display: 'flex', overflow: 'hidden', fontSize: 14, lineHeight: 1.45, color: ui.ink, backgroundColor: ui.sidebar, borderRadius: 14 * isWindow, boxShadow: '0 24px 60px rgb(0 0 0 / 0.16)' }}>
+            <AppSidebar active="Prospects" />
+            <div style={{ flex: 1, display: 'flex', padding: '8px 8px 8px 0', minWidth: 0 }}>
+              <div style={{ ...card, flex: 1, minWidth: 0, borderRadius: 12, overflow: 'hidden' }}>
+                <AppHeader
+                  title="Prospects"
+                  isAgentHovered={frame > 34}
                 />
-                <ProspectsTable isNarrow={panel > panelWidth / 2} />
+                <div style={{ padding: 16 }}>
+                  <AppToolbar
+                    action="Create Prospect"
+                    hasSpace={panel < panelWidth / 2}
+                  />
+                  <ProspectsTable isNarrow={panel > panelWidth / 2} />
+                </div>
               </div>
-            </div>
-            <div style={{ width: panel, overflow: 'hidden', flexShrink: 0 }}>
-              <div style={{ width: panelWidth, height: '100%', paddingLeft: 8 }}>
-                <AgentPanel />
+              <div style={{ width: panel, overflow: 'hidden', flexShrink: 0 }}>
+                <div style={{ width: panelWidth, height: '100%', paddingLeft: 8 }}>
+                  <AgentPanel />
+                </div>
               </div>
             </div>
           </div>
+          <Cursor
+            path={cursor}
+            clicks={[times.open, times.focus, times.send, times.approve]}
+          />
         </div>
-        <Cursor
-          path={cursor}
-          clicks={[times.open, times.focus, times.send, times.approve]}
-        />
-      </div>
-      <VideoSound sound="whoosh" />
-      {[times.open, times.focus, times.send, times.approve].map((at) => (
-        <VideoSound
-          key={at}
-          sound="click"
-          at={at}
-        />
-      ))}
-      {[0, 5, 10].map((delay) => (
-        <VideoSound
-          key={delay}
-          sound="tap"
-          at={times.moved + delay}
-        />
-      ))}
+        <VideoSound sound="whoosh" />
+        {[times.open, times.focus, times.send, times.approve].map((at) => (
+          <VideoSound
+            key={at}
+            sound="click"
+            at={at}
+          />
+        ))}
+        {[0, 5, 10].map((delay) => (
+          <VideoSound
+            key={delay}
+            sound="tap"
+            at={times.moved + delay}
+          />
+        ))}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 }

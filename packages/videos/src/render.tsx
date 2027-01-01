@@ -4,7 +4,7 @@ import { VideoComposition } from '@workspace/videos/components/video-composition
 import type { VideoProps } from '@workspace/videos/utils/video-script';
 import { compositionId, getTimeline } from '@workspace/videos/utils/video-timeline';
 
-const defaultProps: VideoProps = { script: { ratio: '16:9', music: 'none', scenes: [] }, images: {} };
+const defaultProps: VideoProps = { script: { ratio: '16:9', music: 'none', transition: 'cut', background: 'plain', scenes: [] }, images: {} };
 
 function Root() {
   return (

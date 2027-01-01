@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { AbsoluteFill, Sequence } from 'remotion';
+import { AbsoluteFill } from 'remotion';
 
 import { SceneApp } from '@workspace/videos/components/scene-app';
 import { SceneClose } from '@workspace/videos/components/scene-close';
@@ -9,11 +9,12 @@ import { SceneImage } from '@workspace/videos/components/scene-image';
 import { SceneList } from '@workspace/videos/components/scene-list';
 import { SceneHook, ScenePhrase } from '@workspace/videos/components/scene-text';
 import { VideoMusic } from '@workspace/videos/components/video-music';
+import { VideoTransition } from '@workspace/videos/components/video-transition';
 import { images as assets } from '@workspace/videos/utils/video-assets';
 import type { SceneProps } from '@workspace/videos/utils/video-scene';
 import type { VideoProps, VideoScene } from '@workspace/videos/utils/video-script';
 import { getTimeline } from '@workspace/videos/utils/video-timeline';
-import { ColorProvider, blue, fontFamily } from '@workspace/videos/utils/video-tones';
+import { StyleProvider, blue, fontFamily } from '@workspace/videos/utils/video-tones';
 
 const motakaro: Shared['brand'] = { name: 'Motakaro', logo: assets.logo };
 
@@ -78,16 +79,19 @@ export function VideoComposition({ script, brand = motakaro, images }: VideoProp
   const { cuts, beat, musicFrom } = getTimeline(script);
 
   return (
-    <ColorProvider value={script.color ?? blue}>
+    <StyleProvider value={{ color: script.color ?? blue, background: script.background }}>
       <AbsoluteFill style={{ fontFamily }}>
         {cuts.map(({ scene, from, durationInFrames }, index) => (
-          <Sequence
+          <VideoTransition
             key={index}
+            transition={script.transition}
             from={from}
             durationInFrames={durationInFrames}
+            isFirst={index === 0}
+            isLast={index === cuts.length - 1}
           >
-            {renderScene(scene, { brand, images, beat, isFirst: index === 0 })}
-          </Sequence>
+            {renderScene(scene, { brand, images, duration: durationInFrames, beat, isFirst: index === 0 })}
+          </VideoTransition>
         ))}
         {script.music !== 'none' && (
           <VideoMusic
@@ -96,6 +100,6 @@ export function VideoComposition({ script, brand = motakaro, images }: VideoProp
           />
         )}
       </AbsoluteFill>
-    </ColorProvider>
+    </StyleProvider>
   );
 }
