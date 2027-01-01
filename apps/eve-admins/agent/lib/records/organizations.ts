@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { api } from '@workspace/backend/_generated/api';
 import { defineSection } from '@workspace/records/workspace';
 
+import { readFile } from '@/agent/lib/multimedia';
+
 export const organizations = defineSection({
   name: 'organization',
   list: ({ convex }) => convex.query(api.organizations.list, {}),
@@ -39,6 +41,7 @@ export const organizations = defineSection({
     input: z
       .object({
         name: z.string(),
+        logo: z.string().describe('Id of an image, generated or of the library, or path of an attached one'),
         website: z.string(),
         industry: z.string(),
         language: z.string(),
@@ -49,9 +52,14 @@ export const organizations = defineSection({
         starred: z.boolean()
       })
       .partial(),
-    isSensitive: ({ name }) => name !== undefined, // Seen by Clients
-    async run({ convex }, organization, { name, ...data }) {
+    isSensitive: ({ name, logo }) => name !== undefined || logo !== undefined, // Seen by Clients
+    async run(ctx, organization, { name, logo, ...data }) {
+      const { convex } = ctx;
       if (name !== undefined) await convex.action(api.organizations.rename, { clerkId: organization.clerkId, name });
+      if (logo) {
+        const { data: file, type } = await readFile(logo, ctx);
+        await convex.action(api.organizations.upload, { clerkId: organization.clerkId, file: new Uint8Array(file).buffer, type });
+      }
       if (Object.keys(data).length) await convex.mutation(api.organizations.update, { id: organization._id, ...data });
     }
   }

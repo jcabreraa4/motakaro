@@ -6,6 +6,7 @@ import { AgentsLoader, AgentsRecord } from '@workspace/agents/components/agents-
 import { api } from '@workspace/backend/_generated/api';
 
 import { InvoicesMenu } from '@/components/invoices/invoices-menu';
+import { InvoicesStatus } from '@/components/invoices/invoices-status';
 import { useOpenRecord } from '@/hooks/use-open-record';
 import { formatCurrency } from '@/utils/format-currency';
 
@@ -21,7 +22,12 @@ export function InvoicesRecord({ id }: { id: string }) {
           title={invoice.name || 'Untitled Invoice'}
           description={`${formatCurrency(invoice.amount, invoice.currency)} · ${format(parseISO(invoice.date), 'MMM dd, yyyy')}`}
           isStarred={invoice.starred}
-          actions={<InvoicesMenu invoice={invoice} />}
+          actions={
+            <>
+              <InvoicesStatus status={invoice.status} />
+              <InvoicesMenu invoice={invoice} />
+            </>
+          }
           onOpen={() => openRecord('invoices', { _id: invoice._id })}
         />
       )}

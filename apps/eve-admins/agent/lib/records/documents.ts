@@ -12,7 +12,9 @@ const fields = z.object({
   name: z.string(),
   note: z.string().describe('Only for the team'),
   starred: z.boolean(),
-  clientVisible: z.boolean().describe('The client sees and edits the document')
+  clientVisible: z.boolean().describe('The client sees and edits the document'),
+  clientNote: z.string().describe('The one that the client sees and writes'),
+  clientStarred: z.boolean().describe('Starred for the client')
 });
 
 export const documents = defineSection({
@@ -26,7 +28,9 @@ export const documents = defineSection({
     organization: document.organizationId ? names[document.organizationId] : 'Motakaro',
     note: document.note || undefined,
     starred: document.starred,
-    clientVisible: document.clientVisible
+    clientVisible: document.clientVisible,
+    clientNote: document.clientNote || undefined,
+    clientStarred: document.clientStarred
   }),
   read: async ({ convex }, document) => ({ blocks: await convex.query(api.texts.read, { id: document._id }) }),
   create: {

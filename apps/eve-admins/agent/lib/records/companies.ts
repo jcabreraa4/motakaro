@@ -17,5 +17,9 @@ export const companies = defineSection({
     input: shared.create!.input.extend({ organizationId: recordId('organizations').nullable().describe('Null only for the ones of Motakaro') }),
     isSensitive: ({ organizationId }) => !!organizationId,
     run: ({ convex }, { organizationId, ...data }) => convex.mutation(api.companies.create, { ...data, organizationId: organizationId ?? undefined })
+  },
+  insert: {
+    input: shared.insert!.input.extend({ organizationId: recordId('organizations').nullable().describe('Null only for the ones of Motakaro') }),
+    run: ({ convex }, { items, organizationId }) => convex.mutation(api.companies.insert, { companies: items, organizationId: organizationId ?? undefined })
   }
 });

@@ -70,7 +70,7 @@ function RequestConfirm({ request, disabled, preview, onAnswer }: RequestProps) 
   return (
     <div className="flex flex-col gap-3 text-sm">
       {request.title && <p className="font-medium">{request.title}</p>}
-      <p className="whitespace-pre-line">{request.signIn?.instructions ?? request.prompt}</p>
+      <p className="whitespace-pre-line">{request.signIn?.instructions ?? (preview ? request.prompt.split('\n')[0] : request.prompt)}</p>
       {request.signIn?.userCode && <p className="font-mono font-medium">{request.signIn.userCode}</p>}
       {preview}
       <div className="flex gap-2">

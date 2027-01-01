@@ -1,11 +1,14 @@
+import { TZDate } from '@date-fns/tz';
+import { startOfDay, subDays } from 'date-fns';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
+import { quietDays } from '@workspace/backend/utils/metrics';
 import { formatDate } from '@workspace/records/utils/dates';
 import { recordId } from '@workspace/records/utils/fields';
 import { listPages } from '@workspace/records/utils/list-pages';
-import { type RecordsContext, defineSection } from '@workspace/records/workspace';
+import { type Filters, type RecordsContext, defineSection } from '@workspace/records/workspace';
 
 const fields = z.object({
   name: z.string().min(1).describe('Without the surname'),
@@ -23,7 +26,26 @@ const fields = z.object({
   starred: z.boolean()
 });
 
-export function listPeople(ctx: RecordsContext, search = '', organizationId?: Id<'organizations'>) {
+// Repeated Ones Are Skipped
+const items = z
+  .array(
+    z.object({
+      name: z.string().min(1).describe('Without the surname'),
+      surname: z.string().optional(),
+      role: z.string().optional(),
+      email: z.string().optional(),
+      phone: z.string().optional(),
+      linkedin: z.string().optional(),
+      company: z.string().optional().describe('Name of the company, created when it does not exist'),
+      website: z.string().optional().describe('Of the company'),
+      note: z.string().optional()
+    })
+  )
+  .min(2)
+  .max(200);
+
+export function listPeople(ctx: RecordsContext, { search = '', quiet }: Filters, organizationId?: Id<'organizations'>) {
+  if (quiet) return ctx.convex.query(api.people.review, { before: subDays(startOfDay(new TZDate(Date.now(), ctx.timeZone)), quietDays).getTime(), organizationId });
   return listPages(ctx, (paginationOpts) => ctx.convex.query(api.people.browse, { search, organizationId, paginationOpts }));
 }
 
@@ -32,7 +54,7 @@ export const people = defineSection({
   name: 'prospect',
   hasSearch: true,
   hasSharedNote: true,
-  list: (ctx, { search }) => listPeople(ctx, search),
+  list: (ctx, filters) => listPeople(ctx, filters),
   get: ({ convex }, id) => convex.query(api.people.get, { id }),
   toRow: (person, { timeZone }) => ({
     id: person._id,
@@ -50,6 +72,10 @@ export const people = defineSection({
     note: person.note || undefined,
     starred: person.starred
   }),
+  async read({ convex, timeZone }, person) {
+    const stages = await convex.query(api.stages.list, { personId: person._id });
+    return { created: formatDate(person._creationTime, timeZone), history: stages.map(({ status, date }) => ({ status, date: formatDate(date, timeZone) })) };
+  },
   create: {
     input: fields.partial().required({ name: true }),
     run: ({ convex }, data) => convex.mutation(api.people.create, data)
@@ -57,6 +83,10 @@ export const people = defineSection({
   update: {
     input: fields.partial(),
     run: ({ convex }, person, data) => convex.mutation(api.people.update, { id: person._id, ...data })
+  },
+  insert: {
+    input: z.object({ items }),
+    run: ({ convex }, { items }) => convex.mutation(api.people.insert, { people: items })
   },
   remove: ({ convex }, person) => convex.mutation(api.people.remove, { id: person._id })
 });

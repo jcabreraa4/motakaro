@@ -3,8 +3,7 @@ import { startOfToday, subDays } from 'date-fns';
 
 import { api } from '@workspace/backend/_generated/api';
 import type { Id } from '@workspace/backend/_generated/dataModel';
-
-const quietDays = 14;
+import { quietDays } from '@workspace/backend/utils/metrics';
 
 // Opportunities Without Movement
 export function useQuietPeople(args: { organizationId?: Id<'organizations'> } | 'skip') {

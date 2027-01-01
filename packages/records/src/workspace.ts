@@ -31,10 +31,11 @@ export interface Filters {
   organizationId?: string | null; // Null in Motakaro
   mine?: boolean;
   search?: string;
+  quiet?: boolean; // Only in Prospects
 }
 
 // Accepts Any Section
-export interface Section<T extends RecordData = RecordData, D extends T = T, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> {
+export interface Section<T extends RecordData = RecordData, D extends T = T, C extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject, I extends z.ZodObject = z.ZodObject> {
   name: string; // Of One Record
   hasSearch?: boolean; // Searched by the Backend
   hasSharedNote?: boolean; // Only in the CRM
@@ -53,6 +54,10 @@ export interface Section<T extends RecordData = RecordData, D extends T = T, C e
     toPrompt?(data: z.infer<U>): string | undefined; // Explains Special Changes
     run(ctx: RecordsContext, record: T, data: z.infer<U>): Promise<string | void | null>; // Status When Slow
   };
+  insert?: {
+    input: I; // Several `items`
+    run(ctx: RecordsContext, data: z.infer<I>): Promise<number>; // Returns How Many
+  };
   remove?(ctx: RecordsContext, record: T, reason: string): Promise<unknown>;
 }
 
@@ -65,7 +70,7 @@ export interface Workspace {
 }
 
 // Keeps the Types
-export function defineSection<T extends RecordData, D extends T, C extends z.ZodObject, U extends z.ZodObject>(section: Section<T, D, C, U>) {
+export function defineSection<T extends RecordData, D extends T, C extends z.ZodObject, U extends z.ZodObject, I extends z.ZodObject>(section: Section<T, D, C, U, I>) {
   return section;
 }
 

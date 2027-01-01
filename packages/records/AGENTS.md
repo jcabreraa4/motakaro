@@ -13,5 +13,6 @@ The tools of the agents to work with the records of the app.
 
 - A new section is a `defineSection`, and needs no new tool.
 - `toRow` returns only what the agent needs to choose a record, with names instead of ids. Long texts go in `read`.
+- Changing and deleting accept several records in one call, with one approval, and say which ones failed. `insert` is for the sections that can create a whole list at once. What `toPrompt` explains is done one by one.
 - `isSensitive` says when a change needs the approval of the person, like when it reaches someone else.
 - The schema of each input explains itself with `describe`, since the agent reads nothing else before using it.

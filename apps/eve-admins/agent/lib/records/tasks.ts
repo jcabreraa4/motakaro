@@ -14,7 +14,8 @@ const fields = z.object({
   due: localDay.nullable(),
   adminIds: z.array(recordId('admins')).describe('Who does it'),
   starred: z.boolean(),
-  clientVisible: z.boolean().describe('The client sees the task')
+  clientVisible: z.boolean().describe('The client sees the task'),
+  clientStarred: z.boolean().describe('Starred for the client')
 });
 
 export const tasks = defineSection({
@@ -31,7 +32,8 @@ export const tasks = defineSection({
     organization: task.organizationId ? names[task.organizationId] : 'Motakaro',
     note: task.note || undefined,
     starred: task.starred,
-    clientVisible: task.clientVisible
+    clientVisible: task.clientVisible,
+    clientStarred: task.clientStarred
   }),
   create: {
     input: fields

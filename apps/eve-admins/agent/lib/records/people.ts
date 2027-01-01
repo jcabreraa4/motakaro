@@ -9,16 +9,24 @@ import { listEverywhere } from '@/agent/lib/records/list-everywhere';
 
 export const people = defineSection({
   ...shared,
-  list: (ctx, { organizationId, search }) => listEverywhere(ctx, organizationId, (organizationId) => listPeople(ctx, search, organizationId)),
+  list: (ctx, filters) => listEverywhere(ctx, filters.organizationId, (organizationId) => listPeople(ctx, filters, organizationId)),
   async get(access, id) {
     const person = await shared.get(access, id);
     return person && { ...person, clientVisible: !!person.organizationId }; // Always Seen by Clients
   },
   toRow: (person, ctx) => ({ ...shared.toRow(person, ctx), organization: person.organizationId ? ctx.names[person.organizationId] : 'Motakaro', search: person.enrichment?.status }),
+  async read(ctx, person) {
+    const tasks = await ctx.convex.query(api.tasks.list, { personId: person._id });
+    return { ...(await shared.read!(ctx, person)), openTasks: tasks.map(({ _id, name, status, due }) => ({ id: _id, name, status, due })) };
+  },
   create: {
     input: shared.create!.input.extend({ organizationId: recordId('organizations').nullable().describe('Null only for the ones of Motakaro') }),
     isSensitive: ({ organizationId }) => !!organizationId,
     run: ({ convex }, { organizationId, ...data }) => convex.mutation(api.people.create, { ...data, organizationId: organizationId ?? undefined })
+  },
+  insert: {
+    input: shared.insert!.input.extend({ organizationId: recordId('organizations').nullable().describe('Null only for the ones of Motakaro') }),
+    run: ({ convex }, { items, organizationId }) => convex.mutation(api.people.insert, { people: items, organizationId: organizationId ?? undefined })
   },
   update: {
     input: shared.update!.input.extend({

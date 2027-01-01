@@ -14,7 +14,9 @@ const fields = z.object({
   name: z.string().describe('With its extension'),
   note: z.string().describe('Only for the team'),
   starred: z.boolean(),
-  clientVisible: z.boolean().describe('The client sees the file')
+  clientVisible: z.boolean().describe('The client sees the file'),
+  clientNote: z.string().describe('The one that the client sees and writes'),
+  clientStarred: z.boolean().describe('Starred for the client')
 });
 
 export const multimedia = defineSection({
@@ -30,7 +32,9 @@ export const multimedia = defineSection({
     organization: file.organizationId ? names[file.organizationId] : 'Motakaro',
     note: file.note || undefined,
     starred: file.starred,
-    clientVisible: file.clientVisible
+    clientVisible: file.clientVisible,
+    clientNote: file.clientNote || undefined,
+    clientStarred: file.clientStarred
   }),
   read: (ctx, file) => openFile(ctx, file),
   create: {

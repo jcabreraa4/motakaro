@@ -20,6 +20,11 @@ export function isMedia(part: EveMessagePart) {
   return part.state === 'completed' && 'id' in (part.output as object); // Missing When Interrupted
 }
 
+// Shown as a Card
+export function isAnalytics(part: EveMessagePart) {
+  return part.type === 'tool' && part.name === 'show_analytics' && part.state === 'completed';
+}
+
 // Still Working
 export function isActive(part?: EveMessagePart) {
   if (part?.type === 'tool') return !['completed', 'failed', 'rejected', 'cancelled'].includes(part.state);
@@ -35,7 +40,7 @@ function isHidden(part: EveMessagePart) {
 // Subagents Go Apart
 function isStep(part: EveMessagePart) {
   if (part.type === 'tool' && part.kind === 'agent') return false;
-  return part.type !== 'text' && part.type !== 'file' && !isMedia(part) && !openRequest(part);
+  return part.type !== 'text' && part.type !== 'file' && !isMedia(part) && !isAnalytics(part) && !openRequest(part);
 }
 
 // Only the Last Change

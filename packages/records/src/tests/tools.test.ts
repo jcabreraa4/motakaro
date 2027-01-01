@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Permission } from '@workspace/backend/schema';
 
 import { createRecord } from '../tools/create-record';
+import { importRecords } from '../tools/import-records';
 import { listRecords } from '../tools/list-records';
 import { openPage } from '../tools/open-page';
 import { removeRecord } from '../tools/remove-record';
@@ -15,9 +16,11 @@ import { recordSchema } from '../utils/record-schema';
 import { type Workspace, defineSection } from '../workspace';
 
 const update = vi.fn();
+const remove = vi.fn();
+const insert = vi.fn(async () => 1);
 
 const records = [
-  { _id: 'a', name: 'Reunión de Acme', date: '2026-12-28 16:00 Mon', clientVisible: false },
+  { _id: 'a', name: 'Reunión de Acme', date: '2026-12-28 16:00 Mon', status: 'pending', clientVisible: false },
   { _id: 'b', name: 'Kickoff', date: '2026-12-30 10:00 Wed', clientVisible: true },
   { _id: 'c', name: 'Sin fecha', date: undefined, clientVisible: false }
 ];
@@ -26,14 +29,14 @@ const tasks = defineSection({
   name: 'task',
   list: async () => records,
   get: async (_, id) => records.find((record) => record._id === id),
-  toRow: ({ _id, name, date }) => ({ id: _id, name, date }),
+  toRow: ({ _id, name, date, status }) => ({ id: _id, name, date, status }),
   create: { input: z.object({ name: z.string(), clientVisible: z.boolean().optional() }), run: async () => 'd' },
   update: { input: z.object({ name: z.string(), note: z.string(), starred: z.boolean() }).partial(), isSensitive: ({ name }) => name === 'Secret', toPrompt: ({ name }) => (name === 'Secret' ? 'Keep this secret?' : undefined), run: update },
-  remove: async () => {}
+  remove
 });
 
 // Clients See the Note
-const companies = defineSection({ ...tasks, name: 'company', hasSharedNote: true });
+const companies = defineSection({ ...tasks, name: 'company', hasSharedNote: true, insert: { input: z.object({ items: z.array(z.object({ name: z.string() })).min(2) }), run: insert } });
 
 const invoices = defineSection({ name: 'invoice', list: async () => [], get: async () => null, toRow: ({ _id }) => ({ id: _id }) });
 
@@ -75,6 +78,11 @@ describe('list records', () => {
     expect(await listRecords(workspace).execute({ section: 'tasks' } as never, ctx)).toMatchObject({ warning: undefined });
   });
 
+  it('filters by status', async () => {
+    expect(await list({ status: 'pending' })).toEqual({ total: 1, ids: 'a' });
+    expect(await list({ status: 'finished' })).toEqual({ total: 0, ids: '' });
+  });
+
   it('includes the last day and starts by the closest one', async () => {
     expect(await list({ from: '2026-12-28', to: '2026-12-30' })).toEqual({ total: 2, ids: 'ab' });
     expect(await list({ to: '2026-12-28' })).toEqual({ total: 1, ids: 'a' });
@@ -98,20 +106,51 @@ describe('inputs', () => {
 
   it('only deletes from the sections that allow it', () => {
     const schema = removeRecord(workspace).inputSchema as z.ZodType;
-    expect(schema.safeParse({ section: 'tasks', id: 'a', reason: '' }).success).toBe(true);
-    expect(schema.safeParse({ section: 'invoices', id: 'a', reason: '' }).success).toBe(false);
+    expect(schema.safeParse({ section: 'tasks', ids: ['a'], reason: '' }).success).toBe(true);
+    expect(schema.safeParse({ section: 'invoices', ids: ['a'], reason: '' }).success).toBe(false);
+  });
+});
+
+describe('several records', () => {
+  const run = (tool: { execute: unknown }, input: object) => (tool.execute as (input: object, ctx: ToolContext) => Promise<unknown>)(input, ctx);
+
+  it('changes the ones it can and says which ones failed', async () => {
+    const result = await run(updateRecord(workspace), { ids: ['a', 'z', 'c'], record: { section: 'tasks', name: 'New' } });
+    expect(result).toMatchObject({ section: 'tasks', ids: ['a', 'c'], failed: [{ id: 'z' }] });
+    expect(update).toHaveBeenCalledTimes(2);
+    await expect(run(updateRecord(workspace), { ids: ['z'], record: { section: 'tasks', name: 'New' } })).rejects.toThrow('not found');
+  });
+
+  it('makes special changes one by one', async () => {
+    await expect(run(updateRecord(workspace), { ids: ['a', 'b'], record: { section: 'tasks', name: 'Secret' } })).rejects.toThrow('one record');
+  });
+
+  it('deletes each one only once', async () => {
+    expect(await run(removeRecord(workspace), { section: 'tasks', ids: ['a', 'a', 'b'], reason: '' })).toBe('Done');
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
+
+  it('creates a list and counts the repeated ones', async () => {
+    const tool = importRecords(workspace);
+    const schema = tool.inputSchema as unknown as z.ZodType;
+    const items = [{ name: 'Acme' }, { name: 'Olmo' }];
+    expect(schema.safeParse({ record: { section: 'companies', items } }).success).toBe(true);
+    expect(schema.safeParse({ record: { section: 'tasks', items } }).success).toBe(false);
+    expect(await run(tool, { record: { section: 'companies', items } })).toEqual({ section: 'companies', created: 1, repeated: 1 });
   });
 });
 
 describe('approvals', () => {
   const ask = (tool: { approval?: unknown }, toolInput: object) => (tool.approval as { request: (ctx: object) => unknown }).request({ session: {}, toolInput });
   const askCreate = (data: object) => ask(createRecord(workspace), { record: { section: 'tasks', name: 'New', ...data } });
-  const askUpdate = (id: string, data: object, section = 'tasks') => ask(updateRecord(workspace), { id, record: { section, ...data } });
+  const askUpdate = (ids: string, data: object, section = 'tasks') => ask(updateRecord(workspace), { ids: [...ids], record: { section, ...data } });
   const askText = (id: string, change: object) => ask(writeText(workspace, ['tasks']), { section: 'tasks', id, change });
 
   it('asks only when the change reaches someone else', async () => {
     expect(await askUpdate('a', { name: 'New' })).toBe('not-applicable');
     expect(await askUpdate('b', { name: 'New' })).toBe('user-approval');
+    expect(await askUpdate('ac', { name: 'New' })).toBe('not-applicable');
+    expect(await askUpdate('ab', { name: 'New' })).toBe('user-approval');
     expect(await askUpdate('b', { starred: true })).toBe('not-applicable');
     expect(await askUpdate('a', { clientVisible: true })).toBe('user-approval');
     expect(await askUpdate('a', { name: 'Secret' })).toBe('user-approval');
@@ -119,8 +158,9 @@ describe('approvals', () => {
 
   it('asks with the words of the section when it has them', () => {
     const { prompt } = updateRecord(workspace).approval as unknown as { prompt: (ctx: object) => string };
-    expect(prompt({ input: { id: 'a', record: { section: 'tasks', name: 'New' } } })).toBe('Update this task?');
-    expect(prompt({ input: { id: 'a', record: { section: 'tasks', name: 'Secret' } } })).toBe('Keep this secret?');
+    expect(prompt({ input: { ids: ['a'], record: { section: 'tasks', name: 'New' } } })).toBe('Update this task?');
+    expect(prompt({ input: { ids: ['a', 'b'], record: { section: 'companies', name: 'New' } } })).toBe('Update these 2 companies?');
+    expect(prompt({ input: { ids: ['a'], record: { section: 'tasks', name: 'Secret' } } })).toBe('Keep this secret?');
   });
 
   it('asks to change a note only when a client sees it', async () => {
@@ -132,7 +172,7 @@ describe('approvals', () => {
   it('asks to create something shared and to delete anything', async () => {
     expect(await askCreate({})).toBe('not-applicable');
     expect(await askCreate({ clientVisible: true })).toBe('user-approval');
-    expect(await ask(removeRecord(workspace), { section: 'tasks', id: 'a', reason: '' })).toBe('user-approval');
+    expect(await ask(removeRecord(workspace), { section: 'tasks', ids: ['a'], reason: '' })).toBe('user-approval');
   });
 
   it('never replaces a written text without asking', async () => {

@@ -18,6 +18,12 @@ const fields = z.object({
   starred: z.boolean()
 });
 
+// Repeated Ones Are Skipped
+const items = z
+  .array(fields.omit({ starred: true }).partial().required({ name: true }))
+  .min(2)
+  .max(200);
+
 export function listCompanies(ctx: RecordsContext, search = '', organizationId?: Id<'organizations'>) {
   return listPages(ctx, (paginationOpts) => ctx.convex.query(api.companies.browse, { search, organizationId, paginationOpts }));
 }
@@ -53,6 +59,10 @@ export const companies = defineSection({
   update: {
     input: fields.partial(),
     run: ({ convex }, company, data) => convex.mutation(api.companies.update, { id: company._id, ...data })
+  },
+  insert: {
+    input: z.object({ items }),
+    run: ({ convex }, { items }) => convex.mutation(api.companies.insert, { companies: items })
   },
   remove: ({ convex }, company) => convex.mutation(api.companies.remove, { id: company._id })
 });

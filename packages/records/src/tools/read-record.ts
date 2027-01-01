@@ -5,7 +5,7 @@ import { type Workspace, getRecord, getSection } from '@workspace/records/worksp
 
 export function readRecord(workspace: Workspace) {
   return defineTool({
-    description: 'Read a whole record, such as the text of a document, the messages of a conversation or a file of the library.',
+    description: 'Read a whole record, such as the text of a document, the messages of a conversation, a file of the library or the history of a prospect.',
     inputSchema: z.object({
       section: z.enum(Object.keys(workspace.sections)),
       id: z.string()

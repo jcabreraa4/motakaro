@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { type Opportunity, getAnalytics, getMonths, getSources } from '../utils/analytics-data';
+import { getAnalytics, getSources } from '@workspace/backend/utils/metrics';
+
+import { type Opportunity, getMonths } from '../utils/analytics-data';
 
 const date = (month: number, day: number) => new Date(2027, month - 1, day, 12).getTime();
 
@@ -24,9 +26,9 @@ describe('Analytics data', () => {
       { month: 'Mar', new: 1, won: 0 }
     ]);
     expect(getSources(opportunities)).toEqual([
-      { label: 'Referral', total: 2, won: 1 },
-      { label: 'None', total: 1, won: 0 },
-      { label: 'Website', total: 1, won: 0 }
+      { source: 'referral', total: 2, won: 1 },
+      { source: 'none', total: 1, won: 0 },
+      { source: 'website', total: 1, won: 0 }
     ]);
   });
 });

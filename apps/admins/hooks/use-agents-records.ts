@@ -3,6 +3,7 @@ import { useQuery } from 'convex/react';
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import { api } from '@workspace/backend/_generated/api';
 import type { AdminSection } from '@workspace/backend/utils/sections';
+import { AnalyticsRecord } from '@workspace/crm/components/analytics-record';
 import { CompaniesName } from '@workspace/crm/components/companies-name';
 import { CompaniesRecord } from '@workspace/crm/components/companies-record';
 import { PeopleName } from '@workspace/crm/components/people-name';
@@ -54,5 +55,5 @@ export function useAgentsRecords(isLoaded: boolean): AgentsRecords {
 
   const adminNames = (admins ?? []).map(({ _id, name, surname }) => [_id, `${name} ${surname}`.trim()]);
   const organizationNames = (organizations ?? []).map(({ _id, name }) => [_id, name]);
-  return { sections, previews: { posts: PostsApproval }, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, personId: PeopleName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
+  return { sections, previews: { posts: PostsApproval }, Analytics: AnalyticsRecord, Excerpt: DocumentsExcerpt, fieldNames: { clientId: ClientsName, companies: CompaniesName, personId: PeopleName, accountIds: AccountsName, fileIds: MultimediaName }, names: Object.fromEntries([...adminNames, ...organizationNames]) };
 }

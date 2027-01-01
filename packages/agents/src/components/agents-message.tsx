@@ -14,8 +14,8 @@ import { AgentsSteps } from '@workspace/agents/components/agents-steps';
 import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
-import type { AgentsRecords as Records } from '@workspace/agents/utils/agents-records';
-import { groupParts, isActive, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
+import { type AgentsRecords as Records, hasPreview } from '@workspace/agents/utils/agents-records';
+import { groupParts, isActive, isAnalytics, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
 import type { Author } from '@workspace/agents/utils/message-author';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
@@ -36,7 +36,8 @@ function AgentsPart({ agent, part, isStreaming, records, onSave }: AgentsPartPro
         agent={agent}
         interaction={request}
         preview={
-          part.type === 'tool' && (
+          part.type === 'tool' &&
+          hasPreview(part) && (
             <AgentsPreview
               part={part}
               records={records}
@@ -68,6 +69,15 @@ function AgentsPart({ agent, part, isStreaming, records, onSave }: AgentsPartPro
           <AgentsMedia
             part={part}
             onSave={onSave}
+          />
+        );
+      }
+      if (isAnalytics(part)) {
+        const { months, organizationId } = part.input as { months: string; organizationId?: string | null };
+        return (
+          <records.Analytics
+            months={Number(months)}
+            organizationId={organizationId}
           />
         );
       }
