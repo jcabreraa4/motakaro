@@ -14,6 +14,6 @@ export function showRecords(workspace: Workspace) {
     label: {
       start: ({ section }) => `Showing ${section}`
     },
-    execute: async (_, ctx) => (isTelegram(ctx) ? 'There are no cards in Telegram. Write each record in one short line, with its name and what matters.' : 'The user already sees them with their names and dates. Finish with one short sentence, without listing them again.')
+    execute: async (_, ctx) => (isTelegram(ctx) ? 'There are no cards in Telegram. Write them in a list, or in a table of two or three short columns, with their name and what matters.' : 'The user already sees them with their names and dates. Finish with one short sentence, without listing them again.')
   });
 }

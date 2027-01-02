@@ -3,7 +3,7 @@ import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
 import { withoutDashes } from '@workspace/records/utils/fields';
-import { withPermission } from '@workspace/records/utils/permission';
+import { samePerson, withPermission } from '@workspace/records/utils/permission';
 import { toPlural } from '@workspace/records/utils/plural';
 import { recordSchema } from '@workspace/records/utils/record-schema';
 import { type Workspace, getSection } from '@workspace/records/workspace';
@@ -20,6 +20,7 @@ export function importRecords(workspace: Workspace) {
     },
     approval: {
       request: withPermission(workspace, always()),
+      response: samePerson(workspace),
       prompt: ({ input }) => `Create ${count(input.record)}?`
     },
     async execute({ record: { section: name, ...data } }, toolCtx) {

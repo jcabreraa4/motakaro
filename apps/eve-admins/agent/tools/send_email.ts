@@ -3,7 +3,7 @@ import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
 import { withoutDashes } from '@workspace/records/utils/fields';
-import { withPermission } from '@workspace/records/utils/permission';
+import { samePerson, withPermission } from '@workspace/records/utils/permission';
 
 import { runConvex } from '@/agent/lib/convex';
 import { hasRead, unreadReason } from '@/agent/lib/drafts';
@@ -33,6 +33,7 @@ export default defineTool({
   },
   approval: {
     request: (ctx) => (ctx.toolInput && !hasRead(ctx, [ctx.toolInput.subject, ctx.toolInput.text]) ? { type: 'denied', reason: unreadReason } : permission(ctx)),
+    response: samePerson(workspace),
     prompt: ({ input }) => `Send this email?\nTo: ${input.to.join(', ')}\nSubject: ${input.subject}\n${input.files.length ? `Files: ${input.files.map((file) => file.name).join(', ')}\n` : ''}\n${input.text}`
   },
   async execute({ to, subject, text, files }, ctx) {

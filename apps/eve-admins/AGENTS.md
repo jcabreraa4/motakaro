@@ -15,7 +15,7 @@ The agent of the Motakaro team, inside the admins app.
 
 - The agent acts as the person who writes, with their session, so it never reaches more than they do in the app.
 - What a person can do in the app, the agent can do too, except what needs the person, like signing in or paying. When a section changes, its file and `instructions.md` change with it.
-- Every tool that changes, sends or generates something goes through `withPermission`, which follows what the person allows.
+- Every tool that changes, sends or generates something goes through `withPermission`, which follows what the person allows. The ones that ask also have `samePerson`, so only who asked for it can answer.
 - What reaches people outside, like an email or a post, is read by the person in the chat before, whatever they allow. Its tool checks it with `hasRead`, since the model alone sometimes skips it.
 - Emails are always signed as Tokito from Motakaro, never as a person, and their tool rejects any other signature.
 - A question before a change is written in `toPrompt`, says what will happen in one sentence and never talks about costs.
@@ -33,7 +33,9 @@ The agent of the Motakaro team, inside the admins app.
 - What is written in Telegram is always answered there. What is written in the app is only seen in Telegram when its conversation is the current one, with its text first and its files. `findChat` decides it for everything that is sent, except the questions to approve and the notice of a broken conversation, which eve always sends by itself.
 - `/permission` shows the same options as the message box of the app, and changes the same setting. A new command also goes in `commands`, for the menu of the bot.
 - A voice note is transcribed before the agent reads it. Its text is sent below the note and saved as the message of the person, so it is also in the app.
-- There are no cards there. A tool that shows one also returns its content in short lines, checked with `isTelegram`.
+- There are no cards there. A tool that shows one also returns its content to be written in a list or a table, checked with `isTelegram`.
+- The answers are sent with the rich messages of Telegram, which read Markdown, and as plain text when it rejects them. Notices are always plain.
+- What is asked in the app can be approved in Telegram and the other way around, only by the same person.
 - `TELEGRAM_BOT_TOKEN` is the only variable. The secret of the webhook comes from it, and the webhook registers itself when someone connects, only over HTTPS. Each place has its own bot.
 
 <!-- EVE AGENT RULES START -->

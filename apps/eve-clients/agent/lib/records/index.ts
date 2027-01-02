@@ -18,6 +18,7 @@ import { tasks } from '@/agent/lib/records/tasks';
 export const workspace: Workspace = {
   sections: { meetings, tasks, documents, multimedia, posts, accounts, people, companies, notifications } satisfies Record<ClientSection, Section>,
   open: async (ctx) => ({ convex: await runConvex(ctx), timeZone: readTimeZone(ctx.session.auth.current?.attributes.timeZone), names: {} }),
+  readPerson: async ({ principalId }) => principalId,
   getPermission: async (ctx) => getPermission(await runConvex(ctx)),
   isShared: () => false // Motakaro Sees Everything
 };

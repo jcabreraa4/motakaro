@@ -3,7 +3,7 @@ import { always } from 'eve/tools/approval';
 import { FatalError, sleep } from 'eve/workflow';
 import { z } from 'zod';
 
-import { withPermission } from '@workspace/records/utils/permission';
+import { samePerson, withPermission } from '@workspace/records/utils/permission';
 
 import { readImageUrl, saveFile } from '@/agent/lib/multimedia';
 import { workspace } from '@/agent/lib/records';
@@ -48,6 +48,7 @@ export default defineWorkflowTool({
   },
   approval: {
     request: withPermission(workspace, always()),
+    response: samePerson(workspace),
     prompt: ({ input }) => `Create the video ${input.name}? It lasts ${input.seconds} seconds, in ${input.ratio}.`
   },
   async execute(input, ctx) {

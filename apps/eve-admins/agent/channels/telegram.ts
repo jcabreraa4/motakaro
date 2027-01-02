@@ -1,4 +1,4 @@
-import { type TelegramMessage, defaultTelegramAuth, telegramChannel } from 'eve/channels/telegram';
+import { type TelegramEventContext, type TelegramMessage, defaultTelegramAuth, telegramChannel } from 'eve/channels/telegram';
 import { deliveries } from 'eve/events';
 
 import { readTimeZone } from '@workspace/records/utils/dates';
@@ -14,7 +14,7 @@ import { env } from '@/env';
 
 const timeZone = readTimeZone(undefined); // Telegram Never Says It
 
-const medium = `The user writes from Telegram, where there are no cards, pages or Markdown. Write the records they ask for in short lines, with their name and what matters.
+const medium = `The user writes from Telegram, where there are no cards or pages. Write in Markdown, with lists, and a table of two or three short columns for several records, since the screen is narrow.
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
 This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own. What you can do is changed by writing /permission, not under a message box.`;
 
@@ -22,6 +22,19 @@ const newThread = 'New thread started!';
 
 // Sent outside a Conversation
 const isNotice = (text: string) => text === newThread || text === permissionText || text.startsWith('🎙️');
+
+// With Format and Tables
+async function post({ telegram, continuation }: TelegramEventContext, text: string) {
+  const markdown = text.replace(/(?<!\\)\$(?=\d)/g, '\\$'); // Prices, Not Formulas
+  const { ok, body } = await telegram.request('sendRichMessage', { chat_id: telegram.chatId, rich_message: { markdown } });
+  if (!ok) return void (await telegram.post(text));
+
+  // Continued by Replying
+  const { result } = body as { result: { message_id: number } };
+  continuation?.alias(answerKey(telegram.chatId, result.message_id));
+}
+
+const answerKey = (chatId: string, messageId: number | string) => `answer:${chatId}:${messageId}`;
 
 // Voice Notes
 async function readVoice({ raw }: TelegramMessage) {
@@ -37,7 +50,8 @@ export default telegramChannel({
   credentials: { botToken: env.TELEGRAM_BOT_TOKEN, webhookSecretToken: webhookSecret },
   async sessionKey({ defaultKey, message }) {
     // Replies Continue Their Conversation
-    const { replyToMessage } = message;
+    const { replyToMessage, raw } = message;
+    if (replyToMessage && (raw.reply_to_message as { rich_message?: object }).rich_message) return answerKey(message.chat.id, replyToMessage.messageId);
     if (replyToMessage?.from?.isBot && replyToMessage.text && !isNotice(replyToMessage.text)) return null;
 
     return `${defaultKey}:${await readConversation(message.from!.id)}`;
@@ -60,7 +74,7 @@ export default telegramChannel({
     // Also the Text before a Change
     async 'content.completed'({ data }, ctx) {
       if (data.kind !== 'text' || typeof data.value !== 'string' || !data.value.trim()) return;
-      if (await findChat(ctx)) await ctx.channel.telegram.post(data.value);
+      if (await findChat(ctx)) await post(ctx.channel, data.value);
     },
     async 'turn.settled'({ data }, ctx) {
       if (data.outcome === 'failed' && (await findChat(ctx))) await ctx.channel.telegram.post('Something went wrong.');

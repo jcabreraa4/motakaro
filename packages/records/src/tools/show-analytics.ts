@@ -38,7 +38,7 @@ export function showAnalytics(workspace: Workspace, input?: { organizationId: z.
         cycle: cycle === undefined ? 'No data yet' : `${Math.round(cycle)} days from interested to won`,
         velocity: velocity === undefined ? 'No data yet' : `${Math.round(velocity)} expected per day`,
         sources: getSources(opportunities),
-        advice: isTelegram(ctx) ? 'Write only the numbers that answer, in short lines' : 'The user already sees a card with these numbers and a chart. Answer in one or two sentences with what they mean, without listing them again'
+        advice: isTelegram(ctx) ? 'Write only the numbers that answer, in a short list or table' : 'The user already sees a card with these numbers and a chart. Answer in one or two sentences with what they mean, without listing them again'
       };
     }
   });

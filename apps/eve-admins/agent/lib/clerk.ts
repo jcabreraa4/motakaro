@@ -1,8 +1,9 @@
 import { createClerkClient } from '@clerk/backend';
 import type { AuthFn } from 'eve/channels/auth';
+import type { SessionAuthContext } from 'eve/context';
 
 import { formatDate, readTimeZone } from '@workspace/records/utils/dates';
-import { type Caller, isTelegram } from '@workspace/records/utils/medium';
+import { type Caller, isFromTelegram, isTelegram } from '@workspace/records/utils/medium';
 
 import { readCode } from '@/agent/lib/telegram';
 import { env } from '@/env';
@@ -124,9 +125,9 @@ export async function findChat({ session }: Caller) {
 
 // Who Writes
 
-export async function readUserId({ session }: Caller) {
-  const { userId, user_id: telegramId } = session.auth.current?.attributes ?? {};
-  const id = isTelegram({ session }) ? (await findByTelegram(String(telegramId)))?.id : userId;
+export async function readPerson(auth: SessionAuthContext) {
+  const { userId, user_id: telegramId } = auth.attributes;
+  const id = isFromTelegram(auth) ? (await findByTelegram(String(telegramId)))?.id : userId;
   return typeof id === 'string' ? id : null;
 }
 

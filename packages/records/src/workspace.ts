@@ -1,4 +1,5 @@
 import type { ConvexHttpClient } from 'convex/browser';
+import type { SessionAuthContext } from 'eve/context';
 import type { ToolContext } from 'eve/tools';
 import type { z } from 'zod';
 
@@ -66,6 +67,7 @@ export interface Workspace {
   filters?: z.ZodRawShape; // Only in Admins
   open(ctx: Pick<ToolContext, 'session'>): Promise<Access>;
   getPermission(ctx: Pick<ToolContext, 'session'>): Promise<Permission>; // Always the Current One
+  readPerson(auth: SessionAuthContext): Promise<string | null>; // Same One in Any Medium
   isShared(record: Partial<RecordData>): boolean; // Reaches Other People
 }
 

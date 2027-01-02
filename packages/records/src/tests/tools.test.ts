@@ -46,6 +46,7 @@ const workspace: Workspace = {
   sections: { tasks, companies, invoices },
   open: async () => ({ convex: {} as never, timeZone: 'Europe/Madrid', names: {} }),
   getPermission: async () => permission,
+  readPerson: async ({ attributes }) => String(attributes.person),
   isShared: ({ clientVisible }) => !!clientVisible
 };
 
@@ -180,6 +181,14 @@ describe('approvals', () => {
     expect(await askText('b', { action: 'add', markdown: 'Hi' })).toBe('user-approval');
     expect(await askText('a', { action: 'replace', from: '1', markdown: 'Hi' })).toBe('user-approval');
     expect(await askText('a', { action: 'delete', from: '1' })).toBe('user-approval');
+  });
+
+  it('is only answered by the person who asked', async () => {
+    const { response } = removeRecord(workspace).approval as unknown as { response: (ctx: object) => Promise<{ status: string }> };
+    const answer = async (asked: string | null, answered: string) => (await response({ request: { principal: asked && { attributes: { person: asked } } }, response: { principal: { attributes: { person: answered } } } })).status;
+    expect(await answer('ana', 'ana')).toBe('allowed');
+    expect(await answer('ana', 'luis')).toBe('rejected');
+    expect(await answer(null, 'luis')).toBe('rejected');
   });
 
   it('follows the permission of the user', async () => {

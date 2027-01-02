@@ -2,7 +2,7 @@ import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
 import { withoutDashes } from '@workspace/records/utils/fields';
-import { withPermission } from '@workspace/records/utils/permission';
+import { samePerson, withPermission } from '@workspace/records/utils/permission';
 import { toPlural } from '@workspace/records/utils/plural';
 import { recordSchema } from '@workspace/records/utils/record-schema';
 import { runEach } from '@workspace/records/utils/run-each';
@@ -34,6 +34,7 @@ export function updateRecord(workspace: Workspace) {
         const records = await Promise.all(toolInput.ids.map((id) => getRecord(section, access, id)));
         return records.some(workspace.isShared) ? 'user-approval' : 'not-applicable';
       }),
+      response: samePerson(workspace),
       prompt: ({ input }) => {
         const { section: name, ...data } = input.record;
         const section = getSection(workspace, name);

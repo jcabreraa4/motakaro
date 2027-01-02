@@ -2,7 +2,7 @@ import { defineTool } from 'eve/tools';
 import { always } from 'eve/tools/approval';
 import { z } from 'zod';
 
-import { withPermission } from '@workspace/records/utils/permission';
+import { samePerson, withPermission } from '@workspace/records/utils/permission';
 import { toPlural } from '@workspace/records/utils/plural';
 import { runEach } from '@workspace/records/utils/run-each';
 import { type Workspace, getRecord, getSection } from '@workspace/records/workspace';
@@ -22,6 +22,7 @@ export function removeRecord(workspace: Workspace) {
     },
     approval: {
       request: withPermission(workspace, always()),
+      response: samePerson(workspace),
       prompt: ({ input: { section, ids } }) => {
         const { name } = getSection(workspace, section);
         return `${section === 'meetings' ? 'Cancel' : 'Delete'} ${ids.length > 1 ? `these ${toPlural(name, ids.length)}` : `this ${name}`}?`;

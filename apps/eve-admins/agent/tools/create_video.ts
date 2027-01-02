@@ -2,7 +2,7 @@ import { type ToolContext, defineTool } from 'eve/tools';
 import { always } from 'eve/tools/approval';
 
 import { api } from '@workspace/backend/_generated/api';
-import { withPermission } from '@workspace/records/utils/permission';
+import { samePerson, withPermission } from '@workspace/records/utils/permission';
 import { getVideoSeconds, videoInput } from '@workspace/videos/utils/video-input';
 import { renderVideo } from '@workspace/videos/utils/video-sandbox';
 import type { VideoScene } from '@workspace/videos/utils/video-script';
@@ -45,6 +45,7 @@ export default defineTool({
   },
   approval: {
     request: withPermission(workspace, always()),
+    response: samePerson(workspace),
     prompt: ({ input }) => [`Create the video ${input.name}? It lasts ${getVideoSeconds(input)} seconds, in ${input.ratio}.`, ...input.scenes.map(toLine)].join('\n')
   },
   async execute({ name, organizationId, ...script }, ctx) {
