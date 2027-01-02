@@ -1,15 +1,16 @@
 import { FileTextIcon, HeadphonesIcon, ImageIcon, XIcon } from 'lucide-react';
 
-import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from '@workspace/ui/components/attachment';
+import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from '@workspace/ui/components/attachment';
 
 interface AgentsFileProps {
   name?: string;
   type: string;
   url?: string;
+  href?: string; // Opens It
   onRemove?: () => void;
 }
 
-export function AgentsFile({ name, type, url, onRemove }: AgentsFileProps) {
+export function AgentsFile({ name, type, url, href, onRemove }: AgentsFileProps) {
   const isImage = type.startsWith('image');
 
   return (
@@ -33,6 +34,16 @@ export function AgentsFile({ name, type, url, onRemove }: AgentsFileProps) {
         <AttachmentTitle>{name || 'Untitled File'}</AttachmentTitle>
         <AttachmentDescription>{(name?.match(/\.(\w+)$/)?.[1] ?? type.split('/')[1])?.toUpperCase()}</AttachmentDescription>
       </AttachmentContent>
+      {href && (
+        <AttachmentTrigger asChild>
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open"
+          />
+        </AttachmentTrigger>
+      )}
       {onRemove && (
         <AttachmentActions>
           <AttachmentAction

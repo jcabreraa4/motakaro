@@ -40,22 +40,11 @@ export function AgentsAttachment({ name = 'Untitled File', type, url }: AgentsAt
     );
   }
 
-  const file = (
+  return (
     <AgentsFile
       name={name}
       type={type}
-    />
-  );
-
-  return url ? (
-    <a
       href={url}
-      target="_blank"
-      rel="noreferrer"
-    >
-      {file}
-    </a>
-  ) : (
-    file
+    />
   );
 }
