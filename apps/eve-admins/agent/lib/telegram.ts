@@ -63,8 +63,15 @@ export async function downloadFile(id: string) {
 
 const kinds: Record<string, string> = { image: 'photo', audio: 'audio', video: 'video' };
 
-export async function sendFile(chatId: string, { name, type, data }: { name: string; type: string; data: Uint8Array }) {
-  const kind = kinds[type.split('/')[0]!] ?? 'document';
+export interface SentFile {
+  name: string;
+  type: string;
+  data: Uint8Array;
+  isVoice?: boolean; // Voice Note in Telegram
+}
+
+export async function sendFile(chatId: string, { name, type, data, isVoice }: SentFile) {
+  const kind = isVoice ? 'voice' : (kinds[type.split('/')[0]!] ?? 'document');
   const form = new FormData();
   form.set('chat_id', chatId);
   form.set(kind, new Blob([new Uint8Array(data)], { type }), name);

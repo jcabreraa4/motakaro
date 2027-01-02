@@ -5,7 +5,7 @@ import { downloadFile, readAttachment, uploadFile } from '@workspace/records/uti
 import { isTelegram } from '@workspace/records/utils/medium';
 
 import { runConvex } from '@/agent/lib/convex';
-import { sendFile } from '@/agent/lib/telegram';
+import { type SentFile, sendFile } from '@/agent/lib/telegram';
 
 type FileContext = Pick<ToolContext, 'session' | 'getSandbox'>;
 
@@ -37,7 +37,7 @@ export async function readImageUrl(source: string, ctx: FileContext) {
 }
 
 // Removed with the Thread
-export async function saveFile(file: { name: string; type: string; data: Uint8Array }, ctx: Pick<ToolContext, 'session'>) {
+export async function saveFile(file: SentFile, ctx: Pick<ToolContext, 'session'>) {
   const convex = await runConvex(ctx);
   const sessionId = ctx.session.parent?.rootSessionId ?? ctx.session.id; // Subagents Have Another
   const thread = await convex.query(api.threads.get, { sessionId });
