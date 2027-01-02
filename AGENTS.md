@@ -52,7 +52,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 | Delete            | `RemoveDialog`                                                    |
 | Other actions     | `ActionDialog`, like publishing, cancelling or booking            |
 | Expanded media    | `MediaDialog`                                                     |
-| Video             | `VideoPlayer`, never the one of the browser                       |
+| Video or audio    | `VideoPlayer` or `AudioPlayer`, never the ones of the browser     |
 | Menu of a row     | `ActionsMenu` with `ActionsItem`, `ActionsStar` and `ActionsOpen` |
 | Several rows      | `renderSelection` with `SelectionRemove` and `SelectionStatus`    |
 | Status            | `StatusBadge`                                                     |

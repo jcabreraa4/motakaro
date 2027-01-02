@@ -1,6 +1,7 @@
 import { HeadphonesIcon } from 'lucide-react';
 
 import { RenderPoster } from '@workspace/render/components/render-poster';
+import { AudioPlayer } from '@workspace/ui/components/custom/audio-player';
 import { cn } from '@workspace/ui/lib/utils';
 
 interface RenderAudioProps {
@@ -30,11 +31,9 @@ export function RenderAudio({ src, fill, className }: RenderAudioProps) {
           text="Audio File"
           className="h-48"
         />
-        <audio
-          controls
+        <AudioPlayer
           src={src}
-          preload="metadata"
-          className="w-full"
+          className="rounded-none border-0 border-t"
         />
       </div>
     </div>

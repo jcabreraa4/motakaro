@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { AgentsButton } from '@workspace/agents/components/agents-button';
 import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { showError } from '@workspace/sentry/utils/show-error';
+import { AudioPlayer } from '@workspace/ui/components/custom/audio-player';
 import { MediaDialog } from '@workspace/ui/components/custom/media-dialog';
 import { VideoPlayer } from '@workspace/ui/components/custom/video-player';
 import { Dialog, DialogClose, DialogTrigger } from '@workspace/ui/components/dialog';
@@ -57,12 +58,9 @@ export function AgentsMedia({ part, onSave }: AgentsMediaProps) {
     <Dialog onOpenChange={() => videoRef.current?.pause()}>
       <div className="flex flex-col gap-2">
         {isAudio && (
-          <audio
-            controls
+          <AudioPlayer
             src={url}
-            preload="metadata"
-            aria-label={input.name}
-            className="w-full"
+            name={input.name}
           />
         )}
         {isVideo && (

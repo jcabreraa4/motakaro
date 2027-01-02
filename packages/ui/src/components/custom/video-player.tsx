@@ -2,52 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { MaximizeIcon, MinimizeIcon, PauseIcon, PictureInPicture2Icon, PlayIcon, Volume2Icon, VolumeXIcon } from 'lucide-react';
+import { MaximizeIcon, MinimizeIcon, PictureInPicture2Icon } from 'lucide-react';
 
-import { PlayerBar, PlayerButton, PlayerStart, PlayerTime } from '@workspace/ui/components/custom/player-controls';
-import { Slider } from '@workspace/ui/components/slider';
+import { PlayerBar, PlayerButton, PlayerStart } from '@workspace/ui/components/custom/player-controls';
+import { PlayerMedia } from '@workspace/ui/components/custom/player-media';
+import { useMedia } from '@workspace/ui/hooks/use-media';
 import { cn } from '@workspace/ui/lib/utils';
 
-const speeds = [1, 1.25, 1.5, 2];
 const hideDelay = 2500; // Without Moving the Mouse
 const skipSeconds = 5;
 
 type VideoRef = React.RefObject<HTMLVideoElement | null>;
-
-// Renders Alone While Playing
-function PlayerProgress({ videoRef, isPlaying, duration }: { videoRef: VideoRef; isPlaying: boolean; duration: number }) {
-  const [time, setTime] = useState(0);
-
-  useEffect(() => {
-    const video = videoRef.current!;
-    const handleTime = () => setTime(video.currentTime);
-    video.addEventListener('timeupdate', handleTime);
-    return () => video.removeEventListener('timeupdate', handleTime);
-  }, [videoRef]);
-
-  // Smooth in Short Videos
-  useEffect(() => {
-    if (!isPlaying) return;
-    let frame = requestAnimationFrame(function handleFrame() {
-      setTime(videoRef.current!.currentTime);
-      frame = requestAnimationFrame(handleFrame);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [videoRef, isPlaying]);
-
-  function handleSeek(time: number) {
-    videoRef.current!.currentTime = time;
-    setTime(time);
-  }
-
-  return (
-    <PlayerTime
-      time={time}
-      duration={duration}
-      onSeek={handleSeek}
-    />
-  );
-}
 
 interface VideoPlayerProps extends Pick<React.ComponentProps<'video'>, 'src' | 'poster' | 'className' | 'style' | 'onLoadedData' | 'onError'> {
   ref?: VideoRef;
@@ -63,36 +28,24 @@ export function VideoPlayer({ ref, name, className, videoClassName, style, ...pr
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const [hasStarted, setHasStarted] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
   const [isWaiting, setIsWaiting] = useState(false);
   const [isActive, setIsActive] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [canFloat, setCanFloat] = useState(false); // Only Some Browsers
-  const [volume, setVolume] = useState(1);
-  const [speed, setSpeed] = useState(1);
-  const [duration, setDuration] = useState(0);
 
+  const media = useMedia(videoRef);
+  const { isPlaying, duration, togglePlay, toggleMute } = media;
+  const canFloat = duration > 0 && document.pictureInPictureEnabled; // Only Some Browsers
   const isVisible = isActive || (hasStarted && !isPlaying);
 
+  // Follow Fullscreen
   useEffect(() => {
-    // Loaded Before React
-    const video = videoRef.current!;
-    if (video.readyState > 0) handleLoaded(video);
-
-    // Follow Fullscreen
     const handleFullscreen = () => setIsFullscreen(document.fullscreenElement === playerRef.current);
     document.addEventListener('fullscreenchange', handleFullscreen);
     return () => {
       clearTimeout(timeoutRef.current);
       document.removeEventListener('fullscreenchange', handleFullscreen);
     };
-  }, [videoRef]);
-
-  function handleLoaded(video: HTMLVideoElement) {
-    setDuration(Number.isFinite(video.duration) ? video.duration : 0);
-    setCanFloat(document.pictureInPictureEnabled);
-  }
+  }, []);
 
   function handleShow() {
     setIsActive(true);
@@ -105,35 +58,12 @@ export function VideoPlayer({ ref, name, className, videoClassName, style, ...pr
     setIsActive(false);
   }
 
-  function handlePlay() {
-    const video = videoRef.current!;
-    if (video.paused)
-      video.play().catch(() => {}); // Its Error Has an Event
-    else video.pause();
-  }
-
   // Touch Shows the Controls First
   function handleClick(e: React.MouseEvent) {
     const isTouch = (e.nativeEvent as PointerEvent).pointerType === 'touch';
-    if (!isTouch || !isPlaying) handlePlay();
+    if (!isTouch || !isPlaying) togglePlay();
     else if (isVisible) handleHide();
     else handleShow();
-  }
-
-  function handleMute() {
-    const video = videoRef.current!;
-    video.muted = !video.muted;
-    if (!video.muted && !video.volume) video.volume = 1;
-  }
-
-  function handleVolume(volume: number) {
-    const video = videoRef.current!;
-    video.volume = volume;
-    video.muted = volume === 0;
-  }
-
-  function handleSpeed() {
-    videoRef.current!.playbackRate = speeds[(speeds.indexOf(speed) + 1) % speeds.length]!;
   }
 
   function handleFloat() {
@@ -152,9 +82,9 @@ export function VideoPlayer({ ref, name, className, videoClassName, style, ...pr
   function handleKey(e: React.KeyboardEvent) {
     const video = videoRef.current!;
     const actions: Record<string, () => void> = {
-      ' ': handlePlay,
-      k: handlePlay,
-      m: handleMute,
+      ' ': togglePlay,
+      k: togglePlay,
+      m: toggleMute,
       f: handleFullscreen,
       ArrowLeft: () => (video.currentTime -= skipSeconds),
       ArrowRight: () => (video.currentTime += skipSeconds)
@@ -188,60 +118,20 @@ export function VideoPlayer({ ref, name, className, videoClassName, style, ...pr
         {...props}
         className={cn('min-h-0 w-full object-contain outline-none', videoClassName, isFullscreen && 'max-h-none! max-w-none! object-contain!')}
         onClick={handleClick}
-        onLoadedMetadata={(e) => handleLoaded(e.currentTarget)}
-        onDurationChange={(e) => handleLoaded(e.currentTarget)}
-        onPlay={() => {
-          setHasStarted(true);
-          setIsPlaying(true);
-        }}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => setHasStarted(true)}
         onWaiting={() => setIsWaiting(true)}
         onPlaying={() => setIsWaiting(false)}
         onSeeked={() => setIsWaiting(false)}
-        onRateChange={(e) => setSpeed(e.currentTarget.playbackRate)}
-        onVolumeChange={(e) => {
-          setVolume(e.currentTarget.volume);
-          setIsMuted(e.currentTarget.muted);
-        }}
       />
       {(!hasStarted || (isWaiting && isPlaying)) && <PlayerStart isLoading={hasStarted} />}
       <PlayerBar
         isVisible={isVisible}
         onPointerDown={handleShow}
       >
-        <PlayerButton
-          label={isPlaying ? 'Pause' : 'Play'}
-          onClick={handlePlay}
-        >
-          {isPlaying ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
-        </PlayerButton>
-        <PlayerProgress
-          videoRef={videoRef}
-          isPlaying={isPlaying}
-          duration={duration}
+        <PlayerMedia
+          mediaRef={videoRef}
+          media={media}
         />
-        <PlayerButton
-          label={isMuted ? 'Unmute' : 'Mute'}
-          onClick={handleMute}
-        >
-          {isMuted ? <VolumeXIcon /> : <Volume2Icon />}
-        </PlayerButton>
-        <Slider
-          aria-label="Volume"
-          min={0}
-          max={1}
-          step={0.05}
-          value={[isMuted ? 0 : volume]}
-          className="mr-2 hidden w-16 cursor-pointer @lg:flex"
-          onValueChange={([volume]) => handleVolume(volume!)}
-        />
-        <PlayerButton
-          label="Speed"
-          className="hidden w-11 text-xs tabular-nums @md:inline-flex"
-          onClick={handleSpeed}
-        >
-          {speed}x
-        </PlayerButton>
         {canFloat && (
           <PlayerButton
             label="Float"
