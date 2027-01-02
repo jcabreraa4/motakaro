@@ -157,6 +157,7 @@
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
         "typescript": "catalog:",
+        "vitest": "catalog:",
       },
     },
     "apps/eve-clients": {
