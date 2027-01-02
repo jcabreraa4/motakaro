@@ -2,8 +2,8 @@ import type { ToolContext } from 'eve/tools';
 
 import { api } from '@workspace/backend/_generated/api';
 import { downloadFile, readAttachment, uploadFile } from '@workspace/records/utils/files';
-import { isTelegram } from '@workspace/records/utils/medium';
 
+import { findChat } from '@/agent/lib/clerk';
 import { runConvex } from '@/agent/lib/convex';
 import { type SentFile, sendFile } from '@/agent/lib/telegram';
 
@@ -55,6 +55,7 @@ export async function saveFile(file: SentFile, ctx: Pick<ToolContext, 'session'>
   });
 
   // Show in Telegram
-  if (isTelegram(ctx)) await sendFile(String(ctx.session.auth.current!.attributes.chat_id), file);
+  const chatId = await findChat(ctx);
+  if (chatId) await sendFile(chatId, file);
   return id;
 }

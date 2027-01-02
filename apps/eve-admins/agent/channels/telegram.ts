@@ -1,9 +1,11 @@
 import { type TelegramMessage, defaultTelegramAuth, telegramChannel } from 'eve/channels/telegram';
+import { deliveries } from 'eve/events';
 
-import { formatDate, readTimeZone } from '@workspace/records/utils/dates';
+import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
+import { isTelegram } from '@workspace/records/utils/medium';
 
-import { connectTelegram, findTelegramSession, readThread, startThread } from '@/agent/lib/clerk';
+import { connectTelegram, findChat, findTelegramSession, readConversation, startThread } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
 import { getPermission } from '@/agent/lib/permission';
 import { downloadFile, webhookSecret } from '@/agent/lib/telegram';
@@ -11,8 +13,6 @@ import { transcribeAudio } from '@/agent/lib/transcription';
 import { env } from '@/env';
 
 const timeZone = readTimeZone(undefined); // Telegram Never Says It
-
-const dayStart = 4 * 60 * 60 * 1000; // Nights Stay Together
 
 const medium = `The user writes from Telegram, where there are no cards, pages or Markdown. Write the records they ask for in short lines, with their name and what matters.
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
@@ -40,15 +40,30 @@ export default telegramChannel({
     const { replyToMessage } = message;
     if (replyToMessage?.from?.isBot && replyToMessage.text && !isNotice(replyToMessage.text)) return null;
 
-    // New One Each Day or Command
-    const day = formatDate(Date.now() - dayStart, timeZone).slice(0, 10);
-    const thread = await readThread(message.from!.id);
-    return [defaultKey, day, thread].filter(Boolean).join(':');
+    return `${defaultKey}:${await readConversation(message.from!.id)}`;
   },
+  // From the App Only the Open One
   events: {
+    async 'turn.started'({ data }, ctx) {
+      const { telegram } = ctx.channel;
+      if (isTelegram(ctx)) return await telegram.startTyping();
+      if (!(await findChat(ctx))) return;
+
+      // Show What They Wrote
+      const parts = deliveries(ctx.view, { turnId: data.turnId }).flatMap(({ parts }) => parts ?? []);
+      const written = parts.map((part) => (part.kind === 'text' ? part.text : part.filename)).filter(Boolean);
+      if (written.length) await telegram.post(`💬 "${written.join('\n')}"`);
+    },
+    async 'call.requested'(_, ctx) {
+      if (isTelegram(ctx)) await ctx.channel.telegram.startTyping();
+    },
     // Also the Text before a Change
-    async 'content.completed'({ data }, { channel }) {
-      if (data.kind === 'text' && typeof data.value === 'string' && data.value.trim()) await channel.telegram.post(data.value);
+    async 'content.completed'({ data }, ctx) {
+      if (data.kind !== 'text' || typeof data.value !== 'string' || !data.value.trim()) return;
+      if (await findChat(ctx)) await ctx.channel.telegram.post(data.value);
+    },
+    async 'turn.settled'({ data }, ctx) {
+      if (data.outcome === 'failed' && (await findChat(ctx))) await ctx.channel.telegram.post('Something went wrong.');
     }
   },
   async onMessage({ telegram }, message) {
@@ -97,7 +112,7 @@ export default telegramChannel({
     // Start Turn
     const permission = await getPermission(createConvex(session.token));
     return {
-      auth: { ...auth, attributes: { ...auth.attributes, threadName: said || 'Telegram' } },
+      auth: { ...auth, attributes: { ...auth.attributes, conversation: await readConversation(userId), threadName: said || 'Telegram' } },
       context: [...describeTurn(timeZone, permission), medium]
     };
   }

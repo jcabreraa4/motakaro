@@ -1,7 +1,7 @@
 import { createClerkClient } from '@clerk/backend';
 import type { AuthFn } from 'eve/channels/auth';
 
-import { readTimeZone } from '@workspace/records/utils/dates';
+import { formatDate, readTimeZone } from '@workspace/records/utils/dates';
 import { type Caller, isTelegram } from '@workspace/records/utils/medium';
 
 import { readCode } from '@/agent/lib/telegram';
@@ -100,9 +100,26 @@ export async function startThread(userId: string, thread: string) {
   await clerk.users.updateUserMetadata(userId, { privateMetadata: { telegramThread: thread } });
 }
 
-export async function readThread(telegramId: string) {
+const dayStart = 4 * 60 * 60 * 1000; // Nights Stay Together
+
+// New One Each Day or Command
+export async function readConversation(telegramId: string) {
   const user = await findByTelegram(telegramId);
-  return user?.privateMetadata.telegramThread as string | undefined;
+  if (!user) return '';
+
+  const day = formatDate(Date.now() - dayStart, readTimeZone(undefined)).slice(0, 10); // Telegram Never Says Where
+  return [day, user.privateMetadata.telegramThread].filter(Boolean).join(':');
+}
+
+// Chat Where the Turn Is Seen
+export async function findChat({ session }: Caller) {
+  const { current, initiator } = session.auth;
+  if (isTelegram({ session })) return String(current!.attributes.chat_id);
+
+  // Written in the App
+  const { conversation, user_id: telegramId } = initiator?.attributes ?? {};
+  if (!conversation || conversation !== (await readConversation(String(telegramId)))) return null;
+  return String(initiator!.attributes.chat_id);
 }
 
 // Who Writes
