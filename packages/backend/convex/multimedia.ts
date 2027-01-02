@@ -7,9 +7,9 @@ import type { DataModel, Doc, Id } from './_generated/dataModel';
 import { type ActionCtx, type MutationCtx, type QueryCtx, internalAction } from './_generated/server';
 import { attachFile, detachFile, getAttachment } from './attachments';
 import { adminAction, adminMutation, adminQuery, clientMutation, clientQuery, internalMutation, mutation } from './functions';
-import { type MediaFile, attachmentsTarget, multimediaBucket, multimediaKind } from './schema';
+import { type MediaFile, multimediaBucket, multimediaKind } from './schema';
 import { buckets, copyObject, obtainDownloadUrl, obtainFileUrl } from './services/buckets';
-import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess } from './utils/access';
+import { canOpenFile, canOpenTarget, obtainKeyPrefix, verifyKeyAccess, verifyOwner } from './utils/access';
 import { emptyPage, getPage, mapPage, pageArgs } from './utils/pages';
 import { getClientRecord, getRecord, pickFields, verifyClientRecord, verifyRecord } from './utils/records';
 import { getUploadError } from './utils/uploads';
@@ -114,14 +114,9 @@ export const create = adminMutation({
     bucket: multimediaBucket,
     type: v.string(),
     size: v.number(),
-    target: v.optional(attachmentsTarget), // Library by Default
     organizationId: v.optional(v.id('organizations'))
   },
   handler: async (ctx, args) => {
-    // Verify Target
-    const target = args.target ?? 'library';
-    if (!(await canOpenTarget(ctx, target, null))) throw new ConvexError('Unauthorized');
-
     // Verify Limits
     verifyUploadLimits(args);
 
@@ -142,7 +137,7 @@ export const create = adminMutation({
       clientStarred: false,
       organizationId: args.organizationId
     });
-    await attachFile(ctx, id, target);
+    await attachFile(ctx, id, 'library');
     return id;
   }
 });
@@ -386,6 +381,36 @@ export const internalHide = internalAction({
 });
 
 // Shared Functions
+
+// Sent or Generated in It
+export const sharedAttach = mutation({
+  args: {
+    thread: v.id('threads'),
+    name: v.string(),
+    key: v.string(),
+    type: v.string(),
+    size: v.number()
+  },
+  handler: async (ctx, { thread, ...args }) => {
+    // Verify Identity
+    await verifyOwner(ctx);
+
+    // Verify Thread
+    if (!(await canOpenTarget(ctx, thread, null))) throw new ConvexError('Unauthorized');
+
+    // Verify Limits
+    verifyUploadLimits(args);
+
+    // Verify Key
+    await verifyKeyAccess(ctx, args.key);
+    await verifyKeyUnused(ctx, args.key);
+
+    // Create File
+    const id = await ctx.db.insert('multimedia', { ...args, note: '', bucket: 'private', starred: false, updated: Date.now(), clientVisible: false, clientStarred: false });
+    await attachFile(ctx, id, thread);
+    return id;
+  }
+});
 
 export const sharedPublicUpload = createUploadUrl(buckets.public);
 

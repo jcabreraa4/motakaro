@@ -66,7 +66,7 @@ export async function downloadFile(id: string) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-const kinds: Record<string, string> = { image: 'photo', audio: 'audio', video: 'video' };
+const kinds: Record<string, string> = { 'image/png': 'photo', 'image/jpeg': 'photo', 'image/webp': 'photo', 'image/gif': 'animation', 'audio/mpeg': 'audio', 'audio/mp4': 'audio', 'video/mp4': 'video' };
 
 export interface SentFile {
   name: string;
@@ -76,7 +76,7 @@ export interface SentFile {
 }
 
 export async function sendFile(chatId: string, { name, type, data, isVoice }: SentFile) {
-  const kind = isVoice ? 'voice' : (kinds[type.split('/')[0]!] ?? 'document');
+  const kind = isVoice ? 'voice' : (kinds[type] ?? 'document');
   const form = new FormData();
   form.set('chat_id', chatId);
   form.set(kind, new Blob([new Uint8Array(data)], { type }), name);

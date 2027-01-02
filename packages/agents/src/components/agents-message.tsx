@@ -1,6 +1,7 @@
 import type { EveMessage, EveMessagePart, UseEveAgentReturn } from 'eve/react';
 
 import { AgentsActions } from '@workspace/agents/components/agents-actions';
+import { AgentsAttachment } from '@workspace/agents/components/agents-attachment';
 import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsFile } from '@workspace/agents/components/agents-file';
 import { AgentsLine } from '@workspace/agents/components/agents-line';
@@ -14,9 +15,11 @@ import { AgentsSteps } from '@workspace/agents/components/agents-steps';
 import { AgentsSubagent } from '@workspace/agents/components/agents-subagent';
 import { AgentsText } from '@workspace/agents/components/agents-text';
 import { AgentsTool } from '@workspace/agents/components/agents-tool';
+import { useAgentsStore } from '@workspace/agents/store/agents-store';
 import { type AgentsRecords as Records, hasPreview } from '@workspace/agents/utils/agents-records';
 import { groupParts, isActive, isAnalytics, isMedia, openRequest } from '@workspace/agents/utils/group-parts';
 import type { Author } from '@workspace/agents/utils/message-author';
+import { messageFiles } from '@workspace/agents/utils/message-files';
 import { Bubble, BubbleContent } from '@workspace/ui/components/bubble';
 import { Message, MessageContent, MessageFooter, MessageHeader } from '@workspace/ui/components/message';
 
@@ -115,7 +118,11 @@ function AgentsPart({ agent, part, isStreaming, records, onSave }: AgentsPartPro
   }
 }
 
-function UserMessage({ message, author }: Pick<AgentsMessageProps, 'message' | 'author'>) {
+function UserMessage({ agent, message, author }: Pick<AgentsMessageProps, 'agent' | 'message' | 'author'>) {
+  const sent = useAgentsStore((state) => state.sent);
+  const { optimistic } = message.metadata ?? {};
+  const texts = optimistic ? [sent.text] : message.parts.flatMap((part) => (part.type === 'text' ? [part.text] : []));
+
   return (
     <Message
       align="end"
@@ -128,26 +135,24 @@ function UserMessage({ message, author }: Pick<AgentsMessageProps, 'message' | '
             <AgentsAvatar author={author} />
           </MessageHeader>
         )}
-        {message.parts.map((part, index) =>
-          part.type === 'file' ? (
-            <AgentsFile
-              key={index}
-              name={part.filename}
-              type={part.mediaType}
-              url={part.url}
-            />
-          ) : (
-            part.type === 'text' && (
+        {texts.map(
+          (text, index) =>
+            text.trim() && (
               <Bubble
                 key={index}
                 align="end"
                 variant="muted"
               >
-                <BubbleContent className="whitespace-pre-wrap">{part.text}</BubbleContent>
+                <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>
               </Bubble>
             )
-          )
         )}
+        {messageFiles(agent, message, sent).map((file, index) => (
+          <AgentsAttachment
+            key={index}
+            {...file}
+          />
+        ))}
         {message.metadata?.status === 'failed' && <MessageFooter className="px-0 text-destructive">Not sent</MessageFooter>}
       </MessageContent>
     </Message>
@@ -229,6 +234,7 @@ export function AgentsMessage(props: AgentsMessageProps) {
   if (props.message.role === 'user') {
     return (
       <UserMessage
+        agent={props.agent}
         message={props.message}
         author={props.author}
       />

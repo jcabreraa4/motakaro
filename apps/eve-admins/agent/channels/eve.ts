@@ -4,6 +4,7 @@ import { defaultEveAuth, eveChannel } from 'eve/channels/eve';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
+import { withAttachments } from '@workspace/records/utils/attachments';
 import { copyHistory, threadFile } from '@workspace/records/utils/copy-history';
 import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
@@ -36,12 +37,14 @@ export default eveChannel({
     localDev()
   ],
   sessionAccess: (_, { sessionId, request }) => canOpenThread(request, sessionId),
-  async onMessage(ctx) {
-    const auth = defaultEveAuth(ctx);
+  async onMessage(ctx, message) {
+    const caller = defaultEveAuth(ctx);
     const { page, branch } = messageContext.safeParse(ctx.eve.clientContext).data ?? {};
     const token = await requestToken(ctx.eve.request);
-    const permission = token ? await getPermission(createConvex(token)) : 'ask';
-    const clientContext = describeTurn(readTimeZone(auth?.attributes.timeZone), permission, page);
+    const convex = token ? createConvex(token) : null;
+    const permission = convex ? await getPermission(convex) : 'ask';
+    const clientContext = describeTurn(readTimeZone(caller?.attributes.timeZone), permission, page);
+    const auth = convex ? await withAttachments(caller, convex, message) : caller;
     if (!branch) return { auth, clientContext };
 
     // Continue a Copy

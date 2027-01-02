@@ -2,6 +2,7 @@ import { type TelegramEventContext, type TelegramMessage, defaultTelegramAuth, t
 import { call, deliveries } from 'eve/events';
 import { toolResultFrom } from 'eve/tools';
 
+import { uploadAttachments } from '@workspace/records/utils/attachments';
 import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
 import { isTelegram } from '@workspace/records/utils/medium';
@@ -31,7 +32,8 @@ const isNotice = (text: string) => text === newThread || text === permissionText
 
 // With Format and Tables
 async function post({ telegram, continuation }: TelegramEventContext, text: string) {
-  const markdown = text.replace(/(?<!\\)\$(?=\d)/g, '\\$'); // Prices, Not Formulas
+  const prices = text.replace(/(?<!\\)\$(?=\d)/g, '\\$'); // Not Formulas
+  const markdown = prices.includes('```') ? prices : prices.replace(/(?<=[^\n|])\n(?=[\p{L}\p{Extended_Pictographic}¿¡"(])/gu, '\n\n'); // Lines Stay Apart
   const { ok, body } = await telegram.request('sendRichMessage', { chat_id: telegram.chatId, rich_message: { markdown } });
   if (!ok) return void (await telegram.post(text));
 
@@ -71,8 +73,8 @@ export default telegramChannel({
 
       // Show What They Wrote
       const parts = deliveries(ctx.view, { turnId: data.turnId }).flatMap(({ parts }) => parts ?? []);
-      const written = parts.map((part) => (part.kind === 'text' ? part.text : part.filename)).filter(Boolean);
-      if (written.length) await telegram.post(`💬 "${written.join('\n')}"`);
+      const text = parts.map((part) => (part.kind === 'text' ? part.text.trim() : '')).join('');
+      if (text) await telegram.post(`💬 "${text}"`);
     },
     async 'call.requested'(_, ctx) {
       if (isTelegram(ctx)) await ctx.channel.telegram.startTyping();
@@ -144,10 +146,13 @@ export default telegramChannel({
     const said = text || voice || '';
     Object.assign(message, { text: said });
 
+    // Keep the Files
+    const files = message.attachments.map(async ({ fileId, fileName = 'photo.jpg', mediaType = 'image/jpeg' }) => ({ name: fileName, type: mediaType, data: await downloadFile(fileId) }));
+
     // Start Turn
-    const permission = await getPermission(convex);
+    const [permission, attachments] = await Promise.all([getPermission(convex), uploadAttachments(convex, files)]);
     return {
-      auth: { ...auth, attributes: { ...auth.attributes, conversation: await readConversation(userId), threadName: said || 'Telegram' } },
+      auth: { ...auth, attributes: { ...auth.attributes, conversation: await readConversation(userId), threadName: said || 'Telegram', files: attachments } },
       context: [...describeTurn(timeZone, permission), medium, ...(voice ? [voiceNote] : [])]
     };
   },

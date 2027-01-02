@@ -189,9 +189,9 @@ describe('Convex multimedia attachments', () => {
     const target = (await owner.query(api.threads.get, thread))!._id;
 
     // Create File
-    const file = { name: 'photo.png', key: 'thread-file', bucket: 'private', type: 'image/png', size: 100, target } as const;
-    await expect(member.mutation(api.multimedia.create, file)).rejects.toThrow('Unauthorized');
-    const id = await owner.mutation(api.multimedia.create, file);
+    const file = { thread: target, name: 'photo.png', key: 'thread-file', type: 'image/png', size: 100 };
+    await expect(member.mutation(api.multimedia.sharedAttach, file)).rejects.toThrow('Unauthorized');
+    const id = await owner.mutation(api.multimedia.sharedAttach, file);
     await expect(owner.query(api.multimedia.browse, firstPage)).resolves.toMatchObject({ page: [] });
 
     // Share Thread
@@ -206,6 +206,29 @@ describe('Convex multimedia attachments', () => {
     await expect(t.run((ctx) => ctx.db.get(id))).resolves.toBeNull();
   });
 
+  test('keeps the files that a client sends only in their thread', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const { organizationId } = await seedOrganization(t, 'org_a');
+    const { organizationId: otherId } = await seedOrganization(t, 'org_b');
+    const withClient = asClient(t);
+    await withClient.mutation(api.threads.upsert, { sessionId: 'session_client', name: 'Thread' });
+    const thread = (await withClient.query(api.threads.get, { sessionId: 'session_client' }))!._id;
+
+    // Send File
+    const file = { thread, name: 'photo.png', type: 'image/png', size: 100 };
+    const key = `${organizationId}/${crypto.randomUUID()}`;
+    await expect(asClient(t, 'client_456', 'org_b').mutation(api.multimedia.sharedAttach, { ...file, key: `${otherId}/${crypto.randomUUID()}` })).rejects.toThrow('Unauthorized');
+    await expect(withClient.mutation(api.multimedia.sharedAttach, { ...file, key: `${otherId}/${crypto.randomUUID()}` })).rejects.toThrow('Unauthorized');
+    const id = await withClient.mutation(api.multimedia.sharedAttach, { ...file, key });
+
+    // Open File
+    await expect(withClient.query(api.multimedia.clientOpen, { id })).resolves.toContain('https://');
+    await expect(withClient.query(api.multimedia.clientBrowse, firstPage)).resolves.toMatchObject({ page: [] });
+    await expect(asClient(t, 'client_456').query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
+    await expect(asClient(t, 'client_456', 'org_b').query(api.multimedia.clientOpen, { id })).resolves.toBeNull();
+  });
+
   test('saves a file of a thread in the library', async () => {
     // Create Backend
     const t = createTestBackend();
@@ -213,7 +236,7 @@ describe('Convex multimedia attachments', () => {
     const thread = { sessionId: 'session_admin' };
     await owner.mutation(api.threads.upsert, { ...thread, name: 'Thread' });
     const target = (await owner.query(api.threads.get, thread))!._id;
-    const id = await owner.mutation(api.multimedia.create, { name: 'photo.png', key: 'thread-file', bucket: 'private', type: 'image/png', size: 100, target });
+    const id = await owner.mutation(api.multimedia.sharedAttach, { thread: target, name: 'photo.png', key: 'thread-file', type: 'image/png', size: 100 });
 
     // Save File
     await expect(asAdmin(t, 'admin_456').mutation(api.multimedia.save, { id })).rejects.toThrow('File not found');
@@ -233,11 +256,17 @@ describe('Convex multimedia attachments', () => {
     const branch = { sessionId: 'session_branch' };
     await owner.mutation(api.threads.upsert, { ...thread, name: 'Thread' });
     const target = (await owner.query(api.threads.get, thread))!._id;
-    const id = await owner.mutation(api.multimedia.create, { name: 'photo.png', key: 'thread-file', bucket: 'private', type: 'image/png', size: 100, target });
+    const id = await owner.mutation(api.multimedia.sharedAttach, { thread: target, name: 'photo.png', key: 'thread-file', type: 'image/png', size: 100 });
 
     // Branch Thread
     await expect(asAdmin(t, 'admin_456').mutation(api.threads.upsert, { ...branch, name: 'Branch', source: thread.sessionId })).rejects.toThrow('Unauthorized');
     await owner.mutation(api.threads.upsert, { ...branch, name: 'Branch', source: thread.sessionId });
+
+    // Saved First by the Agent
+    await owner.mutation(api.threads.upsert, { sessionId: 'session_early', name: 'First Words' });
+    await owner.mutation(api.threads.upsert, { sessionId: 'session_early', name: 'Early', source: thread.sessionId });
+    await expect(owner.query(api.threads.get, { sessionId: 'session_early' })).resolves.toMatchObject({ name: 'Early' });
+    await owner.mutation(api.threads.remove, { sessionId: 'session_early' });
 
     // Remove Threads
     await owner.mutation(api.threads.remove, thread);
@@ -254,7 +283,7 @@ describe('Convex multimedia attachments', () => {
     for (const sessionId of ['old', 'recent']) {
       await withAdmin.mutation(api.threads.upsert, { sessionId, name: sessionId });
       const target = (await withAdmin.query(api.threads.get, { sessionId }))!._id;
-      files.push(await withAdmin.mutation(api.multimedia.create, { name: 'photo.png', key: sessionId, bucket: 'private', type: 'image/png', size: 100, target }));
+      files.push(await withAdmin.mutation(api.multimedia.sharedAttach, { thread: target, name: 'photo.png', key: sessionId, type: 'image/png', size: 100 }));
       if (sessionId === 'old') await t.run((ctx) => ctx.db.patch(target, { updated: 1 }));
     }
 

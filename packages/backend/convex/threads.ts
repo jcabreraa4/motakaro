@@ -96,24 +96,16 @@ export const upsert = mutation({
     // Obtain Thread
     const thread = await findThread(ctx, args.sessionId);
 
-    // Create Thread
-    if (!thread) {
-      const id = await ctx.db.insert('threads', {
-        sessionId: args.sessionId,
-        name: args.name.trim().slice(0, 100),
-        updated: Date.now(),
-        userId,
-        orgId
-      });
+    // Create or Update Thread
+    const name = args.name.trim().slice(0, 100);
+    const id = thread?._id ?? (await ctx.db.insert('threads', { sessionId: args.sessionId, name, updated: Date.now(), userId, orgId }));
+    if (thread) await ctx.db.patch(id, { updated: Date.now() });
 
-      // Keep Files of the Source
-      const source = args.source && (await findThread(ctx, args.source));
-      if (source) await copyFiles(ctx, source._id, id);
-      return;
-    }
-
-    // Update Thread
-    await ctx.db.patch(thread._id, { updated: Date.now() });
+    // Keep Files of the Source
+    const source = args.source && (await findThread(ctx, args.source));
+    if (!source) return;
+    await ctx.db.patch(id, { name }); // Agents Do Not Know It
+    await copyFiles(ctx, source._id, id);
   }
 });
 

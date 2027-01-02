@@ -34,7 +34,7 @@ export default defineTool({
   approval: {
     request: (ctx) => (ctx.toolInput && !hasRead(ctx, [ctx.toolInput.subject, ctx.toolInput.text]) ? { type: 'denied', reason: unreadReason } : permission(ctx)),
     response: samePerson(workspace),
-    prompt: ({ input }) => `Send this email?\nTo: ${input.to.join(', ')}\nSubject: ${input.subject}\n${input.files.length ? `Files: ${input.files.map((file) => file.name).join(', ')}\n` : ''}\n${input.text}`
+    prompt: () => 'Send this email?' // Its Text Goes Below
   },
   async execute({ to, subject, text, files }, ctx) {
     // Verify Access

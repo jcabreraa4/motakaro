@@ -45,17 +45,28 @@ export async function saveFile(file: SentFile, ctx: Pick<ToolContext, 'session'>
 
   // Create File
   const { name, type, data } = file;
-  const id = await convex.mutation(api.multimedia.create, {
+  const id = await convex.mutation(api.multimedia.sharedAttach, {
+    thread: thread._id,
     name: `${name}.${type.split('/')[1]!.replace('mpeg', 'mp3')}`,
     key: await uploadFile(convex, file),
-    bucket: 'private',
     type,
-    size: data.length,
-    target: thread._id
+    size: data.length
   });
 
   // Show in Telegram
   const chatId = await findChat(ctx);
   if (chatId) await sendFile(chatId, file);
   return id;
+}
+
+// Attached in the App
+export async function showFiles(ids: string[], ctx: Pick<ToolContext, 'session'>) {
+  const chatId = await findChat(ctx);
+  if (!chatId) return;
+
+  const convex = await runConvex(ctx);
+  for (const id of ids) {
+    const file = await convex.query(api.multimedia.get, { id });
+    if (file) await sendFile(chatId, { name: file.name, type: file.type, data: await downloadFile(file.url) });
+  }
 }

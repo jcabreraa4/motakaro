@@ -31,7 +31,7 @@ export function AgentsFile({ name, type, url, onRemove }: AgentsFileProps) {
       </AttachmentMedia>
       <AttachmentContent>
         <AttachmentTitle>{name || 'Untitled File'}</AttachmentTitle>
-        <AttachmentDescription>{type}</AttachmentDescription>
+        <AttachmentDescription>{(name?.match(/\.(\w+)$/)?.[1] ?? type.split('/')[1])?.toUpperCase()}</AttachmentDescription>
       </AttachmentContent>
       {onRemove && (
         <AttachmentActions>

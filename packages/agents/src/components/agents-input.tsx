@@ -81,6 +81,7 @@ export function AgentsInput({ agent, branch, permission, onPermission, onSend, o
     }
 
     // Send Message
+    useAgentsStore.getState().setSent(input, files);
     sendMessage(input, files).catch(showError);
 
     // Clean Inputs
