@@ -4,7 +4,7 @@ import { defaultEveAuth, eveChannel } from 'eve/channels/eve';
 import { z } from 'zod';
 
 import { api } from '@workspace/backend/_generated/api';
-import { withAttachments } from '@workspace/records/utils/attachments';
+import { withThread } from '@workspace/records/utils/attachments';
 import { copyHistory, threadFile } from '@workspace/records/utils/copy-history';
 import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
@@ -44,7 +44,7 @@ export default eveChannel({
     const convex = token ? createConvex(token) : null;
     const permission = convex ? await getPermission(convex) : 'ask';
     const clientContext = describeTurn(readTimeZone(caller?.attributes.timeZone), permission, page);
-    const auth = convex ? await withAttachments(caller, convex, message) : caller;
+    const auth = convex ? await withThread(caller, convex, message) : caller;
     if (!branch) return { auth, clientContext };
 
     // Continue a Copy

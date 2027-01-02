@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import type { Branch } from '@workspace/agents/utils/thread-branch';
+
 export interface SentMessage {
   text: string;
   files: { name: string; type: string; url: string }[];
@@ -9,6 +11,10 @@ export interface SentMessage {
 interface AgentsStore {
   open: boolean;
   setOpen: (open: boolean) => void;
+  isListed: boolean; // Instead of the Chat
+  setIsListed: (isListed: boolean) => void;
+  branch?: Branch;
+  setBranch: (branch?: Branch) => void;
   input: string;
   setInput: (input: string) => void;
   files: File[];
@@ -22,6 +28,9 @@ export const useAgentsStore = create<AgentsStore>()(
     (set, get) => ({
       open: false,
       setOpen: (open: boolean) => set({ open }),
+      isListed: false,
+      setIsListed: (isListed: boolean) => set({ isListed }),
+      setBranch: (branch?: Branch) => set({ branch }),
       input: '',
       setInput: (input: string) => set({ input }),
       files: [],

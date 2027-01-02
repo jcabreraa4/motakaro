@@ -29,7 +29,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       }
       toastOptions={{
         classNames: {
-          toast: 'cn-toast'
+          toast: 'cn-toast',
+          actionButton: '-my-1!' // Same Height with Button
         }
       }}
       {...props}

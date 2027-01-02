@@ -37,6 +37,38 @@ describe('Agent threads', () => {
     await expect(asAdmin(t).query(api.threads.list, {})).resolves.toMatchObject([{ name: 'First' }, { name: 'Second' }]);
   });
 
+  test('say where the agent is working or waiting', async () => {
+    // Create Backend
+    const t = createTestBackend();
+    const thread = { sessionId: 'session_a' };
+    const readStatus = async () => (await asAdmin(t).query(api.threads.list, {})).map(({ name, status }) => [name, status]);
+    await asAdmin(t).mutation(api.threads.upsert, { ...thread, name: 'First' });
+    await asAdmin(t).mutation(api.threads.upsert, { sessionId: 'session_b', name: 'Second' });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+
+    // Follow Turn
+    for (const status of ['working', 'waiting', undefined] as const) {
+      await asAdmin(t).mutation(api.threads.track, { ...thread, status });
+      await expect(readStatus()).resolves.toEqual([
+        ['First', status],
+        ['Second', undefined]
+      ]);
+    }
+
+    // Forget Broken Turns
+    await t.run(async (ctx) => {
+      const broken = await ctx.db.query('threads').first();
+      await ctx.db.patch(broken!._id, { status: 'working', updated: Date.now() - 2 * 60 * 60 * 1000 });
+    });
+    await expect(readStatus()).resolves.toEqual([
+      ['Second', undefined],
+      ['First', undefined]
+    ]);
+
+    // Verify Access
+    await expect(asAdmin(t, 'admin_456').mutation(api.threads.track, { ...thread, status: 'working' })).rejects.toThrow('Unauthorized');
+  });
+
   test('are only opened to the same organization once their owner shares them', async () => {
     // Create Backend
     const t = createTestBackend();

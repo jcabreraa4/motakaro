@@ -35,7 +35,7 @@ The agent of the Motakaro team, inside the admins app.
 - A voice note is transcribed before the agent reads it. Its text is sent below the note and saved as the message of the person, so it is also in the app.
 - There are no cards there. What a tool shows as a card in the app is sent there as a table, made in `tables.ts` from its output, so each place shows it in its own way wherever it was asked.
 - The answers are sent with the rich messages of Telegram, which read Markdown, and as plain text when it rejects them. Notices are always plain.
-- The files that the person attaches are saved with their thread, like the ones that the agent creates, so they are seen in both places. `withAttachments` and `saveThread` of `packages/records` do it, also in `eve-clients`.
+- The files that the person attaches are saved with their thread, like the ones that the agent creates, so they are seen in both places. `withThread` and `saveThread` of `packages/records` do it, also in `eve-clients`.
 - What is asked in the app can be approved in Telegram and the other way around, only by the same person.
 - `TELEGRAM_BOT_TOKEN` is the only variable. The secret of the webhook comes from it, and the webhook registers itself when someone connects, only over HTTPS. Each place has its own bot.
 

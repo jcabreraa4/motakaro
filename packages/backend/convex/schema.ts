@@ -65,6 +65,9 @@ export const peopleEnrichment = v.object({
 // Attachments
 export const attachmentsTarget = v.union(v.literal('library'), v.id('documents'), v.id('meetings'), v.id('posts'), v.id('resources'), v.id('threads'));
 
+// Threads
+export const threadsStatus = v.union(v.literal('working'), v.literal('waiting')); // For an Approval
+
 // Cursors
 export const cursorsTarget = v.union(v.id('documents'), v.id('resources'));
 
@@ -593,6 +596,7 @@ export default defineSchema({
     // Additional Columns
     starred: v.optional(v.boolean()),
     shared: v.optional(v.boolean()), // Open to the Organization
+    status: v.optional(threadsStatus), // Only during a Turn
     removed: v.optional(v.boolean()) // Keeps the Id Taken
   })
     .index('by_sessionId', ['sessionId'])

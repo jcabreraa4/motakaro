@@ -8,10 +8,14 @@ export function useAgents() {
 
   const isMobile = screen !== 'xl' && screen !== '2xl';
 
-  const { open, setOpen, input, setInput, files, setFiles } = useAgentsStore(
+  const { open, setOpen, isListed, setIsListed, branch, setBranch, input, setInput, files, setFiles } = useAgentsStore(
     useShallow((state) => ({
       open: state.open,
       setOpen: state.setOpen,
+      isListed: state.isListed,
+      setIsListed: state.setIsListed,
+      branch: state.branch,
+      setBranch: state.setBranch,
       input: state.input,
       setInput: state.setInput,
       files: state.files,
@@ -19,5 +23,5 @@ export function useAgents() {
     }))
   );
 
-  return { isMobile, open, setOpen, input, setInput, files, setFiles };
+  return { isMobile, open, setOpen, isListed, setIsListed, branch, setBranch, input, setInput, files, setFiles };
 }

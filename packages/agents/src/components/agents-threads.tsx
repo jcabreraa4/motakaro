@@ -1,5 +1,7 @@
-import { format } from 'date-fns';
-import { GhostIcon, PenIcon, PlusIcon, StarIcon, StarOffIcon, TrashIcon, UserIcon, UsersIcon } from 'lucide-react';
+import { Fragment } from 'react';
+
+import { format, isToday, isYesterday } from 'date-fns';
+import { BellIcon, GhostIcon, PenIcon, PlusIcon, StarIcon, StarOffIcon, TrashIcon, UserIcon, UsersIcon } from 'lucide-react';
 
 import { AgentsAvatar } from '@workspace/agents/components/agents-avatar';
 import { AgentsRemove } from '@workspace/agents/components/agents-remove';
@@ -12,6 +14,8 @@ import { EmptySection } from '@workspace/ui/components/custom/empty-section';
 import { GenericLoader } from '@workspace/ui/components/custom/generic-loader';
 import { DropdownMenuSeparator } from '@workspace/ui/components/dropdown-menu';
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemSeparator, ItemTitle } from '@workspace/ui/components/item';
+import { Marker, MarkerContent } from '@workspace/ui/components/marker';
+import { Spinner } from '@workspace/ui/components/spinner';
 
 export interface Thread {
   sessionId: string;
@@ -20,6 +24,7 @@ export interface Thread {
   userId: string;
   starred?: boolean;
   shared?: boolean;
+  status?: 'working' | 'waiting';
   owned: boolean;
 }
 
@@ -95,6 +100,18 @@ function ThreadsItem({ thread, members, onOpen, onRename, onStar, onShare, onRem
         <ItemDescription>{format(new Date(thread.updated), 'MMM dd, HH:mm')}</ItemDescription>
       </ItemContent>
       <ItemActions className="relative">
+        {thread.status === 'waiting' && (
+          <BellIcon
+            aria-label="Waiting"
+            className="size-4 text-motakaro"
+          />
+        )}
+        {thread.status === 'working' && (
+          <Spinner
+            aria-label="Working"
+            className="text-motakaro"
+          />
+        )}
         {thread.starred && (
           <StarIcon
             aria-label="Starred"
@@ -127,6 +144,11 @@ function ThreadsItem({ thread, members, onOpen, onRename, onStar, onShare, onRem
   );
 }
 
+function getDay({ updated }: Thread) {
+  if (isToday(updated)) return 'Today';
+  return isYesterday(updated) ? 'Yesterday' : format(updated, 'MMM dd');
+}
+
 interface AgentsThreadsProps extends ThreadActions {
   threads?: Thread[];
   members?: Member[] | null;
@@ -134,8 +156,18 @@ interface AgentsThreadsProps extends ThreadActions {
 }
 
 export function AgentsThreads({ threads, members, onCreate, ...actions }: AgentsThreadsProps) {
-  const starredThreads = threads?.filter((thread) => thread.starred) ?? [];
-  const nonStarredThreads = threads?.filter((thread) => !thread.starred) ?? [];
+  const active = threads?.filter((thread) => thread.status) ?? [];
+  const starred = threads?.filter((thread) => !thread.status && thread.starred) ?? [];
+  const others = threads?.filter((thread) => !thread.status && !thread.starred) ?? [];
+
+  const renderThread = (thread: Thread) => (
+    <ThreadsItem
+      key={thread.sessionId}
+      thread={thread}
+      members={members}
+      {...actions}
+    />
+  );
 
   return (
     <>
@@ -159,22 +191,21 @@ export function AgentsThreads({ threads, members, onCreate, ...actions }: Agents
         />
       ) : (
         <ItemGroup className="h-0 flex-1 gap-2 overflow-y-auto px-3 md:px-4">
-          {starredThreads.map((thread) => (
-            <ThreadsItem
-              key={thread.sessionId}
-              thread={thread}
-              members={members}
-              {...actions}
-            />
-          ))}
-          {starredThreads.length > 0 && nonStarredThreads.length > 0 && <ItemSeparator className="my-1" />}
-          {nonStarredThreads.map((thread) => (
-            <ThreadsItem
-              key={thread.sessionId}
-              thread={thread}
-              members={members}
-              {...actions}
-            />
+          {active.map(renderThread)}
+          {active.length > 0 && starred.length > 0 && <ItemSeparator className="my-1" />}
+          {starred.map(renderThread)}
+          {others.map((thread, index) => (
+            <Fragment key={thread.sessionId}>
+              {(index === 0 || getDay(others[index - 1]!) !== getDay(thread)) && (
+                <Marker
+                  variant="separator"
+                  className="py-1 text-xs"
+                >
+                  <MarkerContent>{getDay(thread)}</MarkerContent>
+                </Marker>
+              )}
+              {renderThread(thread)}
+            </Fragment>
           ))}
         </ItemGroup>
       )}

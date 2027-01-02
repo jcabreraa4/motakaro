@@ -9,9 +9,11 @@ import { AgentsInput } from '@workspace/agents/components/agents-input';
 import type { Permission } from '@workspace/agents/components/agents-permission';
 import { AgentsThreads, type Thread } from '@workspace/agents/components/agents-threads';
 import { useAgents } from '@workspace/agents/hooks/use-agents';
+import { useOpenThread } from '@workspace/agents/hooks/use-open-thread';
+import { useWaitingThreads } from '@workspace/agents/hooks/use-waiting-threads';
 import type { AgentsRecords } from '@workspace/agents/utils/agents-records';
 import type { Member } from '@workspace/agents/utils/message-author';
-import { type Branch, createBranch } from '@workspace/agents/utils/thread-branch';
+import { createBranch } from '@workspace/agents/utils/thread-branch';
 import { showError } from '@workspace/sentry/utils/show-error';
 import { Button } from '@workspace/ui/components/button';
 import { TextTooltip } from '@workspace/ui/components/custom/text-tooltip';
@@ -54,16 +56,15 @@ function AgentsHeader() {
 }
 
 function AgentsSection({ agent, threads, userId, members, records, permission, onPermission, onSend, onUpdate, onRemove, onTranscribe, onSpeak, onSave }: AgentsProps) {
-  const [isListed, setIsListed] = useState(false);
+  const { isListed, setIsListed, branch: branched, setBranch } = useAgents();
   const [knownId, setKnownId] = useState<string>();
-  const [branched, setBranched] = useState<Branch>();
+  const openThread = useOpenThread(agent);
 
   const sessionId = agent.session?.sessionId;
   const active = threads?.find((thread) => thread.sessionId === sessionId);
 
   // Created with First Message
   const branch = agent.messages.some((message) => message.metadata?.imported) ? undefined : branched;
-  if (branched && !branch) setBranched(undefined);
   const messages = branch ? [...branch.messages, ...agent.messages] : agent.messages;
 
   // Leave Unavailable Threads
@@ -72,26 +73,20 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
 
   useEffect(() => {
     if (!isClosed) return;
+    setBranch(undefined);
     agent.newSession();
     toast.info('Thread not available.');
-  }, [agent, isClosed]);
-
-  function handleOpen(thread: Thread) {
-    setIsListed(false);
-    if (thread.sessionId === sessionId) return;
-    setBranched(undefined);
-    agent.replaceSession({ session: { sessionId: thread.sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(showError);
-  }
+  }, [agent, isClosed, setBranch]);
 
   function handleCreate() {
     setIsListed(false);
-    setBranched(undefined);
+    setBranch(undefined);
     agent.newSession();
   }
 
   function handleBranch(thread: Thread, messageId: string) {
     agent.newSession();
-    setBranched(createBranch(thread, messages, messageId));
+    setBranch(createBranch(thread, messages, messageId));
     toast.success('Thread branched successfully.');
   }
 
@@ -112,7 +107,10 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
   }
 
   function handleRemove(thread: Thread) {
-    if (thread.sessionId === sessionId) agent.newSession();
+    if (thread.sessionId === sessionId) {
+      setBranch(undefined);
+      agent.newSession();
+    }
     return onRemove({ sessionId: thread.sessionId });
   }
 
@@ -122,7 +120,7 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
         <AgentsThreads
           threads={threads}
           members={members}
-          onOpen={handleOpen}
+          onOpen={openThread}
           onCreate={handleCreate}
           onRename={handleRename}
           onStar={handleStar}
@@ -216,6 +214,7 @@ function AgentsDesktop(props: AgentsProps) {
 
 export function AgentsMain(props: AgentsProps) {
   const { isMobile } = useAgents();
+  useWaitingThreads(props.agent, props.threads);
 
   return isMobile ? <AgentsMobile {...props} /> : <AgentsDesktop {...props} />;
 }

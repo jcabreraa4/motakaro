@@ -5,10 +5,14 @@ import type { Id } from './_generated/dataModel';
 import { type MutationCtx, type QueryCtx, query } from './_generated/server';
 import { copyFiles, detachFiles } from './attachments';
 import { internalMutation, mutation } from './functions';
+import { threadsStatus } from './schema';
 import { canOpenThread, verifyOwner } from './utils/access';
 
 // Eve Limit
 const maxAge = 30 * 24 * 60 * 60 * 1000;
+
+// Broken Turns Never End
+const maxTurn = 60 * 60 * 1000;
 
 async function findThread(ctx: QueryCtx | MutationCtx, sessionId: string) {
   // Verify Identity
@@ -64,7 +68,7 @@ export const list = query({
     ]);
 
     // Return Threads
-    return [...personal, ...shared.filter((thread) => thread.userId !== userId)].sort((a, b) => b.updated - a.updated).map((thread) => ({ ...thread, owned: thread.userId === userId }));
+    return [...personal, ...shared.filter((thread) => thread.userId !== userId)].sort((a, b) => b.updated - a.updated).map((thread) => ({ ...thread, owned: thread.userId === userId, status: thread.status === 'working' && thread.updated < Date.now() - maxTurn ? undefined : thread.status }));
   }
 });
 
@@ -106,6 +110,22 @@ export const upsert = mutation({
     if (!source) return;
     await ctx.db.patch(id, { name }); // Agents Do Not Know It
     await copyFiles(ctx, source._id, id);
+  }
+});
+
+// Told by Eve
+export const track = mutation({
+  args: {
+    sessionId: v.string(),
+    status: v.optional(threadsStatus)
+  },
+  handler: async (ctx, args) => {
+    // Obtain Thread
+    const thread = await findThread(ctx, args.sessionId);
+    if (!thread) return;
+
+    // Update Thread
+    await ctx.db.patch(thread._id, { status: args.status, updated: Date.now() });
   }
 });
 
