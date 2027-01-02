@@ -18,6 +18,8 @@ const medium = `The user writes from Telegram, where there are no cards or pages
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
 This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own. What you can do is changed by writing /permission, not under a message box.`;
 
+const voiceNote = 'The user sent this message as a voice note, and its text is the transcription. They already read it, so answer it as any other message.';
+
 const newThread = 'New thread started!';
 
 // Sent outside a Conversation
@@ -134,7 +136,7 @@ export default telegramChannel({
     const permission = await getPermission(convex);
     return {
       auth: { ...auth, attributes: { ...auth.attributes, conversation: await readConversation(userId), threadName: said || 'Telegram' } },
-      context: [...describeTurn(timeZone, permission), medium]
+      context: [...describeTurn(timeZone, permission), medium, ...(voice ? [voiceNote] : [])]
     };
   },
   async onCallbackQuery({ telegram }, { id, data, from, message }) {
