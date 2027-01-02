@@ -68,6 +68,8 @@ export async function downloadFile(id: string) {
 
 const kinds: Record<string, string> = { 'image/png': 'photo', 'image/jpeg': 'photo', 'image/webp': 'photo', 'image/gif': 'animation', 'audio/mpeg': 'audio', 'audio/mp4': 'audio', 'video/mp4': 'video' };
 
+const voiceRate = 16_000; // Bytes of Each Second
+
 export interface SentFile {
   name: string;
   type: string;
@@ -80,5 +82,6 @@ export async function sendFile(chatId: string, { name, type, data, isVoice }: Se
   const form = new FormData();
   form.set('chat_id', chatId);
   form.set(kind, new Blob([new Uint8Array(data)], { type }), name);
+  if (isVoice) form.set('duration', String(Math.floor(data.length / voiceRate))); // Empty until Played
   await callTelegram(`send${kind[0]!.toUpperCase()}${kind.slice(1)}`, form);
 }
