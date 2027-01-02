@@ -15,6 +15,8 @@ export function useOpenThread(agent: UseEveAgentReturn) {
 
     // Change Thread
     setBranch(undefined);
-    agent.replaceSession({ session: { sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch(showError);
+    agent.replaceSession({ session: { sessionId, streamIndex: 0 }, events: [] }, { resume: true }).catch((error: Error) => {
+      if (error.name !== 'AbortError') showError(error); // Left before Loading
+    });
   };
 }
