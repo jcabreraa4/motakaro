@@ -1,8 +1,7 @@
 import { defineTool } from 'eve/tools';
 import { z } from 'zod';
 
-import { isTelegram } from '@workspace/records/utils/medium';
-import type { Workspace } from '@workspace/records/workspace';
+import { type Workspace, getSection } from '@workspace/records/workspace';
 
 export function showRecords(workspace: Workspace) {
   return defineTool({
@@ -14,6 +13,12 @@ export function showRecords(workspace: Workspace) {
     label: {
       start: ({ section }) => `Showing ${section}`
     },
-    execute: async (_, ctx) => (isTelegram(ctx) ? 'There are no cards in Telegram. Write them in a list, or in a table of two or three short columns, with their name and what matters.' : 'The user already sees them with their names and dates. Finish with one short sentence, without listing them again.')
+    async execute({ section: name, ids }, toolCtx) {
+      const section = getSection(workspace, name);
+      const ctx = { ...toolCtx, ...(await workspace.open(toolCtx)) };
+      const records = await Promise.all(ids.map((id) => section.get(ctx, id)));
+      return { records: records.flatMap((record) => (record ? [section.toRow(record, ctx)] : [])) };
+    },
+    toModelOutput: () => ({ type: 'text', value: 'The user already sees them with their names and dates. Finish with one short sentence, without listing them again.' })
   });
 }

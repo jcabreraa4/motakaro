@@ -1,5 +1,6 @@
 import { type TelegramEventContext, type TelegramMessage, defaultTelegramAuth, telegramChannel } from 'eve/channels/telegram';
-import { deliveries } from 'eve/events';
+import { call, deliveries } from 'eve/events';
+import { toolResultFrom } from 'eve/tools';
 
 import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
@@ -8,13 +9,16 @@ import { isTelegram } from '@workspace/records/utils/medium';
 import { connectTelegram, findChat, findTelegramSession, readConversation, startThread } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
 import { getPermission, permissionButtons, permissionText, readPermission, setPermission } from '@/agent/lib/permission';
+import { analyticsTable, recordsTable } from '@/agent/lib/tables';
 import { downloadFile, webhookSecret } from '@/agent/lib/telegram';
 import { transcribeAudio } from '@/agent/lib/transcription';
+import showAnalytics from '@/agent/tools/show_analytics';
+import showRecords from '@/agent/tools/show_records';
 import { env } from '@/env';
 
 const timeZone = readTimeZone(undefined); // Telegram Never Says It
 
-const medium = `The user writes from Telegram, where there are no cards or pages. Write in Markdown, with lists, and a table of two or three short columns for several records, since the screen is narrow.
+const medium = `The user writes from Telegram, where there are no pages. They see the cards of show_records and show_analytics as a table, so use them as always and never write that table yourself. Write in Markdown, with short lists, since the screen is narrow.
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
 This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own. What you can do is changed by writing /permission, not under a message box.`;
 
@@ -72,6 +76,14 @@ export default telegramChannel({
     },
     async 'call.requested'(_, ctx) {
       if (isTelegram(ctx)) await ctx.channel.telegram.startTyping();
+    },
+    // Cards as Tables
+    async 'call.settled'({ data }, ctx) {
+      const settled = call(ctx.view, data.callId);
+      const records = toolResultFrom(settled, showRecords)?.output.records;
+      const analytics = toolResultFrom(settled, showAnalytics)?.output;
+      const table = records?.length ? recordsTable(records) : analytics && analyticsTable(analytics);
+      if (table && (await findChat(ctx))) await post(ctx.channel, table);
     },
     // Also the Text before a Change
     async 'content.completed'({ data }, ctx) {

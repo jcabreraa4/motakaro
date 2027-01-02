@@ -33,7 +33,7 @@ The agent of the Motakaro team, inside the admins app.
 - What is written in Telegram is always answered there. What is written in the app is only seen in Telegram when its conversation is the current one, with its text first and its files. `findChat` decides it for everything that is sent, except the questions to approve and the notice of a broken conversation, which eve always sends by itself.
 - `/permission` shows the same options as the message box of the app, and changes the same setting. A new command also goes in `commands`, for the menu of the bot.
 - A voice note is transcribed before the agent reads it. Its text is sent below the note and saved as the message of the person, so it is also in the app.
-- There are no cards there. A tool that shows one also returns its content to be written in a list or a table, checked with `isTelegram`.
+- There are no cards there. What a tool shows as a card in the app is sent there as a table, made in `tables.ts` from its output, so each place shows it in its own way wherever it was asked.
 - The answers are sent with the rich messages of Telegram, which read Markdown, and as plain text when it rejects them. Notices are always plain.
 - What is asked in the app can be approved in Telegram and the other way around, only by the same person.
 - `TELEGRAM_BOT_TOKEN` is the only variable. The secret of the webhook comes from it, and the webhook registers itself when someone connects, only over HTTPS. Each place has its own bot.
