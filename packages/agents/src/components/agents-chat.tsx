@@ -32,6 +32,7 @@ interface AgentsChatProps {
   agent: UseEveAgentReturn;
   messages: readonly EveMessage[];
   userId?: string | null;
+  ownerId?: string;
   members?: Member[] | null;
   records: AgentsRecords;
   onSave?: (id: string) => Promise<boolean>;
@@ -39,10 +40,10 @@ interface AgentsChatProps {
   onBranch?: (messageId: string) => void;
 }
 
-export function AgentsChat({ agent, messages, userId, members, records, onSave, onSpeak, onBranch }: AgentsChatProps) {
+export function AgentsChat({ agent, messages, userId, ownerId, members, records, onSave, onSpeak, onBranch }: AgentsChatProps) {
   const isBusy = agent.status === 'busy';
   const last = messages.at(-1);
-  const hasSeveral = hasSeveralAuthors(agent);
+  const hasSeveral = hasSeveralAuthors(agent, ownerId);
   const compacted = compactedTurns(agent);
 
   const isThinking = isBusy && (last?.role === 'user' || last?.parts.length === 0);
@@ -80,7 +81,7 @@ export function AgentsChat({ agent, messages, userId, members, records, onSave, 
                   <AgentsMessage
                     agent={agent}
                     message={message}
-                    author={message.role === 'user' || hasSeveral ? messageAuthor(agent, message, userId, members) : undefined}
+                    author={message.role === 'user' || hasSeveral ? messageAuthor(agent, message, { userId, ownerId }, members) : undefined}
                     records={records}
                     onSave={onSave}
                     onSpeak={onSpeak}

@@ -157,6 +157,7 @@ function AgentsSection({ agent, threads, userId, members, records, permission, o
             agent={agent}
             messages={messages}
             userId={userId}
+            ownerId={active?.userId}
             members={members}
             records={records}
             onSave={onSave}

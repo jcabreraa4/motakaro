@@ -18,6 +18,11 @@ const medium = `The user writes from Telegram, where there are no cards, pages o
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
 This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own.`;
 
+const newThread = 'New thread started!';
+
+// Sent outside a Conversation
+const isNotice = (text: string) => text === newThread || text.startsWith('🎙️');
+
 // Voice Notes
 async function readVoice({ raw }: TelegramMessage) {
   const voice = raw.voice as { file_id: string } | undefined;
@@ -33,7 +38,7 @@ export default telegramChannel({
   async sessionKey({ defaultKey, message }) {
     // Replies Continue Their Conversation
     const { replyToMessage } = message;
-    if (replyToMessage?.from?.isBot && replyToMessage.text) return null;
+    if (replyToMessage?.from?.isBot && replyToMessage.text && !isNotice(replyToMessage.text)) return null;
 
     // New One Each Day or Command
     const day = formatDate(Date.now() - dayStart, timeZone).slice(0, 10);
@@ -55,7 +60,7 @@ export default telegramChannel({
     const code = message.text.match(/^\/start (\S+)$/)?.[1];
     if (code) {
       const isConnected = await connectTelegram(code, userId);
-      await telegram.sendMessage(isConnected ? 'Telegram connected. What do you need? Write /new when you want to start another conversation.' : 'This link is not valid anymore. Open a new one from your account in Motakaro.');
+      await telegram.sendMessage(isConnected ? 'Telegram connected. What do you need? Write /new to start another thread.' : 'This link is not valid anymore. Open a new one from your account in Motakaro.');
       return null;
     }
 
@@ -67,21 +72,33 @@ export default telegramChannel({
       return null;
     }
 
-    // Start Conversation
+    // Start Thread
     const isNew = /^\/new\b/.test(message.text);
     const text = (message.text || message.caption).replace(/^\/new\b/, '').trim();
-    if (isNew) await startThread(session.userId, message.messageId);
-    if (isNew && !text) {
-      await telegram.sendMessage('New conversation. What do you need?');
-      return null;
+    if (isNew) {
+      await startThread(session.userId, message.messageId);
+      await telegram.sendMessage({ text: newThread, reply_parameters: { message_id: Number(message.messageId) } });
+      if (!text) return null;
     }
 
     // Read Voice
     await telegram.startTyping();
     const voice = await readVoice(message);
+    if (voice === '') {
+      await telegram.sendMessage('No speech detected.');
+      return null;
+    }
+    if (voice) await telegram.sendMessage(`🎙️ "${voice}"`);
+
+    // Same Text in the App
+    const said = text || voice || '';
+    Object.assign(message, { text: said });
 
     // Start Turn
     const permission = await getPermission(createConvex(session.token));
-    return { auth: { ...auth, attributes: { ...auth.attributes, threadName: text || voice || 'Telegram' } }, context: [...describeTurn(timeZone, permission), medium, ...(voice ? [`The user sent a voice note that says: ${voice}`] : [])] };
+    return {
+      auth: { ...auth, attributes: { ...auth.attributes, threadName: said || 'Telegram' } },
+      context: [...describeTurn(timeZone, permission), medium]
+    };
   }
 });
