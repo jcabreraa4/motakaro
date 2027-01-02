@@ -65,6 +65,7 @@ packages/
   layout         # pieces of the pages of both apps
   records        # tools of the agents
   videos         # scenes of the videos that the agent creates
+  testing        # evals of the agents and E2E of the apps
   ...            # one package per topic: meetings, documents, crm, publishing...
 ```
 
@@ -82,6 +83,9 @@ Requires Bun 1.4.5 and Node 26.x. Each app and `packages/backend` have a `.env.e
 ```bash
 bun install        # install the dependencies
 bun dev            # run everything in development
+bun run test       # test the functions
+bun run eval       # test the agents with the real model
+bun run e2e        # test the apps in a browser
 ```
 
 | App           | Port |

@@ -11,6 +11,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "eval": "turbo run eval --filter=\"eve-*\"",
+    "e2e": "turbo run e2e --concurrency=1",
     "knip": "knip --no-exit-code"
   },
   "devDependencies": {
@@ -56,6 +57,7 @@
     "@hookform/resolvers": "^7.1.1",
     "@next/eslint-plugin-next": "^16.5.3",
     "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@playwright/test": "^1.66.1",
     "@remotion/bundler": "4.0.553",
     "@remotion/google-fonts": "4.0.553",
     "@remotion/media": "4.0.553",

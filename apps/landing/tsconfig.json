@@ -9,6 +9,7 @@
       "@workspace/branding/*": ["../../packages/branding/src/*"],
       "@workspace/sentry/*": ["../../packages/sentry/src/*"],
       "@workspace/tiptap/*": ["../../packages/tiptap/src/*"],
+      "@workspace/testing/*": ["../../packages/testing/src/*"],
       "@workspace/ui/*": ["../../packages/ui/src/*"]
     },
     "plugins": [

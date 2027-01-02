@@ -76,6 +76,9 @@
       "cache": false,
       "dependsOn": ["typecheck"]
     },
+    "e2e": {
+      "cache": false
+    },
     "//#knip": {
       "cache": false
     }

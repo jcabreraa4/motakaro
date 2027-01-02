@@ -8,6 +8,7 @@ The agent of the organizations, inside the clients app.
 - `agent/lib/records` has one file per section, joined in `index.ts`. The sections that are the same in both agents are in `packages/records`.
 - `agent/tools` has one file per tool. The ones for records come from `packages/records` and only receive the `workspace`.
 - `agent/channels` has the routes that the chat calls apart from the conversation, like reading a text aloud.
+- `evals` has what the agent must always do and never do, checked with the real model. The ones of both agents are in `packages/testing`.
 
 ## Patterns
 

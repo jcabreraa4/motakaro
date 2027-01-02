@@ -16,6 +16,10 @@ coverage/
 .output/
 .trigger/
 
+# Playwright
+test-results/
+playwright-report/
+
 # Vercel
 .vercel/
 

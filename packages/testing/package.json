@@ -1,0 +1,28 @@
+{
+  "name": "@workspace/testing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx}\" --ignore-path ../../.prettierignore",
+    "typecheck": "bun check --no-script"
+  },
+  "dependencies": {
+    "@clerk/backend": "catalog:",
+    "@playwright/test": "catalog:",
+    "@workspace/backend": "workspace:*",
+    "convex": "catalog:",
+    "eve": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@workspace/eslint": "workspace:*",
+    "@workspace/typescript": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  }
+}

@@ -10,6 +10,7 @@ The agent of the Motakaro team, inside the admins app.
 - `agent/skills` has one file for each kind of work with its own steps, like writing an email. What is written differently has its own file, like a LinkedIn post and an X post. The agent loads it only then, so what applies always stays in `instructions.md`.
 - `agent/hooks` has what runs after an event of the conversation, like saving what the agent wrote.
 - `agent/channels` has Telegram and the routes that the app calls apart from the conversation, like reading a text aloud.
+- `evals` has what the agent must always do and never do, checked with the real model. The ones of both agents are in `packages/testing`.
 
 ## Patterns
 

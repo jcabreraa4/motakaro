@@ -10,6 +10,9 @@
       ],
       "@workspace/records/*": [
         "../../packages/records/src/*"
+      ],
+      "@workspace/testing/*": [
+        "../../packages/testing/src/*"
       ]
     }
   },

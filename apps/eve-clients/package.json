@@ -27,6 +27,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@workspace/eslint": "workspace:*",
+    "@workspace/testing": "workspace:*",
     "@workspace/typescript": "workspace:*",
     "eslint": "catalog:",
     "typescript": "catalog:"

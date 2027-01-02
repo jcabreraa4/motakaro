@@ -63,12 +63,14 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@playwright/test": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@tauri-apps/cli": "catalog:",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "@workspace/eslint": "workspace:*",
+        "@workspace/testing": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
         "typescript": "catalog:",
@@ -119,12 +121,14 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@playwright/test": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@tauri-apps/cli": "catalog:",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "@workspace/eslint": "workspace:*",
+        "@workspace/testing": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
         "typescript": "catalog:",
@@ -149,6 +153,7 @@
       "devDependencies": {
         "@types/node": "catalog:",
         "@workspace/eslint": "workspace:*",
+        "@workspace/testing": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
         "typescript": "catalog:",
@@ -172,6 +177,7 @@
       "devDependencies": {
         "@types/node": "catalog:",
         "@workspace/eslint": "workspace:*",
+        "@workspace/testing": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
         "typescript": "catalog:",
@@ -207,11 +213,13 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@playwright/test": "catalog:",
         "@tailwindcss/postcss": "catalog:",
         "@types/node": "catalog:",
         "@types/react": "catalog:",
         "@types/react-dom": "catalog:",
         "@workspace/eslint": "workspace:*",
+        "@workspace/testing": "workspace:*",
         "@workspace/typescript": "workspace:*",
         "eslint": "catalog:",
         "typescript": "catalog:",
@@ -644,6 +652,24 @@
         "typescript": "catalog:",
       },
     },
+    "packages/testing": {
+      "name": "@workspace/testing",
+      "version": "0.1.0",
+      "dependencies": {
+        "@clerk/backend": "catalog:",
+        "@playwright/test": "catalog:",
+        "@workspace/backend": "workspace:*",
+        "convex": "catalog:",
+        "eve": "catalog:",
+      },
+      "devDependencies": {
+        "@types/node": "catalog:",
+        "@workspace/eslint": "workspace:*",
+        "@workspace/typescript": "workspace:*",
+        "eslint": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "packages/tiptap": {
       "name": "@workspace/tiptap",
       "version": "0.1.0",
@@ -793,6 +819,7 @@
     "@hookform/resolvers": "^7.1.1",
     "@next/eslint-plugin-next": "^16.5.3",
     "@openrouter/ai-sdk-provider": "^3.1.0",
+    "@playwright/test": "^1.66.1",
     "@remotion/bundler": "4.0.553",
     "@remotion/google-fonts": "4.0.553",
     "@remotion/media": "4.0.553",
@@ -1577,6 +1604,8 @@
     "@oxc-transform/binding-win32-ia32-msvc": ["@oxc-transform/binding-win32-ia32-msvc@0.111.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-A6ztCXpoSHt6PbvGAFqB0MLOcGG7ZJrrPXY1iB0zfOB1atLgI8oNePGxPl03XSbwpiTsFJ1oo8rj9DXcBzgT9g=="],
 
     "@oxc-transform/binding-win32-x64-msvc": ["@oxc-transform/binding-win32-x64-msvc@0.111.0", "", { "os": "win32", "cpu": "x64" }, "sha512-QddKW4kBH0Wof6Y65eYCNHM4iOGmCTWLLcNYY1FGswhzmTYOUVXajNROR+iCXAOFnOF0ldtsR79SyqgyHH1Bgg=="],
+
+    "@playwright/test": ["@playwright/test@1.66.1", "", { "dependencies": { "playwright": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA=="],
 
     "@posthog/core": ["@posthog/core@1.29.13", "", { "dependencies": { "@posthog/types": "1.376.4" } }, "sha512-7Me5zaeAue/wmA364Go8ChYbsVAfNAHbtDxXopWu3D6hq9PVScUcauRgjD1njgvP8NzN91SrIllE+pri3XvJVw=="],
 
@@ -2441,6 +2470,8 @@
     "@workspace/sentry": ["@workspace/sentry@workspace:packages/sentry"],
 
     "@workspace/tasks": ["@workspace/tasks@workspace:packages/tasks"],
+
+    "@workspace/testing": ["@workspace/testing@workspace:packages/testing"],
 
     "@workspace/tiptap": ["@workspace/tiptap@workspace:packages/tiptap"],
 
@@ -3595,6 +3626,10 @@
     "pkg-types": ["pkg-types@1.3.1", "", { "dependencies": { "confbox": "^0.1.8", "mlly": "^1.7.4", "pathe": "^2.0.1" } }, "sha512-/Jm5M4RvtBFVkKWRu2BLUTNP8/M2a+UwuAX+ae4770q1qVGtfjG+WTCupoZixokjmHiry8uI+dlY8KXYV5HVVQ=="],
 
     "pkg-up": ["pkg-up@3.1.0", "", { "dependencies": { "find-up": "^3.0.0" } }, "sha512-nDywThFk1i4BQK4twPQ6TA4RT8bDY96yeuCVBWL3ePARCiEKDRSrNGbFIgUJpLp+XeIR65v8ra7WuJOFUBtkMA=="],
+
+    "playwright": ["playwright@1.66.1", "", { "dependencies": { "playwright-core": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw=="],
+
+    "playwright-core": ["playwright-core@1.66.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],
 
     "possible-typed-array-names": ["possible-typed-array-names@1.1.0", "", {}, "sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg=="],
 

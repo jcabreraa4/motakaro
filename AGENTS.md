@@ -88,6 +88,7 @@ This file has what applies everywhere. Each app and package adds only its own ru
 
 - `bun run format`, `bun run lint`, `bun run boundaries`, `bun run typecheck` and `bun run test`.
 - Before pushing, also `bunx tsc --noEmit` in the three Next apps. A push to `main` goes to production when the tests pass.
+- `bun run eval` when the model, the instructions or the tools of an agent change, and `bun run e2e` before a large change. Both are run by hand, see `packages/testing`.
 
 <!-- AGENT SKILLS START -->
 

@@ -11,6 +11,9 @@
       "@workspace/records/*": [
         "../../packages/records/src/*"
       ],
+      "@workspace/testing/*": [
+        "../../packages/testing/src/*"
+      ],
       "@workspace/videos/*": [
         "../../packages/videos/src/*"
       ]
