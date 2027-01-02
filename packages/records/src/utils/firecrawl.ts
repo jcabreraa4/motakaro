@@ -15,9 +15,12 @@ export async function scrapePage(key: string, url: string, signal: AbortSignal) 
     signal
   });
   const body = await response.text();
-  if (!response.ok) return console.error('Page not scraped', response.status, body);
+
+  // Some Errors Are a 200
+  const page = result.safeParse(response.ok && JSON.parse(body));
+  if (!page.success) return console.error('Page not scraped', response.status, body);
 
   // Return Page
-  const { markdown } = result.parse(JSON.parse(body)).data;
+  const { markdown } = page.data.data;
   return { content: markdown.slice(0, maxLength), contentType: 'text/markdown', truncated: markdown.length > maxLength, url };
 }
