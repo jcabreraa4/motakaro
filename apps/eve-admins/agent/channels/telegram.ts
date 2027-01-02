@@ -7,7 +7,7 @@ import { isTelegram } from '@workspace/records/utils/medium';
 
 import { connectTelegram, findChat, findTelegramSession, readConversation, startThread } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
-import { getPermission } from '@/agent/lib/permission';
+import { getPermission, permissionButtons, permissionText, readPermission, setPermission } from '@/agent/lib/permission';
 import { downloadFile, webhookSecret } from '@/agent/lib/telegram';
 import { transcribeAudio } from '@/agent/lib/transcription';
 import { env } from '@/env';
@@ -16,12 +16,12 @@ const timeZone = readTimeZone(undefined); // Telegram Never Says It
 
 const medium = `The user writes from Telegram, where there are no cards, pages or Markdown. Write the records they ask for in short lines, with their name and what matters.
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
-This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own.`;
+This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own. What you can do is changed by writing /permission, not under a message box.`;
 
 const newThread = 'New thread started!';
 
 // Sent outside a Conversation
-const isNotice = (text: string) => text === newThread || text.startsWith('🎙️');
+const isNotice = (text: string) => text === newThread || text === permissionText || text.startsWith('🎙️');
 
 // Voice Notes
 async function readVoice({ raw }: TelegramMessage) {
@@ -87,6 +87,13 @@ export default telegramChannel({
       return null;
     }
 
+    // Choose Permission
+    const convex = createConvex(session.token);
+    if (/^\/permission\b/.test(message.text)) {
+      await telegram.sendMessage({ text: permissionText, reply_markup: permissionButtons(await getPermission(convex)) });
+      return null;
+    }
+
     // Start Thread
     const isNew = /^\/new\b/.test(message.text);
     const text = (message.text || message.caption).replace(/^\/new\b/, '').trim();
@@ -110,10 +117,20 @@ export default telegramChannel({
     Object.assign(message, { text: said });
 
     // Start Turn
-    const permission = await getPermission(createConvex(session.token));
+    const permission = await getPermission(convex);
     return {
       auth: { ...auth, attributes: { ...auth.attributes, conversation: await readConversation(userId), threadName: said || 'Telegram' } },
       context: [...describeTurn(timeZone, permission), medium]
     };
+  },
+  async onCallbackQuery({ telegram }, { id, data, from, message }) {
+    const permission = readPermission(data);
+    const session = await findTelegramSession(from.id);
+    if (!permission || !message || !session?.token) return void (await telegram.answerCallbackQuery({ callbackQueryId: id, text: 'Something went wrong.' }));
+
+    // Change Permission
+    await setPermission(createConvex(session.token), permission);
+    await telegram.answerCallbackQuery({ callbackQueryId: id, text: 'Permission updated.' });
+    await telegram.editMessageReplyMarkup({ messageId: message.messageId, replyMarkup: permissionButtons(permission) }).catch(() => null); // Same as Before
   }
 });

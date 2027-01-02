@@ -4,6 +4,11 @@ import { env } from '@/env';
 
 const api = 'https://api.telegram.org';
 
+const commands = [
+  { command: 'new', description: 'Start a new thread' },
+  { command: 'permission', description: 'Choose what the agent can do' }
+];
+
 const maxAge = 10 * 60; // Seconds of a Link
 
 const sign = (text: string) => createHmac('sha256', env.TELEGRAM_BOT_TOKEN).update(text).digest('hex');
@@ -48,7 +53,7 @@ export function readCode(code: string) {
 // Needs a Public Address
 export async function registerBot(url: URL) {
   if (url.protocol !== 'https:') return;
-  await callTelegram('setMyCommands', { commands: [{ command: 'new', description: 'Start a new thread' }] });
+  await callTelegram('setMyCommands', { commands });
   await callTelegram('setWebhook', { url: new URL('/eve/v1/telegram', url).href, secret_token: webhookSecret, allowed_updates: ['message', 'callback_query'] });
 }
 
