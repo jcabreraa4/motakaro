@@ -46,8 +46,9 @@ export function readCode(code: string) {
 }
 
 // Needs a Public Address
-export async function registerWebhook(url: URL) {
+export async function registerBot(url: URL) {
   if (url.protocol !== 'https:') return;
+  await callTelegram('setMyCommands', { commands: [{ command: 'new', description: 'Start a new conversation' }] });
   await callTelegram('setWebhook', { url: new URL('/eve/v1/telegram', url).href, secret_token: webhookSecret, allowed_updates: ['message', 'callback_query'] });
 }
 

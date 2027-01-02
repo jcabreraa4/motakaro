@@ -94,6 +94,17 @@ export async function findTelegramSession(telegramId: string) {
   return { userId: user.id, token: session && (await sessionToken(session.id)) };
 }
 
+// Conversation They Are In
+
+export async function startThread(userId: string, thread: string) {
+  await clerk.users.updateUserMetadata(userId, { privateMetadata: { telegramThread: thread } });
+}
+
+export async function readThread(telegramId: string) {
+  const user = await findByTelegram(telegramId);
+  return user?.privateMetadata.telegramThread as string | undefined;
+}
+
 // Who Writes
 
 export async function readUserId({ session }: Caller) {

@@ -1,7 +1,7 @@
 import { POST, defineChannel } from 'eve/channels';
 
 import { clerkAuth, cors, disconnectTelegram, findOwner } from '@/agent/lib/clerk';
-import { createLink, registerWebhook } from '@/agent/lib/telegram';
+import { createLink, registerBot } from '@/agent/lib/telegram';
 
 export default defineChannel({
   cors,
@@ -12,7 +12,7 @@ export default defineChannel({
       if (!caller) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
       // Return Link
-      await registerWebhook(new URL(request.url));
+      await registerBot(new URL(request.url));
       return Response.json({ url: await createLink(await findOwner(caller.principalId)) });
     }),
     POST('/eve/v1/disconnect/telegram', async (request) => {

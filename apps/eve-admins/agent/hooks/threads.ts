@@ -10,8 +10,9 @@ export default defineHook({
   events: {
     async 'turn.started'(_, ctx) {
       if (!isTelegram(ctx)) return;
+      const name = String(ctx.session.auth.current?.attributes.threadName ?? 'Telegram');
       const convex = await runConvex(ctx);
-      await convex.mutation(api.threads.upsert, { sessionId: ctx.session.id, name: 'Telegram' }).catch(() => ctx.end('Removed in the app'));
+      await convex.mutation(api.threads.upsert, { sessionId: ctx.session.id, name }).catch(() => ctx.end('Removed in the app'));
     }
   }
 });

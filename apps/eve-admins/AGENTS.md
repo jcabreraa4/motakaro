@@ -29,6 +29,7 @@ The agent of the Motakaro team, inside the admins app.
 - Only the people of the team who connected it from their account can write to the bot, in a private chat. The rest get no answer.
 - Connecting saves their Telegram id as the `externalId` of their Clerk user, through a link that works once and for ten minutes. Who writes is always resolved from it, also when a button is pressed.
 - It acts with an open session of that person in the app, so without one it asks them to sign in.
+- Each day has its own conversation, `/new` starts another one, and replying to a message of the bot continues the one of that message. The current one is in the private metadata of the Clerk user.
 - There are no cards there. A tool that shows one also returns its content in short lines, checked with `isTelegram`.
 - `TELEGRAM_BOT_TOKEN` is the only variable. The secret of the webhook comes from it, and the webhook registers itself when someone connects, only over HTTPS. Each place has its own bot.
 

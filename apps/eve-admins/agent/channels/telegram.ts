@@ -3,7 +3,7 @@ import { type TelegramMessage, defaultTelegramAuth, telegramChannel } from 'eve/
 import { formatDate, readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
 
-import { connectTelegram, findTelegramSession } from '@/agent/lib/clerk';
+import { connectTelegram, findTelegramSession, readThread, startThread } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
 import { getPermission } from '@/agent/lib/permission';
 import { downloadFile, webhookSecret } from '@/agent/lib/telegram';
@@ -16,7 +16,7 @@ const dayStart = 4 * 60 * 60 * 1000; // Nights Stay Together
 
 const medium = `The user writes from Telegram, where there are no cards, pages or Markdown. Write the records they ask for in short lines, with their name and what matters.
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
-This conversation is also in the app, among their threads.`;
+This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own.`;
 
 // Voice Notes
 async function readVoice({ raw }: TelegramMessage) {
@@ -30,8 +30,16 @@ async function readVoice({ raw }: TelegramMessage) {
 
 export default telegramChannel({
   credentials: { botToken: env.TELEGRAM_BOT_TOKEN, webhookSecretToken: webhookSecret },
-  // New Conversation Each Day
-  sessionKey: ({ defaultKey }) => `${defaultKey}:${formatDate(Date.now() - dayStart, timeZone).slice(0, 10)}`,
+  async sessionKey({ defaultKey, message }) {
+    // Replies Continue Their Conversation
+    const { replyToMessage } = message;
+    if (replyToMessage?.from?.isBot && replyToMessage.text) return null;
+
+    // New One Each Day or Command
+    const day = formatDate(Date.now() - dayStart, timeZone).slice(0, 10);
+    const thread = await readThread(message.from!.id);
+    return [defaultKey, day, thread].filter(Boolean).join(':');
+  },
   events: {
     // Also the Text before a Change
     async 'content.completed'({ data }, { channel }) {
@@ -40,13 +48,14 @@ export default telegramChannel({
   },
   async onMessage({ telegram }, message) {
     const userId = message.from?.id;
-    if (!userId || message.chat.type !== 'private') return null;
+    const auth = defaultTelegramAuth(message);
+    if (!userId || !auth || message.chat.type !== 'private') return null;
 
     // Connect Person
     const code = message.text.match(/^\/start (\S+)$/)?.[1];
     if (code) {
       const isConnected = await connectTelegram(code, userId);
-      await telegram.sendMessage(isConnected ? 'Telegram connected. What do you need?' : 'This link is not valid anymore. Open a new one from your account in Motakaro.');
+      await telegram.sendMessage(isConnected ? 'Telegram connected. What do you need? Write /new when you want to start another conversation.' : 'This link is not valid anymore. Open a new one from your account in Motakaro.');
       return null;
     }
 
@@ -58,12 +67,21 @@ export default telegramChannel({
       return null;
     }
 
+    // Start Conversation
+    const isNew = /^\/new\b/.test(message.text);
+    const text = (message.text || message.caption).replace(/^\/new\b/, '').trim();
+    if (isNew) await startThread(session.userId, message.messageId);
+    if (isNew && !text) {
+      await telegram.sendMessage('New conversation. What do you need?');
+      return null;
+    }
+
     // Read Voice
     await telegram.startTyping();
     const voice = await readVoice(message);
 
     // Start Turn
     const permission = await getPermission(createConvex(session.token));
-    return { auth: defaultTelegramAuth(message), context: [...describeTurn(timeZone, permission), medium, ...(voice ? [`The user sent a voice note that says: ${voice}`] : [])] };
+    return { auth: { ...auth, attributes: { ...auth.attributes, threadName: text || voice || 'Telegram' } }, context: [...describeTurn(timeZone, permission), medium, ...(voice ? [`The user sent a voice note that says: ${voice}`] : [])] };
   }
 });
