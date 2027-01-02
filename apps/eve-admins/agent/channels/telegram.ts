@@ -7,7 +7,7 @@ import { readTimeZone } from '@workspace/records/utils/dates';
 import { describeTurn } from '@workspace/records/utils/describe-turn';
 import { isTelegram } from '@workspace/records/utils/medium';
 
-import { connectTelegram, findChat, findTelegramSession, readConversation, startThread } from '@/agent/lib/clerk';
+import { connectTelegram, findChat, findTelegramSession, readConversation, reopenConversation, startThread } from '@/agent/lib/clerk';
 import { createConvex } from '@/agent/lib/convex';
 import { getPermission, permissionButtons, permissionText, readPermission, setPermission } from '@/agent/lib/permission';
 import { analyticsTable, recordsTable } from '@/agent/lib/tables';
@@ -21,7 +21,7 @@ const timeZone = readTimeZone(undefined); // Telegram Never Says It
 
 const medium = `The user writes from Telegram, where there are no pages. They see the cards of show_records and show_analytics as a table, so use them as always and never write that table yourself. Write in Markdown, with short lists, since the screen is narrow.
 Before calling a tool that changes, sends or deletes something, always write first one sentence with the name of the record and what changes. The buttons to approve it only show its id.
-This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message continues its own. What you can do is changed by writing /permission, not under a message box.`;
+This conversation is also in the app, among their threads. Writing /new starts another one, and replying to an old message goes back to its own. What you can do is changed by writing /permission, not under a message box.`;
 
 const voiceNote = 'The user sent this message as a voice note, and its text is the transcription. They already read it, so answer it as any other message.';
 
@@ -57,7 +57,7 @@ async function readVoice({ raw }: TelegramMessage) {
 export default telegramChannel({
   credentials: { botToken: env.TELEGRAM_BOT_TOKEN, webhookSecretToken: webhookSecret },
   async sessionKey({ defaultKey, message }) {
-    // Replies Continue Their Conversation
+    // Replies Go Back to Their Conversation
     const { replyToMessage, raw } = message;
     if (replyToMessage && (raw.reply_to_message as { rich_message?: object }).rich_message) return answerKey(message.chat.id, replyToMessage.messageId);
     if (replyToMessage?.from?.isBot && replyToMessage.text && !isNotice(replyToMessage.text)) return null;
@@ -68,7 +68,7 @@ export default telegramChannel({
   events: {
     async 'turn.started'({ data }, ctx) {
       const { telegram } = ctx.channel;
-      if (isTelegram(ctx)) return await telegram.startTyping();
+      if (isTelegram(ctx)) return void (await Promise.all([telegram.startTyping(), reopenConversation(ctx)]));
       if (!(await findChat(ctx))) return;
 
       // Show What They Wrote

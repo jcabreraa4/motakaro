@@ -97,19 +97,41 @@ export async function findTelegramSession(telegramId: string) {
 
 // Conversation They Are In
 
-export async function startThread(userId: string, thread: string) {
-  await clerk.users.updateUserMetadata(userId, { privateMetadata: { telegramThread: thread } });
+interface TelegramThread {
+  day: string; // Only Lasts That One
+  conversation: string;
 }
 
 const dayStart = 4 * 60 * 60 * 1000; // Nights Stay Together
 
-// New One Each Day or Command
+const getDay = () => formatDate(Date.now() - dayStart, readTimeZone(undefined)).slice(0, 10); // Telegram Never Says Where
+
+async function openConversation(userId: string, conversation: string) {
+  const telegramThread: TelegramThread = { day: getDay(), conversation };
+  await clerk.users.updateUserMetadata(userId, { privateMetadata: { telegramThread } });
+}
+
+export async function startThread(userId: string, messageId: string) {
+  await openConversation(userId, `${getDay()}:${messageId}`);
+}
+
+// New One Each Day
 export async function readConversation(telegramId: string) {
   const user = await findByTelegram(telegramId);
-  if (!user) return '';
+  if (!user) return ''; // Disconnected
 
-  const day = formatDate(Date.now() - dayStart, readTimeZone(undefined)).slice(0, 10); // Telegram Never Says Where
-  return [day, user.privateMetadata.telegramThread].filter(Boolean).join(':');
+  const thread = user.privateMetadata.telegramThread as TelegramThread | undefined;
+  return thread?.day === getDay() ? thread.conversation : getDay();
+}
+
+// Back to It by Replying
+export async function reopenConversation({ session }: Caller) {
+  const { current, initiator } = session.auth;
+  const conversation = initiator?.attributes.conversation;
+  if (!current || !conversation || conversation === current.attributes.conversation) return;
+
+  const userId = await readPerson(current);
+  if (userId) await openConversation(userId, String(conversation));
 }
 
 // Chat Where the Turn Is Seen
